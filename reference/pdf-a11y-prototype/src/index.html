@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF accessibility checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07142a;--bg2:#0a1b36;--panel:#0e2245;--line:#1e3a66;--ink:#eaf3ff;--mute:#a3b8d9;--cyan:#22d3ee;--blue:#3b82f6;--fail:#ff7a8a;--warn:#f5a65b;--pass:#3ddc97}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0}
+a{color:var(--cyan)}
+button,.btn{font:600 16px/1 Inter,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--cyan)}
+.primary{background:var(--cyan);color:#04223a;border-color:var(--cyan)}
+.primary:hover{background:#5ee3f5}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+header.top{display:flex;align-items:center;gap:10px;padding:16px 0}
+header.top b{font:600 17px "Inter Tight",sans-serif}
+.pill{font-size:13px;color:var(--cyan);border:1px solid rgba(34,211,238,.45);border-radius:99px;padding:2px 10px;margin-left:auto}
+.hero{background:radial-gradient(120% 90% at 85% 0%,#123a73 0%,var(--bg2) 55%,var(--bg) 100%);border-bottom:1px solid var(--line)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;align-items:center;padding:28px 0 44px}
+.hero h1{font-size:clamp(34px,6vw,52px);font-weight:700;letter-spacing:-.01em}
+.hero p.lead{font-size:18px;color:var(--mute);max-width:34em;margin:16px 0 24px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.private{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:14px;margin-top:16px}
+.drop{position:relative;border:2px dashed #2c5a96;border-radius:22px;padding:18px;background:rgba(14,34,69,.6);transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--cyan);background:rgba(34,211,238,.08)}
+.drop svg{width:100%;height:auto;display:block}
+.drop .hint{text-align:center;color:var(--mute);font-size:14px;margin:8px 0 0}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+section{padding:36px 0}
+.status{display:none;padding:28px 0}
+.status.on{display:block}
+.bar{height:10px;border-radius:99px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .2s}
+#result{display:none}
+#result.on{display:block}
+.summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;padding:30px 0 10px}
+.ring{width:150px;height:150px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;font:700 44px "Inter Tight",sans-serif}
+.ring .n small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);text-align:center;margin-top:-6px}
+.summary h2{font-size:clamp(28px,4.5vw,40px)}
+.meta{color:var(--mute);margin:8px 0 14px;overflow-wrap:anywhere}
+.counts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;border-radius:99px;padding:6px 12px;background:var(--panel);border:1px solid var(--line);font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.d-fail{background:var(--fail)}.d-warn{background:var(--warn)}.d-pass{background:var(--pass)}.d-na,.d-unknown{background:#5b6f92}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+h3.sec{font-size:22px;margin:22px 0 12px}
+.check{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:0 0 10px;overflow:hidden}
+.check.fail{border-left:5px solid var(--fail)}.check.warn{border-left:5px solid var(--warn)}.check.pass{border-left:5px solid var(--pass)}
+.check summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.check summary::-webkit-details-marker{display:none}
+.check summary .dot{margin-top:7px}
+.check .t{font-weight:600}
+.check .d{grid-column:2;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.check .tag{font-size:13px;color:var(--mute);white-space:nowrap}
+.check .more{padding:0 16px 16px 38px;font-size:15px}
+.check .more p{margin:8px 0}
+.check .more b{color:var(--cyan);font-weight:600}
+.check summary .arrow{transition:transform .2s;color:var(--mute)}
+.check[open] summary .arrow{transform:rotate(90deg)}
+details.group>summary{cursor:pointer;color:var(--mute);padding:10px 0;font-weight:600}
+.fixcard{position:sticky;top:16px;background:linear-gradient(160deg,#103a6e,#0b2147 70%);border:1px solid #2a63a8;border-radius:20px;padding:22px}
+.fixcard h3{font-size:24px}
+.fixcard ul{padding-left:20px;margin:12px 0 18px}
+.fixcard li{margin:6px 0}
+.fixcard .small{font-size:13px;color:var(--mute);margin:12px 0 0}
+.fixcard button{width:100%}
+.limits{background:var(--bg2);border-top:1px solid var(--line)}
+.limits ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;padding:0;list-style:none}
+.limits li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.limits li b{display:block;margin-bottom:4px}
+.note{font-size:14px;color:var(--mute);max-width:60em}
+.err{background:rgba(255,122,138,.12);border:1px solid var(--fail);border-radius:14px;padding:16px;margin:20px 0}
+dialog{background:var(--bg2);color:var(--ink);border:1px solid #2a63a8;border-radius:20px;max-width:min(520px,92vw);padding:24px}
+dialog::backdrop{background:rgba(2,8,20,.75)}
+dialog h3{font-size:24px;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+footer{padding:24px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:820px){.hero .grid,.cols{grid-template-columns:minmax(0,1fr)}.drop{order:-1}.fixcard{position:static}}
+@media(max-width:520px){.summary{grid-template-columns:minmax(0,1fr);justify-items:start}.ring{width:120px;height:120px}.ring .n{font-size:36px}.actions>*{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="2" width="20" height="24" rx="3" fill="#0e2245" stroke="#22d3ee" stroke-width="2"/><path d="M9 10l-3 4 3 4M19 10l3 4-3 4" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <b>PDF accessibility checker</b>
+  <span class="pill">Prototype</span>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap grid">
+    <div>
+      <h1>Can a screen reader read your PDF?</h1>
+      <p class="lead">Choose a PDF and see what a blind reader would miss: missing tags, no title, pictures with no description, headings nobody can jump to. Every problem is explained in plain words.</p>
+      <div class="actions">
+        <label class="btn primary" for="file">Choose a PDF</label>
+        <button type="button" id="sampleBad">Try a broken sample</button>
+        <button type="button" id="sampleGood">Try a well-made sample</button>
+      </div>
+      <p class="private"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3" fill="none" stroke="#a3b8d9" stroke-width="2"/><rect x="5" y="11" width="14" height="10" rx="2" fill="#a3b8d9"/></svg>Your file is read on this device. Nothing is uploaded.</p>
+    </div>
+    <div class="drop" id="drop">
+      <input type="file" id="file" accept="application/pdf,.pdf">
+      <svg viewBox="0 0 420 300" role="img" aria-label="A PDF page with hidden tags labelling its heading, paragraph and chart">
+        <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+        <rect x="110" y="16" width="200" height="268" rx="12" fill="#eaf3ff"/>
+        <rect x="132" y="40" width="120" height="16" rx="4" fill="#123a73"/>
+        <rect x="132" y="70" width="156" height="7" rx="3" fill="#9fb4d6"/><rect x="132" y="84" width="140" height="7" rx="3" fill="#9fb4d6"/><rect x="132" y="98" width="150" height="7" rx="3" fill="#9fb4d6"/>
+        <g fill="url(#g)"><rect x="140" y="178" width="22" height="34"/><rect x="172" y="160" width="22" height="52"/><rect x="204" y="142" width="22" height="70"/><rect x="236" y="122" width="22" height="90"/></g>
+        <rect x="132" y="212" width="140" height="2" fill="#5b6f92"/>
+        <rect x="132" y="234" width="150" height="7" rx="3" fill="#9fb4d6"/><rect x="132" y="248" width="110" height="7" rx="3" fill="#9fb4d6"/>
+        <g font-family="Inter Tight, sans-serif" font-size="15" font-weight="600">
+          <path d="M108 48H74" stroke="#22d3ee" stroke-width="2"/><rect x="18" y="34" width="58" height="28" rx="8" fill="#0e2245" stroke="#22d3ee" stroke-width="2"/><text x="47" y="53" fill="#22d3ee" text-anchor="middle">H1</text>
+          <path d="M296 88h38" stroke="#22d3ee" stroke-width="2"/><rect x="332" y="74" width="70" height="28" rx="8" fill="#0e2245" stroke="#22d3ee" stroke-width="2"/><text x="367" y="93" fill="#22d3ee" text-anchor="middle">P</text>
+          <path d="M266 170h66" stroke="#3ddc97" stroke-width="2"/><rect x="330" y="150" width="78" height="40" rx="8" fill="#0e2245" stroke="#3ddc97" stroke-width="2"/><text x="369" y="167" fill="#3ddc97" text-anchor="middle">Figure</text><text x="369" y="183" fill="#a3b8d9" text-anchor="middle" font-size="11" font-weight="500">alt text</text>
+          <path d="M108 238H74" stroke="#ff7a8a" stroke-width="2" stroke-dasharray="4 4"/><rect x="18" y="224" width="58" height="28" rx="8" fill="#0e2245" stroke="#ff7a8a" stroke-width="2"/><text x="47" y="243" fill="#ff7a8a" text-anchor="middle">?</text>
+        </g>
+      </svg>
+      <p class="hint">Or drop a PDF here</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="status" id="status" role="status" aria-live="polite">
+    <p id="statusText">Reading the PDF…</p>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+  <div id="errorBox" role="alert"></div>
+
+  <div id="result" aria-live="polite">
+    <div class="summary">
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1e3a66" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#22d3ee" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
+        <div class="n"><div><span id="scoreNum">0</span><small>of 100</small></div></div>
+      </div>
+      <div>
+        <h2 id="grade">Results</h2>
+        <p class="meta" id="meta"></p>
+        <div class="counts" id="counts"></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3 class="sec" id="problemsHead">What a screen reader would miss</h3>
+        <div id="problems"></div>
+        <details class="group"><summary id="passedHead">Passed</summary><div id="passed"></div></details>
+        <details class="group"><summary id="naHead">Didn't apply</summary><div id="na"></div></details>
+        <div class="row"><button type="button" id="copyBtn">Copy report</button><label class="btn" for="file">Check another PDF</label></div>
+      </div>
+      <aside class="fixcard" aria-labelledby="fixHead">
+        <h3 id="fixHead">Fix this PDF</h3>
+        <p id="fixIntro">The fix would do this for you:</p>
+        <ul id="fixList"></ul>
+        <button type="button" class="primary" id="fixBtn">Fix this PDF</button>
+        <p class="small">Prototype: the fix is not built yet. A person would approve picture descriptions before you get the file back.</p>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<section class="limits">
+  <div class="wrap">
+    <h2 style="font-size:30px">What these checks can't tell you</h2>
+    <p class="note">The score comes from automated checks that find common problems. A high score doesn't mean a file meets ADA, Section 508, WCAG or PDF/UA rules. These still need a person:</p>
+    <ul>
+      <li><b>Reading order</b>Tags can exist and still read the columns in the wrong order.</li>
+      <li><b>Quality of descriptions</b>A picture described as "image1.png" passes here but helps nobody.</li>
+      <li><b>Colour and contrast</b>Pale text, or meaning shown only by colour, isn't checked.</li>
+      <li><b>Complex tables</b>Merged cells and multi-level headers need their header links checked by hand.</li>
+      <li><b>Every PDF/UA rule</b>A full validator such as veraPDF checks about a hundred machine rules. This prototype checks the common ones.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">PDF accessibility checker, prototype by MD Jubayer Hossain. Automated checks only, not a legal or compliance review.</footer>
+
+<dialog id="fixDlg" aria-labelledby="dlgHead">
+  <h3 id="dlgHead">Coming soon</h3>
+  <p>This is a prototype, so nothing is fixed yet. In the full product you'd get:</p>
+  <ul>
+    <li>A tagged copy of your PDF to download</li>
+    <li>Picture descriptions drafted by AI and approved by a person</li>
+    <li>A before and after report from these checks and a full PDF/UA validator</li>
+  </ul>
+  <p class="note">Planned price: about $1 to $2 a page. Your file would be deleted after delivery.</p>
+  <div class="row"><button type="button" class="primary" id="dlgClose">Close</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"></script>
+<script src="core.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
