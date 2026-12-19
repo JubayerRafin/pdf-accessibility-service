@@ -1,0 +1,109 @@
+{
+ "report": {
+  "jobs": [
+   {
+    "itemDetails": {
+     "name": "sample.pdf"
+    },
+    "validationResult": [
+     {
+      "details": {
+       "passedRules": 101,
+       "failedRules": 5,
+       "passedChecks": 428,
+       "failedChecks": 31,
+       "tags": [
+        "artifact",
+        "metadata",
+        "syntax",
+        "structure"
+       ],
+       "ruleSummaries": [
+        {
+         "ruleStatus": "FAILED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 8,
+         "status": "failed",
+         "failedChecks": 1,
+         "tags": [
+          "metadata"
+         ],
+         "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-1:2008, 14.3.2. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML",
+         "object": "PDDocument",
+         "test": "containsMetadata == true"
+        },
+        {
+         "ruleStatus": "FAILED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 3,
+         "status": "failed",
+         "failedChecks": 27,
+         "tags": [
+          "artifact"
+         ],
+         "description": "Content shall be marked as Artifact or tagged as real content",
+         "object": "SESimpleContentItem",
+         "test": "isTaggedContent == true || parentsTags.contains('Artifact') == true"
+        },
+        {
+         "ruleStatus": "FAILED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 11,
+         "status": "failed",
+         "failedChecks": 1,
+         "tags": [
+          "structure"
+         ],
+         "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-1:2008, 14.7",
+         "object": "PDDocument",
+         "test": "containsStructTreeRoot == true"
+        },
+        {
+         "ruleStatus": "FAILED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "6.2",
+         "testNumber": 1,
+         "status": "failed",
+         "failedChecks": 1,
+         "tags": [
+          "syntax"
+         ],
+         "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true",
+         "object": "CosDocument",
+         "test": "Marked == true"
+        },
+        {
+         "ruleStatus": "FAILED",
+         "specification": "ISO 14289-1:2014",
+         "clause": "7.1",
+         "testNumber": 10,
+         "status": "failed",
+         "failedChecks": 1,
+         "tags": [
+          "syntax"
+         ],
+         "description": "The document catalog dictionary shall include a ViewerPreferences dictionary containing a DisplayDocTitle key, whose value shall be true",
+         "object": "CosDocument",
+         "test": "DisplayDocTitle == true"
+        }
+       ]
+      },
+      "jobEndStatus": "normal",
+      "profileName": "PDF/UA-1 validation profile",
+      "statement": "PDF file is not compliant with Validation Profile requirements.",
+      "compliant": false
+     }
+    ],
+    "processingTime": {
+     "start": 1797723630712,
+     "finish": 1797723630977,
+     "duration": "00:00:00.265",
+     "difference": 265
+    }
+   }
+  ]
+ }
+}

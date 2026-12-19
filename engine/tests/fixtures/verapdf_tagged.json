@@ -1,0 +1,32 @@
+{
+ "report": {
+  "jobs": [
+   {
+    "itemDetails": {
+     "name": "sample.pdf"
+    },
+    "validationResult": [
+     {
+      "details": {
+       "passedRules": 106,
+       "failedRules": 0,
+       "passedChecks": 1482,
+       "failedChecks": 0,
+       "ruleSummaries": []
+      },
+      "jobEndStatus": "normal",
+      "profileName": "PDF/UA-1 validation profile",
+      "statement": "PDF file is compliant with Validation Profile requirements.",
+      "compliant": true
+     }
+    ],
+    "processingTime": {
+     "start": 1797723631877,
+     "finish": 1797723632217,
+     "duration": "00:00:00.340",
+     "difference": 340
+    }
+   }
+  ]
+ }
+}

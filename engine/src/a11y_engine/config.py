@@ -1,0 +1,65 @@
+"""Settings, read from environment variables prefixed with A11Y_."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class ModelPrice(BaseSettings):
+    """US dollars per million tokens."""
+
+    input: float
+    output: float
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="A11Y_", env_file=".env", extra="ignore")
+
+    # Storage and data
+    data_dir: Path = Path("./var")
+    database_url: str = "sqlite:///./var/jobs.db"
+    redis_url: str = "redis://localhost:6379/0"
+    signing_secret: str = Field(default="dev-only-change-me", min_length=8)
+    public_base_url: str = "http://localhost:8000"
+    upload_url_ttl_s: int = 900
+    download_url_ttl_s: int = 3600
+    output_retention_days: int = 7
+
+    # Limits (the worker also enforces memory and time limits at the container level)
+    max_upload_bytes: int = 50 * 1024 * 1024
+    max_pages: int = 500
+    job_timeout_s: int = 600
+
+    # Pricing for quotes. Placeholder numbers until pricing is decided.
+    price_per_page_usd: float = 1.50
+    min_order_usd: float = 9.00
+
+    # veraPDF CLI, for example "verapdf" or a java -cp command (see docs/runbook.md)
+    verapdf_cmd: str = "verapdf"
+    verapdf_timeout_s: int = 180
+
+    # Claude: the model for each judgment step comes from here, never from code.
+    claude_default_model: str = "claude-opus-5-5"
+    claude_step_models: dict[str, str] = Field(default_factory=dict)
+    claude_effort: str = "medium"
+    claude_max_tokens: int = 16000
+    claude_fallbacks: bool = True
+    claude_prices: dict[str, ModelPrice] = Field(
+        default_factory=lambda: {
+            "claude-opus-5-5": ModelPrice(input=4.0, output=20.0),
+            "claude-sonnet-5-5": ModelPrice(input=2.0, output=10.0),
+            "claude-haiku-5-5": ModelPrice(input=0.10, output=0.50),
+        }
+    )
+
+    def model_for(self, step: str) -> str:
+        return self.claude_step_models.get(step, self.claude_default_model)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
