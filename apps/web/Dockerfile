@@ -6,6 +6,8 @@ RUN corepack enable
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web ./apps/web
+# the landing page shows the measured results, read from here at build time
+COPY eval/results ./eval/results
 RUN pnpm install --frozen-lockfile --filter web
 # The engine's address is built into the page (the page may connect only there).
 ARG NEXT_PUBLIC_ENGINE_URL=http://localhost:8000
