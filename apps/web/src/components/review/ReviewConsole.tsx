@@ -569,7 +569,8 @@ function TableHeaders(props: { block: Block; save: Save }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
       <span className="text-muted">
-        {t.rows} rows by {t.cols} columns{t.continues ? `, continues ${t.continues}` : ""}. Top: {first.slice(0, 80)}
+        {t.rows} rows by {t.cols} columns{t.continues ? `, continues ${t.continues}` : ""}. Top:{" "}
+        {first.slice(0, 80)}
       </span>
       <label className="flex items-center gap-1">
         Header rows
