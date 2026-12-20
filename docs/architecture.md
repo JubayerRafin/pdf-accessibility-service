@@ -69,4 +69,4 @@ flowchart LR
 | Settings fixes move title, language, display-title rules from fail to pass | `eval/scripts/settings_fix_eval.py` | see README |
 | Settings fixes never change page content or text | content-stream hashes and text diff per file | see README |
 | Lighthouse accessibility 100, axe 0 violations on every page | `lighthouserc.json`, `e2e/site.spec.ts` | see README |
-| LCP < 2.5 s, CLS < 0.1, landing JS ≈ 150 KB gzipped | Lighthouse (mobile, simulated) | see README |
+| LCP < 2.5 s, CLS < 0.1, landing JS ≤ 150 KiB gzipped | Lighthouse in CI (mobile, simulated and applied slow 4G), `scripts/landing-weight.mjs` | see README |

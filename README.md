@@ -109,12 +109,21 @@ with too much unchecked there is no score ([decision 8](docs/decisions/0008-back
 | axe (WCAG 2.1 A/AA + best practices), every page, desktop and phone, motion on and off | 0 violations | 0 |
 | Lighthouse accessibility, every page | 100 | 100 |
 | Lighthouse best practices | 100 | ≥ 90 |
-| Lighthouse performance (mobile, simulated) | 95-96 | |
-| Largest contentful paint (mobile, simulated, slow 4G) | 2.8 s | < 2.5 s (not met yet) |
+| Lighthouse performance (mobile, simulated) | 100 | |
+| Largest contentful paint, simulated slow 4G (Lighthouse's default) | 0.76 s | < 2.5 s |
+| Largest contentful paint, applied slow 4G and 4x slower CPU, landing page | 1.46-1.48 s (was 1.49 s) | < 2.5 s |
 | Cumulative layout shift | 0 | < 0.1 |
-| Total blocking time | 30-40 ms | INP < 200 ms |
-| Landing JavaScript, gzipped | 163 KB | about 150 KB (close) |
+| Total blocking time | 50-110 ms | INP < 200 ms |
+| Landing JavaScript sent before any interaction, gzipped | 145 KiB (was 163 KiB) | ≤ 150 KiB |
+| Landing fonts | 51 KiB (was 139 KiB) | |
 | Checker time per file in Node (median / 90th percentile) | 52 ms / 139 ms | |
+
+Speed is measured in CI on every pull request: Lighthouse 13.9 runs three times per page and the table shows
+the median. CI fails if largest contentful paint goes over 2.5 s, if the landing page sends more than 150 KiB of
+JavaScript, or if `scripts/landing-weight.mjs` finds more than 145 KiB in the built page. Phase 1 recorded an LCP
+of 2.8 s, but the same Lighthouse settings in CI measured the phase 1 code at 0.76 s (simulated) and 1.49 s
+(applied throttling). My best guess is a slower measuring machine, because simulated LCP grows with the CPU
+time Lighthouse observes; the 2.8 s could not be reproduced.
 
 ### Tests
 

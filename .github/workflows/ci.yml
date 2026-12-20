@@ -52,18 +52,42 @@ jobs:
       - run: pnpm --filter web typecheck
       - run: pnpm --filter web test
       - run: pnpm --filter web build
+      - name: Landing JavaScript weight
+        working-directory: apps/web
+        run: node scripts/landing-weight.mjs --max-kib 145
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: pnpm --filter web test:e2e
       - name: Lighthouse (accessibility must be 100)
         working-directory: apps/web
         run: npx --yes @lhci/cli@0.18.0 autorun
+      - name: Lighthouse summary
+        if: always()
+        working-directory: apps/web
+        run: node scripts/lighthouse-summary.mjs
+      # Simulated throttling estimates from a fast CI machine. This run applies a real slow 4G
+      # network and a 4x slower CPU in Chrome, which is closer to a mid-range phone.
+      - name: Lighthouse with applied slow 4G (landing page)
+        if: always()
+        working-directory: apps/web
+        run: |
+          pnpm start > /tmp/next.log 2>&1 &
+          npx --yes wait-on@8.0.5 -t 60000 http://localhost:3000/
+          mkdir -p .lighthouse-devtools
+          for i in 1 2 3; do
+            npx --yes lighthouse@13.9.0 http://localhost:3000/ --throttling-method=devtools \
+              --chrome-flags="--headless=new --no-sandbox" --only-categories=performance,accessibility \
+              --output=json --output-path=".lighthouse-devtools/run-$i.json" --quiet
+          done
+          node scripts/lighthouse-summary.mjs --dir .lighthouse-devtools
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: web-reports
+          include-hidden-files: true
           path: |
             apps/web/test-results
             apps/web/.lighthouseci
+            apps/web/.lighthouse-devtools
 
   eval-small:
     name: Evaluation subset

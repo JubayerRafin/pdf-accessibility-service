@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-
 export const metadata: Metadata = { title: "Guides" };
 
 const GUIDES = [
@@ -21,9 +19,9 @@ export default function Guides() {
         {GUIDES.map((g) => (
           <li key={g.href} className="card p-6">
             <h2 className="text-xl font-semibold">
-              <Link href={g.href} className="underline-offset-4 hover:underline">
+              <a href={g.href} className="underline-offset-4 hover:underline">
                 {g.title}
-              </Link>
+              </a>
             </h2>
             <p className="mt-2 text-muted">{g.summary}</p>
           </li>

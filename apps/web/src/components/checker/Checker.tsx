@@ -1,7 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { useMotionPref } from "@/components/motion/MotionProvider";
 import type { Report, ReportError } from "@/lib/checker/types";
@@ -9,9 +8,12 @@ import type { WorkerIn, WorkerOut } from "@/lib/checker/worker";
 
 import { StatusIcon } from "./StatusIcon";
 
-// The results UI (and the motion library it uses) loads only once there is a result.
-const CheckList = dynamic(() => import("./CheckList").then((m) => m.CheckList), { ssr: false });
-const ScoreCounter = dynamic(() => import("./ScoreCounter").then((m) => m.ScoreCounter), { ssr: false });
+// The results UI (and the motion library it uses) loads only once a check starts. React.lazy
+// instead of next/dynamic keeps Next's server-side loading helpers out of the landing bundle.
+const loadCheckList = () => import("./CheckList");
+const loadScoreCounter = () => import("./ScoreCounter");
+const CheckList = lazy(() => loadCheckList().then((m) => ({ default: m.CheckList })));
+const ScoreCounter = lazy(() => loadScoreCounter().then((m) => ({ default: m.ScoreCounter })));
 
 type Phase = "idle" | "reading" | "done" | "error";
 
@@ -37,6 +39,9 @@ export function Checker({ id = "check" }: { id?: string }) {
 
   const run = useCallback(async (bytes: ArrayBuffer, name: string) => {
     workerRef.current?.terminate();
+    // Fetch the results UI while the file is being read, so it is ready when the result is.
+    void loadCheckList();
+    void loadScoreCounter();
     setFileName(name);
     setReport(null);
     setError("");
@@ -276,7 +281,18 @@ export function Checker({ id = "check" }: { id?: string }) {
                 </p>
               ) : (
                 <p className="mt-3 flex items-baseline gap-3">
-                  <ScoreCounter value={report.score} />
+                  <Suspense
+                    fallback={
+                      <span
+                        aria-hidden="true"
+                        className="font-mono text-7xl leading-none font-semibold tabular-nums sm:text-8xl"
+                      >
+                        {report.score}
+                      </span>
+                    }
+                  >
+                    <ScoreCounter value={report.score} />
+                  </Suspense>
                   <span className="text-muted">/ 100</span>
                   <span className="sr-only">
                     Score {report.score} out of 100. {report.grade}.
@@ -330,17 +346,19 @@ export function Checker({ id = "check" }: { id?: string }) {
               Check another file
             </button>
           </div>
-          <CheckList title="Problems" checks={fails} />
-          <CheckList title="Worth checking" checks={warns} startIndex={fails.length} />
-          <CheckList title="Passed" checks={passes} startIndex={fails.length + warns.length} />
-          {nas.length > 0 && (
-            <details className="mt-8">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm text-muted">
-                Not applicable to this file ({nas.length})
-              </summary>
-              <CheckList title="Not applicable" checks={nas} />
-            </details>
-          )}
+          <Suspense fallback={null}>
+            <CheckList title="Problems" checks={fails} />
+            <CheckList title="Worth checking" checks={warns} startIndex={fails.length} />
+            <CheckList title="Passed" checks={passes} startIndex={fails.length + warns.length} />
+            {nas.length > 0 && (
+              <details className="mt-8">
+                <summary className="min-h-11 cursor-pointer py-2 text-sm text-muted">
+                  Not applicable to this file ({nas.length})
+                </summary>
+                <CheckList title="Not applicable" checks={nas} />
+              </details>
+            )}
+          </Suspense>
         </section>
       )}
     </div>

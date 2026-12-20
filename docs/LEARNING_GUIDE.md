@@ -54,6 +54,11 @@ The page says the file never leaves the device. That is backed by the Content Se
 - Next.js 16 App Router, static pages, Tailwind 4 design tokens in the `@theme` block of `apps/web/src/app/globals.css`, Radix for the switch and accordion.
 - **Motion budget**: GSAP loads only when the tag scene nears the viewport, Lenis after the browser is idle,
   Motion with the first result. Landing JS went from 262 KB to 163 KB gzipped.
+- **Speed pass**: Lenis now loads on the first scroll, wheel, tap or key press instead of when the browser is
+  idle; the motion switch is a native `<button role="switch">` instead of Radix; header links are plain `<a>`
+  (no router code or background prefetches); the results UI uses `React.lazy` instead of `next/dynamic`. Landing
+  JS went from 163 KiB to 145 KiB. The Geist fonts are Latin-only subsets with weights 400-700
+  (`scripts/subset-fonts.sh`), 139 KiB down to 51 KiB.
 - **Reduced motion**: system setting or a remembered switch; a tiny script in `<head>` applies it before first
   paint. Only transform and opacity animate. Text is never hidden waiting for a scroll; the scene's SVG is
   decorative (`aria-hidden`) and its three steps are plain text.
