@@ -215,6 +215,7 @@ def test_untagged_form_is_tagged_named_and_unchanged(tmp_path: Path, settings) -
     from a11y_engine.pipeline import JobContext, run_pipeline
 
     settings.tables_enabled = False
+    settings.embed_fonts = False  # it redraws Helvetica with Liberation Sans; tested on its own
     src = make_form(tmp_path / "form.pdf")
     work = tmp_path / "w"
     work.mkdir()
@@ -253,6 +254,7 @@ def test_real_verapdf_form_rules(tmp_path: Path, settings) -> None:
         pytest.skip("A11Y_VERAPDF_CMD not set")
     settings.verapdf_cmd = cmd
     settings.tables_enabled = False
+    settings.embed_fonts = False
     for name in ("10-2409.pdf", "SF2819.pdf"):
         work = tmp_path / name
         work.mkdir()

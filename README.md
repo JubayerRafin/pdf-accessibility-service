@@ -142,7 +142,7 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 - **Structure on the synthetic set**, whose source is known: heading detection F1 1.0, heading levels 100%
   right, reading order Kendall tau 1.0 (targets 0.85 and 0.90). These are simple one-column documents; the
   benchmark has no labels for headings or order, so those numbers are not measured on papers yet.
-- **Not tagged here and said so:** 1 with form fields, 1 scan, 1 password-protected. Two files with tag marks
+- **Not tagged here and said so:** 1 scan, 1 password-protected. Files with form fields are now tagged. Two files with tag marks
   but no tree and an empty form dictionary (no fields) are now rebuilt and clean; an empty form dictionary no
   longer counts as form fields.
 - **Tables** ([ADR 11](docs/decisions/0011-tables-on-cpu.md)) are found and read on CPU by Docling's fast mode,
@@ -183,7 +183,7 @@ Measured 2026-12-20 with `make eval` (`eval/scripts/retag_eval.py`), veraPDF 1.3
 already-tagged file of up to 60 pages: 257 from the benchmark and the prototype samples, and 113 public US
 government documents from the wide test set (Word and InDesign exports, 4 longer ones left out for time). Most
 exported tags hold 99% of a document's text and are wrong at the edges, so the engine **keeps the author's tree
-and repairs it**, and rebuilds only when the tree holds under half of the text and has no tables, forms or notes
+and repairs it**, and rebuilds only when the tree holds under half of the text and has no tables or notes
 ([ADR 10](docs/decisions/0010-repair-existing-tags.md)). "Before" is the file as it came in; with settings fixes
 only, as the engine did until now, 1 of the 370 files was clean.
 
@@ -251,6 +251,41 @@ font whose letters look different is put back ([ADR 11](docs/decisions/0011-embe
   embedding, every viewer draws the same letters in the same places. The check compares with Chrome's PDF
   viewer (PDFium).
 
+### Fillable forms (46 public forms, 2,378 fields)
+
+Measured 2026-12-20 with `make eval` (`eval/scripts/forms_eval.py`, test set and answer key in
+[eval/forms](eval/forms/README.md)), veraPDF 1.30.4 PDF/UA-1, no Claude. Each field gets a name from the label a
+sighted person reads next to it (or keeps a meaningful name the author gave), each widget its own Form tag read
+right after its label, and every page reads in structure order. The fields' values, flags, actions and
+appearances are never changed ([ADR 12](docs/decisions/0012-forms.md)).
+
+| Set | Files | No form rule failing: before → after | Fields | Sent to a person |
+|---|---:|---:|---:|---:|
+| US federal forms (VA and OPM; 20 tagged, 6 also with an XFA form) | 24 | 6 → 23 | 1,982 | 109 |
+| The same kind of forms with tags and names stripped | 5 | 0 → 4 | 143 | 55 |
+| pdf.js test forms | 11 | 0 → 5 | 171 | 96 |
+| pdf-lib test forms | 4 | 0 → 4 | 67 | 21 |
+| LibreOffice forms from the corpus | 2 | 0 → 2 | 15 | 3 |
+| **All** | **46** | **6 → 38** | **2,378** | **284** |
+
+- **Names checked by hand on 265 fields from 15 forms:** 167 right and sent out without review, 51 right and
+  sent to a person, 32 wrong and sent to a person, 4 wrong without review (words run together in a file's text
+  layer, a field next to a form number), and 2 of 11 fields with no visible label named without review.
+- **The form still works exactly as before:** 0 pages changed (drawing and pixels), 0 field dictionaries
+  changed other than the name and the tree link, and filling every field with pypdf gives the same result before
+  and after. No veraPDF rule newly fails on any file.
+- **What still fails:** 5 files the engine can't tag (one scan, four pdf.js test files with no text) get names
+  but no Form tags; 2 have comment annotations (sticky notes, ink), which are not form fields; one pdf.js file
+  veraPDF can't read.
+- **Required fields:** when the page explains that an asterisk means required, or the label says "required",
+  the name ends in "(required)". The field's own Required flag is never set, because it changes how the form
+  submits.
+- **Review:** unsure names (far or ambiguous labels, a label cut from a longer line, names guessed from the
+  internal field name, no label at all) go to the review console's Form fields step, where a person can rename,
+  confirm or mark a field required. A field with no name blocks approval.
+- **Speed:** a median of 8 s per form for the whole pipeline with three veraPDF runs; the forms step itself takes
+  a median of 0.1 s (longest 2.9 s).
+
 ### Engine settings fixes (352 files)
 
 | Fix | Failing before | Passing after | Share |
@@ -294,8 +329,9 @@ time Lighthouse observes; the 2.8 s could not be reproduced.
 
 ### Tests
 
-- Engine: 115 pytest tests, ruff, mypy strict. Four tests run the real veraPDF: the whole pipeline on an
-  untagged sample (clean output, identifier added) and on both tagged showcase reports.
+- Engine: 190 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+  untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
+  (no form rule failing after).
 - Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
@@ -350,7 +386,7 @@ plan for scans.
 ## Not done yet
 
 Turning heading-like styles that authors mapped to paragraphs into headings, OCR for scanned pages (and tables
-on them), table tags for files that already have tags but none for their tables, form fields, same-width fonts for Georgia and
+on them), table tags for files that already have tags but none for their tables, Form tags on files that can't be tagged (scans, pages with no text) and comment annotations, same-width fonts for Georgia and
 symbol fonts (and Arial's bullet), alt text quality measured by a person, Supabase Storage and Postgres wiring, and
 payments.
 

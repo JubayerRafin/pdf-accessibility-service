@@ -57,11 +57,14 @@ flowchart LR
   fails), **review** and **deliver**.
 - Files that already have tags are **repaired**: the author's tree is kept and what is missing is added
   (content outside the tree, links, standard meanings for custom types, description placeholders, heading
-  levels, note IDs), or **rebuilt** from scratch when the tree holds under half of the text and has no tables,
-  forms or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). If a repair would make a check fail, the
+  levels, note IDs), or **rebuilt** from scratch when the tree holds under half of the text and has no tables
+  or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). If a repair would make a check fail, the
   file goes out with settings fixes only and says why.
-- Untagged files with form fields, and scans, skip layout, judgment and structure with a stated reason and
-  still get the settings fixes.
+- Fillable form fields are named and tagged in the settings stage, after the font maps
+  ([ADR 12](decisions/0012-forms.md)): each field gets a name from its visible label (or keeps a meaningful one
+  the author gave), each widget its own Form element right after its label, and pages read in structure order.
+  The fields' values, flags, actions and appearances are never changed. Unsure names go to the reviewer.
+- Scans skip layout, judgment and structure with a stated reason and still get the settings fixes.
 - The job table stores status, counts and stage summaries only. Before/after values (such as a derived title)
   live in a per-job report object that follows the file retention rules.
 - Downloads unlock only after a person approves the job. Originals are deleted when the review is recorded;

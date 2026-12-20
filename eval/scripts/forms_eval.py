@@ -114,7 +114,8 @@ def _snapshot(path: Path) -> dict[str, Any]:
         form = pdf.Root.get("/AcroForm")
         if isinstance(form, pikepdf.Dictionary):
             out["/AcroForm"] = {
-                k: dump(form.get(k)) for k in ("/CO", "/DA", "/DR", "/NeedAppearances", "/Q", "/XFA")
+                k: dump(form.get(k))
+                for k in ("/CO", "/DA", "/DR", "/NeedAppearances", "/Q", "/XFA")
             }
     return out
 
@@ -180,7 +181,11 @@ def run_one(args: tuple[str, str, dict[str, Any], str]) -> dict[str, Any]:
     try:
         src = work / "input.pdf"
         shutil.copyfile(path, src)
-        settings = Settings(data_dir=work, claude_on=False, verapdf_cmd=verapdf)
+        # font embedding off: it redraws letters with a same-width font (measured on its own in
+        # font_eval.py), and here every pixel that changes must come from the forms step
+        settings = Settings(
+            data_dir=work, claude_enabled=False, embed_fonts=False, verapdf_cmd=verapdf
+        )
         ctx = JobContext("eval", entry["file"], src, work, settings)
         results = run_pipeline(ctx)
         rec["stages"] = {r.stage: r.status.value for r in results}

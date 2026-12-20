@@ -21,7 +21,9 @@ renders by hand: field id (the field's name, `#2` for repeats) to the label, `nu
 Radio groups are named by their question. A name counts as right when it matches after removing "(n of m)" and
 "(required)", ignoring case and punctuation, or shares at least 85% of its words (token F1).
 
-**What `eval/scripts/forms_eval.py` measures** for every file, by running the whole pipeline with no Claude:
+**What `eval/scripts/forms_eval.py` measures** for every file, by running the whole pipeline with no Claude and
+with font embedding off (it redraws letters with a same-width font and is measured on its own in
+`font_eval.py`), so any change on a page would come from the forms step:
 - veraPDF PDF/UA-1 form rules (7.18.x) before and after, and any rule newly failing;
 - pages whose drawing or PDFium render changed;
 - fields whose dictionary or widgets changed, other than `/TU` and the tree links (`/StructParent`, `/P`);
