@@ -1,8 +1,11 @@
 """Job records. SQLAlchemy Core works with SQLite (tests, local) and Postgres (Supabase).
 
-The table holds status, counts and stage summaries only: no file contents, no extracted
-text, and no before/after values (those live in the per-job report object, which follows
-the file retention rules).
+The tables hold status, counts, stage summaries and the name a client gave a file only: no file
+contents, no extracted text, and no before/after values (those live in the per-job report object,
+which follows the file retention rules).
+
+Clients and batches belong to the online flow: a pilot client signs in with an access link (only a
+hash of it is stored), sends one or more files as a batch, and sees only its own batches.
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ from typing import Any
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     Column,
     DateTime,
     Integer,
@@ -22,7 +26,11 @@ from sqlalchemy import (
     String,
     Table,
     create_engine,
+    delete,
+    func,
+    inspect,
     select,
+    text,
     update,
 )
 from sqlalchemy.engine import Engine
@@ -43,6 +51,43 @@ jobs_table = Table(
     Column("review", JSON),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
+    # online flow (all nullable, so jobs made through the plain API keep working)
+    Column("client_id", String(36), index=True),
+    Column("batch_id", String(36), index=True),
+    Column("file_name", String(160)),
+    Column("expires_at", DateTime(timezone=True)),
+)
+
+clients_table = Table(
+    "clients",
+    metadata,
+    Column("id", String(36), primary_key=True),
+    Column("name", String(120), nullable=False),
+    Column("token_hash", String(64), nullable=False, unique=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("expires_at", DateTime(timezone=True)),
+    Column("revoked", Boolean, nullable=False, default=False),
+    Column("files_per_day", Integer),  # None: the setting's default
+)
+
+batches_table = Table(
+    "batches",
+    metadata,
+    Column("id", String(36), primary_key=True),
+    Column("client_id", String(36), nullable=False, index=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("expires_at", DateTime(timezone=True), nullable=False),
+    Column("deleted_at", DateTime(timezone=True)),
+)
+
+# An upload link handed to a client, until the file is registered. Lets the API check that a
+# client registers only its own uploads, and lets the purge find files nobody registered.
+upload_slots_table = Table(
+    "upload_slots",
+    metadata,
+    Column("key", String(128), primary_key=True),
+    Column("batch_id", String(36), nullable=False, index=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
 STATUSES = (
@@ -73,17 +118,67 @@ class Job:
     review: dict[str, Any] | None
     created_at: datetime
     updated_at: datetime
+    client_id: str | None = None
+    batch_id: str | None = None
+    file_name: str | None = None
+    expires_at: datetime | None = None
+
+
+@dataclass
+class Client:
+    id: str
+    name: str
+    token_hash: str
+    created_at: datetime
+    expires_at: datetime | None
+    revoked: bool
+    files_per_day: int | None
+
+
+@dataclass
+class Batch:
+    id: str
+    client_id: str
+    created_at: datetime
+    expires_at: datetime
+    deleted_at: datetime | None
+
+
+def _aware(value: datetime | None) -> datetime | None:
+    """SQLite gives back naive datetimes; everything here is UTC."""
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value
 
 
 class JobStore:
     def __init__(self, url: str) -> None:
         kwargs: dict[str, Any] = {}
         if url.startswith("sqlite"):
-            kwargs["connect_args"] = {"check_same_thread": False}
+            # the API, the worker and the purge may write at the same time
+            kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
         self.engine: Engine = create_engine(url, **kwargs)
         metadata.create_all(self.engine)
+        self._add_missing_columns()
 
-    def create(self, upload_key: str) -> Job:
+    def _add_missing_columns(self) -> None:
+        """Databases made before the online flow get its columns (all nullable)."""
+        have = {c["name"] for c in inspect(self.engine).get_columns("jobs")}
+        with self.engine.begin() as conn:
+            for col in jobs_table.columns:
+                if col.name not in have:
+                    kind = col.type.compile(dialect=self.engine.dialect)
+                    conn.execute(text(f'ALTER TABLE jobs ADD COLUMN "{col.name}" {kind}'))
+
+    def create(
+        self,
+        upload_key: str,
+        *,
+        client_id: str | None = None,
+        batch_id: str | None = None,
+        file_name: str | None = None,
+        expires_at: datetime | None = None,
+    ) -> Job:
         now = _now()
         job_id = str(uuid.uuid4())
         row = {
@@ -93,6 +188,10 @@ class JobStore:
             "stages": [],
             "created_at": now,
             "updated_at": now,
+            "client_id": client_id,
+            "batch_id": batch_id,
+            "file_name": file_name,
+            "expires_at": expires_at,
         }
         with self.engine.begin() as conn:
             conn.execute(jobs_table.insert().values(**row))
@@ -105,10 +204,19 @@ class JobStore:
             r = conn.execute(select(jobs_table).where(jobs_table.c.id == job_id)).mappings().first()
         if r is None:
             return None
+        return self._job(dict(r))
+
+    @staticmethod
+    def _job(r: dict[str, Any]) -> Job:
         stages = r["stages"]
         if isinstance(stages, str):
             stages = json.loads(stages)
-        return Job(**{**dict(r), "stages": stages or []})
+        review = r["review"]
+        if isinstance(review, str):
+            review = json.loads(review)
+        for k in ("created_at", "updated_at", "expires_at"):
+            r[k] = _aware(r[k])
+        return Job(**{**r, "stages": stages or [], "review": review})
 
     def update(self, job_id: str, **values: Any) -> None:
         if "status" in values and values["status"] not in STATUSES:
@@ -130,11 +238,200 @@ class JobStore:
         return [j for j in (self.get(i) for i in ids) if j is not None]
 
     def older_than(self, cutoff: datetime, statuses: tuple[str, ...]) -> list[Job]:
+        """Jobs with no deletion date of their own, untouched since `cutoff`."""
         with self.engine.connect() as conn:
             ids = conn.execute(
                 select(jobs_table.c.id).where(
-                    jobs_table.c.updated_at < cutoff, jobs_table.c.status.in_(statuses)
+                    jobs_table.c.updated_at < cutoff,
+                    jobs_table.c.status.in_(statuses),
+                    jobs_table.c.expires_at.is_(None),
                 )
             ).scalars()
             id_list = list(ids)
         return [j for j in (self.get(i) for i in id_list) if j is not None]
+
+    def past_expiry(self, now: datetime, statuses: tuple[str, ...]) -> list[Job]:
+        """Jobs whose own deletion date has passed."""
+        with self.engine.connect() as conn:
+            id_list = list(
+                conn.execute(
+                    select(jobs_table.c.id).where(
+                        jobs_table.c.expires_at < now, jobs_table.c.status.in_(statuses)
+                    )
+                ).scalars()
+            )
+        return [j for j in (self.get(i) for i in id_list) if j is not None]
+
+    def queue_position(self, job: Job) -> int | None:
+        """1 for the next file the worker takes (one job runs at a time)."""
+        if job.status != "queued":
+            return None
+        with self.engine.connect() as conn:
+            ahead = conn.execute(
+                select(func.count())
+                .select_from(jobs_table)
+                .where(jobs_table.c.status == "queued", jobs_table.c.created_at < job.created_at)
+            ).scalar_one()
+        return int(ahead) + 1
+
+    def in_batch(self, batch_id: str) -> list[Job]:
+        with self.engine.connect() as conn:
+            rows = conn.execute(
+                select(jobs_table)
+                .where(jobs_table.c.batch_id == batch_id)
+                .order_by(jobs_table.c.created_at, jobs_table.c.file_name)
+            ).mappings()
+            return [self._job(dict(r)) for r in rows]
+
+    def files_since(self, client_id: str, since: datetime) -> int:
+        with self.engine.connect() as conn:
+            n = conn.execute(
+                select(func.count())
+                .select_from(jobs_table)
+                .where(jobs_table.c.client_id == client_id, jobs_table.c.created_at >= since)
+            ).scalar_one()
+        return int(n)
+
+    # Clients -----------------------------------------------------------------------------
+
+    def create_client(
+        self, name: str, token_hash: str, expires_at: datetime | None, files_per_day: int | None
+    ) -> Client:
+        row = {
+            "id": str(uuid.uuid4()),
+            "name": name,
+            "token_hash": token_hash,
+            "created_at": _now(),
+            "expires_at": expires_at,
+            "revoked": False,
+            "files_per_day": files_per_day,
+        }
+        with self.engine.begin() as conn:
+            conn.execute(clients_table.insert().values(**row))
+        client = self.client_by_hash(token_hash)
+        assert client is not None
+        return client
+
+    @staticmethod
+    def _client(r: dict[str, Any]) -> Client:
+        r["created_at"] = _aware(r["created_at"])
+        r["expires_at"] = _aware(r["expires_at"])
+        return Client(**r)
+
+    def client_by_hash(self, token_hash: str) -> Client | None:
+        with self.engine.connect() as conn:
+            r = (
+                conn.execute(select(clients_table).where(clients_table.c.token_hash == token_hash))
+                .mappings()
+                .first()
+            )
+        return self._client(dict(r)) if r else None
+
+    def clients(self) -> list[Client]:
+        with self.engine.connect() as conn:
+            rows = conn.execute(select(clients_table).order_by(clients_table.c.created_at))
+            return [self._client(dict(r)) for r in rows.mappings()]
+
+    def update_client(self, client_id: str, **values: Any) -> bool:
+        with self.engine.begin() as conn:
+            res = conn.execute(
+                update(clients_table).where(clients_table.c.id == client_id).values(**values)
+            )
+        return bool(res.rowcount)
+
+    # Batches -----------------------------------------------------------------------------
+
+    def create_batch(self, client_id: str, expires_at: datetime) -> Batch:
+        batch_id = str(uuid.uuid4())
+        row = {
+            "id": batch_id,
+            "client_id": client_id,
+            "created_at": _now(),
+            "expires_at": expires_at,
+        }
+        with self.engine.begin() as conn:
+            conn.execute(batches_table.insert().values(**row))
+        batch = self.batch(batch_id)
+        assert batch is not None
+        return batch
+
+    @staticmethod
+    def _batch(r: dict[str, Any]) -> Batch:
+        for k in ("created_at", "expires_at", "deleted_at"):
+            r[k] = _aware(r[k])
+        return Batch(**r)
+
+    def batch(self, batch_id: str) -> Batch | None:
+        with self.engine.connect() as conn:
+            r = (
+                conn.execute(select(batches_table).where(batches_table.c.id == batch_id))
+                .mappings()
+                .first()
+            )
+        return self._batch(dict(r)) if r else None
+
+    def batches_of(self, client_id: str, limit: int = 50) -> list[Batch]:
+        with self.engine.connect() as conn:
+            rows = conn.execute(
+                select(batches_table)
+                .where(batches_table.c.client_id == client_id)
+                .order_by(batches_table.c.created_at.desc())
+                .limit(limit)
+            ).mappings()
+            return [self._batch(dict(r)) for r in rows]
+
+    def batches_since(self, client_id: str, since: datetime) -> int:
+        with self.engine.connect() as conn:
+            n = conn.execute(
+                select(func.count())
+                .select_from(batches_table)
+                .where(batches_table.c.client_id == client_id, batches_table.c.created_at >= since)
+            ).scalar_one()
+        return int(n)
+
+    def expired_batches(self, now: datetime) -> list[Batch]:
+        with self.engine.connect() as conn:
+            rows = conn.execute(
+                select(batches_table).where(
+                    batches_table.c.expires_at < now, batches_table.c.deleted_at.is_(None)
+                )
+            ).mappings()
+            return [self._batch(dict(r)) for r in rows]
+
+    def mark_batch_deleted(self, batch_id: str) -> None:
+        with self.engine.begin() as conn:
+            conn.execute(
+                update(batches_table)
+                .where(batches_table.c.id == batch_id)
+                .values(deleted_at=_now())
+            )
+
+    # Upload slots ------------------------------------------------------------------------
+
+    def add_slot(self, key: str, batch_id: str) -> None:
+        with self.engine.begin() as conn:
+            conn.execute(
+                upload_slots_table.insert().values(key=key, batch_id=batch_id, created_at=_now())
+            )
+
+    def take_slot(self, key: str, batch_id: str) -> bool:
+        """Remove the slot if this batch was given it. True when it was."""
+        with self.engine.begin() as conn:
+            res = conn.execute(
+                delete(upload_slots_table).where(
+                    upload_slots_table.c.key == key, upload_slots_table.c.batch_id == batch_id
+                )
+            )
+        return bool(res.rowcount)
+
+    def stale_slots(self, cutoff: datetime) -> list[str]:
+        with self.engine.connect() as conn:
+            return list(
+                conn.execute(
+                    select(upload_slots_table.c.key).where(upload_slots_table.c.created_at < cutoff)
+                ).scalars()
+            )
+
+    def drop_slot(self, key: str) -> None:
+        with self.engine.begin() as conn:
+            conn.execute(delete(upload_slots_table).where(upload_slots_table.c.key == key))

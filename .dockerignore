@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+.git
+eval/datasets
+eval/.cache
+apps/web/test-results
+apps/web/playwright-report
+apps/web/public/pdfjs
+deploy/.env

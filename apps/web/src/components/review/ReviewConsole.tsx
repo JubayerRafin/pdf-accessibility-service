@@ -151,8 +151,9 @@ function Queue(props: {
           {props.queue.map((q) => (
             <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
               <span>
-                <span className="font-mono text-sm">{q.id.slice(0, 8)}</span> · {q.pages ?? "?"} page(s) ·{" "}
-                {q.tagged ? `${q.open_items} item(s) to check` : "settings fixes only"}
+                <span className="font-mono text-sm">{q.id.slice(0, 8)}</span>
+                {q.file_name ? <span className="break-all"> · {q.file_name}</span> : null} · {q.pages ?? "?"}{" "}
+                page(s) · {q.tagged ? `${q.open_items} item(s) to check` : "settings fixes only"}
               </span>
               <button
                 type="button"
