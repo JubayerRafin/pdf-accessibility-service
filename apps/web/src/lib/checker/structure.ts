@@ -11,6 +11,13 @@ type Obj = any;
 
 // Standard structure types of PDF 1.7 (ISO 32000-1), which PDF/UA-1 builds on. PDF 2.0 types
 // such as Aside or Title are not standard there and must be role-mapped.
+/** Alt text that only stands in for a description, such as an editor's "Description needed". */
+const PLACEHOLDER_ALT =
+  /^(description needed|alt text needed|add (a |an )?description|image|picture|photo|graphic|figure|img|untitled)\.?$/i;
+export function isPlaceholderAlt(alt: string): boolean {
+  return PLACEHOLDER_ALT.test(alt.trim());
+}
+
 export const STD = new Set(
   (
     "Document Part Art Sect Div BlockQuote Caption TOC TOCI Index NonStruct Private " +
@@ -160,6 +167,8 @@ export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModul
   const headings: number[] = [];
   const taggedObjs = new Set<string>();
   const structMcids = new Set<string>();
+  // MCIDs inside a Figure (or its children): their text is replaced by the figure's alt text.
+  const figureMcids = new Set<string>();
   let figures = 0,
     figuresNoAlt = 0,
     formulas = 0,
@@ -176,7 +185,13 @@ export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModul
     truncated = false;
   if (hasRoot) {
     const seen = new Set<string>();
-    type Item = { k?: unknown; table?: { th: number } | null; endTable?: { th: number }; pg?: string };
+    type Item = {
+      k?: unknown;
+      table?: { th: number } | null;
+      endTable?: { th: number };
+      pg?: string;
+      fig?: boolean;
+    };
     const stack: Item[] = [{ k: (root as PDFDictT).get(N("K")), table: null }];
     while (stack.length) {
       const item = stack.pop()!;
@@ -195,11 +210,13 @@ export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModul
       if (o instanceof PDFNumber) {
         // An integer kid is an MCID on the element's page.
         if (item.pg && structMcids.size < 200_000) structMcids.add(`${item.pg}:${o.asNumber()}`);
+        if (item.pg && item.fig && figureMcids.size < 200_000) figureMcids.add(`${item.pg}:${o.asNumber()}`);
         continue;
       }
       if (o instanceof PDFArray) {
         const arr = o.asArray();
-        for (let i = arr.length - 1; i >= 0; i--) stack.push({ k: arr[i], table: item.table, pg: item.pg });
+        for (let i = arr.length - 1; i >= 0; i--)
+          stack.push({ k: arr[i], table: item.table, pg: item.pg, fig: item.fig });
         continue;
       }
       if (!(o instanceof PDFDict)) continue;
@@ -211,7 +228,10 @@ export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModul
         const ref = o.get(N("Obj"));
         if (ref instanceof PDFRef) taggedObjs.add(ref.toString());
         const mcid = o.get(N("MCID"));
-        if (mcid instanceof PDFNumber && pg) structMcids.add(`${pg}:${mcid.asNumber()}`);
+        if (mcid instanceof PDFNumber && pg) {
+          structMcids.add(`${pg}:${mcid.asNumber()}`);
+          if (item.fig && figureMcids.size < 200_000) figureMcids.add(`${pg}:${mcid.asNumber()}`);
+        }
         continue;
       }
       if (++nodes > NODE_LIMIT) {
@@ -229,7 +249,9 @@ export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModul
       };
       if (std === "Figure") {
         figures++;
-        if (!hasText("Alt") && !hasText("ActualText")) figuresNoAlt++;
+        const alt = get(d, "Alt");
+        const placeholder = !encrypted && isPlaceholderAlt(decode(alt));
+        if ((!hasText("Alt") || placeholder) && !hasText("ActualText")) figuresNoAlt++;
       }
       if (std === "Formula") {
         formulas++;
@@ -255,7 +277,9 @@ export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModul
         if (!hasScope(d)) thNoScope++;
         if (table) table.th++;
       }
-      stack.push({ k: d.get(N("K")), table, pg });
+      // Text under a Figure is not read, unless the figure gives it back as ActualText.
+      const fig = item.fig || (std === "Figure" && !hasText("ActualText"));
+      stack.push({ k: d.get(N("K")), table, pg, fig });
     }
   }
 
@@ -427,6 +451,7 @@ export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModul
     pagesWithContent,
     pagesUntagged,
     structMcids,
+    figureMcids,
     fonts,
     fontsNotEmbedded,
     fontNamesNotEmbedded: [...fontNamesNotEmbedded].slice(0, 6),

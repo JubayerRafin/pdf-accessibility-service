@@ -1,6 +1,6 @@
 import type { PdfjsOptions } from "./content";
-import { PAGE_SCAN_LIMIT } from "./content";
-import { FONT_LIMIT, NODE_LIMIT, STD } from "./structure";
+import { PAGE_SCAN_LIMIT, mcidKey } from "./content";
+import { FONT_LIMIT, NODE_LIMIT, STD, isPlaceholderAlt } from "./structure";
 import type { CheckId, StructureFacts } from "./types";
 
 type PdfjsModule = typeof import("pdfjs-dist");
@@ -26,11 +26,7 @@ interface AnnotationData {
   id?: string;
 }
 
-/** "p12R_mc3" (gen 0) or "p12R1_mc3" (gen 1) -> "12 0 R:3", the key the content scan uses. */
-export function mcidKey(id: string): string | null {
-  const m = /^p(\d+)R(\d*)_mc(\d+)$/.exec(id);
-  return m ? `${m[1]} ${m[2] || "0"} R:${m[3]}` : null;
-}
+export { mcidKey };
 
 const kidsOf = (n: TreeNode) => (n.children ?? []).filter((c) => !!c.role);
 const rolesOf = (n: TreeNode) => kidsOf(n).map((c) => c.role!);
@@ -112,6 +108,7 @@ export async function structureFromPdfjs(
     const customUnmapped = new Set<string>();
     const headings: number[] = [];
     const structMcids = new Set<string>();
+    const figureMcids = new Set<string>();
     let figures = 0,
       figuresNoAlt = 0,
       formulas = 0,
@@ -143,11 +140,12 @@ export async function structureFromPdfjs(
     const fontNamesNotEmbedded = new Set<string>();
     const fontOp = pdfjs.OPS.setFont;
 
-    const walk = (n: TreeNode, table: { th: number } | null) => {
+    const walk = (n: TreeNode, table: { th: number } | null, fig = false) => {
       if (!n.role) {
         if (n.type === "content" && n.id) {
           const k = mcidKey(n.id);
           if (k && structMcids.size < 200_000) structMcids.add(k);
+          if (k && fig && figureMcids.size < 200_000) figureMcids.add(k);
         }
         return;
       }
@@ -158,7 +156,7 @@ export async function structureFromPdfjs(
       const r = n.role;
       if (!STD.has(r)) customUnmapped.add(r);
       roles[r] = (roles[r] || 0) + 1;
-      const described = !!(n.alt && n.alt.trim());
+      const described = !!(n.alt && n.alt.trim()) && !isPlaceholderAlt(n.alt ?? "");
       if (r === "Figure") {
         figures++;
         if (!described) figuresNoAlt++;
@@ -184,7 +182,7 @@ export async function structureFromPdfjs(
         if (!n.scope) thNoScope++;
         if (t) t.th++;
       }
-      for (const c of n.children ?? []) if (!truncated) walk(c, t);
+      for (const c of n.children ?? []) if (!truncated) walk(c, t, fig || r === "Figure");
       if (r === "Table" && t && t.th === 0) tablesWithoutTH++;
     };
 
@@ -295,6 +293,7 @@ export async function structureFromPdfjs(
       // A tagged page has a tree pdf.js can find from its /StructParents entry.
       pagesUntagged: hasRoot ? pagesNoTree : 0,
       structMcids,
+      figureMcids,
       fonts,
       fontsNotEmbedded,
       fontNamesNotEmbedded: [...fontNamesNotEmbedded].slice(0, 6),
