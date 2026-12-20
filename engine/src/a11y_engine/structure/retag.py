@@ -41,7 +41,7 @@ import pikepdf
 from pikepdf import Array, Dictionary, Name, Operator, String
 from pydantic import BaseModel, Field
 
-from a11y_engine.structure.content import TEXT_OPS, PageContent, read_pages
+from a11y_engine.structure.content import TEXT_OPS, PageContent, read_ops, read_pages
 from a11y_engine.structure.plan import PLACEHOLDER_ALT, StructurePlan
 from a11y_engine.structure.tree import (
     HEADINGS,
@@ -66,6 +66,8 @@ FIGURE_MIN_SHARE = 0.03  # an untagged picture this big (share of the page) beco
 FIGURE_MIN_SIDE = 36.0  # points
 DRAWING_FLAG_SHARE = 0.15  # untagged drawings this big get a review note
 
+# Author structure the engine can't recreate: a file holding any of it is never rebuilt.
+KEEP_ON_REBUILD = ("Note", "Formula", "TOC", "TOCI", "Form", "Index", "BibEntry")
 _GROUPING = frozenset(
     {"Document", "Part", "Art", "Sect", "Div", "BlockQuote", "NonStruct", "Private", "Index", "TOC"}
 )
@@ -224,14 +226,27 @@ def _marks_by_position(raw: list[Any]) -> dict[int, _OpMark]:
     return out
 
 
-def _xobject_has_marks(page: pikepdf.Page, name: Any) -> bool:
-    """A form XObject with its own marked content is tagged (or not) inside; leave it alone."""
+def _form(page: pikepdf.Page, name: Any) -> Any:
+    try:
+        xo = page.obj.Resources.XObject[str(name)]
+    except Exception:
+        return None
+    return xo if isinstance(xo, pikepdf.Stream) and xo.is_indirect else None
+
+
+def _form_marks(page: pikepdf.Page, name: Any) -> str:
+    """How a form XObject is marked inside: "tagged" (it has MCIDs: tagged through MCRs,
+    leave it alone), "artifact" (it marks its own decoration), or "none"."""
     try:
         xo = page.obj.Resources.XObject[str(name)]
         data = xo.read_bytes() if str(xo.get("/Subtype")) == "/Form" else b""
     except Exception:
-        return True
-    return b"BDC" in data or b"BMC" in data
+        return "tagged"  # can't read it: don't touch it
+    if b"/MCID" in data:
+        return "tagged"
+    if b"/Artifact" in data:
+        return "artifact"
+    return "none"
 
 
 @dataclass
@@ -284,10 +299,13 @@ def assess(path: Path) -> Assessment:
         alts = _figure_boxes(tree, page_ids, infos)
 
     keep_reason = ""
+    special = tree.count(*KEEP_ON_REBUILD)
     if tables:
         keep_reason = f"it has {tables} table(s), which are kept"
     elif forms:
         keep_reason = "it has form fields, which are kept"
+    elif special:
+        keep_reason = f"it has {special} note, formula or contents element(s), which are kept"
     rebuild_reason = ""
     if not tree.has_root:
         rebuild_reason = "the file has tag marks but no structure tree"
@@ -510,6 +528,8 @@ class _Ctx:
     changes: Counter[str] = field(default_factory=Counter)
     rolemap_add: dict[str, str] = field(default_factory=dict)
     op_owner: dict[int, dict[int, Dictionary]] = field(default_factory=dict)  # page -> op -> el
+    form_owner: dict[tuple[int, int], Dictionary] = field(default_factory=dict)  # form -> el
+    forms_done: set[tuple[int, int]] = field(default_factory=set)
     n_items: int = 0
 
     def item(self, kind: ItemKind, **kw: Any) -> RepairItem:
@@ -664,6 +684,10 @@ def repair(
         assert isinstance(root, Dictionary)
         ctx = _Ctx(pdf, tree, root, _ParentTree(root), plan)
         before_types = Counter(e.std or e.s for e in tree.elements)
+        for e in tree.elements:
+            for ref in e.mcrs:
+                if ref.stream is not None:
+                    ctx.form_owner.setdefault(ref.stream, e.obj)
         infos = _page_infos(src)
         _fix_roles(ctx)
         page_ids = [p.obj.objgen for p in pdf.pages]
@@ -733,6 +757,10 @@ def _fix_page(ctx: _Ctx, page: pikepdf.Page, info: _PageInfo) -> None:
     pid = page.obj.objgen
     tree = ctx.tree
     loose: set[int] = set()
+    artifact_forms: set[int] = set()  # forms that mark their own decoration: keep them artifacts
+    lost_forms: list[tuple[int, Any]] = []  # forms with MCIDs that no element refers to
+    inner_forms: list[tuple[int, Any]] = []  # forms tagged inside: check what they leave out
+    tagged_forms = {ref.stream for e in tree.elements for ref in e.mcrs if ref.stream is not None}
     dangling: dict[int, list[int]] = {}  # mcid -> ops
     for o in info.content.ops:
         mark = info.marks.get(o.index)
@@ -742,8 +770,17 @@ def _fix_page(ctx: _Ctx, page: pikepdf.Page, info: _PageInfo) -> None:
             if (pid, mark.mcid) not in tree.owner:
                 dangling.setdefault(mark.mcid, []).append(o.index)
             continue
-        if o.kind == "xobject" and _xobject_has_marks(page, _do_name(info, o.position)):
-            continue
+        if o.kind == "xobject":
+            inside = _form_marks(page, _do_name(info, o.position))
+            if inside == "tagged":
+                form = _form(page, _do_name(info, o.position))
+                if form is not None and form.objgen not in tagged_forms:
+                    lost_forms.append((o.index, form))
+                elif form is not None:
+                    inner_forms.append((o.index, form))
+                continue
+            if inside == "artifact":
+                artifact_forms.add(o.index)
         loose.add(o.index)
     # who owns each op that is tagged, for anchoring new elements next to their neighbours
     owner_by_op: dict[int, Dictionary] = {}
@@ -754,7 +791,11 @@ def _fix_page(ctx: _Ctx, page: pikepdf.Page, info: _PageInfo) -> None:
             if el is not None:
                 owner_by_op[o.index] = el.obj
     ctx.op_owner[info.content.index] = owner_by_op
-    if not loose and not dangling:
+    for _, form in inner_forms:
+        holder = ctx.form_owner.get(form.objgen)
+        if holder is not None:
+            _fix_form(ctx, page, form, holder)
+    if not loose and not dangling and not lost_forms:
         return
     if not info.reliable:
         ctx.item("unreadable_page", page=info.content.index, text="tags added without layout")
@@ -794,6 +835,40 @@ def _fix_page(ctx: _Ctx, page: pikepdf.Page, info: _PageInfo) -> None:
         for i in ops:
             owner_by_op[i] = new
         ctx.changes["lost marked content given a paragraph"] += 1
+
+    # marked content inside a form XObject that no element refers to: point a paragraph at it
+    seen_forms: set[tuple[int, int]] = set()
+    for i, form in lost_forms:
+        if form.objgen in seen_forms:
+            continue
+        seen_forms.add(form.objgen)
+        mcids = sorted(
+            {
+                int(item.operands[1].MCID)
+                for item in pikepdf.parse_content_stream(form, "BDC")
+                if len(item.operands) > 1
+                and isinstance(item.operands[1], Dictionary)
+                and "/MCID" in item.operands[1]
+            }
+        )
+        if not mcids:
+            continue
+        new = _place_new(ctx, "P", page, _nearest_owner(info, i, owner_by_op), {})
+        farr = Array()
+        for m in mcids:
+            _kids(new).append(Dictionary(Type=Name.MCR, Pg=page.obj, Stm=form, MCID=m))
+            while len(farr) <= m:
+                farr.append(None)
+            farr[m] = new
+        fkey = ctx.parents.next_key()
+        form.StructParents = fkey
+        ctx.parents.map[fkey] = farr
+        owner_by_op[i] = new
+        ctx.form_owner[form.objgen] = new
+        _fix_form(ctx, page, form, new)
+        ctx.changes["lost marked content in groups given a paragraph"] += 1
+        text = "".join(c.text for c in info.content.chars if c.op == i)
+        ctx.item("new_paragraph", page=info.content.index, text=" ".join(text.split())[:120])
 
     # 2. untagged content: decide per run
     action: dict[int, tuple[str, Any]] = {}  # op index -> ("artifact", kind) | ("tag", elem)
@@ -842,6 +917,10 @@ def _fix_page(ctx: _Ctx, page: pikepdf.Page, info: _PageInfo) -> None:
         if o.kind == "text":
             continue
         v = visuals.get(i)
+        if i in artifact_forms:
+            action[i] = ("artifact", "decorative")
+            ctx.changes["untagged decoration groups made artifacts"] += 1
+            continue
         if o.kind in ("xobject", "inline_image") and v is not None:
             w, h = v.bbox[2] - v.bbox[0], v.bbox[3] - v.bbox[1]
             big = (w * h) >= FIGURE_MIN_SHARE * width * height and min(w, h) >= FIGURE_MIN_SIDE
@@ -912,9 +991,67 @@ def _fix_page(ctx: _Ctx, page: pikepdf.Page, info: _PageInfo) -> None:
         mcid_of[target.objgen] = mcid
         return _seq_open(str(target.S)[1:], mcid)
 
-    new_ops = _rewrite(info, action, open_for)
+    new_ops = _rewrite(info.content.raw_ops, info.content.ops, action, open_for)
     page.obj.Contents = ctx.pdf.make_stream(pikepdf.unparse_content_stream(new_ops))
     ctx.changes["pages with marks added"] += 1
+
+
+class _FormView:
+    def __init__(self, form: Any) -> None:
+        self.obj = form
+
+
+def _fix_form(ctx: _Ctx, page: pikepdf.Page, form: Any, holder: Dictionary) -> None:
+    """Inside a form that is tagged through MCRs: decoration it leaves out becomes an
+    artifact, and text it leaves out joins the element that holds the form's content."""
+    if form.objgen in ctx.forms_done:
+        return
+    ctx.forms_done.add(form.objgen)
+    try:
+        raw, ops = read_ops(_FormView(form))
+    except Exception:
+        return
+    marks = _marks_by_position(raw)
+    action: dict[int, tuple[str, Any]] = {}
+    for o in ops:
+        m = marks.get(o.position)
+        if m is None or m.artifact or m.mcid is not None:
+            continue
+        if o.kind == "xobject":
+            continue  # a nested form: left as it is
+        action[o.index] = ("tag", holder) if o.kind == "text" else ("artifact", "layout")
+    if not action:
+        return
+    used = [m.mcid for m in marks.values() if m.mcid is not None]
+    next_mcid = max(used, default=-1) + 1
+    sp = form.get("/StructParents")
+    farr = ctx.parents.map.get(int(sp)) if sp is not None else None
+    if not isinstance(farr, Array):
+        key = ctx.parents.next_key()
+        form.StructParents = key
+        farr = Array()
+        ctx.parents.map[key] = farr
+
+    def open_for(key: tuple[str, Any]) -> pikepdf.ContentStreamInstruction:
+        nonlocal next_mcid
+        kind, target = key
+        if kind == "artifact":
+            return _artifact_open(str(target))
+        mcid = next_mcid
+        next_mcid += 1
+        _kids(target).append(Dictionary(Type=Name.MCR, Pg=page.obj, Stm=form, MCID=mcid))
+        while len(farr) <= mcid:
+            farr.append(None)
+        farr[mcid] = target
+        return _seq_open(str(target.S)[1:], mcid)
+
+    new_ops = _rewrite(raw, ops, action, open_for)
+    form.write(pikepdf.unparse_content_stream(new_ops))
+    n_text = sum(1 for a in action.values() if a[0] == "tag")
+    if n_text:
+        ctx.changes["untagged text inside groups joined its element"] += 1
+    if len(action) > n_text:
+        ctx.changes["untagged drawings inside groups made artifacts"] += 1
 
 
 def _do_name(info: _PageInfo, position: int) -> Any:
@@ -953,13 +1090,13 @@ def _place_new(
 
 
 def _rewrite(
-    info: _PageInfo,
+    raw: list[Any],
+    ops: list[Any],
     action: dict[int, tuple[str, Any]],
     open_for: Any,
 ) -> list[Any]:
-    raw = info.content.raw_ops
-    by_pos = {o.position: o for o in info.content.ops}
-    path_starts = {o.path_start: o for o in info.content.ops if o.path_start is not None}
+    by_pos = {o.position: o for o in ops}
+    path_starts = {o.path_start: o for o in ops if o.path_start is not None}
     out: list[Any] = []
     open_key: tuple[str, Any] | None = None
 
@@ -1042,11 +1179,11 @@ def _fix_annotations(ctx: _Ctx, infos: list[_PageInfo]) -> None:
     from a11y_engine.structure.writer import _link_text  # one wording for both paths
 
     tree = ctx.tree
-    objr_of: set[tuple[int, int]] = set()
+    objr_of: dict[tuple[int, int], Dictionary] = {}  # annotation -> element holding its OBJR
     for el in tree.elements:
         for o in el.objrs:
             if isinstance(o, Dictionary) and o.is_indirect:
-                objr_of.add(o.objgen)
+                objr_of.setdefault(o.objgen, el.obj)
     for page, info in zip(ctx.pdf.pages, infos, strict=False):
         annots = page.obj.get("/Annots")
         if not isinstance(annots, Array):
@@ -1084,6 +1221,19 @@ def _fix_annotations(ctx: _Ctx, infos: list[_PageInfo]) -> None:
                 annot.Contents = String(text)
                 ctx.changes["annotation descriptions added"] += 1
             if annot.is_indirect and annot.objgen in objr_of:
+                # in the tree, but the parent tree may not lead back to it
+                holder = objr_of[annot.objgen]
+                sp = annot.get("/StructParent")
+                known = ctx.parents.map.get(int(sp)) if sp is not None else None
+                if not (
+                    isinstance(known, Dictionary)
+                    and known.is_indirect
+                    and known.objgen == holder.objgen
+                ):
+                    key = ctx.parents.next_key()
+                    annot.StructParent = key
+                    ctx.parents.map[key] = holder
+                    ctx.changes["annotation parent keys fixed"] += 1
                 continue
             # the element that owns the text under the annotation
             owner: Dictionary | None = None

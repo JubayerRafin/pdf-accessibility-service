@@ -361,3 +361,80 @@ def test_real_verapdf_showcase_reports(name: str, left: set[str], tmp_path: Path
     assert {r["rule_id"] for r in v.data["after"]["failed"]} == left
     assert v.data["rules_newly_failing"] == []
     assert v.data["integrity"]["ok"]
+
+
+def test_marks_inside_a_group_are_repaired_and_checked(tmp_path: Path) -> None:
+    """A form XObject (a group of drawing operators) tagged inside through MCRs: what it
+    leaves out is fixed inside the group, and the zero-change proof covers the group too."""
+    src = make_tagged(tmp_path / "in.pdf")
+    with pikepdf.open(src, allow_overwriting_input=True) as pdf:
+        page = pdf.pages[0]
+        form = pikepdf.Stream(
+            pdf,
+            b"/P <</MCID 0>> BDC BT /F1 10 Tf 0 0 Td (Boxed text) Tj ET EMC 0 0 m 100 0 l S",
+        )
+        form.Type, form.Subtype = Name.XObject, Name.Form
+        form.BBox = Array([0, 0, 200, 40])
+        form.Resources = Dictionary(Font=page.obj.Resources.Font)
+        form = pdf.make_indirect(form)
+        page.obj.Resources.XObject.Fm1 = form
+        page.contents_add(pdf.make_stream(b"q 1 0 0 1 300 600 cm /Fm1 Do Q"))
+        doc = pdf.Root.StructTreeRoot.K[0]
+        holder = pdf.make_indirect(
+            Dictionary(
+                Type=Name.StructElem,
+                S=Name.P,
+                P=doc,
+                Pg=page.obj,
+                K=Dictionary(Type=Name.MCR, Pg=page.obj, Stm=form, MCID=0),
+            )
+        )
+        doc.K.append(holder)
+        form.StructParents = 1
+        pdf.Root.StructTreeRoot.ParentTree.Nums.extend([1, Array([holder])])
+        pdf.Root.StructTreeRoot.ParentTreeNextKey = 2
+        pdf.save(src)
+    dst = tmp_path / "out.pdf"
+    plan = repair(src, dst, assess(src))
+    assert plan.changes["untagged drawings inside groups made artifacts"] == 1
+    assert drawing_equivalent(src, dst) == [] and visual_diff(src, dst) == []
+    with pikepdf.open(dst) as pdf:
+        data = pdf.pages[0].obj.Resources.XObject.Fm1.read_bytes()
+    assert b"/Artifact" in data and b"MCID 0" in data
+
+
+def test_drawing_check_sees_changes_inside_groups(tmp_path: Path) -> None:
+    src = make_tagged(tmp_path / "in.pdf")
+    with pikepdf.open(src, allow_overwriting_input=True) as pdf:
+        form = pdf.make_indirect(pikepdf.Stream(pdf, b"0 0 m 10 0 l S"))
+        form.Type, form.Subtype, form.BBox = Name.XObject, Name.Form, Array([0, 0, 10, 10])
+        pdf.pages[0].obj.Resources.XObject.Fm1 = form
+        pdf.save(src)
+    changed = tmp_path / "changed.pdf"
+    with pikepdf.open(src) as pdf:
+        pdf.pages[0].obj.Resources.XObject.Fm1.write(b"0 0 m 20 0 l S")
+        pdf.save(changed)
+    assert drawing_equivalent(src, changed) == [1]
+
+
+def test_repair_that_breaks_validation_falls_back_to_settings_only(
+    samples: Path, tmp_path: Path, settings, monkeypatch
+) -> None:
+    from a11y_engine.pipeline import JobContext, run_pipeline, stages
+
+    def bad_repair(src, dst, assessment, reviewed=None):  # draws something new
+        with pikepdf.open(src) as pdf:
+            pdf.pages[0].contents_add(pdf.make_stream(b"0 0 m 50 50 l S"))
+            pdf.save(dst)
+        return RepairPlan()
+
+    monkeypatch.setattr(stages, "repair", bad_repair)
+    work = tmp_path / "w"
+    work.mkdir()
+    src = samples / "1-tagged-report.pdf"
+    ctx = JobContext("j", src.name, src, work, settings)
+    by = {r.stage: r for r in run_pipeline(ctx)}
+    v = by["validate"]
+    assert v.status.value == "done", v.summary
+    assert "Repair undone" in v.summary and v.data["integrity"]["ok"]
+    assert "repair_path" not in ctx.facts

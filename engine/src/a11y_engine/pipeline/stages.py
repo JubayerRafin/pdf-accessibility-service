@@ -35,6 +35,7 @@ from a11y_engine.structure.writer import WriteError, write_tagged
 from a11y_engine.verapdf import VeraPdfError, VeraReport, run_verapdf
 
 UNMASKED_BY_METADATA = frozenset({"5-1", "7.2-33"})
+UNMASKED_BY_LANGUAGE = frozenset({"7.2-21", "7.2-22", "7.2-24", "7.2-30"})
 
 
 class IntakeStage:
@@ -254,6 +255,7 @@ class StructureStage:
     def _repair(self, ctx: JobContext) -> StageResult:
         out = ctx.next_path(self.name)
         reviewed = ctx.facts.get("repair_plan")
+        ctx.facts["pre_repair_path"] = ctx.current_path
         try:
             rp = repair(
                 ctx.current_path,
@@ -308,6 +310,23 @@ class ValidateStage:
     name = "validate"
 
     def run(self, ctx: JobContext) -> StageResult:
+        res = self._check(ctx)
+        pre = ctx.facts.get("pre_repair_path")
+        if res.status is not StageStatus.FAILED or pre is None:
+            return res
+        # The repair of existing tags made something worse: deliver the file with settings
+        # fixes only, as before the repair existed, and say why.
+        ctx.current_path = pre
+        ctx.facts.pop("repair_plan", None)
+        ctx.facts.pop("repair_path", None)
+        ctx.facts.pop("pre_repair_path", None)
+        SettingsStage().run(ctx)
+        again = self._check(ctx)
+        again.data["repair_undone"] = res.summary
+        again.summary = f"Repair undone ({res.summary}); settings fixes only. {again.summary}"
+        return again
+
+    def _check(self, ctx: JobContext) -> StageResult:
         fonts = ctx.facts.get("fonts")
         check = integrity.compare(
             ctx.input_path,
@@ -336,6 +355,14 @@ class ValidateStage:
             # language of the metadata, which fails only when no language could be set.
             # Those are "unmasked", not regressions.
             unmasked = UNMASKED_BY_METADATA & new_all if "7.1-8" in before.failed_ids else set()
+            if "repair_plan" in ctx.facts:
+                # veraPDF checks font data and the language of descriptions only for content
+                # in the tree. Repairing puts more content in the tree, so it can expose a
+                # font problem that was always there (the engine never changes fonts here),
+                # or a description whose language is unknown because the document's is.
+                unmasked |= {r for r in new_all if r.startswith("7.21.")}
+                if "7.2-34" in after.failed_ids:
+                    unmasked |= UNMASKED_BY_LANGUAGE & new_all
             new = sorted(new_all - unmasked)
             data["rules_unmasked"] = sorted(unmasked)
             data.update({"rules_fixed": fixed, "rules_newly_failing": new})
