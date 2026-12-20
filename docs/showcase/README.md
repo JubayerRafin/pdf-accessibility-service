@@ -4,54 +4,60 @@ Four real documents published by the U.S. Congress and its Congressional Data Ta
 checker and veraPDF before and after the fix engine. They are works of the U.S. Government and public domain,
 so the originals and the fixed copies can be kept here.
 
-> **Status (2026-12-20):** the "after" files below come from **phase 1** of the engine, which only fixes
-> document settings. Tagging, reading order and picture descriptions come with the structure fixes in phase 2;
-> this page will be measured again then. None of these files passes every PDF/UA rule yet, and no automated
-> tool can say a file is accessible to every reader.
-
 | File | What it is | Checker score before → after | veraPDF rules failed before → after | Pages look the same |
 |---|---|---:|---:|---|
-| [Agenda-03-19-2024.pdf](before/Agenda-03-19-2024.pdf) → [fixed](after/Agenda-03-19-2024.pdf) | Meeting agenda, 1 page, untagged | 41 → 49 | 6 → 4 | yes, 0 pixels changed |
-| [CDTF-agenda-December-3-2026.pdf](before/CDTF-agenda-December-3-2026.pdf) → [fixed](after/CDTF-agenda-December-3-2026.pdf) | Meeting agenda, 1 page, untagged | 43 → 49 | 9 → 6 | yes, 0 pixels changed |
-| [Clerk-Initial-Unique-ID.pdf](before/Clerk-Initial-Unique-ID.pdf) → [fixed](after/Clerk-Initial-Unique-ID.pdf) | Cover letter and report, 5 pages, tagged | 66 → 85 | 11 → 5 | yes, 0 pixels changed |
-| [Excerpt-DataGovernance.pdf](before/Excerpt-DataGovernance.pdf) → [fixed](after/Excerpt-DataGovernance.pdf) | Report excerpt, 2 pages, tagged | 86 → 97 | 9 → 6 | yes, 0 pixels changed |
+| [Agenda-03-19-2024.pdf](before/Agenda-03-19-2024.pdf) → [fixed](after/Agenda-03-19-2024.pdf) | Meeting agenda, 1 page, untagged | 41 → 97 | 6 → 0 | yes, 0 pixels changed |
+| [CDTF-agenda-December-3-2026.pdf](before/CDTF-agenda-December-3-2026.pdf) → [fixed](after/CDTF-agenda-December-3-2026.pdf) | Meeting agenda, 1 page, untagged | 43 → 100 | 9 → 2 | yes, 0 pixels changed |
+| [Clerk-Initial-Unique-ID.pdf](before/Clerk-Initial-Unique-ID.pdf) → [fixed](after/Clerk-Initial-Unique-ID.pdf) | Cover letter and report, 5 pages, already tagged | 66 → 85 | 11 → 5 | yes, 0 pixels changed |
+| [Excerpt-DataGovernance.pdf](before/Excerpt-DataGovernance.pdf) → [fixed](after/Excerpt-DataGovernance.pdf) | Report excerpt, 2 pages, already tagged | 86 → 97 | 9 → 5 | yes, 0 pixels changed |
 
-Measured with veraPDF 1.30.4 (PDF/UA-1 profile) and the site's own checker. Every page of both versions was
-rendered at 72 dpi and compared pixel by pixel, and the engine also checked that the extracted text is
-identical. All numbers are in [results.json](results.json).
+Measured 2026-12-20 with veraPDF 1.30.4 (PDF/UA-1 profile) and the site's own checker, with the engine at
+commit `7c16e0e` and no Claude API key. Every page of both versions was rendered at 72 dpi and compared pixel by
+pixel, and the engine also checked that the extracted text is identical. All numbers are in
+[results.json](results.json); the structure the engine found for each untagged file is in its `.plan.json` file
+in [after/](after/).
 
-## What the engine changed
+A good score is not the same as an accessible file. These are the engine's results **before** the review by a
+person that every file gets, and the sections below list what that person still has to check.
 
-| File | Title | Language | Other |
-|---|---|---|---|
-| Agenda, March 2024 | "Microsoft Word - CDTF-march 2024 -meeting agenda.docx" → "Congressional Data Task Force" | none → en | viewer shows the title, not the file name |
-| Agenda, December 2026 | "Microsoft Word - CDTF-agenda-December-3-2026.docx" → "CONGRESSIONAL DATA TASK FORCE" | none → en | viewer shows the title |
-| Clerk report | none → "The Honorable Zoe Lofgren" | none → en | viewer shows the title |
-| Data governance excerpt | kept | none → en | tab order follows the structure |
+## What the engine did, and what a person still checks
 
-Titles that the engine made up are flagged for the reviewer, and two of the three need one:
+**March 2024 agenda** (untagged): the engine tagged 5 paragraphs and a list of 16 agenda items, set the title and
+language, and made the viewer show the title. veraPDF finds no failing machine-checkable rule, so the engine also
+added the PDF/UA identifier. A person still has to:
 
-- The Clerk report's title was taken from the first line of text, which is the addressee of the cover letter.
-  A person should change it to "Report: Assignment of Unique Identifiers for Reports Filed by Registered
-  Lobbyists".
-- The December agenda's title is in capitals; "Congressional Data Task Force agenda, December 3, 2026" reads
-  better in a screen reader's list of open files.
+- make "Congressional Data Task Force" and "Agenda" headings; they are tagged as plain paragraphs,
+- nest items a to e under items 4 and 5; all 16 items are in one flat list,
+- confirm the title "Congressional Data Task Force", which the engine took from the first line.
 
-One rule shows up as a new failure after the fix: 5-1, the PDF/UA identifier. veraPDF only checks it once a file
-has an XMP metadata stream, and the engine never adds that identifier on its own, because it would claim a
-standard the file doesn't meet yet.
+**December 2026 agenda** (untagged): the engine tagged 2 level-1 headings, a level-2 "Agenda" heading, 3 lists
+with 16 items and 3 paragraphs, and set the title and language. A person still has to:
 
-## What still fails, and who fixes it
+- fix the words that come out wrong when copied or read aloud, such as "Legisla ve" for "Legislative" and
+  "Organiza ons" for "Organizations". The font draws "ti" as one joined letter with no text behind it. veraPDF
+  flags this (rule 7.21.7-1); the checker doesn't catch it yet. Until it is fixed, the engine doesn't add the
+  PDF/UA identifier, so rule 5-1 also still fails.
+- make "Legislative Branch Organizations" and "Cross-Organizational Working Groups and Initiatives" headings (each
+  is tagged as part of the paragraph below it), and make the date line plain text rather than a second level-1
+  heading,
+- change the title "CONGRESSIONAL DATA TASK FORCE" to something like "Congressional Data Task Force agenda,
+  December 3, 2026".
 
-| Problem | Files | veraPDF rules | Who fixes it |
-|---|---|---|---|
-| No tags at all, so a screen reader gets no headings, lists or reading order | both agendas | 6.2-1, 7.1-11, 7.1-3 | engine phase 2 (tagging and reading order), then a person checks the order |
-| The letterhead and signature pictures have no description and aren't marked as decoration | Clerk report | 7.3-1 | engine phase 2 drafts a description or marks decoration, a person approves it |
-| Links with no description (2 of 2 and 6 of 6) | Clerk report, data governance excerpt | 7.18.1-2, 7.18.5-2 | engine phase 2 writes them from the link text, a person checks the wording |
-| The first heading is level 3, and footnotes have no ID | data governance excerpt | 7.4.2-1, 7.9-1 | engine phase 2 |
-| Some letters come out wrong when copied or read aloud ("Legisla ve" for "Legislative", from the "ti" ligature). The checker doesn't catch this one yet; veraPDF does | December agenda | 7.21.7-1 | needs a character map fix in the font; a person should listen to the result |
-| 4 of 9 fonts not embedded (Times New Roman, Times New Roman Bold, Arial) | Clerk report | 7.21.4.1-1 | not planned yet: needs the fonts or a font repair step |
-| An embedded font's list of characters is incomplete | December agenda, excerpt | 7.21.4.2-2 | not planned yet: a font repair step can rebuild the list |
+**Clerk report and data governance excerpt** (already tagged): the engine doesn't redo existing tags yet, so it
+only fixed settings: language, title, the title shown in the viewer, and tab order. A person still has to:
+
+- describe the Clerk's letterhead and signature pictures, or mark them as decoration (rule 7.3-1),
+- describe the 2 links in the Clerk report and the 6 in the excerpt (rules 7.18.1-2 and 7.18.5-2),
+- change the Clerk report's title. The engine took the first line, which is the name of the person the letter is
+  addressed to; it should be "Report: Assignment of Unique Identifiers for Reports Filed by Registered
+  Lobbyists",
+- fix the excerpt's headings, which start at level 3, and its footnotes, which have no ID (rules 7.4.2-1, 7.9-1),
+- deal with 4 of the Clerk report's 9 fonts, which aren't embedded (rule 7.21.4.1-1). The engine never embeds a
+  font itself, because a substitute font could change how the page looks.
+
+The engine wrote no picture descriptions for these four files. With no Claude API key, any picture the engine
+tags gets the placeholder "Description needed", which the review console won't let a person approve. The two
+agendas have no pictures, and the engine leaves the pictures in the two tagged files as they were.
 
 Even with every rule passing, a person still has to check that the reading order makes sense, that picture
 descriptions say what matters, and that colour and layout don't carry meaning on their own.
@@ -71,4 +77,5 @@ make install && make verapdf
 engine/.venv/bin/python eval/scripts/showcase.py --verapdf eval/.cache/verapdf/verapdf
 ```
 
-This needs `pdftoppm` (poppler-utils). It rewrites `after/` and `results.json` and prints the summary table.
+This needs `pdftoppm` (poppler-utils). It rewrites `after/` and `results.json` and prints the summary table. To
+fix one file of your own, use `make fix PDF=path/to/file.pdf`.
