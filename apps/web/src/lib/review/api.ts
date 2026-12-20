@@ -1,0 +1,59 @@
+import type { PlanEdits, QueueItem, ReviewPayload } from "./types";
+
+export const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000";
+
+export class ReviewError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public items: string[] = [],
+  ) {
+    super(message);
+  }
+}
+
+async function call<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${ENGINE_URL}${path}`, {
+    ...init,
+    headers: { "Content-Type": "application/json", "X-Reviewer-Token": token, ...init.headers },
+  });
+  if (!res.ok) {
+    let message = `The engine answered ${res.status}.`;
+    let items: string[] = [];
+    try {
+      const body = await res.json();
+      const d = body.detail;
+      if (typeof d === "string") message = d;
+      else if (d?.message) {
+        message = d.message;
+        items = d.open_items ?? [];
+      }
+    } catch {
+      /* not JSON */
+    }
+    throw new ReviewError(message, res.status, items);
+  }
+  return (await res.json()) as T;
+}
+
+export const reviewApi = {
+  queue: (token: string) => call<QueueItem[]>(token, "/v1/review/queue"),
+  job: (token: string, id: string) => call<ReviewPayload>(token, `/v1/review/jobs/${id}`),
+  edit: (token: string, id: string, edits: PlanEdits) =>
+    call<ReviewPayload>(token, `/v1/review/jobs/${id}/plan`, {
+      method: "PUT",
+      body: JSON.stringify(edits),
+    }),
+  decide: (token: string, id: string, approved: boolean, reviewer: string, note: string) =>
+    call<{ status: string }>(token, `/v1/jobs/${id}/review`, {
+      method: "POST",
+      body: JSON.stringify({ approved, reviewer, note }),
+    }),
+  async pageImage(token: string, id: string, page: number, version: "fixed" | "original") {
+    const res = await fetch(`${ENGINE_URL}/v1/review/jobs/${id}/pages/${page}?version=${version}`, {
+      headers: { "X-Reviewer-Token": token },
+    });
+    if (!res.ok) throw new ReviewError("Page image not available.", res.status);
+    return URL.createObjectURL(await res.blob());
+  },
+};

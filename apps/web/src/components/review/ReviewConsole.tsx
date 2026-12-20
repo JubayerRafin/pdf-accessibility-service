@@ -1,0 +1,684 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { ReviewError, reviewApi } from "@/lib/review/api";
+import { ROLE_LABEL, allowedRoles, headingProblems, move, overlayBox } from "@/lib/review/geometry";
+import type { Block, PagePlan, PlanEdits, QueueItem, ReviewPayload, Role } from "@/lib/review/types";
+
+// The steps follow PAVE 2.0's guided order: regions, reading order, heading levels, document
+// settings, then lists and figures, so each screen asks one kind of question.
+const STEPS = ["Regions", "Reading order", "Headings", "Document", "Figures", "Check and approve"] as const;
+type Step = (typeof STEPS)[number];
+
+const ROLE_COLOR: Record<Role, string> = {
+  heading: "border-accent bg-accent/15",
+  paragraph: "border-primary bg-primary/10",
+  list_item: "border-pass bg-pass/10",
+  caption: "border-warn bg-warn/10",
+  figure: "border-fail bg-fail/10",
+  artifact: "border-subtle border-dashed bg-transparent",
+};
+
+const TOKEN_KEY = "review-token";
+
+export function ReviewConsole() {
+  const [token, setToken] = useState(() =>
+    typeof window === "undefined" ? "" : (sessionStorage.getItem(TOKEN_KEY) ?? ""),
+  );
+  const [queue, setQueue] = useState<QueueItem[] | null>(null);
+  const [data, setData] = useState<ReviewPayload | null>(null);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+
+  const fail = (e: unknown) => setError(e instanceof Error ? e.message : "Something went wrong.");
+
+  const loadQueue = useCallback(async (t: string) => {
+    setError("");
+    try {
+      setQueue(await reviewApi.queue(t));
+      sessionStorage.setItem(TOKEN_KEY, t);
+    } catch (e) {
+      fail(e);
+    }
+  }, []);
+
+  const open = async (id: string) => {
+    setError("");
+    try {
+      setData(await reviewApi.job(token, id));
+      setStatus("File opened.");
+    } catch (e) {
+      fail(e);
+    }
+  };
+
+  return (
+    <div className="container-x py-10">
+      <h1 className="text-3xl font-semibold tracking-tight">Review console</h1>
+      <p className="mt-2 max-w-2xl text-muted">
+        Every fixed file waits here for a person. Check each step, correct what the engine got wrong, then
+        approve. Edits are written into the file again from the untouched original.
+      </p>
+      <p role="status" aria-live="polite" className="sr-only">
+        {status}
+      </p>
+      {error && (
+        <p role="alert" className="mt-4 rounded-card border border-fail/60 bg-fail/10 p-3 text-sm">
+          {error}
+        </p>
+      )}
+      {!data ? (
+        <Queue token={token} setToken={setToken} queue={queue} onLoad={loadQueue} onOpen={open} />
+      ) : (
+        <FileReview
+          token={token}
+          data={data}
+          onChange={(d, msg) => {
+            setData(d);
+            setStatus(msg);
+            setError("");
+          }}
+          onError={fail}
+          onClose={() => {
+            setData(null);
+            void loadQueue(token);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Queue(props: {
+  token: string;
+  setToken: (t: string) => void;
+  queue: QueueItem[] | null;
+  onLoad: (t: string) => void;
+  onOpen: (id: string) => void;
+}) {
+  return (
+    <section aria-labelledby="queue-h" className="mt-8">
+      <form
+        className="flex flex-wrap items-end gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          props.onLoad(props.token);
+        }}
+      >
+        <label className="flex flex-col gap-1 text-sm">
+          Reviewer token
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={props.token}
+            onChange={(e) => props.setToken(e.target.value)}
+            suppressHydrationWarning
+            className="w-72 rounded-md border border-line bg-surface px-3 py-2 text-text"
+          />
+        </label>
+        <button type="submit" className="rounded-md bg-button px-4 py-2 font-semibold text-white">
+          Show waiting files
+        </button>
+      </form>
+      <h2 id="queue-h" className="mt-8 text-xl font-semibold">
+        Waiting for review
+      </h2>
+      {props.queue === null ? (
+        <p className="mt-2 text-muted">Enter the token to see the queue.</p>
+      ) : props.queue.length === 0 ? (
+        <p className="mt-2 text-muted">Nothing is waiting.</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-line rounded-card border border-line">
+          {props.queue.map((q) => (
+            <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+              <span>
+                <span className="font-mono text-sm">{q.id.slice(0, 8)}</span> · {q.pages ?? "?"} page(s) ·{" "}
+                {q.tagged ? `${q.open_items} item(s) to check` : "settings fixes only"}
+              </span>
+              <button
+                type="button"
+                className="rounded-md border border-line px-3 py-1.5 hover:border-primary"
+                onClick={() => props.onOpen(q.id)}
+                aria-label={`Review file ${q.id.slice(0, 8)}`}
+              >
+                Review
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function FileReview(props: {
+  token: string;
+  data: ReviewPayload;
+  onChange: (d: ReviewPayload, message: string) => void;
+  onError: (e: unknown) => void;
+  onClose: () => void;
+}) {
+  const { data, token } = props;
+  const [step, setStep] = useState<Step>("Regions");
+  const [pageIndex, setPageIndex] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const plan = data.plan;
+  const page = plan?.pages[pageIndex];
+
+  useEffect(() => heading.current?.focus(), [step]);
+
+  const save = async (edits: PlanEdits, message: string) => {
+    setBusy(true);
+    try {
+      props.onChange(await reviewApi.edit(token, data.job.id, edits), message);
+    } catch (e) {
+      props.onError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!plan) {
+    return (
+      <section className="mt-8">
+        <p>This file was not tagged (it already had tags, has form fields or is a scan).</p>
+        <Decision {...props} openItems={[]} />
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="file-h" className="mt-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="file-h" className="text-xl font-semibold">
+          File {data.job.id.slice(0, 8)}
+        </h2>
+        <button type="button" onClick={props.onClose} className="text-sm text-muted underline">
+          Back to the queue
+        </button>
+      </div>
+      <nav aria-label="Review steps" className="mt-4">
+        <ol className="flex flex-wrap gap-2">
+          {STEPS.map((s, i) => (
+            <li key={s}>
+              <button
+                type="button"
+                aria-current={s === step ? "step" : undefined}
+                onClick={() => setStep(s)}
+                className={`rounded-full border px-3 py-1.5 text-sm ${
+                  s === step ? "border-accent bg-accent/15 text-text" : "border-line text-muted"
+                }`}
+              >
+                {i + 1}. {s}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      {plan.pages.length > 1 && step !== "Document" && step !== "Check and approve" && (
+        <label className="mt-4 flex items-center gap-2 text-sm">
+          Page
+          <select
+            value={pageIndex}
+            onChange={(e) => setPageIndex(Number(e.target.value))}
+            className="rounded-md border border-line bg-surface px-2 py-1"
+          >
+            {plan.pages.map((p) => (
+              <option key={p.index} value={p.index}>
+                {p.index + 1}
+                {p.flags.length ? " (check)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <h3 ref={heading} tabIndex={-1} className="mt-6 text-lg font-semibold outline-none">
+        Step {STEPS.indexOf(step) + 1}: {step}
+      </h3>
+      <div className="mt-3" aria-busy={busy}>
+        {step === "Regions" && page && <Regions token={token} id={data.job.id} page={page} save={save} />}
+        {step === "Reading order" && page && (
+          <Order key={page.order.join()} token={token} id={data.job.id} page={page} save={save} />
+        )}
+        {step === "Headings" && <Headings pages={plan.pages} save={save} />}
+        {step === "Document" && <DocumentStep title={plan.title} lang={plan.lang} save={save} />}
+        {step === "Figures" && page && <Figures token={token} id={data.job.id} page={page} save={save} />}
+        {step === "Check and approve" && <Decision {...props} openItems={data.open_items} save={save} />}
+      </div>
+    </section>
+  );
+}
+
+type Save = (edits: PlanEdits, message: string) => Promise<void>;
+
+function PageImage(props: { token: string; id: string; page: PagePlan; children?: React.ReactNode }) {
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    let url = "";
+    reviewApi
+      .pageImage(props.token, props.id, props.page.index + 1, "fixed")
+      .then((u) => setSrc((url = u)))
+      .catch(() => setSrc(""));
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [props.token, props.id, props.page.index]);
+  return (
+    <div className="relative w-full max-w-xl overflow-hidden rounded-card border border-line bg-white">
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a blob URL from the engine
+        <img src={src} alt={`Page ${props.page.index + 1} of the fixed file`} className="block w-full" />
+      ) : (
+        <div style={{ aspectRatio: `${props.page.width} / ${props.page.height}` }} />
+      )}
+      <div aria-hidden="true">{props.children}</div>
+    </div>
+  );
+}
+
+function Regions(props: { token: string; id: string; page: PagePlan; save: Save }) {
+  const { page } = props;
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <PageImage token={props.token} id={props.id} page={page}>
+        {page.blocks.map((b) => (
+          <span
+            key={b.id}
+            className={`absolute border ${ROLE_COLOR[b.role]}`}
+            style={overlayBox(b, page)}
+            title={`${b.id}: ${ROLE_LABEL[b.role]}`}
+          />
+        ))}
+      </PageImage>
+      <div>
+        <p className="text-sm text-muted">
+          What is each part of the page? Running headers, footers and page numbers should be decoration.
+        </p>
+        <ul className="mt-3 space-y-2">
+          {page.blocks.map((b) => (
+            <li key={b.id} className="rounded-md border border-line p-2">
+              <label className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1 truncate">
+                  {b.needs_review && !b.confirmed && <span className="text-warn">Check: </span>}
+                  {b.text || "(picture)"}
+                </span>
+                <select
+                  value={b.role}
+                  aria-label={`Role of “${(b.text || b.id).slice(0, 40)}”`}
+                  onChange={(e) =>
+                    void props.save(
+                      { blocks: [{ id: b.id, role: e.target.value as Role, confirmed: true }] },
+                      `Now ${ROLE_LABEL[e.target.value as Role]}.`,
+                    )
+                  }
+                  className="rounded-md border border-line bg-surface px-2 py-1"
+                >
+                  {allowedRoles(b).map((r) => (
+                    <option key={r} value={r}>
+                      {ROLE_LABEL[r]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Order(props: { token: string; id: string; page: PagePlan; save: Save }) {
+  const { page } = props;
+  const [order, setOrder] = useState(page.order);
+  const byId = useMemo(() => new Map(page.blocks.map((b) => [b.id, b])), [page.blocks]);
+  const changed = order.join() !== page.order.join();
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <PageImage token={props.token} id={props.id} page={page}>
+        {order.map((id, n) => {
+          const b = byId.get(id);
+          if (!b) return null;
+          return (
+            <span
+              key={id}
+              className="absolute flex items-start justify-start border border-accent/70"
+              style={overlayBox(b, page)}
+            >
+              <span className="rounded-br bg-accent px-1 text-xs font-bold text-bg">{n + 1}</span>
+            </span>
+          );
+        })}
+      </PageImage>
+      <div>
+        <p className="text-sm text-muted">
+          This is the order a screen reader reads the page.
+          {page.order_agreement !== null &&
+            ` Layout and file order agree ${Math.round(((page.order_agreement + 1) / 2) * 100)}%.`}
+          {page.flags.includes("order_check_failed") && " The AI reading check flagged this page."}
+        </p>
+        <ol className="mt-3 space-y-2">
+          {order.map((id, n) => {
+            const b = byId.get(id)!;
+            const label = (b.text || "picture").slice(0, 40);
+            return (
+              <li key={id} className="flex items-center gap-2 rounded-md border border-line p-2 text-sm">
+                <span className="w-6 text-right font-mono text-muted">{n + 1}</span>
+                <span className="min-w-0 flex-1 truncate">{b.text || "(picture)"}</span>
+                <button
+                  type="button"
+                  disabled={n === 0}
+                  onClick={() => setOrder(move(order, id, -1))}
+                  aria-label={`Move “${label}” earlier`}
+                  className="rounded border border-line px-2 disabled:opacity-40"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  disabled={n === order.length - 1}
+                  onClick={() => setOrder(move(order, id, 1))}
+                  aria-label={`Move “${label}” later`}
+                  className="rounded border border-line px-2 disabled:opacity-40"
+                >
+                  ↓
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <button
+          type="button"
+          disabled={!changed}
+          onClick={() => void props.save({ order: { [page.index]: order } }, "Reading order saved.")}
+          className="mt-4 rounded-md bg-button px-4 py-2 font-semibold text-white disabled:opacity-40"
+        >
+          Save reading order
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Headings(props: { pages: PagePlan[]; save: Save }) {
+  const heads: Block[] = props.pages.flatMap((p) => {
+    const by = new Map(p.blocks.map((b) => [b.id, b]));
+    return p.order.map((id) => by.get(id)!).filter((b) => b.role === "heading");
+  });
+  const problems = headingProblems(heads.map((h) => h.level ?? 1));
+  if (!heads.length) return <p className="text-muted">No headings were found. Mark some in step 1.</p>;
+  return (
+    <div>
+      <p className="text-sm text-muted">Each heading level should match the document outline.</p>
+      {problems.length > 0 && (
+        <ul className="mt-2 text-sm text-warn">
+          {problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+      <ul className="mt-3 space-y-2">
+        {heads.map((h) => (
+          <li
+            key={h.id}
+            className="flex items-center gap-3 rounded-md border border-line p-2"
+            style={{ paddingLeft: `${(h.level ?? 1) * 0.75}rem` }}
+          >
+            <label className="flex flex-1 items-center gap-3 text-sm">
+              <span className="min-w-0 flex-1 truncate">{h.text}</span>
+              <select
+                value={h.level ?? 1}
+                aria-label={`Level of “${h.text.slice(0, 40)}”`}
+                onChange={(e) =>
+                  void props.save(
+                    { blocks: [{ id: h.id, level: Number(e.target.value), confirmed: true }] },
+                    `Now heading level ${e.target.value}.`,
+                  )
+                }
+                className="rounded-md border border-line bg-surface px-2 py-1"
+              >
+                {[1, 2, 3, 4, 5, 6].map((l) => (
+                  <option key={l} value={l}>
+                    H{l}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function DocumentStep(props: { title: string; lang: string; save: Save }) {
+  const [title, setTitle] = useState(props.title);
+  const [lang, setLang] = useState(props.lang);
+  return (
+    <form
+      className="flex max-w-xl flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void props.save({ title, lang }, "Title and language saved.");
+      }}
+    >
+      <p className="text-sm text-muted">
+        Leave a field empty to keep what the engine set (from the file or its first line).
+      </p>
+      <label className="flex flex-col gap-1 text-sm">
+        Document title
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="rounded-md border border-line bg-surface px-3 py-2"
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        Language (for example en or en-US)
+        <input
+          value={lang}
+          onChange={(e) => setLang(e.target.value)}
+          className="w-40 rounded-md border border-line bg-surface px-3 py-2"
+        />
+      </label>
+      <button type="submit" className="self-start rounded-md bg-button px-4 py-2 font-semibold text-white">
+        Save document settings
+      </button>
+    </form>
+  );
+}
+
+function Figures(props: { token: string; id: string; page: PagePlan; save: Save }) {
+  const figures = props.page.blocks.filter((b) => b.role === "figure");
+  if (!figures.length) return <p className="text-muted">No figures on this page.</p>;
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <PageImage token={props.token} id={props.id} page={props.page}>
+        {figures.map((b) => (
+          <span key={b.id} className="absolute border-2 border-fail" style={overlayBox(b, props.page)} />
+        ))}
+      </PageImage>
+      <ul className="space-y-4">
+        {figures.map((b, n) => (
+          <FigureEditor key={b.id + b.alt} block={b} n={n + 1} save={props.save} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function FigureEditor(props: { block: Block; n: number; save: Save }) {
+  const b = props.block;
+  const decorative = b.flags.includes("decorative");
+  const [alt, setAlt] = useState(b.alt_source === "placeholder" ? "" : b.alt);
+  return (
+    <li className="rounded-md border border-line p-3">
+      <p className="text-sm font-semibold">Figure {props.n}</p>
+      {b.caption && <p className="mt-1 text-sm text-muted">Caption: {b.caption}</p>}
+      {b.alt_source === "claude" && (
+        <p className="mt-1 text-sm text-muted">
+          The text below is an AI draft. Check it against the picture.
+        </p>
+      )}
+      <form
+        className="mt-2 flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void props.save(
+            { blocks: [{ id: b.id, alt, decorative: false, confirmed: true }] },
+            "Alt text saved.",
+          );
+        }}
+      >
+        <label className="flex flex-col gap-1 text-sm">
+          Alt text (what the picture shows and why it is there)
+          <textarea
+            value={alt}
+            onChange={(e) => setAlt(e.target.value)}
+            rows={3}
+            maxLength={1000}
+            disabled={decorative}
+            className="rounded-md border border-line bg-surface px-3 py-2"
+          />
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            disabled={decorative || !alt.trim()}
+            className="rounded-md bg-button px-3 py-1.5 font-semibold text-white disabled:opacity-40"
+          >
+            Save alt text
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              void props.save(
+                { blocks: [{ id: b.id, decorative: !decorative, confirmed: true }] },
+                decorative ? "Figure will be read again." : "Marked as decoration.",
+              )
+            }
+            className="rounded-md border border-line px-3 py-1.5"
+          >
+            {decorative ? "It carries information" : "It is decoration only"}
+          </button>
+        </div>
+      </form>
+    </li>
+  );
+}
+
+function Decision(props: {
+  token: string;
+  data: ReviewPayload;
+  openItems: string[];
+  save?: Save;
+  onClose: () => void;
+  onError: (e: unknown) => void;
+}) {
+  const { data } = props;
+  const [reviewer, setReviewer] = useState("");
+  const [note, setNote] = useState("");
+  const [checked, setChecked] = useState(false);
+  const [items, setItems] = useState<string[]>([]);
+  const before = data.verapdf_before;
+  const after = data.verapdf_after;
+  const integ = data.integrity;
+
+  const decide = async (approved: boolean) => {
+    try {
+      await reviewApi.decide(props.token, data.job.id, approved, reviewer || "reviewer", note);
+      props.onClose();
+    } catch (e) {
+      if (e instanceof ReviewError && e.items.length) setItems(e.items);
+      props.onError(e);
+    }
+  };
+
+  return (
+    <div className="max-w-2xl space-y-5">
+      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+        <div className="rounded-md border border-line p-3">
+          <dt className="text-muted">veraPDF rules failing</dt>
+          <dd className="text-lg font-semibold">
+            {before?.failed_rules ?? "?"} → {after?.failed_rules ?? "?"}
+          </dd>
+        </div>
+        <div className="rounded-md border border-line p-3">
+          <dt className="text-muted">Pages that look different</dt>
+          <dd className="text-lg font-semibold">{integ ? integ.pages_rendering_differently.length : "?"}</dd>
+        </div>
+        <div className="rounded-md border border-line p-3">
+          <dt className="text-muted">Text unchanged</dt>
+          <dd className="text-lg font-semibold">
+            {integ ? (integ.text_identical ? "Yes" : "Improved") : "?"}
+          </dd>
+        </div>
+      </dl>
+      <p className="text-sm text-muted">
+        These are machine checks only. Whether alt text is meaningful and the reading order makes sense is
+        your call; the file is not certified as compliant.
+      </p>
+      {[...props.openItems, ...items].length > 0 && (
+        <div>
+          <p className="font-semibold">Still to check</p>
+          <ul className="mt-1 list-disc pl-5 text-sm">
+            {[...new Set([...props.openItems, ...items])].map((i) => (
+              <li key={i}>{i}</li>
+            ))}
+          </ul>
+          {props.save && (
+            <label className="mt-3 flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />I
+              looked at every flagged item on screen
+            </label>
+          )}
+          {props.save && (
+            <button
+              type="button"
+              disabled={!checked}
+              onClick={() => void props.save?.({ confirm_all: true }, "All items marked as checked.")}
+              className="mt-2 rounded-md border border-line px-3 py-1.5 disabled:opacity-40"
+            >
+              Mark flagged items as checked
+            </button>
+          )}
+        </div>
+      )}
+      <label className="flex flex-col gap-1 text-sm">
+        Your name
+        <input
+          value={reviewer}
+          onChange={(e) => setReviewer(e.target.value)}
+          className="w-60 rounded-md border border-line bg-surface px-3 py-2"
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        Note (sent back with a rejection)
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={2}
+          className="rounded-md border border-line bg-surface px-3 py-2"
+        />
+      </label>
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={() => void decide(true)}
+          className="rounded-md bg-button px-4 py-2 font-semibold text-white"
+        >
+          Approve and release
+        </button>
+        <button
+          type="button"
+          onClick={() => void decide(false)}
+          className="rounded-md border border-line px-4 py-2"
+        >
+          Send back
+        </button>
+      </div>
+    </div>
+  );
+}
