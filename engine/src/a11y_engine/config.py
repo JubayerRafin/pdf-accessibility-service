@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     min_order_usd: float = 9.00
 
     # veraPDF CLI, for example "verapdf" or a java -cp command (see docs/runbook.md)
+    # tables (ADR 11): found on CPU with ONNX models; off means tables stay paragraphs
+    tables_enabled: bool = True
+    table_detector: str = "slanet-plus"
+    table_threads: int = 4
+
     verapdf_cmd: str = "verapdf"
     verapdf_timeout_s: int = 180
 

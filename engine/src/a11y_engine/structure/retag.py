@@ -690,6 +690,7 @@ def repair(
                     ctx.form_owner.setdefault(ref.stream, e.obj)
         infos = _page_infos(src)
         _fix_roles(ctx)
+        _fix_table_scopes(ctx)
         page_ids = [p.obj.objgen for p in pdf.pages]
         for page, info in zip(pdf.pages, infos, strict=False):
             _fix_page(ctx, page, info)
@@ -751,6 +752,58 @@ def _fix_roles(ctx: _Ctx) -> None:
     for el in ctx.tree.elements:
         if not el.std:
             el.std = seen.get(el.s, "")
+
+
+def _table_attr(el: Element, key: str) -> Any:
+    a = el.obj.get("/A")
+    for d in a if isinstance(a, Array) else [a]:
+        if isinstance(d, Dictionary) and key in d:
+            return d[key]
+    return None
+
+
+def _fix_table_scopes(ctx: _Ctx) -> None:
+    """PDF/UA 7.5: a header cell says which way it applies (Scope) unless the table links
+    cells to headers by ID. Only the attribute is added; the author's rows and cells stay
+    as they are. Column when the header is in a header group or a row of headers, Row when
+    it starts a row of data cells."""
+    n = 0
+    for table in (e for e in ctx.tree.elements if e.std == "Table"):
+        rows: list[tuple[Element, bool]] = []
+        for kid in table.children:
+            if kid.std == "TR":
+                rows.append((kid, False))
+            elif kid.std in ("THead", "TBody", "TFoot"):
+                rows.extend((r, kid.std == "THead") for r in kid.children if r.std == "TR")
+        cells = [c for r, _ in rows for c in r.children if c.std in ("TH", "TD")]
+        if any(_table_attr(c, "/Headers") is not None for c in cells):
+            continue  # headers are linked by ID: Scope is not needed
+        for i, (row, in_head) in enumerate(rows):
+            kids = [c for c in row.children if c.std in ("TH", "TD")]
+            all_th = all(c.std == "TH" for c in kids)
+            for j, cell in enumerate(kids):
+                if cell.std != "TH" or _table_attr(cell, "/Scope") is not None:
+                    continue
+                column = in_head or all_th or (i == 0 and j > 0)
+                scope = Name.Column if column else Name.Row
+                a = cell.obj.get("/A")
+                if a is None:
+                    cell.obj.A = Dictionary(O=Name.Table, Scope=scope)
+                elif isinstance(a, Dictionary) and a.get("/O") == Name.Table:
+                    a.Scope = scope
+                else:
+                    seq = list(a) if isinstance(a, Array) else [a]
+                    table_dict = next(
+                        (d for d in seq if isinstance(d, Dictionary) and d.get("/O") == Name.Table),
+                        None,
+                    )
+                    if table_dict is not None:
+                        table_dict.Scope = scope
+                    else:
+                        cell.obj.A = Array([*seq, Dictionary(O=Name.Table, Scope=scope)])
+                n += 1
+    if n:
+        ctx.changes["table header scopes added"] += n
 
 
 def _fix_page(ctx: _Ctx, page: pikepdf.Page, info: _PageInfo) -> None:

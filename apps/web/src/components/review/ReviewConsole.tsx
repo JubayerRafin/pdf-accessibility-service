@@ -34,6 +34,7 @@ const ROLE_COLOR: Record<Role, string> = {
   list_item: "border-pass bg-pass/10",
   caption: "border-warn bg-warn/10",
   figure: "border-fail bg-fail/10",
+  table: "border-accent bg-accent/5",
   artifact: "border-subtle border-dashed bg-transparent",
 };
 
@@ -366,6 +367,7 @@ function Regions(props: { token: string; id: string; page: PagePlan; save: Save 
                 </select>
               </label>
               <FigureWarnings block={b} page={page} />
+              {b.role === "table" && b.table && <TableHeaders block={b} save={props.save} />}
             </li>
           ))}
         </ul>
@@ -554,6 +556,57 @@ function Figures(props: { token: string; id: string; page: PagePlan; save: Save 
 }
 
 /** Warns when a figure covers much of the page or holds text, so body text can't hide in it. */
+/** Which rows and column of a table are headers. Screen readers announce them with each cell,
+ * so a wrong guess makes the whole table hard to follow. */
+function TableHeaders(props: { block: Block; save: Save }) {
+  const t = props.block.table!;
+  const max = Math.min(5, t.rows - 1);
+  const first = t.cells
+    .filter((c) => c.row < Math.max(1, t.header_rows))
+    .map((c) => c.text)
+    .filter(Boolean)
+    .join(" | ");
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+      <span className="text-muted">
+        {t.rows} rows by {t.cols} columns{t.continues ? `, continues ${t.continues}` : ""}. Top: {first.slice(0, 80)}
+      </span>
+      <label className="flex items-center gap-1">
+        Header rows
+        <select
+          value={t.header_rows}
+          onChange={(e) =>
+            void props.save(
+              { blocks: [{ id: props.block.id, header_rows: Number(e.target.value), confirmed: true }] },
+              `Header rows: ${e.target.value}.`,
+            )
+          }
+          className="rounded-md border border-line bg-surface px-2 py-1"
+        >
+          {Array.from({ length: max + 1 }, (_, i) => (
+            <option key={i} value={i}>
+              {i}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex items-center gap-1">
+        <input
+          type="checkbox"
+          checked={t.row_headers}
+          onChange={(e) =>
+            void props.save(
+              { blocks: [{ id: props.block.id, row_headers: e.target.checked, confirmed: true }] },
+              e.target.checked ? "First column is headers." : "First column is data.",
+            )
+          }
+        />
+        First column is headers
+      </label>
+    </div>
+  );
+}
+
 function FigureWarnings(props: { block: Block; page: PagePlan }) {
   const warnings = figureWarnings(props.block, props.page);
   if (!warnings.length) return null;

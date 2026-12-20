@@ -44,6 +44,20 @@ describe("review helpers", () => {
     expect(allowedRoles(block({ role: "figure", flags: ["vector_figure"] }))).toContain("paragraph");
   });
 
+  it("lets a table be read as text and back, nothing else", () => {
+    const table = {
+      rows: 3,
+      cols: 2,
+      header_rows: 1,
+      row_headers: false,
+      header_source: "bold",
+      cells: [],
+      continues: null,
+    };
+    expect(allowedRoles(block({ role: "table", table }))).toEqual(["table", "paragraph"]);
+    expect(allowedRoles(block({ role: "paragraph", table }))).toEqual(["table", "paragraph"]);
+  });
+
   it("warns about a figure that covers the page or holds text", () => {
     const page = { width: 612, height: 792 };
     expect(figureWarnings(block({ role: "figure", text: "" }), page)).toEqual([]);

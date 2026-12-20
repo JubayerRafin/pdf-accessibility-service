@@ -1,0 +1,4295 @@
+{
+ "about": "Tables on pages of the CC0 PDF-Accessibility-Benchmark (table_structure, passed), drafted from the files' own tags and checked by hand against the rendered pages; two tables untagged in the source were typed in. Fetch the files with eval/scripts/fetch_benchmark.sh.",
+ "tables": [
+  {
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W1974692547/W1974692547_1.pdf",
+   "page": 0,
+   "rows": [
+    [
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "Participant 1",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Participant 2",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Participant 3",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Age, y",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "40",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "30",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "40",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Sex",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Male",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "Male",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "Male",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Race",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "White",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "Pacific Islander",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "Asian",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Refraction oculus dexter (OD) a",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Plano",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "Plano",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−6.00 + 0.75 × 90",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Best corrected visual acuity OD a",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "20/20",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "20/20",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "20/20",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Pupillary distance, mm",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "70",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "62.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "59.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Wearable device prism position",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Prism placed over the central pupillary axis",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": true
+     },
+     {
+      "text": "Prism cleared the central pupillary axis but was inferior to the superior limbus",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": true
+     },
+     {
+      "text": "Prism placed over the central pupillary axis",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": true
+     }
+    ]
+   ],
+   "note": "pictures in cells; captioned as Figure 1"
+  },
+  {
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2296421107/W2296421107_3.pdf",
+   "page": 0,
+   "rows": [
+    [
+     {
+      "text": "Increase in prevalence (%)",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Effect of predictor (prevalence) on logit scale (95% CI)",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Anchor achievement score ( ) p",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Back-transformed effect of predictor on achievement score (absolute difference ) (95% CI) c",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "− 0.031 ( − 0.041 to − 0.021)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.9500",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "− 0.0015 ( − 0.0020 to − 0.0010)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.9245 (median)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "− 0.0022 ( − 0.0029 to − 0.0015)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.7500",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "− 0.0059 ( − 0.0078 to − 0.0040)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.5000",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "− 0.0077 ( − 0.0102 to − 0.0052)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.2500",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "− 0.0058 ( − 0.0076 to − 0.0039)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.0500",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "− 0.0015 ( − 0.0019 to − 0.0010)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ]
+   ]
+  },
+  {
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_2.pdf",
+   "page": 0,
+   "rows": [
+    [
+     {
+      "text": "Characteristics",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "total (n 218) =",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Clearance or approval (n 99) =",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "no clearance or approval (n 119) =",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Type of device:",
+      "rs": 1,
+      "cs": 4,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Imaging",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "31",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "11",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "20",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Implant",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "79",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "37",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "42",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Instrument",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "86",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "47",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "39",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Laboratory analysis",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Monitor",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "10",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "7",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Physiotherapy",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "7",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "7",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Other",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Target specialty:",
+      "rs": 1,
+      "cs": 4,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Anesthesiology",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Cardiovascular",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "67",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "40",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "27",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Clinical chemistry",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Clinical toxicology",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Dental",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Ear, nose, and throat",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "12",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "9",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Gastroenterology and urology",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "19",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "7",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "12",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "General and plastic surgery",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "22",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "11",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "11",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "General hospital",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "8",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Haematology",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Neurology",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "15",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "9",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Obstetrics and gynaecology",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "11",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Ophthalmology",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "11",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Orthopaedics",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "22",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "10",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "12",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Physical medicine",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Radiology",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "13",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "7",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ]
+   ]
+  },
+  {
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_2.pdf",
+   "page": 0,
+   "rows": [
+    [
+     {
+      "text": "Developer",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "total (n 218) =",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Clearance or approval (n 99) =",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "510k (n 78) =",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Premarket approval (n 17) =",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Humanitarian device exemption (n 4) =",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Academia alone",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "46",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Academia and industry",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "32",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "13",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "10",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Industry alone",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "140",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "81",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "63",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "16",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ]
+   ]
+  },
+  {
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_3.pdf",
+   "page": 0,
+   "rows": [
+    [
+     {
+      "text": "Characteristic",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Included ( 81) n ",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Excluded ( 3) n ",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Statistic",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "value p",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Demographic variables",
+      "rs": 1,
+      "cs": 5,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Sex",
+      "rs": 1,
+      "cs": 5,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Female",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "45",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": " 2 0.58 ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.45",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Male",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "36",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Age",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "20.21 years (3.31 years)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "20.00 years (1.73 years)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.11 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.91",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Race",
+      "rs": 1,
+      "cs": 5,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Caucasian",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "36",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": " 2 0.15 ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.70",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Non-Caucasian",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "45",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Baseline measures",
+      "rs": 1,
+      "cs": 5,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Grade point average b",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "3.59 (0.77)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "3.66 (0.29)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.17 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.87",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Social adversity",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "1.10 (1.48)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.00 (1.00)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.11 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.91",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Variety of offending",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "16.85 (6.21)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "15.00 (5.00)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.51 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.61",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Baseline aggression",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "9.37 (4.72)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "10.33 (2.08)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.35 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.73",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Psychopathy",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "23.17 (12.20)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "23.00 (13.75)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.02 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.98",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Lack of premeditation",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "1.61 (0.49)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.92 (0.14)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.08 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.28",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Sensation-seeking",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "2.89 (0.64)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2.58 (0.52)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.80 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.42",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Anxiety",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "38.60 (8.86)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "45.67 (13.05)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.34 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.19",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Self-control",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "36.26 (6.95)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "37.00 (1.73)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.18 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.86",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Outcome variables",
+      "rs": 1,
+      "cs": 5,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Aggressive intent",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "2.26 (3.56)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.33 (0.58)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.45 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.66",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Aggression (voodoo doll task)",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "3.91 (10.29)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "3.33 (5.77)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.10 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.92",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Moral wrongfulness",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "15.20 (3.48)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "16.33 (3.51)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.56 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.58",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ]
+   ]
+  },
+  {
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_3.pdf",
+   "page": 0,
+   "rows": [
+    [
+     {
+      "text": "Characteristic",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "tDCS group ( 39) n ",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Sham group ( 42) n ",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Statistic b",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "value p",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Sex",
+      "rs": 1,
+      "cs": 5,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Female",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "24",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "21",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": " 2 1.09 ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.30",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Male",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "15",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "21",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Age",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "20.26 years (4.13 years)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "20.17 years (2.36 years)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.12 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.90",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Race",
+      "rs": 1,
+      "cs": 5,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Caucasian",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "17",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "19",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": " 2 0.02 ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.88",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Non-Caucasian",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "22",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "23",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Grade point average c",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "3.55 (0.27)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "3.47 (0.33)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.18 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.24",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Social adversity",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.72 (1.15)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.45 (1.67)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2.32 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.02",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Variety of offending",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "17.36 (6.25)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "16.38 (6.22)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.71 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.48",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Aggression",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "9.92 (4.97)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "8.86 (4.48)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.02 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.31",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Psychopathy",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "23.33 (11.85)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "23.02 (12.65)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.11 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.91",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Lack of premeditation",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "1.59 (0.49)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.63 (0.49)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.38 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.71",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Sensation-seeking",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "2.89 (0.65)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2.88 (0.65)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.07 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.94",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Anxiety",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "38.79 (8.53)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "38.43 (9.25)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.19 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.85",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Self-control",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "37.05 (6.69)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "35.52 (7.18)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.99 t ",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.33",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ]
+   ]
+  },
+  {
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2922538610/W2922538610_2.pdf",
+   "page": 0,
+   "rows": [
+    [
+     {
+      "text": "ROI",
+      "rs": 2,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "ShA",
+      "rs": 1,
+      "cs": 2,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "LgA",
+      "rs": 1,
+      "cs": 2,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Saline cue",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Naloxone cue",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Saline cue",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Naloxone cue",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Amygdala nuclei",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "1.3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.9",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Anterior hypothalamus",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "–0.4",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.7",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2.0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Auditory cortex",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Dorsomedial thalamus",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.4",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Dorsal striatum",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "–0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Ectorhinal cortex",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Habenula",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "–0.6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Hippocampus",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "–0.3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.7",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.4",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Insula",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Lateral hypothalamus",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "1.3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.4",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Lateral geniculate",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.7",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.4",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "PAG and PVG",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "–0.2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.4",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Peduncle",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "–0.4",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–3.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.9",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Precommisural nucleus",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.4",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Pretectal nucleus",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "–0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.8",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "PVN/VM hypothalamus",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "1.7",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "1.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Reticular formation",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.4",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "S1/S2",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.1",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.6",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Ventrolateral thalamus",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.5",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–1.2",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "–0.8",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.3",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ]
+   ]
+  },
+  {
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_4.pdf",
+   "page": 0,
+   "rows": [
+    [
+     {
+      "text": "Intervention",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "tDCS",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Sham",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Do not know",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Total",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "James' blinding index",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Bang's blinding index",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "95% CI",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Participant's guess, n (%)",
+      "rs": 1,
+      "cs": 8,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "tDCS",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "26 (32.1)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "3 (3.7)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "10 (12.3)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "39 (48.1)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.59",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.42, 0.76",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Sham",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "18 (22.2)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "9 (11.1)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "15 (18.5)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "42 (51.9)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.21",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.41, −0.02",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Total",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "44 (54.3)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "12 (14.8)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "25 (30.9)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "81 (100)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.57",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.49, 0.65",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Experimenter's guess, n (%)",
+      "rs": 1,
+      "cs": 8,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "tDCS",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "12 (15.4)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0 (0)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "25 (32.1)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "37 (47.4)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.32",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.20, 0.45",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Sham",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "2 (2.6)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2 (2.6)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "37 (47.4)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "41 (52.6)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.08, 0.08",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Total",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "14 (17.9)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "2 (2.6)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "62 (79.5)",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "78 (100)a",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.84",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.76, 0.91",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ]
+   ],
+   "note": "untagged in source; section rows"
+  },
+  {
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_4.pdf",
+   "page": 0,
+   "rows": [
+    [
+     {
+      "text": "Characteristic",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Aggressive intent",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Moral wrongfulness",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "Behavioral aggression",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Sexa",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "−2.10*",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "4.21***",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.11",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Raceb",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "−0.08",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.06",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.52",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Age",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "−0.07",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.01",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.02",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Grade point average",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.13",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.02",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.15",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Social adversity",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "−0.08",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.09",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.05",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Variety of offending",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.36**",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.21",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.001",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Aggression",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.42***",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.07",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.08",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Psychopathy",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.17",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.30**",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.20",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Lack of premeditation",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "−0.07",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.11",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.28*",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Sensation-seeking",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.17",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.06",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.19",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Anxiety",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "−0.02",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.07",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.22",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ],
+    [
+     {
+      "text": "Self-control",
+      "rs": 1,
+      "cs": 1,
+      "th": true,
+      "img": false
+     },
+     {
+      "text": "0.01",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "−0.07",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     },
+     {
+      "text": "0.22",
+      "rs": 1,
+      "cs": 1,
+      "th": false,
+      "img": false
+     }
+    ]
+   ],
+   "note": "untagged in source; no lines between rows"
+  }
+ ],
+ "no_table_pages": [
+  "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2296421107/W2296421107_1.pdf",
+  "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_1.pdf",
+  "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_2.pdf",
+  "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2922538610/W2922538610_3.pdf",
+  "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W1974692547/W1974692547_2.pdf",
+  "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_5.pdf"
+ ]
+}

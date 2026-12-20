@@ -1,6 +1,6 @@
 // Shapes returned by the engine's review API (engine/src/a11y_engine/models.py, structure/plan.py).
 
-export type Role = "heading" | "paragraph" | "list_item" | "caption" | "figure" | "artifact";
+export type Role = "heading" | "paragraph" | "list_item" | "caption" | "figure" | "table" | "artifact";
 
 export interface Block {
   id: string;
@@ -15,6 +15,27 @@ export interface Block {
   flags: string[];
   needs_review: boolean;
   confirmed: boolean;
+  table?: TableSpec | null;
+}
+
+export interface TableCell {
+  row: number;
+  col: number;
+  rowspan: number;
+  colspan: number;
+  header: "" | "column" | "row";
+  text: string;
+  figure_ops: number[];
+}
+
+export interface TableSpec {
+  rows: number;
+  cols: number;
+  header_rows: number;
+  row_headers: boolean;
+  header_source: string;
+  cells: TableCell[];
+  continues: string | null;
 }
 
 export interface PagePlan {
@@ -106,6 +127,8 @@ export interface BlockEdit {
   alt?: string;
   decorative?: boolean;
   confirmed?: boolean;
+  header_rows?: number;
+  row_headers?: boolean;
 }
 
 export interface PlanEdits {

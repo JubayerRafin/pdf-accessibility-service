@@ -30,6 +30,7 @@ eval/datasets/real-world/*
 !eval/datasets/real-world/README.md
 # The synthetic set is ours (made by eval/scripts/make_synthetic.py), small, and committed
 !eval/datasets/synthetic/
+!eval/datasets/tables/
 eval/.cache/
 
 # OS / editors

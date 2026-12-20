@@ -16,18 +16,55 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Role = Literal["heading", "paragraph", "list_item", "caption", "figure", "artifact"]
+Role = Literal["heading", "paragraph", "list_item", "caption", "figure", "table", "artifact"]
+HeaderKind = Literal["", "column", "row"]
 ArtifactKind = Literal[
     "header", "footer", "page_number", "decorative", "background", "layout", "empty"
 ]
 AltSource = Literal["", "claude", "reviewer", "placeholder", "author"]
 
 PLACEHOLDER_ALT = "Description needed"
+TABLE_FLAG_TEXT = {
+    "table_header_guess": "which rows and columns are headers",
+    "table_no_headers": "no header cells found",
+    "table_text_across_cells": "some text runs across cells",
+    "table_empty_cells": "many empty cells",
+    "table_low_confidence": "the grid is uncertain",
+    "table_continued": "it continues from the previous page",
+    "table_pictures": "it holds pictures that need descriptions",
+}
 PLAN_VERSION = 1
 
 
 def _area(bbox: tuple[float, float, float, float]) -> float:
     return max(bbox[2] - bbox[0], 0.0) * max(bbox[3] - bbox[1], 0.0)
+
+
+class TableCell(BaseModel):
+    row: int = Field(ge=0)
+    col: int = Field(ge=0)
+    rowspan: int = Field(default=1, ge=1)
+    colspan: int = Field(default=1, ge=1)
+    header: HeaderKind = ""  # TH with Scope Column or Row; "" is a TD
+    bbox: tuple[float, float, float, float]
+    text: str = ""  # snippet for the reviewer (max 120 chars)
+    ops: list[int] = Field(default_factory=list)  # text operators drawn in this cell
+    figure_ops: list[int] = Field(default_factory=list)  # pictures drawn in this cell
+
+
+class TableSpec(BaseModel):
+    """A table's grid. Cells cover every (row, col) exactly once, spans included."""
+
+    rows: int = Field(ge=1)
+    cols: int = Field(ge=1)
+    header_rows: int = Field(default=0, ge=0)  # leading rows of column headers
+    row_headers: bool = False  # the first column holds row headers
+    header_source: str = ""  # which signal decided the headers (for the reviewer and eval)
+    cells: list[TableCell] = Field(default_factory=list)
+    continues: str | None = None  # id of the table on an earlier page that this one continues
+    repeated_header_ops: list[int] = Field(default_factory=list)  # repeated header row, not read
+    detector: str = ""
+    score: float = 0.0
 
 
 class Block(BaseModel):
@@ -47,6 +84,7 @@ class Block(BaseModel):
     flags: list[str] = Field(default_factory=list)
     needs_review: bool = False
     confirmed: bool = False  # a person looked at it in the review console
+    table: TableSpec | None = None  # for role "table"
 
 
 class PagePlan(BaseModel):
@@ -107,6 +145,11 @@ class StructurePlan(BaseModel):
                         )
                 if b.role == "figure" and (b.alt_source == "placeholder" or not b.alt.strip()):
                     items.append(f"{where} has no description")
+                elif b.role == "table" and b.needs_review and not b.confirmed:
+                    why = ", ".join(TABLE_FLAG_TEXT[f] for f in b.flags if f in TABLE_FLAG_TEXT)
+                    items.append(
+                        f"page {p.index + 1}: table {b.id} needs a check ({why or 'grid'})"
+                    )
                 elif (
                     b.needs_review
                     and not b.confirmed
