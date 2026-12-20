@@ -314,7 +314,15 @@ def client_router(
             if not created and not skipped:
                 skipped.append(Skipped(name=name, reason="The ZIP holds no PDF files."))
         else:
+            head = path.read_bytes()[:512].lstrip().lower()
             storage.delete(key)
+            if head.startswith((b"<!doctype html", b"<html", b"<?xml", b"<head")):
+                # a web page saved with a .pdf name, often a website's error or login page
+                raise HTTPException(
+                    415,
+                    "This file is a web page saved with a .pdf name, not a PDF. Open the "
+                    "document on the website again and use its download or Save as PDF button.",
+                )
             raise HTTPException(415, "The file is not a PDF or a ZIP of PDF files.")
 
         for job in created:

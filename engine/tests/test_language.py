@@ -30,3 +30,19 @@ def test_unsure_returns_none() -> None:
     assert (
         guess_language("Lorem ipsum dolor sit amet consectetur adipiscing elit sed do " * 3) is None
     )
+
+
+def test_choice_between_ocr_languages_for_forms() -> None:
+    from a11y_engine.pdf.language import guess_between
+
+    form_en = "CASE FORM CASE NAME: Wanda Robinson COURT: Superior Court DATE FILED: July 23 "
+    form_en += "DATE SERVED: August 3 CASE TYPE: Asbestos COUNSEL: Smith Street, Suite 2200"
+    form_es = "SOLICITUD DE INSCRIPCIÓN Nombre: Ana Apellidos: Pérez Fecha de nacimiento: "
+    form_es += "3/4/1990 Dirección: Calle Mayor 5 Teléfono: 600 Código postal: 28001"
+    assert guess_language(form_en) is None and guess_language(form_es) is None
+    assert guess_between(form_en, ["en", "es"]).code == "en"
+    assert guess_between(form_es, ["en", "es"]).code == "es"
+    # low confidence on purpose: a reviewer checks it
+    assert guess_between(form_en, ["en", "es"]).confidence < 0.5
+    assert guess_between("1234 5678 x y", ["en", "es"]) is None
+    assert guess_between(form_en, ["fr"]) is None

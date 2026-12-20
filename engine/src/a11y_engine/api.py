@@ -24,6 +24,7 @@ from a11y_engine.config import Settings, get_settings
 from a11y_engine.forms import FormPlan
 from a11y_engine.jobs import Job, JobStore
 from a11y_engine.models import (
+    AttentionItem,
     DownloadResponse,
     JobCreate,
     JobResponse,
@@ -55,7 +56,7 @@ from a11y_engine.structure.plan import StructurePlan
 from a11y_engine.structure.retag import RepairPlan
 from a11y_engine.structure.verify import render_png
 from a11y_engine.uploads import download_name
-from a11y_engine.worker import forms_key, plan_key, repair_key, report_key
+from a11y_engine.worker import forms_key, ocr_key, plan_key, repair_key, report_key
 
 Enqueue = Callable[[str, str], None]
 
@@ -136,6 +137,13 @@ def create_app(
             return None
         return FormPlan.model_validate_json(storage.path(key).read_text())
 
+    def load_ocr_text(job: Job) -> list[dict[str, object]] | None:
+        """The words OCR put on a scan's pages, to put back as they were (ADR 16)."""
+        key = ocr_key(job.id)
+        if not storage.exists(key):
+            return None
+        return list(json.loads(storage.path(key).read_text()))
+
     def store_forms(job: Job, work: Path) -> None:
         if (work / "forms.json").exists():
             storage.put_file(forms_key(job.id), work / "forms.json")
@@ -172,6 +180,7 @@ def create_app(
         return JobResponse(
             id=job.id,
             status=job.status,
+            file_name=job.file_name,
             pages=job.pages,
             error_code=job.error_code,
             stages=[StageSummary(**s) for s in job.stages],
@@ -299,6 +308,43 @@ def create_app(
             )
         return out
 
+    @app.get(
+        "/v1/review/attention", response_model=list[AttentionItem], dependencies=[Depends(reviewer)]
+    )
+    def review_attention() -> list[AttentionItem]:
+        """Files whose clients were told "we will look at it and contact you": every failed
+        run and every file a reviewer did not release, until they are deleted. Without this
+        list, a failed run was only visible in the worker's log."""
+        names = {c.id: c.name for c in store.clients()}
+        out: list[AttentionItem] = []
+        for status in ("failed", "rejected"):
+            for job in store.with_status(status, limit=500):
+                if status == "failed":
+                    stage = next(
+                        (s for s in reversed(job.stages) if s.get("status") == "failed"),
+                        job.stages[-1] if job.stages else {},
+                    )
+                    what = str(stage.get("summary") or "")
+                    reason = f"{stage.get('stage', 'run')}: {what}" if what else "the run failed"
+                    if job.error_code:
+                        reason = f"{reason} ({job.error_code})"
+                else:
+                    note = str((job.review or {}).get("note") or "").strip()
+                    reason = "Not released by the reviewer" + (f": {note}" if note else "")
+                out.append(
+                    AttentionItem(
+                        id=job.id,
+                        file_name=job.file_name,
+                        client=names.get(job.client_id or ""),
+                        pages=job.pages,
+                        status=status,
+                        reason=reason,
+                        updated_at=job.updated_at,
+                        expires_at=job.expires_at,
+                    )
+                )
+        return sorted(out, key=lambda a: a.updated_at, reverse=True)
+
     def payload(job: Job) -> ReviewPayload:
         plan = load_plan(job)
         report = load_report(job)
@@ -363,7 +409,12 @@ def create_app(
         except EditError as exc:
             raise HTTPException(422, str(exc)) from exc
         results, output, work = rewrite(
-            storage.path(job.upload_key), "document.pdf", new_plan, settings, load_forms(job)
+            storage.path(job.upload_key),
+            "document.pdf",
+            new_plan,
+            settings,
+            load_forms(job),
+            load_ocr_text(job),
         )
         try:
             if output is None:
@@ -448,6 +499,7 @@ def create_app(
             settings,
             plan=load_plan(job),
             repair=load_repair(job),
+            ocr_text=load_ocr_text(job),
         )
         try:
             if output is None:

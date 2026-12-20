@@ -7,15 +7,16 @@ with a person reviewing every fixed file.
   visitor's device and never uploaded; the page's security policy blocks sending it anywhere.
 - **Engine:** FastAPI service with a fixed ten-stage pipeline. It tags untagged born-digital PDFs (headings,
   paragraphs, lists, figures, links, tables with header cells and merged cells, bookmarks, headers and footers
-  as decoration), repairs files that already
-  have tags while keeping (and completing) the author's tables, lists and descriptions, fixes document settings
-  and font text maps, embeds free fonts with the same letter widths for fonts a file doesn't carry, proves that
-  no page looks different, and validates every output with veraPDF. A review console walks a person through
-  each file before it goes back, with the reason for every rule that still fails.
+  as decoration), reads scanned pages with OCR on CPU and gives them an invisible text layer, repairs files that
+  already have tags while keeping (and completing) the author's tables, lists and descriptions, fixes document
+  settings and font text maps, embeds free fonts with the same letter widths for fonts a file doesn't carry,
+  proves that no page looks different, and validates every output with veraPDF. A review console walks a person
+  through each file before it goes back, with the reason for every rule that still fails.
 - **Online flow for pilots:** a client opens an access link, sends PDFs or a ZIP of PDFs, follows each file
   through the queue and the review, and downloads the fixed files with a plain-language report. Files are
   deleted by date (7 days by default). The whole service runs on one CPU server with Docker Compose.
-- **Measured:** **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
+- **Measured:** **148 of 148** scanned test files (typed documents, real forms, turned pages) are read, tagged
+  and pass every machine-checkable veraPDF rule; **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
   rule after the engine, and **347 of 370 (93.8%)** already-tagged files (none did before; 294 before the engine
   fixed the causes of the failures that were left, ADR 15), with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
   reads the structure of every one of 1,518 files in a wider test set that a PDF reader can open, or gives a
@@ -129,7 +130,7 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 | Synthetic Word-style documents (agendas, minutes, policies, reports, notices, newsletters) | 24 | 24 | 24 | 24 / 24 | 0 |
 | Benchmark: papers with links | 66 | 66 | 60 | 45 / 51 | 0 |
 | Benchmark: papers with tables | 27 | 27 | 19 | 9 / 17 | 0 |
-| Prototype samples | 4 | 2 | 2 | 1 / 1 | 0 |
+| Prototype samples (one scanned, read with OCR) | 4 | 3 | 2 | 1 / 1 | 0 |
 | Benchmark: semantic tagging | 4 | 4 | 4 | 3 / 3 | 0 |
 | **All of the above** | 125 | 123 | 109 | **82 / 96 (85.4%)** | **0** |
 
@@ -146,7 +147,9 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 - **Structure on the synthetic set**, whose source is known: heading detection F1 1.0, heading levels 100%
   right, reading order Kendall tau 1.0 (targets 0.85 and 0.90). These are simple one-column documents; the
   benchmark has no labels for headings or order, so those numbers are not measured on papers yet.
-- **Not tagged here and said so:** 1 scan, 1 password-protected. Files with form fields are now tagged. Two files with tag marks
+- **Not tagged here and said so:** 1 password-protected. Files with form fields are now tagged, and the scanned
+  sample is read with OCR and tagged ([Scanned pages](#scanned-pages-ocr)); it stays out of the gate, which
+  counts files with text on every page. Two files with tag marks
   but no tree and an empty form dictionary (no fields) are now rebuilt and clean; an empty form dictionary no
   longer counts as form fields.
 - **Tables** ([ADR 11](docs/decisions/0011-tables-on-cpu.md)) are found and read on CPU by Docling's fast mode,
@@ -195,6 +198,51 @@ before. With `claude-opus-5-5`, a picture costs about $0.02 to $0.07 depending o
 cap. Draft quality needs a person to grade a live run (`--live --max-usd 2`).
 
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
+
+### Scanned pages (OCR)
+
+A page with almost no real text and a picture over half of it is a scan. The engine reads it on CPU with
+Tesseract, and again with PaddleOCR when Tesseract is unsure (noisy faxes, forms), and adds the words as an
+invisible text layer over the picture; then the page is tagged like any other. Only scanned pages are read, so
+born-digital files cost nothing extra ([ADR 16](docs/decisions/0016-ocr-on-cpu.md)).
+
+Measured 2026-12-20 with `eval/scripts/ocr_eval.py` in CI (veraPDF 1.30.4 PDF/UA-1, no Claude, one file at a
+time in its own process as the job queue runs it, 3 cores) on 148 files with an answer key: our 24 Word-style
+documents and the 4 public showcase PDFs printed and scanned in three qualities (a 300 dpi office scan, a 200 dpi
+fax, a 150 dpi blurred phone scan), 8 Spanish documents of our own, 6 pages turned sideways or upside down, 6
+scans that came with a hidden text layer from another tool (Tesseract's PDF output, as OCRmyPDF and many
+scanners and records systems write), and 100 real scanned forms whose words were typed by people (FUNSD: 50 English faxes; XFUND: 50 Spanish forms).
+"Wrong characters" counts each character against the true word at that place on the page.
+
+| Set | Files | Tagged and clean in veraPDF | Pages that changed | Wrong characters | Words exactly right | Reading time per page | Whole job per page |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Typed documents, scanned (English) | 28 | 28 | 0 | 1.4% | 97.6% | 2.5 s | 10.4 s |
+| Typed documents, scanned (Spanish) | 8 | 8 | 0 | 1.1% | 98.5% (accents 97.8%) | 3.7 s | 14.8 s |
+| Pages turned 90, 180, 270 degrees | 6 | 6 | 0 | (98.9% of words found) | | 6.7 s | 19.1 s |
+| Scans with another tool's hidden text layer (kept, not read again) | 6 | 6 | 0 | 0.2% | 99.1% | none | 7.2 s |
+| Real English forms and faxes (FUNSD) | 50 | 50 | 0 | 11.8% | 79.9% | 6.4 s | 19.5 s |
+| Real Spanish forms (XFUND) | 50 | 50 | 0 | 5.1% | 89.7% (accents 90.1%) | 6.9 s | 21.8 s |
+| **All** | **148** | **148** | **0** | | | | |
+
+- **The page looks exactly as before:** on every page of every file, the drawing operators with the text layer
+  taken out are byte-identical to the original, and PDFium renders are pixel-identical.
+- **By scan quality** (typed documents): 0.3% wrong characters on the office scan, 1.4% on the phone scan,
+  2.9% on the fax.
+- **Structure on the typed documents, whose source is known:** headings found F1 0.98, heading levels 72%
+  right (a scan has no bold, and sizes come from line heights), reading order Kendall tau 1.0.
+- **Uncertain reading goes to the reviewer:** a block read with low confidence is flagged "check its text", and
+  a page read with low confidence is marked; a scan that holds a picture or chart gets a note, since the
+  picture can't get its own description. On forms, where few common words show the language, the language is
+  chosen between the OCR languages (English and Spanish by default) and marked for the reviewer.
+- **A scan that already has a hidden text layer** from another tool keeps it (no second layer) and is tagged
+  from it, with a note that its text was not checked.
+- **Memory:** one job's engine process peaks at 2.2 GB on typed scans and 2.7 GB on the real forms (tables
+  included; the OCR models are freed before the tables are read). veraPDF's Java runs on its own and peaked at
+  1.4 to 1.9 GB on the typed scans.
+- **Time:** the whole job includes three veraPDF runs and loading the models for each file, so one-page files
+  pay most for those; reading itself is 2.5 to 3.7 s a page on typed scans and about 7 s on forms, where
+  PaddleOCR reads most pages. CI runners vary: an earlier run of the same set read typed scans at 1.9 s a page.
+- Not covered yet: handwriting, and descriptions for pictures inside a scan.
 
 ### Engine repair of files that already have tags (370 files)
 
@@ -375,9 +423,12 @@ page-by-page comparison that proves nothing looks different. CI runs the stack c
 
 ### Tests
 
-- Engine: 242 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: 274 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
-  (no form rule failing after).
+  (no form rule failing after). 23 tests are for scans: what counts as a scan, the text layer changing no pixel
+  and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
+  tags and review notes on scanned pages, another tool's text layer kept, a reviewed plan put back without
+  reading again, and real OCR on a scanned sample, a sideways page and a noisy fax.
 - Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
@@ -456,19 +507,31 @@ reference    the first prototype, read-only
 Next.js 16.5, React 19.3, Tailwind 4.3, Radix (switch 1.4, accordion 1.3), Lenis 1.3, GSAP 3.15, Motion 15,
 pdf.js 6.5 (the prototype used 3.11), pdf-lib 1.17, FastAPI 0.168, RQ 3.1, pikepdf 10.18, pypdf 7.4,
 anthropic 2.23, pdfminer.six 20260107, pypdfium2 5.15, Pillow 13, veraPDF 1.30.4, Docling 2.159 with
-docling-ibm-models 4.0, PyTorch 2.16 (CPU build), ONNX Runtime 1.32. TypeScript stays on 5.9
+docling-ibm-models 4.0, PyTorch 2.16 (CPU build), ONNX Runtime 1.32, Tesseract 5.5 through tesserocr 2.13 with
+the tessdata_fast 4.1.0 models, PaddleOCR PP-OCRv5 Latin recognition and PP-OCRv3 detection as ONNX run by
+RapidOCR 1.4.4. TypeScript stays on 5.9
 because the Next.js toolchain doesn't support the TypeScript 7 native compiler yet. Layout comes from the PDF's
 own text instead of PaddleOCR for born-digital files ([ADR 8](docs/decisions/0008-layout-from-the-pdf-text.md));
-tables use Docling and SLANet-plus ([ADR 11](docs/decisions/0011-tables-on-cpu.md)); a layout model is still the
-plan for scans.
+tables use Docling and SLANet-plus ([ADR 11](docs/decisions/0011-tables-on-cpu.md)); scanned pages are read by
+Tesseract, and by PaddleOCR where Tesseract is unsure ([ADR 16](docs/decisions/0016-ocr-on-cpu.md)).
+
+### Pilot review (fresh town documents)
+
+[docs/pilot-review.md](docs/pilot-review.md) walks the whole service as a town clerk would: 17 fresh council and
+planning files from two cities (ordinances, agendas, staff reports, a form, scans and two web pages saved as
+`.pdf`), through upload, queue, fix, review, reports and download, with every gap ranked by what it would cost a
+pilot. Fixed from it: failed files now reach the reviewer ("Clients waiting to hear from you"), image-only scans
+no longer fail the run, the client report lists title and language fixes and explains what still fails in plain
+words, Word ordinances keep their list labels, hanging lines and centred capital titles, and titles that Word
+wrote by itself are replaced. The ranked backlog and what to build next are at the end of that page.
 
 ## Not done yet
 
-Turning heading-like styles that authors mapped to paragraphs into headings, OCR for scanned pages (and tables
-on them), table tags for files that already have tags but none for their tables, Form tags on files that can't be
-tagged (scans, pages with no text) and comment annotations, same-width fonts for
-symbol fonts (and Arial's bullet), letters for math fonts with private glyph names (a person names them for now),
-alt text quality measured by a person, accounts and Supabase (the online flow
+Turning heading-like styles that authors mapped to paragraphs into headings, handwriting on scans, a description
+of its own for a picture inside a scanned page, bold text on scans (OCR gives no weight), table tags for files
+that already have tags but none for their tables, Form tags on files that can't be tagged (pages with no text)
+and comment annotations, same-width fonts for symbol fonts (and Arial's bullet), letters for math fonts with
+private glyph names (a person names them for now), alt text quality measured by a person, accounts and Supabase (the online flow
 uses access links and local storage behind interfaces Supabase can fill), a live server and domain, and payments.
 
 ## License

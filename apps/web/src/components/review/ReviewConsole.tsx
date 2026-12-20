@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ReviewError, reviewApi } from "@/lib/review/api";
+import { Attention } from "./Attention";
 import {
   ROLE_LABEL,
   allowedRoles,
@@ -12,6 +13,7 @@ import {
   overlayBox,
 } from "@/lib/review/geometry";
 import type {
+  AttentionItem,
   Block,
   FormEdits,
   FormField,
@@ -57,6 +59,7 @@ export function ReviewConsole() {
     typeof window === "undefined" ? "" : (sessionStorage.getItem(TOKEN_KEY) ?? ""),
   );
   const [queue, setQueue] = useState<QueueItem[] | null>(null);
+  const [attention, setAttention] = useState<AttentionItem[] | null>(null);
   const [data, setData] = useState<ReviewPayload | null>(null);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -68,6 +71,7 @@ export function ReviewConsole() {
     try {
       setQueue(await reviewApi.queue(t));
       sessionStorage.setItem(TOKEN_KEY, t);
+      setAttention(await reviewApi.attention(t).catch(() => null));
     } catch (e) {
       fail(e);
     }
@@ -99,7 +103,10 @@ export function ReviewConsole() {
         </p>
       )}
       {!data ? (
-        <Queue token={token} setToken={setToken} queue={queue} onLoad={loadQueue} onOpen={open} />
+        <>
+          <Queue token={token} setToken={setToken} queue={queue} onLoad={loadQueue} onOpen={open} />
+          <Attention items={attention} />
+        </>
       ) : (
         <FileReview
           token={token}
@@ -238,7 +245,7 @@ function FileReview(props: {
     return (
       <section aria-labelledby="file-h" className="mt-8 space-y-6">
         <h2 id="file-h" ref={heading} tabIndex={-1} className="text-xl font-semibold">
-          File {data.job.id.slice(0, 8)}: existing tags repaired
+          {fileLabel(data)}: existing tags repaired
         </h2>
         <RepairSummary repair={data.repair} busy={busy} save={saveRepair} />
         {forms && <FormFields forms={forms} busy={busy} save={saveForms} />}
@@ -254,7 +261,17 @@ function FileReview(props: {
   if (!plan) {
     return (
       <section className="mt-8 space-y-6">
-        {!data.repair && <p>This file was not tagged here (it may be a scan, or its tags were kept).</p>}
+        <h2 className="text-xl font-semibold break-all">{fileLabel(data)}</h2>
+        {!data.repair && !forms && (
+          <p className="max-w-2xl">
+            This file was not tagged (it may be a scan that could not be read), so releasing it gives the
+            client a file a screen reader still can&apos;t use. The client&apos;s report says so. Usually the
+            better choice is not to release it and to contact the client.
+          </p>
+        )}
+        {!data.repair && forms && (
+          <p>This file was not tagged here (it may be a scan, or its tags were kept).</p>
+        )}
         {forms && <FormFields forms={forms} busy={busy} save={saveForms} />}
         <Decision {...props} openItems={data.open_items} />
       </section>
@@ -264,8 +281,8 @@ function FileReview(props: {
   return (
     <section aria-labelledby="file-h" className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="file-h" className="text-xl font-semibold">
-          File {data.job.id.slice(0, 8)}
+        <h2 id="file-h" className="text-xl font-semibold break-all">
+          {fileLabel(data)}
         </h2>
         <button type="button" onClick={props.onClose} className="text-sm text-muted underline">
           Back to the queue
@@ -328,6 +345,13 @@ function FileReview(props: {
 }
 
 type Save = (edits: PlanEdits, message: string) => Promise<void>;
+
+/** The client's file name when there is one, otherwise the short job number. */
+function fileLabel(data: ReviewPayload): string {
+  return data.job.file_name
+    ? `${data.job.file_name} (${data.job.id.slice(0, 8)})`
+    : `File ${data.job.id.slice(0, 8)}`;
+}
 
 function PageImage(props: { token: string; id: string; page: PagePlan; children?: React.ReactNode }) {
   const [src, setSrc] = useState("");

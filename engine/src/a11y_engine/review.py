@@ -29,6 +29,7 @@ from a11y_engine.pipeline.stages import (
     ReviewStage,
     SettingsStage,
     StructureStage,
+    TextLayerStage,
     ValidateStage,
 )
 from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, PagePlan, Role, StructurePlan
@@ -147,6 +148,8 @@ def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
     if edits.confirm_all:
         for b in plan.blocks():
             b.confirmed = True
+        for page in plan.pages:
+            page.confirmed = True
     _relevel(plan)
     return plan
 
@@ -208,8 +211,12 @@ def rewrite(
     plan: StructurePlan,
     settings: Settings,
     forms: FormPlan | None = None,
+    ocr_text: list[dict[str, object]] | None = None,
 ) -> tuple[list[StageResult], Path | None, Path]:
     """Write the file again from the untouched original with a reviewed plan.
+
+    A scan's text layer is put back from `ocr_text` (the words stored with the job), never
+    read again, so the plan's operator numbers still fit.
 
     Returns the stage results, the new output (None if a stage failed) and the work folder,
     which the caller deletes once the files are stored.
@@ -222,9 +229,11 @@ def rewrite(
     ctx.facts["plan_reviewed"] = True
     if forms is not None:
         ctx.facts["form_plan"] = forms
+    ctx.facts["ocr_text"] = list(ocr_text or [])
     stages: list[Stage] = [
         IntakeStage(),
         BaselineStage(),
+        TextLayerStage(),
         StructureStage(),
         SettingsStage(),
         ValidateStage(),
@@ -337,11 +346,12 @@ def rewrite_forms(
     settings: Settings,
     plan: StructurePlan | None = None,
     repair: RepairPlan | None = None,
+    ocr_text: list[dict[str, object]] | None = None,
 ) -> tuple[list[StageResult], Path | None, Path]:
     """Write the file again from the original with the reviewer's form field names, keeping
-    the reviewed structure plan or repair."""
+    the reviewed structure plan or repair (and a scan's stored text layer)."""
     if plan is not None:
-        return rewrite(original, original_name, plan, settings, forms)
+        return rewrite(original, original_name, plan, settings, forms, ocr_text)
     if repair is not None:
         results, out, work, _ = rewrite_repair(original, original_name, repair, settings, forms)
         return results, out, work

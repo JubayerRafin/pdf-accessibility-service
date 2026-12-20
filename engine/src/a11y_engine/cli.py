@@ -1,5 +1,5 @@
 """Command line: run the pipeline on a local file, purge expired files, manage pilot access links,
-fetch table models."""
+fetch model files (tables and OCR)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from a11y_engine.config import Settings, get_settings
 from a11y_engine.jobs import JobStore
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage, Storage
-from a11y_engine.worker import forms_key, plan_key, repair_key
+from a11y_engine.worker import forms_key, ocr_key, plan_key, repair_key
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -59,6 +59,7 @@ def purge_once(settings: Settings, store: JobStore, storage: Storage) -> dict[st
             repair_key(job.id),
             forms_key(job.id),
             client_report_key(job.id),
+            ocr_key(job.id),
         )
         removed = 0
         for key in keys:
@@ -160,6 +161,13 @@ def cmd_fetch_table_models(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_fetch_ocr_models(args: argparse.Namespace) -> int:
+    from a11y_engine.ocr.engines import fetch_models
+
+    print(fetch_models(Path(args.dir)))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="a11y-engine")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -192,6 +200,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     fm.add_argument("dir")
     fm.set_defaults(fn=cmd_fetch_table_models)
+    fo = sub.add_parser(
+        "fetch-ocr-models",
+        help="download the OCR models (Tesseract and PaddleOCR) into a folder "
+        "(then set A11Y_OCR_MODELS_DIR)",
+    )
+    fo.add_argument("dir")
+    fo.set_defaults(fn=cmd_fetch_ocr_models)
     args = p.parse_args(argv)
     return int(args.fn(args))
 

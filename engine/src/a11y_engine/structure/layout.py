@@ -11,6 +11,7 @@ import dataclasses
 import re
 import statistics
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -20,6 +21,7 @@ from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, PagePlan, Structu
 from a11y_engine.structure.tables import build_table, link_continuations
 
 if TYPE_CHECKING:
+    from a11y_engine.ocr.read import OcrReport
     from a11y_engine.tables.find import FoundTables
 
 BULLETS = "•●○◦▪▫■□‣⁃∙·–—-*\uf0b7\uf0a7\uf076\uf0d8\uf0fc\uf0a8"
@@ -28,6 +30,16 @@ _NUMBERED_HEADING = re.compile(r"^(\d{1,2}(\.\d{1,2}){0,3}|[A-Z]|[IVX]{1,4})\.?\
 _CAPTION = re.compile(r"^(figure|fig\.|table|chart|exhibit|graph|map)\s*[\dIVX]+", re.I)
 _PAGE_NUM = re.compile(r"^(page\s*)?(#+|[ivxlc]+)(\s*(of|/)\s*#+)?$|^-\s*#+\s*-$", re.I)
 _BULLET_SET = set(BULLETS) - {"-", "*"}
+# A label set apart from its text by a tab: "a.", "(3)", "iv.", "Section 1.", "Article II".
+# Word documents (ordinances, resolutions, minutes) put a tab after these, which is wider
+# than the gap that splits a line; without joining them, "a." and "Section 1." were tagged as
+# paragraphs of their own, and "Section 1." was read after its text.
+_TAB_LABEL = re.compile(
+    r"^(\(?(\d{1,3}|[a-zA-Z]|[ivxlcIVXLC]{1,5})[.):]|"
+    r"(section|sec\.|article|art\.|part|chapter|item|exhibit)\s+[\dA-Za-z]{1,6}(\.\d{1,3})*[.:]?)$",
+    re.I,
+)
+TAB_LABEL_GAP_EM = 6.0  # a tab after a label is at most this wide (Word's stops are 0.5")
 MARGIN_BAND = 0.1  # top and bottom share of the page where headers and footers live
 
 
@@ -129,13 +141,19 @@ def build_lines(chars: list[Char]) -> list[Line]:
     for _, _, band in bands:
         band.sort(key=lambda c: c.x0)
         seg: list[Char] = []
+        first_seg = True
         for c in band:
             gap = c.x0 - seg[-1].x1 if seg else 0.0
-            lone_bullet = bool(seg) and "".join(x.text for x in seg).strip() in _BULLET_SET
-            limit = (4.0 if lone_bullet else 1.0) * max(seg[-1].size if seg else 1, c.size, 1)
+            label = "".join(x.text for x in seg).strip() if seg else ""
+            lone_bullet = bool(seg) and label in _BULLET_SET
+            em = max(seg[-1].size if seg else 1, c.size, 1)
+            limit = (4.0 if lone_bullet else 1.0) * em
+            if first_seg and seg and len(label) <= 14 and _TAB_LABEL.match(label):
+                limit = max(limit, TAB_LABEL_GAP_EM * em)
             if seg and gap > limit:
                 lines.append(_make_line(seg))
                 seg = []
+                first_seg = False
             seg.append(c)
         if seg:
             lines.append(_make_line(seg))
@@ -216,8 +234,12 @@ def _new_paragraph(blk: RawBlock, ln: Line) -> bool:
     """
     last = blk.lines[-1]
     em = max(ln.size, 1)
-    if starts_item(blk.lines[0].text) and ln.x0 <= blk.lines[0].x0 + 0.5 * em:
-        return True
+    if starts_item(blk.lines[0].text):
+        if ln.x0 <= blk.lines[0].x0 + 0.5 * em:
+            return True
+        # the hanging indent: lines under the item's text, past its label
+        if ln.x0 - blk.lines[0].x0 <= TAB_LABEL_GAP_EM * em:
+            return False
     left, right = blk.x0, max(blk.x1, ln.x1)
     if len(blk.lines) >= 1 and ln.x0 - left >= 0.8 * em and ln.x0 - left <= 4 * em:
         return abs(last.x0 - left) < 0.5 * em
@@ -272,6 +294,43 @@ def _heading_like(b: RawBlock, body: float) -> bool:
     return False
 
 
+def caps_title_like(b: RawBlock, page_width: float, body: float) -> bool:
+    """A centred line in capitals at body size, such as "ORDINANCE NO. 2012-6" or
+    "RESOLUTION OF THE CITY COUNCIL": the way Word documents from councils and clerks mark
+    their titles and section names, with no bigger or bold font. Checked by the reviewer."""
+    text = b.text
+    if not text or len(text) > 160 or len(b.lines) > 3 or b.size < body * 0.95:
+        return False
+    letters = [ch for ch in text if ch.isalpha()]
+    if len(letters) < 4 or any(ch.islower() for ch in letters):
+        return False
+    if text.endswith((",", ";")) or _PAGE_NUM.match(_norm(text)):
+        return False
+    width = b.x1 - b.x0
+    centre = (b.x0 + b.x1) / 2
+    return width < 0.8 * page_width and abs(centre - page_width / 2) < 0.04 * page_width
+
+
+# Text sizes on a scanned page come from the height of each OCR line, which varies by a few
+# percent between lines of the same style; sizes this close count as one heading style.
+OCR_SIZE_TOLERANCE = 0.12
+
+
+def size_groups(sizes: list[float], tol: float | None = None) -> Callable[[float], float]:
+    """Map each size to the largest size of its group (sizes within `tol` of that largest)."""
+    tol = OCR_SIZE_TOLERANCE if tol is None else tol
+    tops: list[float] = []
+    for s in sorted(set(sizes), reverse=True):
+        if not tops or s < tops[-1] * (1 - tol):
+            tops.append(s)
+
+    def group(size: float) -> float:
+        top = next((t for t in tops if size >= t * (1 - tol)), size)
+        return round(top * 2) / 2
+
+    return group
+
+
 def heading_levels(sizes: list[tuple[float, bool]], body: float) -> dict[tuple[float, bool], int]:
     """Rank heading styles: bigger first; bold-at-body-size last. Max six levels."""
     styles = sorted(set(sizes), key=lambda s: (-s[0], not s[1]))
@@ -300,8 +359,17 @@ def _touch(a: tuple[float, ...], b: tuple[float, ...], pad: float = 2.0) -> bool
     return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
 
 
-def _figures(page: PageContent, repeated_images: set[tuple[int, ...]]) -> list[Block]:
-    """Image and picture-like XObjects become figures unless they look decorative."""
+def _figures(
+    page: PageContent,
+    repeated_images: set[tuple[int, ...]],
+    under_text: list[Char] | None = None,
+) -> list[Block]:
+    """Image and picture-like XObjects become figures unless they look decorative.
+
+    On a scan with a text layer (`under_text` holds the layer's characters), a picture that
+    has layer text on it is the scanned page itself: its text is tagged from the layer, so the
+    picture is a background artifact, whatever its size.
+    """
     area = page.width * page.height
     groups: list[list[Visual]] = []
     for v in page.visuals:
@@ -322,7 +390,13 @@ def _figures(page: PageContent, repeated_images: set[tuple[int, ...]]) -> list[B
         kind = None
         if w < 6 or h < 6 or w * h < 0.001 * area:
             kind = "decorative"
-        elif w * h >= 0.85 * area:
+        elif w * h >= 0.85 * area or (
+            under_text is not None
+            and any(
+                box[0] <= (c.x0 + c.x1) / 2 <= box[2] and box[1] <= (c.y0 + c.y1) / 2 <= box[3]
+                for c in under_text
+            )
+        ):
             kind = "background"
         elif key in repeated_images and _in_margin(box[1], box[3], page.height):
             kind = "header" if box[1] > page.height / 2 else "footer"
@@ -549,12 +623,31 @@ def _without_tables(page: PageContent, tables: list[Block]) -> PageContent:
     )
 
 
-def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> StructurePlan:
+# A block read from a scan is checked by a person when its words' mean confidence is under
+# OCR_BLOCK_MEAN, or more than OCR_BLOCK_LOW_SHARE of its words are under OCR_LOW_WORD (ADR 16).
+OCR_BLOCK_MEAN = 0.75
+OCR_LOW_WORD = 0.6
+OCR_BLOCK_LOW_SHARE = 0.3
+
+
+def text_layer_only(page: PageContent) -> bool:
+    """All of the page's text is invisible: a scan with a text layer (ours or the scanner's)."""
+    text_ops = [o for o in page.ops if o.kind == "text"]
+    return bool(text_ops) and all(o.invisible for o in text_ops)
+
+
+def analyse(
+    pages: list[PageContent],
+    tables: FoundTables | None = None,
+    ocr: OcrReport | None = None,
+) -> StructurePlan:
     plan = StructurePlan()
     usable_chars: list[list[Char]] = []
     table_blocks: dict[int, list[Block]] = {}
     for page in pages:
-        skip = {o.index for o in page.ops if o.in_artifact or o.invisible}
+        # Invisible text is skipped, except on a scan whose only text is its text layer.
+        layer = text_layer_only(page)
+        skip = {o.index for o in page.ops if o.in_artifact or (o.invisible and not layer)}
         chars = [
             c
             for c in page.chars
@@ -581,6 +674,7 @@ def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> Stru
     repeated_images = {k for k, n in image_boxes.items() if n >= 2}
 
     heading_styles: list[tuple[float, bool]] = []
+    layer_heads: list[Block] = []
     for page, raw in raw_pages:
         pp = PagePlan(
             index=page.index,
@@ -594,11 +688,21 @@ def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> Stru
         plan.pages.append(pp)
         if not page.supported:
             continue
-        text_ops = [o for o in page.ops if o.kind == "text"]
-        if text_ops and all(o.invisible for o in text_ops):
+        layer = text_layer_only(page)
+        read = ocr.page(page.index) if ocr is not None else None
+        if ocr is not None and page.index in ocr.not_read:
             pp.supported = False
-            pp.reason = "scanned page (invisible text layer)"
+            pp.reason = f"scanned page not read ({ocr.not_read[page.index]})"
             continue
+        if layer:
+            if read is not None:
+                pp.flags.append("ocr")
+                if read.uncertain:
+                    pp.flags.append("ocr_uncertain")
+                if read.pictures:
+                    pp.flags.append("scan_picture")
+            else:
+                pp.flags.append("scanner_text_layer")
         named = [(f"p{page.index + 1}-b{i + 1}", b) for i, b in enumerate(raw)]
         owner = _assign_ops(named)
         for bid, b in named:
@@ -640,23 +744,40 @@ def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> Stru
                 blk.role = "caption"
             elif _heading_like(b, body):
                 blk.role = "heading"
-                heading_styles.append((round(b.size * 2) / 2, b.bold))
+                if layer:  # sizes read from a scan vary from line to line: grouped below
+                    layer_heads.append(blk)
+                else:
+                    heading_styles.append((round(b.size * 2) / 2, b.bold))
+            elif caps_title_like(b, page.width, body):
+                blk.role = "heading"
+                blk.needs_review = True
+                blk.flags.append("caps_heading")
+                if layer:
+                    layer_heads.append(blk)
+                else:
+                    heading_styles.append((round(b.size * 2) / 2, b.bold))
             if not ops:
                 continue
             pp.blocks.append(blk)
         pp.blocks.extend(table_blocks.get(page.index, []))
         seen = _without_tables(page, table_blocks.get(page.index, []))
-        pp.blocks.extend(_figures(seen, repeated_images))
+        pp.blocks.extend(_figures(seen, repeated_images, under_text=page.chars if layer else None))
+        if read is not None:
+            _ocr_confidence(page, pp, read.word_confidences)
         _vector_figures(seen, pp, body)
         figure_safety(pp)
         _link_captions(pp)
         _page_flags(page, pp, lines_per_page[page.index])
 
+    group = size_groups([blk.font_size for blk in layer_heads])
+    layer_keys = {blk.id: (group(blk.font_size), blk.bold) for blk in layer_heads}
+    heading_styles.extend(layer_keys.values())
     levels = heading_levels(heading_styles, body)
     for pp in plan.pages:
         for blk in pp.blocks:
             if blk.role == "heading":
-                blk.level = levels.get((round(blk.font_size * 2) / 2, blk.bold), 6)
+                key = layer_keys.get(blk.id, (round(blk.font_size * 2) / 2, blk.bold))
+                blk.level = levels.get(key, 6)
                 if len(blk.text) < 3:
                     blk.needs_review = True
 
@@ -665,6 +786,7 @@ def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> Stru
             _order(page, pp)
     link_continuations(plan)
     _normalise_levels(plan)
+    _flag_no_headings(plan)
     unsupported = [p for p in plan.pages if not p.supported]
     if unsupported:
         plan.supported = False
@@ -688,6 +810,31 @@ def _link_captions(pp: PagePlan) -> None:
                 best = (dist, c)
         if best:
             fig.caption = best[1].text
+
+
+def _ocr_confidence(page: PageContent, pp: PagePlan, confidences: list[float]) -> None:
+    """Flag blocks whose words the OCR read with low confidence.
+
+    The layer is written after the page's own content, one Tj per word, so its words are the
+    page's last text operators, in the order of `confidences`.
+    """
+    text_ops = sorted(o.index for o in page.ops if o.kind == "text")
+    if not confidences or len(confidences) > len(text_ops):
+        return
+    conf = dict(zip(text_ops[-len(confidences) :], confidences, strict=True))
+    for b in pp.blocks:
+        ops = [*b.ops]
+        if b.table is not None:
+            ops += [op for c in b.table.cells for op in c.ops]
+        got = [conf[op] for op in ops if op in conf]
+        if not got:
+            continue
+        mean = sum(got) / len(got)
+        low = sum(c < OCR_LOW_WORD for c in got) / len(got)
+        if mean < OCR_BLOCK_MEAN or low > OCR_BLOCK_LOW_SHARE:
+            b.flags.append("ocr_low_confidence")
+            if b.role != "artifact":
+                b.needs_review = True
 
 
 def _page_flags(page: PageContent, pp: PagePlan, lines: list[Line]) -> None:
@@ -717,6 +864,21 @@ def _order(page: PageContent, pp: PagePlan) -> None:
             pp.flags.append("order_unclear")
             for b in tagged:
                 b.needs_review = b.needs_review or b.role != "figure"
+
+
+def _flag_no_headings(plan: StructurePlan) -> None:
+    """A document of some length with no heading at all usually has a title the engine
+    couldn't see. Ask the reviewer about its first block rather than say nothing."""
+    text = [b for b in plan.blocks() if b.role in ("paragraph", "list_item", "table")]
+    if len(text) < 5 or any(b.role == "heading" for b in plan.blocks()):
+        return
+    for pp in plan.pages:
+        by_id = {b.id: b for b in pp.blocks}
+        first = next((by_id[i] for i in pp.order if by_id[i].role == "paragraph"), None)
+        if first is not None:
+            first.needs_review = True
+            first.flags.append("no_headings")
+            return
 
 
 def _normalise_levels(plan: StructurePlan) -> None:

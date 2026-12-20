@@ -15,11 +15,17 @@ from typing import Any
 
 import pikepdf
 
-from a11y_engine.pdf.language import guess_language
+from a11y_engine.pdf.language import guess_between, guess_language
 from a11y_engine.pdf.text import extract_text
 
 _FILE_LIKE = re.compile(r"\.(pdf|docx?|pptx?|xlsx?|indd|tmp)$", re.I)
 _CODE_LIKE = re.compile(r"^[\w.-]+$")
+# Titles that office programs and printer drivers write by themselves: "Microsoft Word -
+# Ord 6 _6-4_ Sewer Service Rate 2012", "Document1", "Untitled". A screen reader announces
+# them first, so they are treated like a file name and replaced by the first line of text.
+_APP_TITLE = re.compile(
+    r"^(microsoft (word|powerpoint|excel)\s*-\s*|untitled\b|document\d*$|slide \d+$)", re.I
+)
 
 
 @dataclass
@@ -27,7 +33,8 @@ class Change:
     rule: str
     before: str
     after: str
-    source: str  # existing | xmp | info | first_line | file_name | detected | set | reviewer
+    # existing | xmp | info | first_line | file_name | detected | ocr_languages | set | reviewer
+    source: str
     needs_review: bool = False
 
 
@@ -42,6 +49,8 @@ class SettingsReport:
 
 def looks_like_file_name(title: str) -> bool:
     t = title.strip()
+    if _APP_TITLE.match(t):
+        return True
     return bool(_FILE_LIKE.search(t)) or (bool(_CODE_LIKE.match(t)) and bool(re.search(r"[_.]", t)))
 
 
@@ -66,9 +75,18 @@ def title_from_file_name(name: str) -> str:
     return " ".join(stem.split()).strip().capitalize() or "Untitled document"
 
 
+def _xmp_title(pdf: pikepdf.Pdf) -> str:
+    """The XMP dc:title, read without changing the file. Opening the metadata creates an XMP
+    stream when there is none, and with update_docinfo on, closing it copies an empty XMP
+    title over the Info title; so a file with no XMP stream is not opened."""
+    if "/Metadata" not in pdf.Root:
+        return ""
+    with pdf.open_metadata(set_pikepdf_as_editor=False, update_docinfo=False) as meta:
+        return str(meta.get("dc:title", "") or "").strip()
+
+
 def _current_title(pdf: pikepdf.Pdf) -> tuple[str, str]:
-    with pdf.open_metadata(set_pikepdf_as_editor=False) as meta:
-        xmp = str(meta.get("dc:title", "") or "").strip()
+    xmp = _xmp_title(pdf)
     if xmp:
         return xmp, "xmp"
     info = str(pdf.docinfo.get("/Title", "") or "").strip() if pdf.docinfo else ""
@@ -99,9 +117,18 @@ def _name_layer_configs(root: pikepdf.Dictionary) -> list[str]:
 
 
 def apply_settings_fixes(
-    src: Path, dst: Path, original_name: str, title: str = "", lang: str = ""
+    src: Path,
+    dst: Path,
+    original_name: str,
+    title: str = "",
+    lang: str = "",
+    choose_from: tuple[str, ...] = (),
 ) -> SettingsReport:
-    """Fix document settings. `title` and `lang`, when given, come from the reviewer."""
+    """Fix document settings. `title` and `lang`, when given, come from the reviewer.
+
+    `choose_from` lists the languages the text can only be in (the OCR languages of a
+    scan); when the text is too short to guess, the language is picked from those.
+    """
     report = SettingsReport()
     title_arg, lang_arg = title, lang
     # pikepdf warns when an Info field (for example CreationDate) can't be mirrored into XMP.
@@ -122,15 +149,6 @@ def apply_settings_fixes(
                 new_title, source, review = derived, "first_line", True
             else:
                 new_title, source, review = title_from_file_name(original_name), "file_name", True
-        info_title = str(pdf.docinfo.get("/Title", "")) if "/Title" in pdf.docinfo else ""
-        with pdf.open_metadata(set_pikepdf_as_editor=False) as meta:
-            xmp_title = str(meta.get("dc:title", "") or "")
-            if xmp_title != new_title:
-                meta["dc:title"] = new_title
-        if info_title != new_title:
-            pdf.docinfo["/Title"] = new_title
-        if title != new_title or xmp_title != new_title or info_title != new_title:
-            report.changes.append(Change("title", title, new_title, source, review))
 
         # 2. Language
         lang = str(root.get("/Lang", "")).strip()
@@ -140,7 +158,10 @@ def apply_settings_fixes(
         elif lang:
             pass
         else:
-            guess = guess_language("\n".join(text_pages))
+            text = "\n".join(text_pages)
+            guess = guess_language(text)
+            if guess is None and choose_from:
+                guess = guess_between(text, list(choose_from))
             if guess is None:
                 report.skipped.append(
                     {"rule": "lang", "reason": "Not enough readable text to tell the language."}
@@ -148,8 +169,32 @@ def apply_settings_fixes(
             else:
                 root.Lang = pikepdf.String(guess.code)
                 report.changes.append(
-                    Change("lang", "", guess.code, "detected", needs_review=guess.confidence < 0.5)
+                    Change(
+                        "lang",
+                        "",
+                        guess.code,
+                        "detected" if guess.method != "form words" else "ocr_languages",
+                        needs_review=guess.confidence < 0.5,
+                    )
                 )
+
+        # Written after the language: an XMP title is a language alternative, and with no
+        # document language its language can't be determined (PDF/UA rule 7.2-33). So when
+        # the language is unknown and the file has no XMP title yet, only the Info title is
+        # written; the reviewer sets the language, and then both are written.
+        # Creating an XMP stream with no title would also expose rule 7.1-9, so nothing is
+        # opened then.
+        known_lang = bool(str(root.get("/Lang", "")).strip())
+        info_title = str(pdf.docinfo.get("/Title", "")) if "/Title" in pdf.docinfo else ""
+        xmp_title = _xmp_title(pdf)
+        xmp_changed = xmp_title != new_title and (known_lang or bool(xmp_title))
+        if xmp_changed:
+            with pdf.open_metadata(set_pikepdf_as_editor=False) as meta:
+                meta["dc:title"] = new_title
+        if info_title != new_title:
+            pdf.docinfo["/Title"] = new_title
+        if title != new_title or xmp_changed or info_title != new_title:
+            report.changes.append(Change("title", title, new_title, source, review))
 
         # 3. Show the title, not the file name
         vp = root.get("/ViewerPreferences")
