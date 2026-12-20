@@ -750,6 +750,7 @@ def embed_fonts(
     dst: Path,
     skip: dict[str, str] | None = None,
     avoid: dict[str, set[str]] | None = None,
+    put_back: dict[str, str] | None = None,
 ) -> EmbedReport:
     """Embed same-width free fonts for the non-embedded simple fonts the file draws with.
 
@@ -785,8 +786,13 @@ def embed_fonts(
                 continue
             plan, reason = plan_font(font, use.codes, files, avoid.get(ref, set()))
             if plan is None:
-                decision.reason = reason
-                report.left.append(decision)
+                if put_back and ref in put_back:
+                    # every free font that fits was tried and looked different: say so
+                    decision.reason = put_back[ref]
+                    report.undone.append(decision)
+                else:
+                    decision.reason = reason
+                    report.left.append(decision)
                 continue
             try:
                 decision.embedded_as, decision.base_font = _apply(pdf, plan)
@@ -823,7 +829,7 @@ def embed_fonts_checked(src: Path, dst: Path, max_rounds: int = 4) -> EmbedRepor
     avoid: dict[str, set[str]] = {}  # free fonts put back, by font object; the next is tried
     first_reason: dict[str, str] = {}
     for _ in range(max_rounds):
-        report = embed_fonts(src, dst, undo, avoid)
+        report = embed_fonts(src, dst, undo, avoid, first_reason)
         if not report.embedded:
             return report
         check = letter_check(src, dst, report.pages_changed(), report.font_names())
@@ -847,5 +853,5 @@ def embed_fonts_checked(src: Path, dst: Path, max_rounds: int = 4) -> EmbedRepor
         undo.setdefault(ref, reason)
     for d in report.embedded:
         undo.setdefault(d.object, "the check could not confirm an unchanged page")
-    report = embed_fonts(src, dst, undo)
+    report = embed_fonts(src, dst, undo, avoid, first_reason)
     return report

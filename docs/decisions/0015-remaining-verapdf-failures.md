@@ -74,7 +74,9 @@ engine embeds, every letter checked), text identical or better, no rule newly fa
 - *A language for files with almost no text*: the engine doesn't guess; the reviewer sets it.
 - *Times-Roman drawing ≤ at Adobe's Symbol width (549)*: no free Times has that width for ≤.
 
-**Consequences.** More files pass every machine-checkable rule (numbers in the README, measured by the full
-evaluation in CI), the review console explains every rule that still fails, and the engine image grows by the
+**Consequences.** Measured by the full evaluation in CI on 2026-12-20: 347 of the 370 already-tagged files pass
+every machine-checkable veraPDF rule (294 before), and 108 of the 122 untagged files the engine tags (107 before),
+with no page that looks or draws differently and none of the author's structure or descriptions lost. The 23 + 14
+files that still fail are the "not done" cases above, each explained in the review console. The engine image grows by the
 URW fonts (about 10 MB) and Gelasio (430 KB). Passing veraPDF is still not a claim that a file is accessible:
 reading order, descriptions and meaning are checked by a person.
