@@ -16,11 +16,13 @@ from pathlib import Path
 from a11y_engine.llm.client import JudgmentClient
 from a11y_engine.pdf import integrity
 from a11y_engine.pdf.embed_fonts import EmbedReport, embed_fonts_checked
+from a11y_engine.pdf.font_programs import GlyphReport, add_missing_glyphs
 from a11y_engine.pdf.fonts import fix_fonts
 from a11y_engine.pdf.intake import IntakeError, inspect
 from a11y_engine.pdf.settings_fix import apply_settings_fixes
 from a11y_engine.pdf.uaid import IDENTIFIER_RULE, add_pdfua_identifier
 from a11y_engine.pipeline.base import JobContext, StageResult, StageStatus
+from a11y_engine.pipeline.explain import explain
 from a11y_engine.structure.content import read_pages
 from a11y_engine.structure.judgment import run_judgment
 from a11y_engine.structure.layout import analyse
@@ -332,13 +334,21 @@ class SettingsStage:
         fonts_out = ctx.next_path("fonts")
         fonts = fix_fonts(out, fonts_out)
         ctx.facts["fonts"] = fonts
+        glyphs_out = ctx.next_path("glyphs")
+        glyphs = add_missing_glyphs(fonts_out, glyphs_out)
+        ctx.facts["glyphs"] = glyphs
+        if glyphs.changed:
+            fonts_out = glyphs_out
         ctx.current_path = fonts_out
         n = len(report.changes)
         data = report.as_dict()
         data["fonts"] = fonts.as_dict()
+        data["glyphs"] = glyphs.as_dict()
         summary = f"{n} setting(s) changed"
         if fonts.changed:
             summary += f"; text maps added or completed for {len(fonts.tounicode_added)} font(s)"
+        if glyphs.changed:
+            summary += f"; empty letters added to {len(glyphs.fixed)} embedded font(s)"
         ctx.facts.pop("embedded_fonts", None)
         ctx.facts.pop("pre_embed_path", None)
         if ctx.settings.embed_fonts and not ctx.facts.get("embedding_undone"):
@@ -482,6 +492,11 @@ class ReviewStage:
             summary += f" {len(items)} item(s) to check before approval."
         emb = ctx.facts.get("embedded_fonts")
         notes = emb.open_items() if isinstance(emb, EmbedReport) else []
+        glyphs = ctx.facts.get("glyphs")
+        if isinstance(glyphs, GlyphReport):
+            notes += glyphs.open_items()
+        after = ctx.facts.get("after")
+        notes += explain(after if isinstance(after, VeraReport) else None, ctx.current_path)
         return StageResult(
             self.name, StageStatus.DONE, summary, {"open_items": items, "notes": notes}
         )

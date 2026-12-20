@@ -52,12 +52,14 @@ def free_fonts() -> None:
         ("/Courier-Oblique", ("mono", 2)),
         ("/Calibri-Bold", ("calibri", 1)),
         ("/Cambria", ("cambria", 0)),
+        ("/Georgia", ("georgia", 0)),
+        ("/Georgia-BoldItalic", ("georgia", 3)),
         # other widths, or fonts without a same-width free font
         ("/ArialNarrow", None),
         ("/Arial-Black", None),
         ("/HelveticaNeue", None),
         ("/Times-Semibold", None),
-        ("/Georgia", None),
+        ("/Georgia-Narrow", None),
         ("/ZapfDingbats", None),
         ("/Symbol", None),
         ("/Cambria Math", None),
@@ -235,6 +237,7 @@ def test_letter_check_puts_back_a_bolder_font(
     """A deliberately wrong swap (bold for regular, widths ignored) must be caught and undone."""
     sans = ef.SUBSTITUTES["sans"]
     monkeypatch.setitem(ef.SUBSTITUTES, "sans", (sans[1], sans[0], sans[3], sans[2]))
+    monkeypatch.setattr(ef, "ALTERNATES", {})  # no second choice to fall back to
     monkeypatch.setattr(ef, "WIDTH_TOLERANCE", 1e9)
     src = make_text_pdf(
         tmp_path / "in.pdf", [[(72, 700, 12, "The quick brown fox jumps over the lazy dog")]]

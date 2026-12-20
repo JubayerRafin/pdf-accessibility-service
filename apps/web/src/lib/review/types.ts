@@ -72,7 +72,8 @@ export interface RepairItem {
     | "role_guess"
     | "heading_level"
     | "drawing"
-    | "unreadable_page";
+    | "unreadable_page"
+    | "structure_fix";
   page: number | null;
   text: string;
   alt: string;

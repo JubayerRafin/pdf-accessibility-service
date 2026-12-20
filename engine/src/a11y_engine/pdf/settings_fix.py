@@ -75,6 +75,29 @@ def _current_title(pdf: pikepdf.Pdf) -> tuple[str, str]:
     return info, "info" if info else ""
 
 
+def _name_layer_configs(root: pikepdf.Dictionary) -> list[str]:
+    """Give a /Name to the default and every alternate optional content configuration that
+    lacks one. Returns the names written."""
+    ocp = root.get("/OCProperties")
+    if not isinstance(ocp, pikepdf.Dictionary):
+        return []
+    configs: list[tuple[pikepdf.Dictionary, str]] = []
+    default = ocp.get("/D")
+    if isinstance(default, pikepdf.Dictionary):
+        configs.append((default, "Default layers"))
+    alts = ocp.get("/Configs")
+    if isinstance(alts, pikepdf.Array):
+        for i, c in enumerate(alts):
+            if isinstance(c, pikepdf.Dictionary):
+                configs.append((c, f"Layer set {i + 1}"))
+    written = []
+    for config, name in configs:
+        if not str(config.get("/Name", "")).strip():
+            config.Name = pikepdf.String(name)
+            written.append(name)
+    return written
+
+
 def apply_settings_fixes(
     src: Path, dst: Path, original_name: str, title: str = "", lang: str = ""
 ) -> SettingsReport:
@@ -161,6 +184,12 @@ def apply_settings_fixes(
                 fixed_pages += 1
         if fixed_pages:
             report.changes.append(Change("tab_order", "", f"S on {fixed_pages} page(s)", "set"))
+
+        # 6. Every optional content configuration (layers) needs a name (7.10-1). Only the
+        # label a viewer shows in its layer list changes; which layers show stays the same.
+        named = _name_layer_configs(root) if isinstance(root, pikepdf.Dictionary) else []
+        if named:
+            report.changes.append(Change("layer_config_names", "", ", ".join(named), "set"))
 
         pdf.save(dst, preserve_pdfa=True)
     return report

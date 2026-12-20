@@ -706,6 +706,7 @@ const ITEM_LABEL: Record<RepairItem["kind"], string> = {
   heading_level: "Heading level changed",
   drawing: "Large drawing marked as decoration",
   unreadable_page: "Page read only in part",
+  structure_fix: "Author's table or list completed",
 };
 
 function RepairSummary(props: {

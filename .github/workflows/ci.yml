@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Free fonts with the same widths (as in the engine image)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35
       - run: uv sync --frozen
       # Docling's table models (about 500 MB), cached between runs
       - uses: actions/cache@v4
@@ -124,7 +124,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Free fonts with the same widths (as in the engine image)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35
       - run: cd engine && uv sync --frozen
       # Docling's table models (about 500 MB), cached between runs
       - uses: actions/cache@v4
