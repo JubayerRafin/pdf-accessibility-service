@@ -3,7 +3,7 @@
 The engine fixes what it can without changing a page or losing the author's content. What it
 can't fix goes to the review console with the reason and what a person can do about it, so a
 failing rule is never left without an explanation. See
-docs/decisions/0013-remaining-verapdf-failures.md.
+docs/decisions/0015-remaining-verapdf-failures.md.
 """
 
 from __future__ import annotations

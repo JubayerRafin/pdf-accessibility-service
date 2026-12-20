@@ -3,7 +3,19 @@ import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 
 const SAMPLES = join(import.meta.dirname, "../../../reference/pdf-a11y-prototype/samples");
-const PAGES = ["/", "/guides", "/guides/accessible-pdf-basics"];
+const GUIDE_SLUGS = [
+  "accessible-pdf-basics",
+  "ada-title-ii-pdf-rules",
+  "ada-title-ii-old-pdfs",
+  "pdf-accessibility-standards",
+  "check-pdf-accessibility",
+  "accessible-pdf-from-word",
+  "pdf-alt-text",
+  "accessible-pdf-tables",
+  "scanned-pdf-accessibility",
+  "accessible-pdf-forms",
+];
+const PAGES = ["/", "/guides", ...GUIDE_SLUGS.map((s) => `/guides/${s}`)];
 
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page })
@@ -100,4 +112,42 @@ test("buttons are big enough to tap", async ({ page, isMobile }) => {
     const box = await el.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
+});
+
+for (const slug of GUIDE_SLUGS) {
+  test(`guide ${slug} has one heading 1, working section links, structured data and a canonical link`, async ({
+    page,
+  }) => {
+    await page.goto(`/guides/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    const h1 = (await page.getByRole("heading", { level: 1 }).textContent())?.trim();
+    // every "On this page" link lands on a heading
+    const hrefs = await page
+      .getByRole("navigation", { name: "On this page" })
+      .getByRole("link")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(hrefs.length).toBeGreaterThanOrEqual(6);
+    for (const h of hrefs) await expect(page.locator(`h2${h}`)).toHaveCount(1);
+    const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
+    const [article] = JSON.parse(ld!);
+    expect(article.headline).toBe(h1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`/guides/${slug}$`),
+    );
+    await expect(page.getByRole("heading", { name: "Sources" })).toBeVisible();
+  });
+}
+
+test("guides page lists all ten guides", async ({ page }) => {
+  await page.goto("/guides");
+  for (const slug of GUIDE_SLUGS) await expect(page.locator(`main a[href="/guides/${slug}"]`)).toHaveCount(1);
+});
+
+test("sitemap and robots list the guides", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  for (const slug of GUIDE_SLUGS) expect(xml).toContain(`/guides/${slug}</loc>`);
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Sitemap:");
+  expect(robots).toContain("Disallow: /review");
 });

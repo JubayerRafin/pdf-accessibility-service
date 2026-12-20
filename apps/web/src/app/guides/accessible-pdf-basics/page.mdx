@@ -1,27 +1,69 @@
 import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
 
-export const metadata = { title: "What makes a PDF accessible" };
+export const metadata = guideMetadata("accessible-pdf-basics");
 
 <GuideArticle
-  title="What makes a PDF accessible"
-  summary="This is a placeholder article that shows the guide template. The real guides will be written and reviewed later."
+  slug="accessible-pdf-basics"
+  related={["check-pdf-accessibility", "accessible-pdf-from-word", "pdf-accessibility-standards"]}
   toc={[
-    { id: "tags", label: "Tags" },
-    { id: "title-and-language", label: "Title and language" },
-    { id: "check-your-own-pdf", label: "Check your own PDF" },
+    { id: "who-an-accessible-pdf-is-for", label: "Who it is for" },
+    { id: "the-checklist", label: "The checklist" },
+    { id: "what-a-tool-can-check-and-what-it-can-t", label: "What a tool can check" },
+    { id: "the-cheapest-way-to-get-there", label: "The cheapest way to get there" },
+    { id: "when-a-pdf-is-the-wrong-format", label: "When a PDF is the wrong format" },
+  ]}
+  sources={[
+    { title: "Web Content Accessibility Guidelines (WCAG) 2.2", publisher: "W3C", url: "https://www.w3.org/TR/WCAG22/" },
+    { title: "PDF Techniques for WCAG", publisher: "W3C", url: "https://www.w3.org/TR/WCAG-TECHS/pdf.html" },
+    { title: "ISO 14289-2 (PDF/UA-2) has arrived", publisher: "PDF Association", url: "https://pdfa.org/iso-14289-2-pdf-ua-2-the-gold-standard-for-accessibility-in-pdf-2-0-has-arrived/" },
+    { title: "First Steps Toward Complying with the ADA Title II Web and Mobile Application Accessibility Rule", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/web-rule-first-steps/" },
+    { title: "Creating accessible PDFs", publisher: "Section508.gov (U.S. General Services Administration)", url: "https://www.section508.gov/create/pdfs/" },
+    { title: "Using the Acrobat Pro accessibility checker", publisher: "Adobe", url: "https://www.adobe.com/accessibility/products/acrobat/using-acrobat-pro-accessibility-checker.html" },
   ]}
 >
 
-## Tags
+## Who an accessible PDF is for
 
-Placeholder text. A tagged PDF carries labels for headings, paragraphs, lists, tables and figures, so a screen reader can announce them and move between them.
+People read PDFs in more ways than most authors picture. A blind reader hears the page through a screen reader. Someone with low vision zooms to 400% or has the text reflowed into one column. Someone who can't use a mouse moves through links and form fields with the keyboard. A phone user wants the text to fit the screen.
 
-## Title and language
+All of them depend on things inside the file that you can't see on the page: whether the text is real text, which parts are headings, what order the content goes in, and what each picture shows. An accessible PDF carries that information. The international standard for it is **PDF/UA** (ISO 14289), and the outcomes people need are set out in **WCAG**, the W3C's Web Content Accessibility Guidelines. The [standards guide](/guides/pdf-accessibility-standards) explains how the two fit together.
 
-Placeholder text. The title is announced first, and the language picks the voice the screen reader uses.
+## The checklist
 
-## Check your own PDF
+These ten items cover most of what goes wrong in everyday PDFs: reports, agendas, newsletters, flyers and forms. Each one links to the W3C technique that describes it for PDF.
 
-<Checker id="guide-check" />
+1. **Real text, not a picture of text.** If you can't select a word with your cursor, the page is probably a scan or an image, and a screen reader has nothing to read. See the [scanned PDFs guide](/guides/scanned-pdf-accessibility). (W3C technique PDF7.)
+2. **Tags.** Tags are the hidden labels that say "this is a heading", "this is a list", "this is a table". A PDF without tags is one long run of text to a screen reader. (PDF/UA, and WCAG success criterion 1.3.1.)
+3. **A sensible reading order.** The tags must follow the order a sighted reader would use, so two-column pages, sidebars and captions are read in the right place. (PDF3, WCAG 1.3.2.)
+4. **Headings that match the structure.** Titles and section names tagged as headings, in order, so readers can jump between sections. (PDF9.)
+5. **Descriptions for meaningful pictures, and decorative ones hidden.** Photos, charts and diagrams need alternative text. Lines, borders and background shapes should be marked as decoration so they are skipped. See the [alt text guide](/guides/pdf-alt-text). (PDF1, PDF4, WCAG 1.1.1.)
+6. **Tables with header cells.** Column and row headers tagged as headers, so each number is read with its label. See the [tables guide](/guides/accessible-pdf-tables). (PDF6.)
+7. **Lists tagged as lists.** So a reader hears "list of 5 items" and can tell where it ends. (PDF21.)
+8. **Links that make sense on their own.** "Download the 2026 budget" rather than "click here", and a link tag around each link. (PDF11, WCAG 2.4.4.)
+9. **A document title and language.** The title, not the file name, should show in the window, and the language should be set so the screen reader uses the right voice. (PDF18, PDF16.)
+10. **Labelled form fields in a logical tab order**, if the PDF is a form. See the [forms guide](/guides/accessible-pdf-forms). (PDF10, PDF3.)
+
+Two more points apply to every document, PDF or not: text needs enough contrast with its background (WCAG 1.4.3 asks for at least 4.5 to 1 for normal text), and color should never be the only way information is shown, such as "items in red are overdue" (WCAG 1.4.1).
+
+## What a tool can check and what it can't
+
+Software is good at finding things that are missing: no tags, no title, no language, a picture with no description, a table with no header cells, a font that isn't embedded. Our free checker, Adobe Acrobat's checker, PAC and veraPDF each find most of these.
+
+Software can't judge meaning. It can confirm a picture has a description, but not whether the description is right. It can see heading tags, but not whether the real section titles are the ones tagged. It can't tell whether the reading order makes sense. The PDF Association's Matterhorn Protocol, the test method for PDF/UA, lists 136 ways a file can fail; [89 can be checked by software and 47 need a person](https://pdfa.org/climbing-the-matterhorn-an-introduction-to-the-definitive-algorithm-for-pdfua-conformance/).
+
+The U.S. Justice Department makes the same point in its guidance for public bodies: "You won't be able to use automated testing tools alone, because those tools can't test for all aspects of accessibility." Adobe says of its own checker that it "can not automatically check all accessibility guidelines and criteria."
+
+So treat a clean automated report as a good sign, not a finish line. The [checking guide](/guides/check-pdf-accessibility) walks through the manual part.
+
+## The cheapest way to get there
+
+Almost every item on the list is easier to get right in the original document than to repair in the PDF afterwards. If you write in Word, use the built-in heading styles, real lists, table header rows and alt text, then save with accessibility tags switched on. The [Word guide](/guides/accessible-pdf-from-word) shows each step.
+
+Fixing a finished PDF is possible, with Acrobat Pro or a remediation service, but it costs more per page and has to be done again every time the document changes.
+
+## When a PDF is the wrong format
+
+A PDF is good for documents that must look the same everywhere and be printed: a signed letter, a report, a map. It is a poor fit for information people need to read on a phone or that changes often, such as opening hours, a fee list or an event calendar. A web page is easier to make accessible and easier to keep current. Section508.gov notes that U.S. federal policy asks agencies to prefer HTML and use PDFs only when necessary, and that advice works for anyone.
 
 </GuideArticle>

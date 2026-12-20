@@ -21,7 +21,7 @@ from pikepdf import Array, Dictionary, Name, Operator, String
 
 from a11y_engine.structure.content import TEXT_OPS, read_ops
 from a11y_engine.structure.layout import BULLETS
-from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, StructurePlan
+from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, StructurePlan, full_alt
 
 _HEADING = {i: Name(f"/H{i}") for i in range(1, 7)}
 _PAGINATION = {"header": "/Header", "footer": "/Footer", "page_number": "/Footer"}
@@ -172,7 +172,7 @@ def write_tagged(src: Path, dst: Path, plan: StructurePlan, title: str = "") -> 
                     role = Name.P
                 extra: dict[str, Any] = {}
                 if b.role == "figure":
-                    extra["Alt"] = String(b.alt.strip() or PLACEHOLDER_ALT)
+                    extra["Alt"] = String(full_alt(b) or PLACEHOLDER_ALT)
                     attr = _layout_attr(b, pp.origin, pp.rotate)
                     if attr is not None:
                         extra["A"] = attr

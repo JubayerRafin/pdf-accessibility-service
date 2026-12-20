@@ -36,6 +36,15 @@ TABLE_FLAG_TEXT = {
 PLAN_VERSION = 1
 
 
+def full_alt(b: Block) -> str:
+    """The text written to the Figure's /Alt: the short text, then any long description.
+
+    PDF has no separate long-description field that screen readers announce, so a chart's
+    description follows its short alt text in the same entry (ADR 14).
+    """
+    return " ".join(t.strip() for t in (b.alt, b.alt_long) if t.strip())
+
+
 def _area(bbox: tuple[float, float, float, float]) -> float:
     return max(bbox[2] - bbox[0], 0.0) * max(bbox[3] - bbox[1], 0.0)
 
@@ -80,6 +89,9 @@ class Block(BaseModel):
     artifact_kind: ArtifactKind | None = None
     alt: str = ""
     alt_source: AltSource = ""
+    alt_long: str = ""  # long description of a chart, diagram or map; read after alt
+    alt_kind: str = ""  # picture kind from the AI draft (photo, chart, logo, ...)
+    alt_note: str = ""  # what the AI draft says the reviewer should check
     caption: str = ""  # nearby caption text, context for alt text
     flags: list[str] = Field(default_factory=list)
     needs_review: bool = False
@@ -143,8 +155,19 @@ class StructurePlan(BaseModel):
                             f"{where} holds text that a screen reader will skip; "
                             "keep it only if the text is part of the picture"
                         )
-                if b.role == "figure" and (b.alt_source == "placeholder" or not b.alt.strip()):
+                decorative = b.role == "figure" and "decorative" in b.flags
+                if decorative and b.alt_source == "claude" and not b.confirmed:
+                    items.append(
+                        f"{where} was marked as decoration by an AI draft; "
+                        "check that it adds no information"
+                    )
+                elif b.role == "figure" and (
+                    b.alt_source == "placeholder" or (not decorative and not full_alt(b))
+                ):
                     items.append(f"{where} has no description")
+                elif b.role == "figure" and b.alt_source == "claude" and not b.confirmed:
+                    note = f" ({b.alt_note})" if b.alt_note else ""
+                    items.append(f"{where} has an AI-drafted description to check{note}")
                 elif b.role == "table" and b.needs_review and not b.confirmed:
                     why = ", ".join(TABLE_FLAG_TEXT[f] for f in b.flags if f in TABLE_FLAG_TEXT)
                     items.append(

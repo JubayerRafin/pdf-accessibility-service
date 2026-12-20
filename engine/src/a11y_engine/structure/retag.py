@@ -137,7 +137,8 @@ class RepairItem(BaseModel):
     text: str = ""  # short snippet or description of the change
     bbox: tuple[float, float, float, float] | None = None
     alt: str = ""
-    alt_source: Literal["", "author", "reviewer", "placeholder"] = ""
+    alt_source: Literal["", "author", "reviewer", "placeholder", "claude"] = ""
+    alt_note: str = ""  # what the AI draft says the reviewer should check
     confirmed: bool = False
 
     def open(self) -> str | None:
@@ -145,9 +146,13 @@ class RepairItem(BaseModel):
         if self.kind in ("figure_alt", "new_figure") and (
             self.alt_source == "placeholder" or not self.alt.strip()
         ):
-            return f"{where}picture {self.id} has no description"
+            note = f" ({self.alt_note})" if self.alt_note else ""
+            return f"{where}picture {self.id} has no description{note}"
         if self.confirmed:
             return None
+        if self.kind in ("figure_alt", "new_figure") and self.alt_source == "claude":
+            note = f" ({self.alt_note})" if self.alt_note else ""
+            return f"{where}picture {self.id} has an AI-drafted description to check{note}"
         msgs = {
             "new_paragraph": "text that had no tag is now a paragraph; check where it is read",
             "role_guess": "a custom tag type got a standard meaning by guess",
@@ -174,6 +179,20 @@ class RepairPlan(BaseModel):
     kept: dict[str, int] = Field(default_factory=dict)  # author structure kept, by type
     items: list[RepairItem] = Field(default_factory=list)
     reviewed_alts: dict[str, str] = Field(default_factory=dict)  # item id -> reviewer's text
+    # item id -> AI draft and its note, used until a reviewer saves their own text (ADR 14)
+    drafted_alts: dict[str, str] = Field(default_factory=dict)
+    drafted_notes: dict[str, str] = Field(default_factory=dict)
+
+    def apply_alt(self, item: RepairItem) -> str:
+        """The text for a figure item: the reviewer's, else the AI draft, else a placeholder."""
+        reviewed = self.reviewed_alts.get(item.id, "").strip()
+        drafted = self.drafted_alts.get(item.id, "").strip()
+        item.alt_note = "" if reviewed else self.drafted_notes.get(item.id, "")
+        if reviewed:
+            item.alt, item.alt_source = reviewed, "reviewer"
+        elif drafted:
+            item.alt, item.alt_source = drafted, "claude"
+        return item.alt
 
     def open_items(self) -> list[str]:
         return [m for i in self.items if (m := i.open()) is not None]
@@ -704,6 +723,8 @@ def repair(
     plan = RepairPlan(route="repair", reason=assessment.reason, coverage=assessment.coverage)
     if reviewed is not None:
         plan.reviewed_alts = dict(reviewed.reviewed_alts)
+        plan.drafted_alts = dict(reviewed.drafted_alts)
+        plan.drafted_notes = dict(reviewed.drafted_notes)
     with pikepdf.open(src) as pdf:
         tree = read_from(pdf)
         root = pdf.Root.get("/StructTreeRoot")
@@ -1450,23 +1471,21 @@ def _fix_figures(ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, in
             alt=PLACEHOLDER_ALT,
             alt_source="placeholder",
         )
-        reviewed = ctx.plan.reviewed_alts.get(item.id, "").strip()
-        if reviewed:
-            item.alt, item.alt_source = reviewed, "reviewer"
-        el.obj.Alt = String(item.alt)
+        el.obj.Alt = String(ctx.plan.apply_alt(item))
         ctx.changes[
-            "descriptions needed (placeholder)"
-            if not reviewed
-            else "descriptions from the reviewer"
+            {
+                "reviewer": "descriptions from the reviewer",
+                "claude": "descriptions drafted by AI (to review)",
+            }.get(item.alt_source, "descriptions needed (placeholder)")
         ] += 1
     for item in ctx.plan.items:
         if item.kind == "new_figure":
-            reviewed = ctx.plan.reviewed_alts.get(item.id, "").strip()
-            if reviewed:
-                item.alt, item.alt_source = reviewed, "reviewer"
+            before = item.alt_source
+            text = ctx.plan.apply_alt(item)
+            if item.alt_source != before:
                 target = ctx.item_elems.get(item.id)
                 if target is not None:
-                    target.Alt = String(reviewed)
+                    target.Alt = String(text)
 
 
 def _fix_headings(ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, int]]) -> None:

@@ -16,7 +16,7 @@ font back as it was.
 Left alone, with the reason for the reviewer: fonts whose .notdef draws something (a box
 would disappear), TrueType and composite fonts, fonts that choose letters through their own
 built-in encoding for a code the program doesn't encode, and programs we can't read.
-See docs/decisions/0013-remaining-verapdf-failures.md.
+See docs/decisions/0015-remaining-verapdf-failures.md.
 """
 
 from __future__ import annotations

@@ -24,7 +24,7 @@ from a11y_engine.pdf.uaid import IDENTIFIER_RULE, add_pdfua_identifier
 from a11y_engine.pipeline.base import JobContext, StageResult, StageStatus
 from a11y_engine.pipeline.explain import explain
 from a11y_engine.structure.content import read_pages
-from a11y_engine.structure.judgment import run_judgment
+from a11y_engine.structure.judgment import draft_repair_alts, run_judgment
 from a11y_engine.structure.layout import analyse
 from a11y_engine.structure.plan import StructurePlan
 from a11y_engine.structure.retag import (
@@ -227,6 +227,22 @@ class LayoutStage:
         )
 
 
+def judgment_client(ctx: JobContext, injected: JudgmentClient | None) -> JudgmentClient | None:
+    """One Claude client per file, shared by the stages, so the per-file cap covers them all.
+    None when Claude is off (no key): pictures then keep placeholders for the reviewer."""
+    shared = ctx.facts.get("judgment_client")
+    if isinstance(shared, JudgmentClient):
+        return shared
+    if injected is not None:
+        client = injected
+    elif ctx.settings.claude_on:
+        client = JudgmentClient(ctx.settings)
+    else:
+        return None
+    ctx.facts["judgment_client"] = client
+    return client
+
+
 class JudgmentStage:
     name = "judgment"
 
@@ -240,34 +256,38 @@ class JudgmentStage:
         figures = [b for b in plan.blocks() if b.role == "figure"]
         if ctx.facts.get("plan_reviewed"):
             return StageResult(self.name, StageStatus.SKIPPED, "Plan already reviewed by a person.")
-        if self.client is None and not ctx.settings.claude_on:
+        client = judgment_client(ctx, self.client)
+        if client is None:
             return StageResult(
                 self.name,
                 StageStatus.SKIPPED,
                 f"Claude is off: {len(figures)} picture(s) need a description from the reviewer.",
                 {"figures": len(figures)},
             )
-        client = self.client or JudgmentClient(ctx.settings)
         report = run_judgment(
             client,
             plan,
             ctx.current_path,
             ctx.settings.claude_max_figures,
             ctx.settings.claude_order_check_below,
+            ctx.settings.claude_min_figure_pt,
         )
         save_plan(ctx, plan)
         data = report.as_dict()
         return StageResult(
             self.name,
             StageStatus.DONE,
-            f"{report.alt_drafted} alt text draft(s), {report.marked_decorative} decorative, "
-            f"{report.pages_checked} page(s) order-checked, {len(report.pages_flagged)} flagged",
+            f"{report.summary()}; {report.pages_checked} page(s) order-checked, "
+            f"{len(report.pages_flagged)} flagged",
             data,
         )
 
 
 class StructureStage:
     name = "structure"
+
+    def __init__(self, client: JudgmentClient | None = None) -> None:
+        self.client = client
 
     def run(self, ctx: JobContext) -> StageResult:
         plan = ctx.facts.get("plan")
@@ -310,15 +330,47 @@ class StructureStage:
             done = {i.id for i in reviewed.items if i.confirmed}
             for item in rp.items:
                 item.confirmed = item.confirmed or item.id in done
+        drafts: dict[str, object] | None = None
+        if not isinstance(reviewed, RepairPlan):
+            out, rp, drafts = self._draft_alts(ctx, out, rp)
         ctx.current_path = out
         save_repair(ctx, rp)
         n = sum(rp.changes.values())
-        return StageResult(
-            self.name,
-            StageStatus.DONE,
-            f"Repaired existing tags: {n} change(s), {len(rp.open_items())} item(s) to check",
-            rp.model_dump(exclude={"items"}) | {"items": len(rp.items)},
+        data = rp.model_dump(exclude={"items", "drafted_alts", "drafted_notes"})
+        data["items"] = len(rp.items)
+        summary = f"Repaired existing tags: {n} change(s), {len(rp.open_items())} item(s) to check"
+        if drafts is not None:
+            data["judgment"] = drafts
+            summary += f"; {drafts['alt_drafted']} picture description(s) drafted by AI"
+        return StageResult(self.name, StageStatus.DONE, summary, data)
+
+    def _draft_alts(
+        self, ctx: JobContext, out: Path, rp: RepairPlan
+    ) -> tuple[Path, RepairPlan, dict[str, object] | None]:
+        """AI drafts for pictures the author left without a description, then the repair
+        once more so the drafts reach the file. Any failure keeps the first repair."""
+        wanted = [
+            i
+            for i in rp.items
+            if i.kind in ("figure_alt", "new_figure") and i.alt_source == "placeholder"
+        ]
+        if not wanted:
+            return out, rp, None
+        client = judgment_client(ctx, self.client)
+        if client is None:
+            return out, rp, None
+        src = ctx.facts["pre_repair_path"]
+        report = draft_repair_alts(
+            client, rp, src, ctx.settings.claude_max_figures, ctx.settings.claude_min_figure_pt
         )
+        if rp.drafted_alts or rp.drafted_notes:
+            again = ctx.next_path("structure-drafts")
+            try:
+                rp = repair(src, again, ctx.facts["assessment"], rp)
+                out = again
+            except Exception as exc:  # keep the first repair; the drafts are lost
+                report.errors.append(f"repair with drafts: {type(exc).__name__}")
+        return out, rp, report.as_dict()
 
 
 class SettingsStage:

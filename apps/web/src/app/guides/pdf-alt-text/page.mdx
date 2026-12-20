@@ -1,0 +1,116 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
+
+export const metadata = guideMetadata("pdf-alt-text");
+
+<GuideArticle
+  slug="pdf-alt-text"
+  related={["accessible-pdf-from-word", "check-pdf-accessibility", "accessible-pdf-basics"]}
+  toc={[
+    { id: "what-alt-text-is-for", label: "What alt text is for" },
+    { id: "first-decide-what-kind-of-picture-it-is", label: "What kind of picture" },
+    { id: "how-to-write-it", label: "How to write it" },
+    { id: "examples", label: "Examples" },
+    { id: "charts-maps-and-diagrams", label: "Charts, maps and diagrams" },
+    { id: "where-to-add-it", label: "Where to add it" },
+    { id: "can-ai-write-it", label: "Can AI write it?" },
+  ]}
+  sources={[
+    { title: "Understanding Success Criterion 1.1.1: Non-text Content", publisher: "W3C Web Accessibility Initiative", url: "https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html" },
+    { title: "Complex Images (Images Tutorial)", publisher: "W3C Web Accessibility Initiative", url: "https://www.w3.org/WAI/tutorials/images/complex/" },
+    { title: "Resources on Alternative Text for Images", publisher: "W3C Web Accessibility Initiative", url: "https://www.w3.org/WAI/alt/" },
+    { title: "PDF Techniques for WCAG (PDF1 and PDF4)", publisher: "W3C", url: "https://www.w3.org/TR/WCAG-TECHS/pdf.html" },
+    { title: "Creating accessible PDFs", publisher: "Section508.gov", url: "https://www.section508.gov/create/pdfs/" },
+  ]}
+>
+
+## What alt text is for
+
+Alternative text, or alt text, is a short written description stored with a picture. A screen reader reads it aloud in place of the picture. Without it, a blind reader hears "graphic" or nothing at all, and misses whatever the picture was there to tell them.
+
+WCAG success criterion 1.1.1 asks that all non-text content that conveys information has a text alternative that serves the same purpose. In a PDF, the description is stored with the picture's figure tag (W3C technique PDF1). Pictures that convey nothing are marked as "artifacts" so screen readers skip them (PDF4).
+
+## First, decide what kind of picture it is
+
+The right description depends on why the picture is there.
+
+- **Informative**: a photo, illustration or icon that adds information. Describe what it shows that matters here.
+- **Decorative**: borders, background shapes, stock photos that only set a mood. Mark them as decorative, with no description.
+- **Text in a picture**: a scanned heading, a logo with words, a quote set as an image. The description repeats the words.
+- **Functional**: a picture that is also a link or button. Describe where it goes or what it does, not how it looks.
+- **Complex**: charts, graphs, maps and diagrams. These need a short description and a longer one; see below.
+
+## How to write it
+
+- **Say what the picture is there to show**, in the context of the document. The same photo of a library might be described as "the new Eastside library entrance" in a building report and "children at the summer reading program" in a newsletter.
+- **Keep it short**, usually one sentence. If you need more, the information probably belongs in the body text.
+- **Don't start with "image of" or "picture of".** The screen reader already says it is a graphic.
+- **Include any words** in the picture that matter.
+- **Don't repeat the caption.** If the caption already says everything, the picture can be marked as decorative, or given a short description that adds what the caption doesn't.
+
+## Examples
+
+<div className="table-wrap">
+  <table>
+    <caption>Example alt text</caption>
+    <thead>
+      <tr>
+        <th scope="col">Picture</th>
+        <th scope="col">Weak</th>
+        <th scope="col">Better</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Photo of a ribbon cutting in a council newsletter</th>
+        <td>"Photo"</td>
+        <td>"The mayor and two students cut the ribbon at the new crosswalk outside the school."</td>
+      </tr>
+      <tr>
+        <th scope="row">Your organization's logo in the page header</th>
+        <td>"logo.png"</td>
+        <td>The organization's name, or decorative if the name is also in the text next to it.</td>
+      </tr>
+      <tr>
+        <th scope="row">A thin line between sections</th>
+        <td>"Line"</td>
+        <td>Marked as decorative.</td>
+      </tr>
+      <tr>
+        <th scope="row">A bar chart of library visits by year</th>
+        <td>"Chart"</td>
+        <td>
+          "Bar chart: library visits rose from 41,000 in 2023 to 58,000 in 2026." Plus the figures in a table
+          or the text.
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">An image of a handwritten signature</th>
+        <td>"Signature image"</td>
+        <td>"Signed by" and the person's name and title, or decorative if the name is typed beneath it.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+The figures in the chart example are made up.
+
+## Charts, maps and diagrams
+
+A single sentence can't hold everything in a chart. The W3C's images tutorial describes a two-part approach for complex images: a short description that says what the image is, and a long description that gives the information it conveys, such as the values, trends and relationships.
+
+In a PDF, the simplest and most reliable place for the long description is **the document itself**: a sentence in the text that states the main point ("Visits rose every year, with the biggest jump in 2025"), and the underlying numbers in a real, tagged table next to the chart or in an appendix. This helps everyone, not only screen reader users. The short alt text can then point to it: "Bar chart of library visits by year; figures in Table 3."
+
+For a map, describe what the reader needs from it: the route, the boundary, the location of an entrance. If the map shows something like polling places, list their addresses in the text.
+
+## Where to add it
+
+- **In Word**, before you make the PDF: right-click the picture, choose **Edit Alt Text**, and write the description or tick **Mark as decorative**. It is carried into the PDF when you save with accessibility tags. See the [Word guide](/guides/accessible-pdf-from-word).
+- **In an existing PDF**: Adobe Acrobat Pro and other PDF editors can add a description to a tagged figure, or mark a picture as an artifact. The file must be tagged first.
+- **In design software** such as InDesign, alt text can be set on each placed image before export.
+
+## Can AI write it?
+
+Tools that generate descriptions automatically can give you a first draft, which saves time on documents with many pictures. They can't know why you included a picture or what the reader needs from it, and they can get names, numbers and context wrong. Treat a generated description as a draft that a person reads, corrects and approves. A checker can tell you a description exists; only a person can tell you it is right.
+
+</GuideArticle>

@@ -24,7 +24,7 @@ const block = (id: string, role: string, text: string, y: number, extra = {}) =>
   ...extra,
 });
 
-function payload(openItems = ["page 1: picture p1-f1 has no description"]) {
+function payload(openItems = ["page 1: picture p1-f1 has no description"], figure: object = {}) {
   return {
     job: { id: "0f1e2d3c-aaaa-bbbb-cccc-000000000001", status: "awaiting_review", pages: 1, stages: [] },
     plan: {
@@ -40,7 +40,7 @@ function payload(openItems = ["page 1: picture p1-f1 has no description"]) {
           blocks: [
             block("p1-b1", "heading", "Annual report", 700),
             block("p1-b2", "paragraph", "Visits grew every year.", 660),
-            block("p1-f1", "figure", "", 400),
+            block("p1-f1", "figure", "", 400, figure),
             block("p1-b3", "artifact", "Page 1", 40),
           ],
           order: ["p1-b1", "p1-b2", "p1-f1"],
@@ -58,7 +58,7 @@ function payload(openItems = ["page 1: picture p1-f1 has no description"]) {
   };
 }
 
-async function engine(page: Page, puts: unknown[]) {
+async function engine(page: Page, puts: unknown[], figure: object = {}) {
   await page.route(`${ENGINE}/**`, async (route: Route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -74,10 +74,10 @@ async function engine(page: Page, puts: unknown[]) {
       return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
     if (req.method() === "PUT") {
       puts.push(req.postDataJSON());
-      return json(payload([]));
+      return json(payload([], figure));
     }
     if (url.pathname.endsWith("/review")) return json({ status: "approved" });
-    return json(payload());
+    return json(payload(undefined, figure));
   });
 }
 
@@ -119,6 +119,41 @@ test("a reviewer walks a file through the guided steps", async ({ page }) => {
   expect(await axe(page)).toEqual([]);
   await page.getByRole("button", { name: "Approve and release" }).click();
   await expect(page.getByRole("heading", { name: "Waiting for review" })).toBeVisible();
+});
+
+test("an AI-drafted description is marked for checking and can be corrected", async ({ page }) => {
+  const puts: unknown[] = [];
+  await engine(page, puts, {
+    alt: "Line chart of visits by year",
+    alt_source: "claude",
+    alt_kind: "chart",
+    alt_long: "Visits: 2023 about 10,000; 2026 about 25,000.",
+    alt_note: "the 2024 value was hard to read",
+  });
+  await page.goto("/review");
+  await page.getByLabel("Reviewer token").fill("secret-token");
+  await page.getByRole("button", { name: "Show waiting files" }).click();
+  await page.getByRole("button", { name: /Review file 0f1e2d3c/ }).click();
+  await page.getByRole("button", { name: "5. Figures" }).click();
+  await expect(page.getByText("The text below is an AI draft.")).toBeVisible();
+  await expect(page.getByText("To check: the 2024 value was hard to read")).toBeVisible();
+  await expect(page.getByLabel(/Long description/)).toHaveValue(
+    "Visits: 2023 about 10,000; 2026 about 25,000.",
+  );
+  expect(await axe(page)).toEqual([]);
+  await page.getByLabel(/Long description/).fill("Visits: 2023 10,000; 2024 15,000; 2026 25,000.");
+  await page.getByRole("button", { name: "Save alt text" }).click();
+  await expect.poll(() => puts.length).toBe(1);
+  expect(puts[0]).toMatchObject({
+    blocks: [
+      {
+        id: "p1-f1",
+        alt: "Line chart of visits by year",
+        alt_long: "Visits: 2023 10,000; 2024 15,000; 2026 25,000.",
+        confirmed: true,
+      },
+    ],
+  });
 });
 
 test("a wrong token is explained", async ({ page }) => {

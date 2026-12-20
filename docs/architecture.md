@@ -52,13 +52,13 @@ flowchart LR
   [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (title, language, DisplayDocTitle,
   MarkInfo, tab order, layer names, font Unicode maps, empty glyphs for letters a subset font lacks, same-width
   free fonts for fonts the file doesn't carry; [ADR 11](decisions/0011-embed-free-fonts.md),
-  [ADR 13](decisions/0013-remaining-verapdf-failures.md)), **validate** (drawing operators unchanged, pixels unchanged
+  [ADR 15](decisions/0015-remaining-verapdf-failures.md)), **validate** (drawing operators unchanged, pixels unchanged
   except letter outlines of embedded fonts, checked letter by letter, text unchanged or improved by font maps,
   veraPDF again, no newly failing rules, PDF/UA identifier only when nothing else
   fails), **review** and **deliver**.
 - Files that already have tags are **repaired**: the author's tree is kept and what is missing is added
   (content outside the tree, links, standard meanings for custom types, description placeholders, heading
-  levels, note IDs, table rows that don't line up, cells and list bodies PDF/UA asks for; ADR 13), or **rebuilt** from scratch when the tree holds under half of the text and has no tables,
+  levels, note IDs, table rows that don't line up, cells and list bodies PDF/UA asks for; ADR 15), or **rebuilt** from scratch when the tree holds under half of the text and has no tables,
   forms or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). If a repair would make a check fail, the
   file goes out with settings fixes only and says why.
 - Untagged files with form fields, and scans, skip layout, judgment and structure with a stated reason and
@@ -69,7 +69,10 @@ flowchart LR
   outputs and reports expire after 7 days (`a11y-engine purge`).
 - `llm/client.py` wraps the Claude API: model per step from settings (default `claude-opus-5-5`), PDF text
   wrapped as data, JSON schema output validated again with Pydantic, and one log line per call with model,
-  tokens, cost and time per page. Claude never decides that a file passes.
+  tokens, cost and time per page. Claude never decides that a file passes. Each call is priced first and
+  checked against a per-file and a per-day cap (`llm/budget.py`); API failures leave the placeholder.
+  `structure/judgment.py` drafts picture descriptions for untagged and tagged files; every draft is an open
+  review item ([ADR 14](decisions/0014-alt-text-drafts.md)).
 
 ## Online flow for pilot clients
 

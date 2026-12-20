@@ -156,3 +156,89 @@ html[data-motion="reduce"] .scan-line {
     display: none;
   }
 }
+
+/* Guide articles: long-form text on the dark background. */
+.guide-body h2 {
+  margin-top: 3rem;
+  scroll-margin-top: 7rem;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.guide-body h3 {
+  margin-top: 2rem;
+  scroll-margin-top: 7rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.guide-body strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.guide-body a:not(.btn) {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.guide-body a:not(.btn):hover {
+  text-decoration-thickness: 2px;
+}
+.guide-body ul,
+.guide-body ol {
+  padding-left: 1.4rem;
+}
+.guide-body ul {
+  list-style: disc;
+}
+.guide-body ol {
+  list-style: decimal;
+}
+.guide-body li + li {
+  margin-top: 0.5rem;
+}
+.guide-body li::marker {
+  color: var(--color-subtle);
+}
+.guide-body .table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+.guide-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.guide-body caption {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  color: var(--color-text);
+  font-weight: 600;
+}
+.guide-body th,
+.guide-body td {
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+.guide-body th {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.guide-body .note {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.25rem;
+}
+.guide-body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--color-text);
+}

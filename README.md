@@ -178,6 +178,21 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 - **140 figures** across the tagged files are waiting for alt text from a person, or from Claude when a key is
   set. Alt text quality is not measured yet: it needs a person to rate the drafts.
 
+### Picture descriptions with Claude (cost, measured without a key)
+
+With `ANTHROPIC_API_KEY` set, Claude drafts a description for each picture, in untagged and already-tagged files
+alike, following W3C alt text practice: decorative pictures become artifacts, charts, diagrams and maps get a
+long description, pictures of text get their words. Every draft is marked in the review console and must be
+checked by a person before a file can be approved. Each call is priced before it is sent against a per-file cap
+($1) and a per-day cap for the server ($20); when a cap is reached, the rest of the pictures wait for the
+reviewer ([ADR 14](docs/decisions/0014-alt-text-drafts.md)).
+
+Measured 2026-12-20 with `eval/scripts/alt_text_eval.py` in dry mode (the real code path with a stand-in for the
+API) on 137 local files: 105 pictures in 60 files would be sent, 46 of them in tagged files that got no draft
+before. With `claude-opus-5-5`, a picture costs about $0.02 to $0.07 depending on answer length (median input
+1,173 tokens), a file with pictures a median of $0.04, the dearest $0.41 to $0.77, and no file reached the $1
+cap. Draft quality needs a person to grade a live run (`--live --max-usd 2`).
+
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
 
 ### Engine repair of files that already have tags (370 files)
@@ -324,9 +339,36 @@ page-by-page comparison that proves nothing looks different. CI runs the stack c
 - Online flow: 21 engine tests (access links, other clients' files, ZIP bombs and fake PDFs, limits, the pause
   switch, deletion by date) and browser tests of the upload page with axe on every state. CI also runs the
   whole Docker stack: 18 files through upload, queue, fix, review, download and deletion.
+- Guides: Vitest checks every guide (metadata, table of contents against its headings, sources over https,
+  links between guides, structured data, sitemap, no "compliant" or "guarantee"); Playwright checks each page's
+  section links, structured data and canonical link, and that the sitemap and robots.txt list the guides.
 - Evaluation in CI: the samples, six synthetic documents and the two tagged showcase reports run through the
   engine on every push; CI fails if any page changes, the clean rate drops below 80%, or a repair loses any of
   the author's structure or descriptions or makes a rule fail.
+
+## Guides
+
+Ten plain-language guides at `/guides`, written for the people most likely to need help: councils, school
+districts, libraries, special districts, nonprofits and small businesses. Each one links to the rule or standard
+it explains, shows the date its facts were checked, says what automated tools can't check, and ends with the free
+checker. None of them says a file is "compliant" or gives legal advice (a test enforces the wording).
+
+| Guide | For |
+|---|---|
+| [What makes a PDF accessible: a plain checklist](apps/web/src/app/guides/accessible-pdf-basics/page.mdx) | anyone who publishes PDFs |
+| [The ADA Title II web rule and your PDFs](apps/web/src/app/guides/ada-title-ii-pdf-rules/page.mdx) | state and local governments (deadlines 26 April 2027 and 26 April 2028) |
+| [Old PDFs and the ADA Title II exceptions](apps/web/src/app/guides/ada-title-ii-old-pdfs/page.mdx) | public bodies with large archives |
+| [WCAG, PDF/UA, Section 508 and the EAA](apps/web/src/app/guides/pdf-accessibility-standards/page.mdx) | anyone working out which rules apply |
+| [How to check a PDF for accessibility](apps/web/src/app/guides/check-pdf-accessibility/page.mdx) | staff who publish PDFs |
+| [How to make an accessible PDF from Word](apps/web/src/app/guides/accessible-pdf-from-word/page.mdx) | Word users |
+| [Alt text for pictures and charts in PDFs](apps/web/src/app/guides/pdf-alt-text/page.mdx) | writers and designers |
+| [Accessible tables in PDFs](apps/web/src/app/guides/accessible-pdf-tables/page.mdx) | anyone publishing budgets and data |
+| [Scanned PDFs and OCR](apps/web/src/app/guides/scanned-pdf-accessibility/page.mdx) | offices that scan |
+| [Accessible PDF forms](apps/web/src/app/guides/accessible-pdf-forms/page.mdx) | anyone publishing forms |
+
+How the topics were chosen and checked: [decision 13](docs/decisions/0013-guides.md). Every guide has its own
+title, description, canonical link and schema.org data, and is listed in `/sitemap.xml`. Set
+`NEXT_PUBLIC_SITE_URL` to the real domain before launch, so canonical links and the sitemap use it.
 
 ## Run it
 
@@ -341,14 +383,15 @@ make fix PDF=my.pdf # tag or repair one file: writes my-fixed.pdf and my-plan.js
 
 Full evaluation: `eval/scripts/fetch_benchmark.sh` (1.4 GB) then `make eval`. Settings and Docker are in
 [docs/runbook.md](docs/runbook.md). No API key is needed: without one, files are still tagged and the reviewer
-writes the alt text. With `ANTHROPIC_API_KEY` in the worker's environment, Claude drafts alt text and checks
-reading order on pages where the layout and the file disagree. The review console is at `/review` and needs
+writes the alt text. With `ANTHROPIC_API_KEY` in the worker's environment, Claude drafts alt text (within the
+spending caps `A11Y_CLAUDE_MAX_USD_PER_FILE` and `A11Y_CLAUDE_MAX_USD_PER_DAY`) and checks reading order on pages
+where the layout and the file disagree. The review console is at `/review` and needs
 `A11Y_REVIEWER_TOKEN`.
 
 ## Layout
 
 ```
-apps/web     Next.js site: landing page, checker (Web Worker), guide template, upload page, review console
+apps/web     Next.js site: landing page, checker (Web Worker), ten guides, upload page, review console
 engine       FastAPI API, RQ worker, pipeline stages, structure engine, veraPDF and Claude wrappers
 eval         dataset scripts, results, thresholds checked in CI
 deploy       one-server stack (Docker Compose, Caddy), smoke test
