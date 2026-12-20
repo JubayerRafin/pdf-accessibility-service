@@ -1,0 +1,814 @@
+{
+ "about": "Hand-checked accessible names: what a person reading each page names every field. null: the page shows no label for it. Checked on 2026-12-20 against page renderings.",
+ "files": {
+  "va/SF2819.pdf": {
+   "Options-C": [
+    "4. Was employee insured for Option C-Family insurance on date in item 3?"
+   ],
+   "agency_official": [
+    "7. Typed name of authorized agency official"
+   ],
+   "C-1-a": [
+    "1. Please check the correct box(es).: I have read Part B on page 1 and am interested in converting my insurance to an individual policy. Please send additional information."
+   ],
+   "C-1-c": [
+    "1. Please check the correct box(es).: I have read Part B on page 1. The family members listed in item 7 below are eligible for conversion of Option C-Family insurance to a direct-pay policy. Please send me additional information."
+   ],
+   "Basic-Option": [
+    "1. Please check the correct box(es).: Basic",
+    "I have read Part B on page 1 and am interested in converting my: Basic"
+   ],
+   "Option-A": [
+    "1. Please check the correct box(es).: Option A-Standard",
+    "I have read Part B on page 1 and am interested in converting my: Option A-Standard"
+   ],
+   "Option-B": [
+    "1. Please check the correct box(es).: Option B-Additional",
+    "I have read Part B on page 1 and am interested in converting my: Option B-Additional"
+   ],
+   "Date_signed": [
+    "3. Date (mo., day, yr.)"
+   ],
+   "Filer_addr": [
+    "4. Full name and address of person completing this statement (including ZIP code)"
+   ],
+   "Agency_addr": [
+    "6. Name and mailing address of agency"
+   ],
+   "FEGLI-assigned": [
+    "5. Was the FEGLI coverage assigned?"
+   ],
+   "I_am_assignee": [
+    "If Yes, are you the assignee of the insured's FEGLI coverage?"
+   ],
+   "2821-attachment": [
+    "6. Check one"
+   ],
+   "Fam_member_a": [
+    "7. Eligible family members"
+   ],
+   "fma_dob": [
+    "Birth date"
+   ],
+   "fma_relation": [
+    "Relationship"
+   ],
+   "Emp_Name": [
+    "1. Name of employee"
+   ],
+   "Date_Birth": [
+    "2. Date of birth (mo., day, yr.)"
+   ],
+   "Date_Terminated": [
+    "3. Date insurance terminated"
+   ],
+   "title": [
+    "8. Title"
+   ],
+   "phone": [
+    "9. Telephone number"
+   ],
+   "Date_notice": [
+    "10. Date of this notice (mo., day, yr.)"
+   ]
+  },
+  "va/10-2409.pdf": {
+   "CLAIM-NBR": [
+    "6. CLAIM NO."
+   ],
+   "MONTHLY-RATE": [
+    "7. AGREE TO PAY MONTHLY"
+   ],
+   "VA-STATION-PHONE-NBR": [
+    "3. TELEPHONE NO."
+   ],
+   "PAYEE-ADDR": [
+    "9. ADDRESS"
+   ],
+   "VA-STATION-NAME": [
+    "1. NAME OF VA STATION"
+   ],
+   "VET-NAME": [
+    "4. NAME OF VETERAN"
+   ],
+   "PAYEE-NAME": [
+    "8. NAME OF PAYEE"
+   ],
+   "SOCIAL-WORKER-NAME": [
+    "11. NAME OF SOCIAL WORKER"
+   ],
+   "VA-STATION-ADDR": [
+    "2. ADDRESS"
+   ],
+   "VET-SSN": [
+    "5. SOCIAL SECURITY NO."
+   ],
+   "PAYEE-PHONE-NBR": [
+    "10. TELEPHONE"
+   ],
+   "VET-SIGNATURE-DATE": [
+    "13. DATE"
+   ],
+   "SOC-SIGNATURE-DATE": [
+    "15. DATE"
+   ]
+  },
+  "pdfjs/bug1883609.pdf": {
+   "Address 2 Text Box": [
+    "Address 2"
+   ],
+   "Postcode Text Box": [
+    "Postcode"
+   ],
+   "City Text Box": [
+    "City"
+   ],
+   "Address 1 Text Box": [
+    "Address 1"
+   ],
+   "Language 1 Check Box": [
+    "I speak and understand (tick all that apply): Deutsch"
+   ],
+   "Language 2 Check Box": [
+    "I speak and understand (tick all that apply): English"
+   ],
+   "Language 3 Check Box": [
+    "I speak and understand (tick all that apply): Français"
+   ],
+   "Language 4 Check Box": [
+    "I speak and understand (tick all that apply): Esperanto"
+   ],
+   "Language 5 Check Box": [
+    "I speak and understand (tick all that apply): Latin"
+   ]
+  },
+  "pdfjs/issue17492.pdf": {
+   "typeScript": [
+    "My favorite programming language: TypeScript"
+   ],
+   "javaScript": [
+    "My favorite programming language: JavaScript"
+   ],
+   "java": [
+    "My favorite programming language: Java"
+   ],
+   "cSharp": [
+    "My favorite programming language: C#"
+   ],
+   "educationLevel": [
+    "Education Level"
+   ],
+   "databases": [
+    "Database Experience (Select all that apply)"
+   ],
+   "otherJobExperience": [
+    "Other Job Experience"
+   ]
+  },
+  "pdfjs/issue6127.pdf": {
+   "date demande personne à charge": [
+    "Le"
+   ],
+   "prénoms": [
+    "PRENOM(S)"
+   ],
+   "n° immatriculation": [
+    "NUMERO D’IMMATRICULATION"
+   ],
+   "clé immatriculation": [
+    "NUMERO D’IMMATRICULATION"
+   ],
+   "Adresse 1": [
+    "ADRESSE"
+   ],
+   "Adresse 2": [
+    "ADRESSE"
+   ],
+   "date naissance ou n° immatr1": [
+    "Date de naissance ou n° d'immatriculation, row 1"
+   ],
+   "date naissance ou n° immatr2": [
+    "Date de naissance ou n° d'immatriculation, row 2"
+   ],
+   "date naissance ou n° immatr3": [
+    "Date de naissance ou n° d'immatriculation, row 3"
+   ],
+   "date naissance ou n° immatr4": [
+    "Date de naissance ou n° d'immatriculation, row 4"
+   ],
+   "date naissance ou n° immatr5": [
+    "Date de naissance ou n° d'immatriculation, row 5"
+   ],
+   "date naissance ou n° immatr6": [
+    "Date de naissance ou n° d'immatriculation, row 6"
+   ],
+   "date naissance ou n° immatr7": [
+    "Date de naissance ou n° d'immatriculation, row 7"
+   ],
+   "date naissance ou n° immatr8": [
+    "Date de naissance ou n° d'immatriculation, row 8"
+   ],
+   "LIEN AVEC LASSUREE1": [
+    "LIEN AVEC L'ASSURE(E), row 1"
+   ],
+   "LIEN AVEC LASSUREE2": [
+    "LIEN AVEC L'ASSURE(E), row 2"
+   ],
+   "LIEN AVEC LASSUREE3": [
+    "LIEN AVEC L'ASSURE(E), row 3"
+   ],
+   "LIEN AVEC LASSUREE4": [
+    "LIEN AVEC L'ASSURE(E), row 4"
+   ],
+   "LIEN AVEC LASSUREE5": [
+    "LIEN AVEC L'ASSURE(E), row 5"
+   ],
+   "LIEN AVEC LASSUREE6": [
+    "LIEN AVEC L'ASSURE(E), row 6"
+   ],
+   "LIEN AVEC LASSUREE7": [
+    "LIEN AVEC L'ASSURE(E), row 7"
+   ],
+   "LIEN AVEC LASSUREE8": [
+    "LIEN AVEC L'ASSURE(E), row 8"
+   ],
+   "Fait à": [
+    "Fait à"
+   ],
+   "date demande": [
+    "Le"
+   ],
+   "date demande membre famille": [
+    "Le"
+   ],
+   "à charge depuis le": [
+    "Je vis chez l'assuré(e) et suis à sa charge totale, permanente et effective depuis le"
+   ],
+   "Nom et prénom2": [
+    "Nom et prénom"
+   ],
+   "membre famille": [
+    "Je suis un membre de la famille de l'assuré(e)."
+   ],
+   "personne à charge": [
+    "Je vis chez l'assuré(e) et suis à sa charge totale, permanente et effective depuis le"
+   ]
+  },
+  "pdflib/fancy_fields.pdf": {
+   "Prefix ⚽️": null,
+   "LastName 🛩": null,
+   "MiddleInitial 🎳": null,
+   "First Name 🚀": null,
+   "Are You A Fairy? 🌿": [
+    "Are you a boss?"
+   ],
+   "Is Your Power Level Over 9000? 💪": [
+    "Is your power level over 9000?"
+   ],
+   "Can You Defeat Enemies In One Punch? 👊": [
+    "Can you defeat enemies in one punch?"
+   ],
+   "Will You Ever Let Me Down? ☕️": [
+    "Will you ever let me down?"
+   ],
+   "Historical Figures 🐺": [
+    "Select your favorite historical figure"
+   ],
+   "Eject 📼": [
+    "Eject"
+   ],
+   "Play ▶️": [
+    "Play"
+   ],
+   "Submit 📝": [
+    "Submit"
+   ],
+   "Launch 🚀": [
+    "Launch"
+   ],
+   "Choose A Gundam 🤖": [
+    "Choose a Gundam"
+   ],
+   "Which Are Planets? 🌎": [
+    "Which of these are planets?"
+   ]
+  },
+  "pdflib/dod_character.pdf": {
+   "CharacterName 2": [
+    "CHARACTER NAME"
+   ],
+   "Age": [
+    "AGE"
+   ],
+   "Height": [
+    "HEIGHT"
+   ],
+   "Weight": [
+    "WEIGHT"
+   ],
+   "Eyes": [
+    "EYES"
+   ],
+   "Skin": [
+    "SKIN"
+   ],
+   "Hair": [
+    "HAIR"
+   ],
+   "Allies": [
+    "ALLIES & ORGANIZATIONS"
+   ],
+   "FactionName": [
+    "NAME"
+   ],
+   "Backstory": [
+    "CHARACTER BACKSTORY"
+   ],
+   "Feat+Traits": [
+    "ADDITIONAL FEATURES & TRAITS"
+   ],
+   "Treasure": [
+    "TREASURE"
+   ],
+   "CHARACTER IMAGE": [
+    "CHARACTER APPEARANCE"
+   ],
+   "Faction Symbol Image": [
+    "SYMBOL"
+   ]
+  },
+  "corpus/libreoffice-form.pdf": {
+   "First Name": [
+    "First Name"
+   ],
+   "Last Name": [
+    "Last Name"
+   ],
+   "female": [
+    "Gender"
+   ],
+   "Birthday": [
+    "Birthday"
+   ],
+   "gdpr": [
+    "Agree to privacy policy"
+   ],
+   "other": [
+    "Other"
+   ],
+   "First Name_2": null,
+   "Nationality": [
+    "Nationality"
+   ]
+  },
+  "corpus/form-empty-from-odt.pdf": {
+   "Text Box 1": [
+    "Text Field"
+   ],
+   "r1": [
+    "Other stuff."
+   ],
+   "Check Box 1": [
+    "Check Box"
+   ],
+   "Check Box 2": [
+    "Check Box 2"
+   ],
+   "Check Box 3": [
+    "Check Box 3"
+   ]
+  },
+  "detagged/10-2407.pdf": {
+   "VA FACILITY": [
+    "1. VA FACILITY (For VA use Only)"
+   ],
+   "NAME": [
+    "2A. NAME (Last, first, middle initial)"
+   ],
+   "NAME 1": [
+    "A. NAME, row 1"
+   ],
+   "NAME 2": [
+    "A. NAME, row 2"
+   ],
+   "NEIGHBOR 1": [
+    "A. NAME, row 3 (Neighbor)"
+   ],
+   "NEIGHBOR 2": [
+    "A. NAME, row 4 (Neighbor)"
+   ],
+   "ADDRESS 2": [
+    "B. ADDRESS, row 2"
+   ],
+   "ADDRESS": [
+    "2C. ADDRESS (Number and Street or Rural Route, City, State and ZIP Code)"
+   ],
+   "ADDRESS 3": [
+    "B. ADDRESS, row 3"
+   ],
+   "ADDRESS 1": [
+    "B. ADDRESS, row 1"
+   ],
+   "telephone number": [
+    "2B. TELEPHONE NUMBER"
+   ],
+   "3 telephone number 2": [
+    "C. TELEPHONE NUMBER, row 2"
+   ],
+   "3 telephone number 3": [
+    "C. TELEPHONE NUMBER, row 3"
+   ],
+   "3 telephone number 1": [
+    "C. TELEPHONE NUMBER, row 1"
+   ],
+   "3 telephone number 4": [
+    "C. TELEPHONE NUMBER, row 4"
+   ],
+   "Signature1": [
+    "5. SIGNATURE OF APPLICANT"
+   ],
+   "DATE": [
+    "6. DATE"
+   ]
+  },
+  "detagged/10-10154.pdf": {
+   "EISP": [
+    "This Mobility Agreement is being executed by: EISP",
+    "pursuant to consideration for participation in the following EISP initiative: EISP"
+   ],
+   "NNEI": [
+    "This Mobility Agreement is being executed by: NNEI",
+    "pursuant to consideration for participation in the following EISP initiative: NNEI"
+   ],
+   "VANEEP": [
+    "This Mobility Agreement is being executed by: VANEEP",
+    "pursuant to consideration for participation in the following EISP initiative: VANEEP"
+   ],
+   "VADOD CRNA": [
+    "This Mobility Agreement is being executed by: VA/DOD CRNA",
+    "pursuant to consideration for participation in the following EISP initiative: VA/DOD CRNA"
+   ],
+   "Initial_1": [
+    "Initial: I understand that while my preferences will be considered to the extent possible, my initial assignment"
+   ],
+   "Initial_2": [
+    "Initial: I agree to relocate, if necessary, at my own expense to complete my service obligation period"
+   ],
+   "Initial_3": [
+    "Initial: I understand if my initial assignment is not offered at my facility of choice"
+   ],
+   "Initial_4": [
+    "Initial: I understand that I am subject to the provisions of Section C of my EISP/NNEI/VANEEP Agreement."
+   ],
+   "Employee Name": [
+    "Employee Name"
+   ],
+   "Current VA Facility": [
+    "Current VA Facility"
+   ],
+   "Date": [
+    "Date"
+   ],
+   "Signature Electronic signature enabled": [
+    "Signature (Electronic signature enabled)"
+   ],
+   "(Employee Name)": [
+    "This Mobility Agreement is being executed by",
+    "(Employee Name)"
+   ],
+   "VANEEP_TEXT": [
+    "VANEEP"
+   ]
+  },
+  "detagged/SF144.pdf": {
+   "mask1": null,
+   "mask2": null,
+   "name": [
+    "1. Name (Last, First, Middle Initial)"
+   ],
+   "ssn": [
+    "2. Social Security Number"
+   ],
+   "dob": [
+    "3. Date of Birth (Month, Day, Year)"
+   ],
+   "yr5": [
+    "FROM Year"
+   ],
+   "mnth5": [
+    "FROM Month"
+   ],
+   "day5": [
+    "FROM Day"
+   ],
+   "yr5_to": [
+    "TO Year"
+   ],
+   "mnth5_to": [
+    "TO Month"
+   ],
+   "day5_to": [
+    "TO Day"
+   ],
+   "type5": [
+    "TYPE OF APPOINTMENT AND WORK SCHEDULE (Full-Time, Part-Time, or Intermittent)"
+   ],
+   "agency": [
+    "NAME AND LOCATION OF AGENCY"
+   ],
+   "yr6": [
+    "FROM Year"
+   ],
+   "mnth6": [
+    "FROM Month"
+   ],
+   "day6": [
+    "FROM Day"
+   ],
+   "yr6_to": [
+    "TO Year"
+   ],
+   "mnth6_to": [
+    "TO Month"
+   ],
+   "day6_to": [
+    "TO Day"
+   ],
+   "yr6_tl": [
+    "TOTAL YEARS"
+   ],
+   "mnths6_tl": [
+    "TOTAL MONTHS"
+   ],
+   "days6_tl": [
+    "TOTAL DAYS"
+   ],
+   "absence": [
+    "TYPE OF ABSENCE, IF KNOWN (LWOP, Furlough, Suspension, AWOL, or Placement in Nonpay Status)"
+   ],
+   "bransh": [
+    "BRANCH OF SERVICE"
+   ],
+   "yr7": [
+    "FROM Year"
+   ],
+   "mnth7": [
+    "FROM Month"
+   ],
+   "day7": [
+    "FROM Day"
+   ],
+   "yr7_to": [
+    "TO Year"
+   ],
+   "mnth7_to": [
+    "TO Month"
+   ],
+   "day7_to": [
+    "TO Day"
+   ],
+   "dischrg": [
+    "DISCHARGE (Honorable or Dishonorable)"
+   ],
+   "date9": [
+    "Date"
+   ],
+   "Print": null,
+   "Clear": null,
+   "Save": null,
+   "yes6": [
+    "6. During periods of employment shown in Item 5, did you have a total of more than 6 months’ absence without pay during any one calendar year?: Yes"
+   ],
+   "no6": [
+    "6. During periods of employment shown in Item 5, did you have a total of more than 6 months’ absence without pay during any one calendar year?: No"
+   ],
+   "yes4": [
+    "4. Does the application or resume that you submitted, for the position to which you are being appointed, list all of your Federal government civilian and uniformed service, including beginning and ending dates, as well as the type of appointment and work schedule for civilian service?: Yes"
+   ],
+   "No4": [
+    "4. Does the application or resume that you submitted, for the position to which you are being appointed, list all of your Federal government civilian and uniformed service, including beginning and ending dates, as well as the type of appointment and work schedule for civilian service?: No"
+   ],
+   "no8": [
+    "8. Do you claim any type of veterans' preference which has not been verified?: No"
+   ],
+   "yes8": [
+    "8. Do you claim any type of veterans' preference which has not been verified?: Yes - Check one of the statements, if it applies to you. I claim preference as the"
+   ],
+   "spouse8": [
+    "Check one of the statements, if it applies to you. I claim preference as the: Spouse of a disabled veteran"
+   ],
+   "mother8": [
+    "Check one of the statements, if it applies to you. I claim preference as the: Mother of a deceased or disabled veteran"
+   ],
+   "widow8": [
+    "Check one of the statements, if it applies to you. I claim preference as the: Unmarried widow/widower of a veteran"
+   ]
+  },
+  "detagged/SF2808.pdf": {
+   "Employee Name": [
+    "Name (last, first, middle)"
+   ],
+   "Employee DOB": [
+    "Date of birth (mm/dd/yyyy)"
+   ],
+   "Employee SSN": [
+    "Social Security Number"
+   ],
+   "Claim Number": [
+    "If you are retired, give your claim number. CSA"
+   ],
+   "Agency Name": [
+    "Department or agency"
+   ],
+   "Bureau Name": [
+    "Bureau"
+   ],
+   "Division Name": [
+    "Division"
+   ],
+   "Agency Location": [
+    "Location (city, state and ZIP code)"
+   ],
+   "Beneficiary Name1": [
+    "First name, middle initial, and last name of each beneficiary, row 1"
+   ],
+   "Beneficiary Name2": [
+    "First name, middle initial, and last name of each beneficiary, row 2"
+   ],
+   "Beneficiary Name3": [
+    "First name, middle initial, and last name of each beneficiary, row 3"
+   ],
+   "Beneficiary Name4": [
+    "First name, middle initial, and last name of each beneficiary, row 4"
+   ],
+   "Beneficiary Address1": [
+    "Address (including ZIP code) of each beneficiary, row 1"
+   ],
+   "Beneficiary Address2": [
+    "Address (including ZIP code) of each beneficiary, row 2"
+   ],
+   "Beneficiary Address3": [
+    "Address (including ZIP code) of each beneficiary, row 3"
+   ],
+   "Beneficiary Address4": [
+    "Address (including ZIP code) of each beneficiary, row 4"
+   ],
+   "Relationship1": [
+    "Relationship to you, row 1"
+   ],
+   "Relationship2": [
+    "Relationship to you, row 2"
+   ],
+   "Relationship3": [
+    "Relationship to you, row 3"
+   ],
+   "Relationship4": [
+    "Relationship to you, row 4"
+   ],
+   "Share1": [
+    "Share to be paid to each beneficiary, row 1"
+   ],
+   "Share2": [
+    "Share to be paid to each beneficiary, row 2"
+   ],
+   "Share3": [
+    "Share to be paid to each beneficiary, row 3"
+   ],
+   "Share4": [
+    "Share to be paid to each beneficiary, row 4"
+   ],
+   "Date of Designation": [
+    "Date of designation (mm/dd/yyyy)"
+   ],
+   "Return Address": [
+    "Type or print your return address so that we can return a copy for your file."
+   ],
+   "employee": [
+    "Place an \"X\" in the block that applies to you: An employee"
+   ],
+   "Retired": [
+    "Place an \"X\" in the block that applies to you: Retired or an applicant for retirement"
+   ],
+   "former employee": [
+    "Place an \"X\" in the block that applies to you: Former employee eligible for retirement in the future"
+   ],
+   "Print Pages": null,
+   "Print": [
+    "PRINT"
+   ],
+   "Save": [
+    "SAVE"
+   ],
+   "Clear": [
+    "CLEAR"
+   ],
+   "Witness 2": [
+    "Address (including ZIP code)"
+   ],
+   "Witness 1": [
+    "Address (including ZIP code)"
+   ]
+  },
+  "detagged/SF-1152.pdf": {
+   "Print Form": [
+    "Print Form"
+   ],
+   "Clear Form": [
+    "Clear Form"
+   ],
+   "Name": [
+    "Name (Last, first, middle)"
+   ],
+   "Date of Birth": [
+    "Date of birth (mm, dd, yyyy)"
+   ],
+   "Social Security Number": [
+    "Social Security Number"
+   ],
+   "Department or Agency": [
+    "Department or agency"
+   ],
+   "Bureau": [
+    "Bureau"
+   ],
+   "Division": [
+    "Division"
+   ],
+   "Location": [
+    "Location (City, state and ZIP code)"
+   ],
+   "Name1": [
+    "First name, middle initial, and last name of each beneficiary, row 1"
+   ],
+   "Name2": [
+    "First name, middle initial, and last name of each beneficiary, row 2"
+   ],
+   "Name3": [
+    "First name, middle initial, and last name of each beneficiary, row 3"
+   ],
+   "Name4": [
+    "First name, middle initial, and last name of each beneficiary, row 4"
+   ],
+   "Address1": [
+    "Address (Including ZIP code) of each beneficiary, row 1"
+   ],
+   "Address2": [
+    "Address (Including ZIP code) of each beneficiary, row 2"
+   ],
+   "Address3": [
+    "Address (Including ZIP code) of each beneficiary, row 3"
+   ],
+   "Address4": [
+    "Address (Including ZIP code) of each beneficiary, row 4"
+   ],
+   "Relationship1": [
+    "Relationship, row 1"
+   ],
+   "Relationship2": [
+    "Relationship, row 2"
+   ],
+   "Relationship3": [
+    "Relationship, row 3"
+   ],
+   "Relationship4": [
+    "Relationship, row 4"
+   ],
+   "Share1": [
+    "Share to be paid to each beneficiary, row 1"
+   ],
+   "Share2": [
+    "Share to be paid to each beneficiary, row 2"
+   ],
+   "Share3": [
+    "Share to be paid to each beneficiary, row 3"
+   ],
+   "Share4": [
+    "Share to be paid to each beneficiary, row 4"
+   ],
+   "Date of Designation": [
+    "Date of designation (mm, dd, yyyy)"
+   ],
+   "Shares Total": [
+    "Total"
+   ],
+   "Witness1": [
+    "Number and street"
+   ],
+   "City,State, and ZIP Code of the Witness1": [
+    "City, state and ZIP code"
+   ],
+   "Witness2": [
+    "Number and street"
+   ],
+   "City,State, and ZIP Code of the Witness2": [
+    "City, state and ZIP code"
+   ],
+   "Return Address": [
+    "Type or print your return address to insure return"
+   ],
+   "Save Form": [
+    "Save Form"
+   ]
+  }
+ }
+}

@@ -1,0 +1,286 @@
+{
+ "about": "Fillable forms test set. See docs/forms.md and eval/scripts/forms_set.py.",
+ "sources": [
+  {
+   "name": "va",
+   "repo": "https://github.com/bastosmichael/dsva-firewall-tester.git",
+   "commit": "0a3f77519aa5f65f329235426b4e5f183dc3af28",
+   "dir": "pdf/",
+   "license": "Public domain (17 U.S.C. 105): US federal forms (VA, OPM standard forms)"
+  },
+  {
+   "name": "pdfjs",
+   "repo": "https://github.com/mozilla/pdf.js.git",
+   "commit": "89c957dbc795793b7d6b5b98f305b9e1b4ef45c8",
+   "dir": "test/pdfs/",
+   "license": "Apache-2.0 repository; test files from bug reports, used for measurement only"
+  },
+  {
+   "name": "pdflib",
+   "repo": "https://github.com/Hopding/pdf-lib.git",
+   "commit": "93dd36e85aa659a3bca09867d2d8fac172501fbe",
+   "dir": "assets/pdfs/",
+   "license": "MIT"
+  },
+  {
+   "name": "corpus",
+   "repo": "the wide test set (eval/scripts/corpus.py)",
+   "commit": "",
+   "dir": "",
+   "license": "CC BY-SA 4.0 (py-pdf) and Apache-2.0 (qpdf)"
+  }
+ ],
+ "files": [
+  {
+   "source": "va",
+   "file": "10-0143a.pdf",
+   "sha256": "9db0834c683dd1a95b27f7536fc36a76dacff1a46dc5bd163441a662f5b3911b",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "10-0388-13.pdf",
+   "sha256": "065dc507b6bd1ed7f1c97757260e398c05533e7c50d15be90e996968645990ff",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "10-0408A.pdf",
+   "sha256": "897fcc505225d3d0eb22cdac8432e6870f556821862a27e6bd4960c4bb33cd52",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "10-0491D.pdf",
+   "sha256": "dee49ba2c3c317c5247141c52d59f43272cae6ca922866dd04681d4332864ccb",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "10-10154.pdf",
+   "sha256": "7ec8057b60afcf93a4f8cca5c4c20a0f34bbebbd44b6f6059f220d40c06d3dc1",
+   "label": false,
+   "detag": true
+  },
+  {
+   "source": "va",
+   "file": "10-1313-2.pdf",
+   "sha256": "1e4b7bbfcdced590d55986f301046ad0d91429f03a5863d0004d5e8d75c65ac8",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "10-1313-4.pdf",
+   "sha256": "5b1b42631986ead9e1e2421c0c5263ad5e803a8c39a2706ef65c17b295ee606c",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "10-2407.pdf",
+   "sha256": "35805e3276444fe54a55a08f18383ecd2d25964bb1dde50c2440bb12bf3fce6c",
+   "label": false,
+   "detag": true
+  },
+  {
+   "source": "va",
+   "file": "10-2409.pdf",
+   "sha256": "f117f6240c508b3b8915416bc1586ca0b045c874e7e9ce6926c384daf6818a2f",
+   "label": true
+  },
+  {
+   "source": "va",
+   "file": "10-2553.pdf",
+   "sha256": "bd0a95bbf9d3490b8be1542afffd13db6d46cbd699975650429532a7eff7f458",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "10-9054.pdf",
+   "sha256": "60f893d69e45b919ecde709439060893c86f2c9f7dc78b15d6ff17eccf68e6df",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "21P-0571.pdf",
+   "sha256": "4ff7d7d86729f6b82a39320d6bab96fea43f5167367417b43e8802b735a3d155",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "22-1990e.pdf",
+   "sha256": "a319e61c9ae65ff3d392e5d78b04fc94ddb08acfe5b9bfda2924786965a80e86",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "SF-1152.pdf",
+   "sha256": "932daa6337cd6dec94443858fdd308947c9c81b5de2676abc6cd657181e49184",
+   "label": false,
+   "detag": true
+  },
+  {
+   "source": "va",
+   "file": "SF-52.pdf",
+   "sha256": "8eced6ebe7d7f62fd77c707bb9abcc6393d1d2af71ed7ae08c03ab7573530bbf",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "SF-85.pdf",
+   "sha256": "138019a8ced9066a75187f2ec7470eeff368682bf9fe9c5df3078b535a51dfee",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "SF144.pdf",
+   "sha256": "f12c93bf129b85a09352b1b4a1dba2704aff85ddb59130779d3544febe25f2e6",
+   "label": false,
+   "detag": true
+  },
+  {
+   "source": "va",
+   "file": "SF2801.pdf",
+   "sha256": "ef3ca6d97c51ec12985f5a7824b49b9f9e98b304f548258b4c290b7206853a04",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "SF2808.pdf",
+   "sha256": "fc61d79b1a1dbaafb3238a44611ac16f9cb6a14d077af673b66dfbdfdbec27ff",
+   "label": false,
+   "detag": true
+  },
+  {
+   "source": "va",
+   "file": "SF2809.pdf",
+   "sha256": "819fa04dcb6dd2bc0efbc6c34a661546691bb02aa2090cc9285f1bdf789d8ef8",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "SF2810.pdf",
+   "sha256": "c46473bb0701bf171f9d7d46f477bd54450b4ca3a2c3cecd4bb33266cf70459a",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "SF2819.pdf",
+   "sha256": "6a8ac91e5f89bbdf3dcbb8be2dd909e247796fb970278681794ae44a713f5f5e",
+   "label": true
+  },
+  {
+   "source": "va",
+   "file": "SF3112.pdf",
+   "sha256": "d2592eee48c72254e8a6d9b831860202f6ce48c5a6fe44c34843b7e61e4d6dd9",
+   "label": false
+  },
+  {
+   "source": "va",
+   "file": "VA40-0895-3.pdf",
+   "sha256": "21e59e0318ec69c1b8fb0bad50f01731f23ebd005fbd21fb1c61425c8858c8c1",
+   "label": false
+  },
+  {
+   "source": "pdfjs",
+   "file": "bug1883609.pdf",
+   "sha256": "d2f2cf1fd4985dea4671882fa3a31356b9075df49a511ba3105bd7dc5ed9a447",
+   "label": true
+  },
+  {
+   "source": "pdfjs",
+   "file": "evaljs.pdf",
+   "sha256": "dad709ec8c7197fee70bcf053dcf8609d4f05e1830c96c4af51c85e83957c995",
+   "label": false
+  },
+  {
+   "source": "pdfjs",
+   "file": "issue15096.pdf",
+   "sha256": "631bb62da0013c22df4a829bd8f374531b37f3d3cc50399e528a17e205012bc1",
+   "label": false
+  },
+  {
+   "source": "pdfjs",
+   "file": "issue17492.pdf",
+   "sha256": "80a2ab5bcf4c6df52880d7e73a996d5fdf89511e0cdfaddcb74067470aaad745",
+   "label": true
+  },
+  {
+   "source": "pdfjs",
+   "file": "issue22720.pdf",
+   "sha256": "704b405d23a0fe668f1193299925aeb0f9de069b3868809cb610e74fdcce9939",
+   "label": true
+  },
+  {
+   "source": "pdfjs",
+   "file": "issue6127.pdf",
+   "sha256": "75e1a2b98eb8fe6d65b6ac0e34ccfe3ad0a1d7bc0a08165301a14f5fb4caa73a",
+   "label": true
+  },
+  {
+   "source": "pdfjs",
+   "file": "js-buttons.pdf",
+   "sha256": "4679ee03ee84b48d8b67ba39975e946de49216ba744a729fa30ef8f32c3ea9ba",
+   "label": false
+  },
+  {
+   "source": "pdfjs",
+   "file": "prefilled_f1040.pdf",
+   "sha256": "899edb271684d2451337e225268003324a583a7d3429e23efd69f1654adf9bf9",
+   "label": false
+  },
+  {
+   "source": "pdfjs",
+   "file": "resetform.pdf",
+   "sha256": "bb8443ede056964948657153c44ce5e82a9fe231ad3aa2abf6849c956e82da27",
+   "label": true
+  },
+  {
+   "source": "pdfjs",
+   "file": "scripting_user_activation.pdf",
+   "sha256": "c3152ee67fe93e17988ef204f6c04e98a028c3fd73b63577ea2956889a91d506",
+   "label": false
+  },
+  {
+   "source": "pdfjs",
+   "file": "textfields.pdf",
+   "sha256": "f05e613732fbd3013578322e84a83925e98ffe522d2868a1f41485deb5855788",
+   "label": false
+  },
+  {
+   "source": "pdflib",
+   "file": "dod_character.pdf",
+   "sha256": "892846bbc1c0ce7dfa5a950c959e6f46fe1c8c3424c213989fff3ff41831828a",
+   "label": true
+  },
+  {
+   "source": "pdflib",
+   "file": "fancy_fields.pdf",
+   "sha256": "442669e40c4e2949e2f070c9714674988d01d8be070bd2d1d4c7e5bca16d9cfd",
+   "label": true
+  },
+  {
+   "source": "pdflib",
+   "file": "form_to_flatten.pdf",
+   "sha256": "fa71bff33bd6963e0e11b5fd37cf48b108a82c85cb2362ced60ea3548e8f0a40",
+   "label": true
+  },
+  {
+   "source": "pdflib",
+   "file": "sample_form.pdf",
+   "sha256": "98a889d7640f8dbbd6b4a849436f1c64e80d5a8ef0a47d1388c2782f93d84a8a",
+   "label": false
+  },
+  {
+   "source": "corpus",
+   "file": "form-empty-from-odt.pdf",
+   "sha256": "599304a4c47fa25155fc732cb9bffe2882ea39894e14f812905c4ec2f5826c14",
+   "label": true
+  },
+  {
+   "source": "corpus",
+   "file": "libreoffice-form.pdf",
+   "sha256": "9105eeef8c8cafdb141b7edd768a5e08adffe320d1d4f89e1a7112a2b37d1c57",
+   "label": true
+  }
+ ]
+}
