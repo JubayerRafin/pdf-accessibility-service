@@ -1,0 +1,83 @@
+// Shapes returned by the engine's review API (engine/src/a11y_engine/models.py, structure/plan.py).
+
+export type Role = "heading" | "paragraph" | "list_item" | "caption" | "figure" | "artifact";
+
+export interface Block {
+  id: string;
+  role: Role;
+  level: number | null;
+  bbox: [number, number, number, number]; // PDF points, origin bottom-left
+  text: string;
+  artifact_kind: string | null;
+  alt: string;
+  alt_source: "" | "claude" | "reviewer" | "placeholder";
+  caption: string;
+  flags: string[];
+  needs_review: boolean;
+  confirmed: boolean;
+}
+
+export interface PagePlan {
+  index: number;
+  width: number;
+  height: number;
+  supported: boolean;
+  reason: string;
+  blocks: Block[];
+  order: string[];
+  order_agreement: number | null;
+  flags: string[];
+}
+
+export interface Plan {
+  title: string;
+  lang: string;
+  pages: PagePlan[];
+}
+
+export interface StageSummary {
+  stage: string;
+  status: string;
+  summary: string;
+  seconds: number;
+}
+
+export interface ReviewPayload {
+  job: { id: string; status: string; pages: number | null; stages: StageSummary[] };
+  plan: Plan | null;
+  open_items: string[];
+  verapdf_before: { failed_rules: number; passed_rules: number } | null;
+  verapdf_after: { failed_rules: number; passed_rules: number } | null;
+  integrity: {
+    pages_with_changed_content: number[];
+    pages_rendering_differently: number[];
+    text_identical: boolean;
+  } | null;
+  identifier: string | null;
+  stages: StageSummary[];
+}
+
+export interface QueueItem {
+  id: string;
+  pages: number | null;
+  created_at: string;
+  tagged: boolean;
+  open_items: number;
+}
+
+export interface BlockEdit {
+  id: string;
+  role?: Role;
+  level?: number;
+  alt?: string;
+  decorative?: boolean;
+  confirmed?: boolean;
+}
+
+export interface PlanEdits {
+  blocks?: BlockEdit[];
+  order?: Record<number, string[]>;
+  title?: string;
+  lang?: string;
+  confirm_all?: boolean;
+}

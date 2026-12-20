@@ -15,6 +15,10 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
+// The review console (reviewer only) also talks to the engine API, and nothing else.
+const engineOrigin = new URL(process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000").origin;
+const reviewCsp = csp.replace("connect-src 'self'", `connect-src 'self' ${engineOrigin}`);
+
 const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "mdx"],
   poweredByHeader: false,
@@ -28,6 +32,13 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
+        source: "/review",
+        headers: [
+          { key: "Content-Security-Policy", value: reviewCsp },
+          { key: "X-Robots-Tag", value: "noindex" },
         ],
       },
     ];

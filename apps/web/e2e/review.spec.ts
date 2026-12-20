@@ -1,0 +1,130 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page, type Route } from "@playwright/test";
+
+// The review console talks to the engine API. These tests stand in for the engine.
+const ENGINE = "http://localhost:8000";
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+const block = (id: string, role: string, text: string, y: number, extra = {}) => ({
+  id,
+  role,
+  level: role === "heading" ? 1 : null,
+  bbox: [72, y, 400, y + 20],
+  text,
+  artifact_kind: role === "artifact" ? "footer" : null,
+  alt: role === "figure" ? "Description needed" : "",
+  alt_source: role === "figure" ? "placeholder" : "",
+  caption: role === "figure" ? "Figure 1. Visits by year." : "",
+  flags: role === "figure" ? [] : [],
+  needs_review: role === "figure",
+  confirmed: false,
+  ...extra,
+});
+
+function payload(openItems = ["page 1: picture p1-f1 has no description"]) {
+  return {
+    job: { id: "0f1e2d3c-aaaa-bbbb-cccc-000000000001", status: "awaiting_review", pages: 1, stages: [] },
+    plan: {
+      title: "",
+      lang: "",
+      pages: [
+        {
+          index: 0,
+          width: 612,
+          height: 792,
+          supported: true,
+          reason: "",
+          blocks: [
+            block("p1-b1", "heading", "Annual report", 700),
+            block("p1-b2", "paragraph", "Visits grew every year.", 660),
+            block("p1-f1", "figure", "", 400),
+            block("p1-b3", "artifact", "Page 1", 40),
+          ],
+          order: ["p1-b1", "p1-b2", "p1-f1"],
+          order_agreement: 1,
+          flags: [],
+        },
+      ],
+    },
+    open_items: openItems,
+    verapdf_before: { failed_rules: 5, passed_rules: 101 },
+    verapdf_after: { failed_rules: 0, passed_rules: 106 },
+    integrity: { pages_with_changed_content: [], pages_rendering_differently: [], text_identical: true },
+    identifier: "added after every machine-checkable rule passed",
+    stages: [],
+  };
+}
+
+async function engine(page: Page, puts: unknown[]) {
+  await page.route(`${ENGINE}/**`, async (route: Route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const json = (body: unknown, status = 200) =>
+      route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (req.headers()["x-reviewer-token"] !== "secret-token")
+      return json({ detail: "Reviewer token missing or wrong" }, 401);
+    if (url.pathname === "/v1/review/queue")
+      return json([
+        { id: payload().job.id, pages: 1, created_at: "2026-12-20T10:00:00Z", tagged: true, open_items: 1 },
+      ]);
+    if (url.pathname.includes("/pages/"))
+      return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
+    if (req.method() === "PUT") {
+      puts.push(req.postDataJSON());
+      return json(payload([]));
+    }
+    if (url.pathname.endsWith("/review")) return json({ status: "approved" });
+    return json(payload());
+  });
+}
+
+async function axe(page: Page) {
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+test("a reviewer walks a file through the guided steps", async ({ page }) => {
+  const puts: unknown[] = [];
+  await engine(page, puts);
+  await page.goto("/review");
+  await expect(page.getByRole("heading", { name: "Review console" })).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+
+  await page.getByLabel("Reviewer token").fill("secret-token");
+  await page.getByRole("button", { name: "Show waiting files" }).click();
+  await page.getByRole("button", { name: /Review file 0f1e2d3c/ }).click();
+  await expect(page.getByRole("heading", { name: "Step 1: Regions" })).toBeFocused();
+  expect(await axe(page)).toEqual([]);
+
+  await page.getByRole("button", { name: "2. Reading order" }).click();
+  await page.getByRole("button", { name: "Move “Annual report” later" }).click();
+  await page.getByRole("button", { name: "Save reading order" }).click();
+  await expect.poll(() => puts.length).toBe(1);
+  expect(puts[0]).toEqual({ order: { "0": ["p1-b2", "p1-b1", "p1-f1"] } });
+
+  await page.getByRole("button", { name: "5. Figures" }).click();
+  await expect(page.getByText("Caption: Figure 1. Visits by year.")).toBeVisible();
+  await page.getByLabel(/Alt text/).fill("Line chart: visits rose every year from 2023 to 2026");
+  await page.getByRole("button", { name: "Save alt text" }).click();
+  await expect.poll(() => puts.length).toBe(2);
+  expect(puts[1]).toMatchObject({ blocks: [{ id: "p1-f1", decorative: false, confirmed: true }] });
+  expect(await axe(page)).toEqual([]);
+
+  await page.getByRole("button", { name: "6. Check and approve" }).click();
+  await expect(page.getByText("5 → 0")).toBeVisible();
+  await expect(page.getByText("not certified as compliant")).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole("button", { name: "Approve and release" }).click();
+  await expect(page.getByRole("heading", { name: "Waiting for review" })).toBeVisible();
+});
+
+test("a wrong token is explained", async ({ page }) => {
+  await engine(page, []);
+  await page.goto("/review");
+  await page.getByLabel("Reviewer token").fill("wrong");
+  await page.getByRole("button", { name: "Show waiting files" }).click();
+  await expect(page.getByRole("alert")).toContainText("Reviewer token missing or wrong");
+});
