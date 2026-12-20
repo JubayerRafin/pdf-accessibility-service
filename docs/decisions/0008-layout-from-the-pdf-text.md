@@ -21,6 +21,10 @@ draws its text in. Their Kendall tau goes into the plan; pages under 0.8 are fla
 under 0.9 the Claude reading-order check runs (when a key is set). That is the blueprint's "three signals"
 design with the file's own order standing in for the layout model's.
 
+Charts drawn with lines (common in Word and Excel exports and in papers) are found as dense groups of drawn
+paths with little text inside; the group and its nearby small labels become one figure. A group with a lot of
+text inside is more likely a table and stays text, flagged for the reviewer.
+
 **Consequences.** No GPU and no model download; a page takes milliseconds. Scanned pages, complex tables and
 forms are out of scope and are reported as such. PP-DocLayoutV3 stays the candidate for phase 3 (scans and
 tables), behind the same plan format.

@@ -1,0 +1,403 @@
+{
+ "generated_at": "2026-12-20T13:10:10Z",
+ "engine": "layout from PDF text, no Claude (alt text left to the reviewer)",
+ "seconds": 27.9,
+ "summary": {
+  "sets": {
+   "prototype samples": {
+    "files": 6,
+    "already_tagged": 2,
+    "untagged": 4,
+    "tagged_by_engine": 1,
+    "clean_after": 1,
+    "gate_files": 1,
+    "gate_clean": 1,
+    "pages_changed": 0,
+    "pages_rendering_differently": 0,
+    "not_tagged_reasons": {
+     "not tagged: Not tagged: no readable content found": 1,
+     "not tagged: The file has form fields; forms are quoted and fixed by hand.": 1,
+     "could not open": 1
+    },
+    "seconds_per_page_median": 12.67,
+    "engine_seconds_per_page_median": 0.051
+   },
+   "synthetic (Word-style)": {
+    "files": 6,
+    "already_tagged": 0,
+    "untagged": 6,
+    "tagged_by_engine": 6,
+    "clean_after": 6,
+    "gate_files": 6,
+    "gate_clean": 6,
+    "pages_changed": 0,
+    "pages_rendering_differently": 0,
+    "not_tagged_reasons": {},
+    "seconds_per_page_median": 6.4925,
+    "engine_seconds_per_page_median": 0.055999999999999994,
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0
+   }
+  },
+  "gate": {
+   "files": 7,
+   "clean": 7,
+   "rate": 1.0,
+   "test_split_files": 1,
+   "test_split_clean": 1
+  },
+  "figures_waiting_for_reviewer_alt_text": 4,
+  "visual_changes": 0,
+  "median_failed_rules_before": 6,
+  "median_failed_rules_after": 0,
+  "rules_still_failing": {}
+ },
+ "files": [
+  {
+   "id": "62aea910a6344858",
+   "set": "prototype samples",
+   "split": "dev",
+   "path": "reference/pdf-a11y-prototype/samples/1-tagged-report.pdf",
+   "pages": 1,
+   "status": "already tagged"
+  },
+  {
+   "id": "e0d7a2810cf185dc",
+   "set": "prototype samples",
+   "split": "test",
+   "path": "reference/pdf-a11y-prototype/samples/2-tagged-picture-missing-description.pdf",
+   "pages": 1,
+   "status": "already tagged"
+  },
+  {
+   "id": "8f23f76d3fbe22c4",
+   "set": "prototype samples",
+   "split": "dev",
+   "path": "reference/pdf-a11y-prototype/samples/3-untagged-report.pdf",
+   "pages": 1,
+   "seconds": 12.67,
+   "engine_seconds_per_page": 0.051,
+   "failed_before": [
+    "6.2-1",
+    "7.1-10",
+    "7.1-11",
+    "7.1-3",
+    "7.1-8"
+   ],
+   "fonts_embedded": true,
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "seconds_per_page": 12.67,
+   "counts": {
+    "h1": 1,
+    "paragraph": 4,
+    "h2": 3,
+    "list_item": 3,
+    "figure": 1
+   },
+   "pages_flagged": 0
+  },
+  {
+   "id": "753f3b5d34bc71c7",
+   "set": "prototype samples",
+   "split": "dev",
+   "path": "reference/pdf-a11y-prototype/samples/4-scanned-report.pdf",
+   "pages": 1,
+   "seconds": 7.53,
+   "engine_seconds_per_page": 0.038,
+   "failed_before": [
+    "6.2-1",
+    "7.1-10",
+    "7.1-11",
+    "7.1-3",
+    "7.1-8"
+   ],
+   "fonts_embedded": true,
+   "status": "not tagged: Not tagged: no readable content found"
+  },
+  {
+   "id": "4701320748ede073",
+   "set": "prototype samples",
+   "split": "dev",
+   "path": "reference/pdf-a11y-prototype/samples/5-long-untagged-form.pdf",
+   "pages": 25,
+   "seconds": 8.56,
+   "engine_seconds_per_page": 0.001,
+   "failed_before": [
+    "6.2-1",
+    "7.1-10",
+    "7.1-11",
+    "7.1-3",
+    "7.1-8",
+    "7.18.1-3",
+    "7.18.3-1",
+    "7.18.4-1",
+    "7.2-25",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "fonts_embedded": false,
+   "status": "not tagged: The file has form fields; forms are quoted and fixed by hand."
+  },
+  {
+   "id": "f5b2b5531c991038",
+   "set": "prototype samples",
+   "split": "dev",
+   "path": "reference/pdf-a11y-prototype/samples/6-password-protected.pdf",
+   "status": "could not open"
+  },
+  {
+   "id": "01-agenda.pdf",
+   "set": "synthetic (Word-style)",
+   "split": "dev",
+   "path": "eval/datasets/synthetic/01-agenda.pdf",
+   "pages": 2,
+   "seconds": 13.06,
+   "engine_seconds_per_page": 0.086,
+   "failed_before": [
+    "6.2-1",
+    "7.1-10",
+    "7.1-11",
+    "7.1-3",
+    "7.1-8",
+    "7.18.5-1"
+   ],
+   "fonts_embedded": true,
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "seconds_per_page": 6.53,
+   "counts": {
+    "paragraph": 14,
+    "h1": 1,
+    "h2": 5,
+    "list_item": 6,
+    "caption": 1,
+    "artifact": 1,
+    "figure": 1,
+    "h3": 1
+   },
+   "pages_flagged": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 25,
+    "order_items": 27
+   }
+  },
+  {
+   "id": "02-minutes.pdf",
+   "set": "synthetic (Word-style)",
+   "split": "dev",
+   "path": "eval/datasets/synthetic/02-minutes.pdf",
+   "pages": 1,
+   "seconds": 13.5,
+   "engine_seconds_per_page": 0.129,
+   "failed_before": [
+    "6.2-1",
+    "7.1-10",
+    "7.1-11",
+    "7.1-3",
+    "7.1-8",
+    "7.18.5-1"
+   ],
+   "fonts_embedded": true,
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "seconds_per_page": 13.5,
+   "counts": {
+    "paragraph": 10,
+    "h1": 1,
+    "h2": 5,
+    "list_item": 7,
+    "artifact": 1
+   },
+   "pages_flagged": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 20,
+    "order_items": 22
+   }
+  },
+  {
+   "id": "03-policy.pdf",
+   "set": "synthetic (Word-style)",
+   "split": "dev",
+   "path": "eval/datasets/synthetic/03-policy.pdf",
+   "pages": 2,
+   "seconds": 12.97,
+   "engine_seconds_per_page": 0.053,
+   "failed_before": [
+    "6.2-1",
+    "7.1-10",
+    "7.1-11",
+    "7.1-3",
+    "7.1-8",
+    "7.18.5-1"
+   ],
+   "fonts_embedded": true,
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "seconds_per_page": 6.485,
+   "counts": {
+    "paragraph": 13,
+    "h1": 1,
+    "h2": 6,
+    "list_item": 11,
+    "caption": 1,
+    "artifact": 1,
+    "figure": 1
+   },
+   "pages_flagged": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 27,
+    "order_items": 31
+   }
+  },
+  {
+   "id": "04-report.pdf",
+   "set": "synthetic (Word-style)",
+   "split": "dev",
+   "path": "eval/datasets/synthetic/04-report.pdf",
+   "pages": 2,
+   "seconds": 12.62,
+   "engine_seconds_per_page": 0.037,
+   "failed_before": [
+    "6.2-1",
+    "7.1-10",
+    "7.1-11",
+    "7.1-3",
+    "7.1-8",
+    "7.18.5-1"
+   ],
+   "fonts_embedded": true,
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "seconds_per_page": 6.31,
+   "counts": {
+    "paragraph": 13,
+    "h1": 1,
+    "h2": 5,
+    "list_item": 5,
+    "h3": 1,
+    "artifact": 1
+   },
+   "pages_flagged": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 22,
+    "order_items": 23
+   }
+  },
+  {
+   "id": "05-notice.pdf",
+   "set": "synthetic (Word-style)",
+   "split": "test",
+   "path": "eval/datasets/synthetic/05-notice.pdf",
+   "pages": 2,
+   "seconds": 11.81,
+   "engine_seconds_per_page": 0.059,
+   "failed_before": [
+    "6.2-1",
+    "7.1-10",
+    "7.1-11",
+    "7.1-3",
+    "7.1-8",
+    "7.18.5-1"
+   ],
+   "fonts_embedded": true,
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "seconds_per_page": 5.905,
+   "counts": {
+    "paragraph": 8,
+    "h1": 1,
+    "h2": 4,
+    "list_item": 8,
+    "caption": 1,
+    "artifact": 1,
+    "figure": 1
+   },
+   "pages_flagged": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 19,
+    "order_items": 21
+   }
+  },
+  {
+   "id": "06-newsletter.pdf",
+   "set": "synthetic (Word-style)",
+   "split": "dev",
+   "path": "eval/datasets/synthetic/06-newsletter.pdf",
+   "pages": 1,
+   "seconds": 6.5,
+   "engine_seconds_per_page": 0.048,
+   "failed_before": [
+    "6.2-1",
+    "7.1-10",
+    "7.1-11",
+    "7.1-3",
+    "7.1-8",
+    "7.18.5-1"
+   ],
+   "fonts_embedded": true,
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "seconds_per_page": 6.5,
+   "counts": {
+    "paragraph": 8,
+    "h1": 1,
+    "h2": 4,
+    "list_item": 5,
+    "artifact": 1
+   },
+   "pages_flagged": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 16,
+    "order_items": 17
+   }
+  }
+ ]
+}

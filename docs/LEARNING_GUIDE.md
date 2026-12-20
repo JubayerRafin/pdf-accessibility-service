@@ -76,9 +76,36 @@ The page says the file never leaves the device. That is backed by the Content Se
   page 1, otherwise a cleaned file name, both flagged for review), language (script detection plus stopwords;
   if unsure, it sets nothing, because a wrong language is worse than none), DisplayDocTitle, MarkInfo (only if a
   tag tree exists: never claim tags that aren't there), tab order on pages with annotations.
-- **Validation**: content-stream hashes and extracted text must be identical; veraPDF runs again; any rule that
-  newly fails stops the job. On 352 benchmark files: title and display-title rules fixed in 100% of failing
-  files, page-text language in 98.8%, zero files with changed content, zero regressions.
+- **Validation**: drawing operators (with marked content taken out) and PDFium-rendered pixels must be
+  identical; text must be identical, or better where font maps were added; veraPDF runs again; any rule that
+  newly fails stops the job.
+
+### Phase 2: tagging (`structure/`)
+
+- **Two readings, lined up** (`content.py`): pikepdf gives the operators the writer will copy; pdfminer.six
+  gives each character's position, font and Unicode. Both count the same content operators (text, paint,
+  XObject, inline image), so character *n* belongs to operator *k*. If the counts differ on a page, the page is
+  reported, not guessed.
+- **Layout** (`layout.py`): lines from overlapping character heights, paragraphs from small gaps and the same
+  style (split at first-line indents), headings by size and weight against the body size, lists by bullets and
+  numbers, figures from images and from dense groups of drawn lines (charts), headers and footers by repeating in
+  the page margins. Heading levels follow the size ranking, then the PDF/UA rule: first heading H1, no skipping.
+- **Reading order** (`order.py`): XY-cut that cuts beside wide blocks first, then column gaps (both sides need
+  at least two blocks and half the height), then rows. The file's own drawing order is a second signal; their
+  Kendall tau flags pages for careful review.
+- **Plan** (`plan.py`): one JSON document that Claude, the reviewer and the writer all work on. A reviewer can
+  change roles, levels, order and alt text, never which operators a block owns.
+- **Writer** (`writer.py`): only adds BDC/BMC/EMC around existing operators, the tag tree, parent tree, link
+  tags (OBJR) and bookmarks. Sequences never straddle a text object, a path or the file's own marked content.
+- **Fonts** (`pdf/fonts.py`): ToUnicode maps from the encoding the file states, plus a table of TeX math glyph
+  names; never from guesses. Non-embedded fonts are left alone because embedding would change the look.
+- **Judgment** (`judgment.py`): Claude drafts alt text from a crop of the picture and checks reading order on
+  pages where the two order signals disagree. Both are drafts for the reviewer. Off without a key.
+- **Review** (`review.py`, `apps/web/src/components/review`): six steps in the PAVE 2.0 order; each edit writes
+  the file again from the original and validates it. Approval waits for every picture description.
+
+**Say it:** "The engine never redraws anything. It only adds labels around what is already drawn, and it proves
+that with an operator diff and a pixel diff on every page."
 - **API**: quote, signed upload URL (HMAC over method, key and expiry), job create, status, review, download.
   Download is locked until a person approves.
 - **Claude wrapper**: model per step from config, PDF text as data, JSON schema output validated twice,
@@ -102,5 +129,13 @@ person decide whether a file is done."
   checker is meant to be instant. The server-side engine does use veraPDF.
 - *How do you stop prompt injection from PDF text?* The text is wrapped as data, output must match a JSON
   schema, and the model can't change the flow or approve a file.
-- *What would you do next?* Layout detection (PP-DocLayoutV3), tag tree building, OCR for scans, the guided
-  review screen, and a rendered visual diff.
+- *Why not a layout model like PP-DocLayoutV3?* For born-digital files the PDF already says where every
+  character is and in which font; a model would re-guess that from pixels with about 1 GB of dependencies. It
+  stays the candidate for scans and tables (ADR 8).
+- *How do you know tagging changed nothing visible?* Every page is compared twice: drawing operators with
+  marked content removed must match byte for byte, and PDFium renders must match pixel for pixel.
+- *Why is the clean rate not 100%?* The remaining failures are fonts: some files don't embed their fonts, and
+  some math fonts use glyph names with no standard meaning. Embedding a substitute font would change the look,
+  so the engine reports these instead.
+- *What would you do next?* Retagging files that already have bad tags (most of the benchmark), simple tables,
+  OCR for scans, and measuring alt text quality with a person rating Claude's drafts.

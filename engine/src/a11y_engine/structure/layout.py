@@ -204,9 +204,14 @@ def build_blocks(lines: list[Line]) -> list[RawBlock]:
 
 
 def _new_paragraph(blk: RawBlock, ln: Line) -> bool:
-    """Paragraphs with no gap between them: a first-line indent, or a short line before."""
+    """Paragraphs with no gap between them: a first-line indent, or a short line before.
+
+    A list item keeps only lines indented past its label (the hanging indent).
+    """
     last = blk.lines[-1]
     em = max(ln.size, 1)
+    if starts_item(blk.lines[0].text) and ln.x0 <= blk.lines[0].x0 + 0.5 * em:
+        return True
     left, right = blk.x0, max(blk.x1, ln.x1)
     if len(blk.lines) >= 1 and ln.x0 - left >= 0.8 * em and ln.x0 - left <= 4 * em:
         return abs(last.x0 - left) < 0.5 * em
@@ -341,6 +346,112 @@ def _figures(page: PageContent, repeated_images: set[tuple[int, ...]]) -> list[B
     return out
 
 
+def _clusters(
+    boxes: list[tuple[int, tuple[float, float, float, float]]], pad: float
+) -> list[tuple[tuple[float, float, float, float], list[int]]]:
+    """Group touching path boxes. Returns (bounding box, operator indices) per group."""
+    groups: list[tuple[list[float], list[int]]] = []
+    for op, box in sorted(boxes, key=lambda b: (-b[1][3], b[1][0])):
+        for g in groups[-40:]:
+            if _touch(tuple(g[0]), box, pad):
+                g[0][:] = [
+                    min(g[0][0], box[0]),
+                    min(g[0][1], box[1]),
+                    max(g[0][2], box[2]),
+                    max(g[0][3], box[3]),
+                ]
+                g[1].append(op)
+                break
+        else:
+            groups.append(([*box], [op]))
+    merged = True
+    while merged:  # groups that grew into each other
+        merged = False
+        for i in range(len(groups)):
+            for j in range(i + 1, len(groups)):
+                if _touch(tuple(groups[i][0]), tuple(groups[j][0]), pad):
+                    a, b = groups[i], groups[j]
+                    a[0][:] = [
+                        min(a[0][0], b[0][0]),
+                        min(a[0][1], b[0][1]),
+                        max(a[0][2], b[0][2]),
+                        max(a[0][3], b[0][3]),
+                    ]
+                    a[1].extend(b[1])
+                    del groups[j]
+                    merged = True
+                    break
+            if merged:
+                break
+    return [((g[0][0], g[0][1], g[0][2], g[0][3]), g[1]) for g in groups]
+
+
+def _inside(inner: tuple[float, ...], outer: tuple[float, ...], share: float = 0.8) -> bool:
+    w = min(inner[2], outer[2]) - max(inner[0], outer[0])
+    h = min(inner[3], outer[3]) - max(inner[1], outer[1])
+    area = max((inner[2] - inner[0]) * (inner[3] - inner[1]), 1e-6)
+    return w > 0 and h > 0 and w * h / area >= share
+
+
+def _vector_figures(page: PageContent, pp: PagePlan, body: float) -> None:
+    """Charts and diagrams drawn with lines become one figure, with their labels inside it.
+
+    A dense group of drawn paths with little text in it is a picture; with a lot of text
+    in it, it is more likely a table, which stays text (tables are a later phase).
+    """
+    area = page.width * page.height
+    boxes = [
+        (p.op, p.bbox)
+        for p in page.paths
+        if (p.bbox[2] - p.bbox[0]) * (p.bbox[3] - p.bbox[1]) < 0.5 * area
+    ]
+    candidates: list[tuple[tuple[float, float, float, float], list[int]]] = []
+    if 8 <= len(boxes) <= 5000:
+        candidates.extend(_clusters(boxes, pad=3.0))
+    # a chart drawn inside a form XObject (axis labels and lines in one Do)
+    candidates.extend((v.bbox, [v.op]) for v in page.visuals if v.has_text and v.n_paths >= 8)
+    n = 0
+    for box, ops in candidates:
+        w, h = box[2] - box[0], box[3] - box[1]
+        if (len(ops) < 8 and len(ops) != 1) or w < 40 or h < 40 or w * h < 0.015 * area:
+            continue
+        opset = set(ops)
+        # axis labels and legends sit just outside the drawn lines, in small type
+        near = (box[0] - 15, box[1] - 15, box[2] + 15, box[3] + 15)
+        inner = [
+            b
+            for b in pp.blocks
+            if b.role not in ("artifact", "caption", "heading")
+            and (
+                _inside(b.bbox, box)
+                or (b.ops and set(b.ops) <= opset)
+                or (_inside(b.bbox, near) and len(b.text) <= 40 and 0 < b.font_size <= body * 0.9)
+            )
+        ]
+        if inner:
+            box = _merge_boxes([box, *(b.bbox for b in inner)])
+        text_area = sum(
+            (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]) for b in inner if b.role != "figure"
+        )
+        if text_area > 0.35 * w * h or any(b.role == "heading" for b in inner):
+            pp.flags.append("possible_table")
+            continue
+        n += 1
+        figure = Block(
+            id=f"p{page.index + 1}-v{n}",
+            role="figure",
+            bbox=tuple(round(v, 2) for v in box),  # type: ignore[arg-type]
+            ops=sorted({*ops, *(op for b in inner for op in b.ops)}),
+            alt=PLACEHOLDER_ALT,
+            alt_source="placeholder",
+            needs_review=True,
+            flags=["vector_figure"],
+        )
+        drop = {b.id for b in inner}
+        pp.blocks = [b for b in pp.blocks if b.id not in drop]
+        pp.blocks.append(figure)
+
+
 def _assign_ops(blocks: list[tuple[str, RawBlock]]) -> dict[int, str]:
     """Each text operator goes to the block that holds most of its characters."""
     votes: defaultdict[int, Counter[str]] = defaultdict(Counter)
@@ -444,6 +555,7 @@ def analyse(pages: list[PageContent]) -> StructurePlan:
                 continue
             pp.blocks.append(blk)
         pp.blocks.extend(_figures(page, repeated_images))
+        _vector_figures(page, pp, body)
         _link_captions(pp)
         _page_flags(page, pp, lines_per_page[page.index])
 

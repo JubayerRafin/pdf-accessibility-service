@@ -22,10 +22,24 @@ def main() -> int:
         problems.append("a settings fix changed page content or text")
     if fixes["regressions"]:
         problems.append(f"settings fixes made new rules fail in {len(fixes['regressions'])} file(s)")
+    structure_file = ROOT / f"eval/results/structure{sfx}.json"
+    if structure_file.exists():
+        st = json.loads(structure_file.read_text())["summary"]
+        if st["visual_changes"]:
+            problems.append(f"tagging changed {st['visual_changes']} page(s)")
+        gate = st["gate"]
+        if gate["files"] and gate["rate"] < 0.80:
+            problems.append(f"clean veraPDF rate {gate['rate']:.1%} on simple files is below 80%")
+        synth = st["sets"].get("synthetic (Word-style)", {})
+        if synth.get("heading_f1", 1.0) < 0.85 or synth.get("order_tau", 1.0) < 0.90:
+            problems.append("heading F1 or reading order on the synthetic set is below target")
     for p in problems:
         print("FAIL:", p)
     if not problems:
         print(f"OK: agreement {agreement['agreement']:.1%}, {fixes['files_fixed']} files fixed with no regressions")
+        if structure_file.exists():
+            g = json.loads(structure_file.read_text())["summary"]["gate"]
+            print(f"OK: structure {g['clean']}/{g['files']} simple files clean, no page changed")
     return 1 if problems else 0
 
 

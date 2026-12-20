@@ -180,3 +180,52 @@ def test_real_verapdf_full_pipeline(samples: Path, tmp_path: Path, settings) -> 
     assert v.data["identifier"].startswith("added")
     with pikepdf.open(ctx.facts["output_path"]) as pdf, pdf.open_metadata() as meta:
         assert meta.get("pdfuaid:part") == "1"
+
+
+def test_chart_drawn_with_lines_becomes_one_figure(tmp_path: Path) -> None:
+    from tests.conftest import make_text_pdf
+
+    src = make_text_pdf(
+        tmp_path / "chart.pdf",
+        [
+            [
+                (72, 720, 18, "Water use", True),
+                (72, 690, 11, "Use fell every year since the new meters went in at each home."),
+                (80, 470, 7, "2023"),
+                (160, 470, 7, "2024"),
+                (240, 470, 7, "2025"),
+                (72, 440, 9, "Figure 1. Water use by year."),
+            ]
+        ],
+    )
+    with pikepdf.open(src, allow_overwriting_input=True) as pdf:
+        page = pdf.pages[0]
+        bars = "".join(
+            f"0.2 0.4 0.9 rg {80 + i * 25} 480 18 {40 + i * 15} re f\n" for i in range(10)
+        )
+        axes = "0 0 0 RG 1 w 75 480 m 340 480 l S 75 480 m 75 660 l S\n"
+        old = page.obj.Contents.read_bytes()
+        page.obj.Contents = pdf.make_stream(old + b"\n" + (bars + axes).encode())
+        pdf.save(src)
+    plan = analyse(read_pages(src))
+    figs = [b for b in plan.blocks() if b.role == "figure"]
+    assert len(figs) == 1 and "vector_figure" in figs[0].flags
+    texts = [b.text for b in plan.blocks()]
+    assert "2023" not in texts  # the axis labels belong to the chart now
+    assert figs[0].caption.startswith("Figure 1")
+    out = tmp_path / "t.pdf"
+    write_tagged(src, out, plan)
+    assert drawing_equivalent(src, out) == [] and visual_diff(src, out) == []
+
+
+def test_columns_are_read_left_first_even_when_the_left_starts_lower() -> None:
+    boxes = {
+        "chart-label": (80, 640, 120, 650),
+        "l1": (72, 400, 290, 600),
+        "l2": (72, 100, 290, 380),
+        "r1": (320, 650, 540, 720),
+        "r2": (320, 400, 540, 640),
+        "r3": (320, 100, 540, 380),
+    }
+    order = xy_cut(boxes, 612)
+    assert order.index("l2") < order.index("r1")

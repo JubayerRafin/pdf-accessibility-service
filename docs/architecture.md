@@ -67,6 +67,9 @@ flowchart LR
 |---|---|---|
 | Checker agrees with veraPDF on shared rules ≥ 90% | `eval/scripts/agreement.py` | see README |
 | Settings fixes move title, language, display-title rules from fail to pass | `eval/scripts/settings_fix_eval.py` | see README |
-| Settings fixes never change page content or text | content-stream hashes and text diff per file | see README |
+| Settings fixes never change page content or text | drawing-operator diff, pixel diff and text diff per file | see README |
+| Tagging: 80% clean veraPDF rate on simple born-digital files | `eval/scripts/structure_eval.py` (gate set) | 84.8% (78 of 92) |
+| Tagging: zero visual change | operator diff and PDFium pixel diff on every page | 0 pages changed |
+| Heading F1 ≥ 0.85, reading order tau ≥ 0.90 | synthetic Word-style set with known structure | 1.0 and 1.0 |
 | Lighthouse accessibility 100, axe 0 violations on every page | `lighthouserc.json`, `e2e/site.spec.ts` | see README |
 | LCP < 2.5 s, CLS < 0.1, landing JS ≤ 150 KiB gzipped | Lighthouse in CI (mobile, simulated and applied slow 4G), `scripts/landing-weight.mjs` | see README |

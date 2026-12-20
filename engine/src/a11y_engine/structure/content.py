@@ -21,7 +21,7 @@ from typing import Any
 
 import pikepdf
 from pdfminer.converter import PDFPageAggregator
-from pdfminer.layout import LAParams, LTChar, LTFigure, LTImage, LTPage
+from pdfminer.layout import LAParams, LTChar, LTCurve, LTFigure, LTImage, LTPage
 from pdfminer.pdfinterp import PDFPageInterpreter, PDFResourceManager
 from pdfminer.pdfpage import PDFPage
 
@@ -82,6 +82,13 @@ class Visual:
     bbox: tuple[float, float, float, float]
     has_image: bool = False
     has_text: bool = False
+    n_paths: int = 0
+
+
+@dataclass
+class PathBox:
+    op: int
+    bbox: tuple[float, float, float, float]
 
 
 @dataclass
@@ -94,6 +101,7 @@ class PageContent:
     ops: list[ContentOp]
     chars: list[Char]
     visuals: list[Visual]
+    paths: list[PathBox] = field(default_factory=list)
     supported: bool = True
     reason: str = ""
     raw_ops: list[Any] = field(default_factory=list, repr=False)
@@ -204,7 +212,16 @@ class _Device(PDFPageAggregator):
         self.state = _State()
         self.chars: list[Char] = []
         self.visuals: list[Visual] = []
+        self.paths: list[PathBox] = []
         self._figure_ops: list[int] = []
+
+    def paint_path(self, *args: Any, **kwargs: Any) -> None:
+        before = len(self.cur_item._objs)
+        super().paint_path(*args, **kwargs)
+        if self._figure_ops:  # inside a form XObject: the form is one visual already
+            return
+        for obj in self.cur_item._objs[before:]:
+            self.paths.append(PathBox(self.state.op, (obj.x0, obj.y0, obj.x1, obj.y1)))
 
     def render_char(self, *args: Any, **kwargs: Any) -> float:
         adv = super().render_char(*args, **kwargs)
@@ -231,8 +248,18 @@ class _Device(PDFPageAggregator):
                     (fig.x0, fig.y0, fig.x1, fig.y1),
                     has_image=_contains(fig, LTImage),
                     has_text=_contains(fig, LTChar),
+                    n_paths=_count(fig, LTCurve),
                 )
             )
+
+
+def _count(node: Any, kind: type) -> int:
+    if isinstance(node, kind):
+        return 1
+    try:
+        return sum(_count(child, kind) for child in node)
+    except TypeError:
+        return 0
 
 
 def _contains(node: Any, kind: type) -> bool:
@@ -350,7 +377,18 @@ def read_pages(path: Path) -> list[PageContent]:
                 raw, ops = read_ops(pk_page)
             except Exception as exc:
                 pages.append(
-                    PageContent(i, w, h, rotate, (box[0], box[1]), [], [], [], False, "parse")
+                    PageContent(
+                        i,
+                        w,
+                        h,
+                        rotate,
+                        (box[0], box[1]),
+                        [],
+                        [],
+                        [],
+                        supported=False,
+                        reason="parse",
+                    )
                 )
                 logging.getLogger(__name__).info("page %d: %s", i, type(exc).__name__)
                 continue
@@ -361,7 +399,18 @@ def read_pages(path: Path) -> list[PageContent]:
                 layout = device.get_result()
             except Exception as exc:
                 pages.append(
-                    PageContent(i, w, h, rotate, (box[0], box[1]), ops, [], [], False, "interpret")
+                    PageContent(
+                        i,
+                        w,
+                        h,
+                        rotate,
+                        (box[0], box[1]),
+                        ops,
+                        [],
+                        [],
+                        supported=False,
+                        reason="interpret",
+                    )
                 )
                 logging.getLogger(__name__).info("page %d: %s", i, type(exc).__name__)
                 continue
@@ -375,6 +424,7 @@ def read_pages(path: Path) -> list[PageContent]:
                 ops=ops,
                 chars=_collect_chars(layout),
                 visuals=device.visuals,
+                paths=device.paths,
                 raw_ops=raw,
             )
             if seen != len(ops):
