@@ -88,6 +88,11 @@ Set `ANTHROPIC_API_KEY` in `deploy/.env`. The worker has no internet by design, 
 second network, and `HTTPS_PROXY` in the worker's environment. Without a key, files are still tagged and you
 write the descriptions in review.
 
+Spending is capped by `CLAUDE_MAX_USD_PER_FILE` (default $1.00) and `CLAUDE_MAX_USD_PER_DAY` (default $20.00)
+in `deploy/.env`; the daily total is kept in `/data/claude-spend`. Also set a monthly spend limit on the key in
+the Claude Console, as a second guard. Every drafted description waits for your check in the review console
+([ADR 14](decisions/0014-alt-text-drafts.md)).
+
 ## The website on Cloudflare instead
 
 If the site is served by Cloudflare Pages and only the engine runs here: drop the `site` profile, put the API on

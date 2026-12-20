@@ -85,6 +85,8 @@ services:
     environment:
       <<: *engine-env
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      A11Y_CLAUDE_MAX_USD_PER_FILE: ${CLAUDE_MAX_USD_PER_FILE:-1.00}
+      A11Y_CLAUDE_MAX_USD_PER_DAY: ${CLAUDE_MAX_USD_PER_DAY:-20.00}
     mem_limit: 4g
     cpus: 3
     pids_limit: 256

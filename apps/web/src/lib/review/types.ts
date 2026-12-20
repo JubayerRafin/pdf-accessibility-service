@@ -11,6 +11,12 @@ export interface Block {
   artifact_kind: string | null;
   alt: string;
   alt_source: "" | "claude" | "reviewer" | "placeholder" | "author";
+  /** Long description of a chart, diagram or map, read after the alt text. */
+  alt_long?: string;
+  /** Picture kind from the AI draft: photo, chart, logo, ... */
+  alt_kind?: string;
+  /** What the AI draft says a person should check. */
+  alt_note?: string;
   caption: string;
   flags: string[];
   needs_review: boolean;
@@ -76,7 +82,8 @@ export interface RepairItem {
   page: number | null;
   text: string;
   alt: string;
-  alt_source: "" | "author" | "reviewer" | "placeholder";
+  alt_source: "" | "author" | "reviewer" | "placeholder" | "claude";
+  alt_note?: string;
   confirmed: boolean;
 }
 
@@ -170,6 +177,7 @@ export interface BlockEdit {
   role?: Role;
   level?: number;
   alt?: string;
+  alt_long?: string;
   decorative?: boolean;
   confirmed?: boolean;
   header_rows?: number;

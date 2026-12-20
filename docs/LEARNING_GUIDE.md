@@ -111,8 +111,12 @@ The page says the file never leaves the device. That is backed by the Content Se
   states, so no letter can move. Then `letter_check` in `structure/verify.py` renders each changed page before
   and after and compares every letter at its own size (ink, shape, lean); a font whose letters look different
   is put back. Try it: `eval/scripts/letter_check_eval.py real` shows what the engine embeds and gives up on.
-- **Judgment** (`judgment.py`): Claude drafts alt text from a crop of the picture and checks reading order on
-  pages where the two order signals disagree. Both are drafts for the reviewer. Off without a key.
+- **Judgment** (`judgment.py`): Claude drafts alt text from a crop of the picture and the text around it
+  (title, section heading, caption, text before and after), and checks reading order on pages where the two
+  order signals disagree. It names the picture's kind first: decorative pictures become artifacts, charts and
+  diagrams get a long description after the short alt, pictures of text get their words. Tagged files get
+  drafts too. Every call is priced before it is sent against a per-file and a per-day cap (`llm/budget.py`).
+  All of it is drafts for the reviewer. Off without a key (ADR 14).
 - **Review** (`review.py`, `apps/web/src/components/review`): six steps in the PAVE 2.0 order; each edit writes
   the file again from the original and validates it. Approval waits for every picture description.
 
@@ -139,6 +143,10 @@ person decide whether a file is done."
 
 - *Why not just run veraPDF in the browser?* It's Java; shipping it via WebAssembly would be heavy, and the
   checker is meant to be instant. The server-side engine does use veraPDF.
+- *How do you stop the API bill from running away?* Every call is priced before it is sent, from the text
+  length and the picture size, and the estimate is reserved against a cap per file and a cap per day that all
+  workers share through a locked ledger file. The real cost from the API's usage replaces the estimate. Over a
+  cap, pictures keep the placeholder and the reviewer writes them.
 - *How do you stop prompt injection from PDF text?* The text is wrapped as data, output must match a JSON
   schema, and the model can't change the flow or approve a file.
 - *Why not a layout model like PP-DocLayoutV3?* For born-digital files the PDF already says where every
