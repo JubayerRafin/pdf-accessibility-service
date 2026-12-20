@@ -156,7 +156,7 @@ class LayoutStage:
                 self.name, StageStatus.DONE, "Using the reviewed repair", {"route": "repair"}
             )
         if (info is not None and info.has_struct_tree) or has_tag_marks(ctx.current_path):
-            return self._already_tagged(ctx, has_forms=bool(info and info.has_forms))
+            return self._already_tagged(ctx)
         if info is not None and info.has_forms:
             return StageResult(
                 self.name,
@@ -183,7 +183,7 @@ class LayoutStage:
             {"counts": counts, "pages_flagged": flagged, "tables": tables},
         )
 
-    def _already_tagged(self, ctx: JobContext, has_forms: bool) -> StageResult:
+    def _already_tagged(self, ctx: JobContext) -> StageResult:
         """Keep the author's tags and repair them, or rebuild when there is too little to keep."""
         a = assess(ctx.current_path)
         data: dict[str, object] = {
@@ -192,7 +192,7 @@ class LayoutStage:
             "coverage": round(a.coverage, 3) if a.coverage is not None else None,
             "tables": a.tables,
         }
-        if a.route == "rebuild" and not has_forms:
+        if a.route == "rebuild" and not a.forms:
             stripped = ctx.next_path("strip")
             removed = strip_tags(ctx.current_path, stripped)
             plan, tables = analyse_file(ctx, stripped)

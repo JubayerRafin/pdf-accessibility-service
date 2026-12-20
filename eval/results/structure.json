@@ -70,17 +70,15 @@
     "files": 9,
     "already_tagged": 5,
     "untagged": 4,
-    "tagged_by_engine": 2,
-    "clean_after": 1,
-    "gate_files": 1,
-    "gate_clean": 1,
+    "tagged_by_engine": 4,
+    "clean_after": 3,
+    "gate_files": 3,
+    "gate_clean": 3,
     "pages_changed": 0,
     "pages_rendering_differently": 0,
-    "not_tagged_reasons": {
-     "not tagged: repair route: Existing tags will be repaired: the file has tag marks but no structure tree, but it has form fields, which are kept; repaired instead of rebuilt": 2
-    },
-    "seconds_per_page_median": 9.5125,
-    "engine_seconds_per_page_median": 3.7460000000000004
+    "not_tagged_reasons": {},
+    "seconds_per_page_median": 6.9,
+    "engine_seconds_per_page_median": 1.8385
    },
    "benchmark: table_structure": {
     "files": 108,
@@ -133,13 +131,13 @@
    }
   },
   "gate": {
-   "files": 94,
-   "clean": 80,
-   "rate": 0.8511,
+   "files": 96,
+   "clean": 82,
+   "rate": 0.8542,
    "test_split_files": 15,
    "test_split_clean": 12
   },
-  "figures_waiting_for_reviewer_alt_text": 132,
+  "figures_waiting_for_reviewer_alt_text": 140,
   "visual_changes": 0,
   "median_failed_rules_before": 12.0,
   "median_failed_rules_after": 0.0,
@@ -4077,8 +4075,8 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/not_present/W2067815167.pdf",
    "pages": 1,
-   "seconds": 7.85,
-   "engine_seconds_per_page": 0.157,
+   "seconds": 5.93,
+   "engine_seconds_per_page": 0.452,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -4091,7 +4089,21 @@
     "7.2-34"
    ],
    "fonts_embedded": true,
-   "status": "not tagged: repair route: Existing tags will be repaired: the file has tag marks but no structure tree, but it has form fields, which are kept; repaired instead of rebuilt"
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "seconds_per_page": 5.93,
+   "counts": {
+    "h1": 2,
+    "paragraph": 27,
+    "list_item": 3,
+    "artifact": 1,
+    "figure": 1
+   },
+   "pages_flagged": 1
   },
   {
    "id": "238cd4df6558b13b",
@@ -4145,8 +4157,8 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/not_present/W2895738059.pdf",
    "pages": 1,
-   "seconds": 8.61,
-   "engine_seconds_per_page": 0.212,
+   "seconds": 6.32,
+   "engine_seconds_per_page": 0.524,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -4160,7 +4172,21 @@
     "7.2-34"
    ],
    "fonts_embedded": true,
-   "status": "not tagged: repair route: Existing tags will be repaired: the file has tag marks but no structure tree, but it has form fields, which are kept; repaired instead of rebuilt"
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "seconds_per_page": 6.32,
+   "counts": {
+    "h1": 1,
+    "h2": 4,
+    "h3": 5,
+    "paragraph": 12,
+    "figure": 7
+   },
+   "pages_flagged": 1
   },
   {
    "id": "7dae164c2979344c",

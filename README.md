@@ -11,8 +11,8 @@ with a person reviewing every fixed file.
   have tags while keeping the author's tables, lists and descriptions, fixes document settings and font text
   maps, proves that no page looks different, and validates every output with veraPDF. A review console
   walks a person through each file before it goes back.
-- **Measured:** **80 of 94 (85.1%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
-  rule after the engine, and **141 of 157 (89.8%)** already-tagged files with embedded fonts (none did before),
+- **Measured:** **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
+  rule after the engine, and **143 of 157 (91.1%)** already-tagged files with embedded fonts (none did before),
   with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
   reads the structure of every one of 1,518 files in a wider test set that a PDF reader can open, or gives a
   clear message (password, too large, damaged).
@@ -123,8 +123,8 @@ font embedded: the engine never embeds a font, because a substitute font could c
 | Benchmark: papers with links | 66 | 66 | 45 | 45 / 51 | 0 |
 | Benchmark: papers with tables | 27 | 27 | 9 | 9 / 17 | 0 |
 | Prototype samples | 4 | 1 | 1 | 1 / 1 | 0 |
-| Benchmark: semantic tagging | 4 | 2 | 1 | 1 / 1 | 0 |
-| **Gate set (all of the above)** | | | | **80 / 94 (85.1%)** | **0** |
+| Benchmark: semantic tagging | 4 | 4 | 3 | 3 / 3 | 0 |
+| **Gate set (all of the above)** | | | | **82 / 96 (85.4%)** | **0** |
 
 - **Zero visual change, proven per page:** drawing operators with the added tags taken out are byte-identical
   to the original, and PDFium renders are pixel-identical, on every page of every tagged file. Text is identical,
@@ -138,8 +138,9 @@ font embedded: the engine never embeds a font, because a substitute font could c
 - **Structure on the synthetic set**, whose source is known: heading detection F1 1.0, heading levels 100%
   right, reading order Kendall tau 1.0 (targets 0.85 and 0.90). These are simple one-column documents; the
   benchmark has no labels for headings or order, so those numbers are not measured on papers yet.
-- **Not tagged here and said so:** 2 files with tag marks but no tree and with form fields (they take the
-  repair route, next section), 1 with form fields, 1 scan, 1 password-protected.
+- **Not tagged here and said so:** 1 with form fields, 1 scan, 1 password-protected. Two files with tag marks
+  but no tree and an empty form dictionary (no fields) are now rebuilt and clean; an empty form dictionary no
+  longer counts as form fields.
 - **Tables** ([ADR 11](docs/decisions/0011-tables-on-cpu.md)) are found and read on CPU by Docling's fast mode,
   each grid checked against SLANet-plus's reading of the same region, and every cell filled with the PDF's own
   text, so nothing on the page changes. Header rows and row headers come from rules on the text (bold, rules,
@@ -167,7 +168,7 @@ font embedded: the engine never embeds a font, because a substitute font could c
   tables is most of it (0.09 and 0.56 s per page without tables). With three veraPDF runs per file (before,
   after, and the identifier check), a file takes 8 to 15 s per page here; veraPDF's Java start-up is a large part
   of that.
-- **132 figures** across the tagged files are waiting for alt text from a person, or from Claude when a key is
+- **140 figures** across the tagged files are waiting for alt text from a person, or from Claude when a key is
   set. Alt text quality is not measured yet: it needs a person to rate the drafts.
 
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
@@ -184,14 +185,14 @@ only, as the engine did until now, 1 of the 370 files was clean.
 
 | Set | Files | Clean before | Clean after | Fonts embedded: clean after | Median failing rules | Pages changed | Author structure lost |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Benchmark (papers, mostly InDesign and Word) | 255 | 0 | 102 | 102 / 111 | 9 → 2 | 0 | 0 |
+| Benchmark (papers, mostly InDesign and Word) | 255 | 0 | 104 | 104 / 111 | 9 → 2 | 0 | 0 |
 | Public government documents (wide test set) | 113 | 0 | 37 | 37 / 44 | 5 → 2 | 0 | 0 |
 | Prototype samples | 2 | 1 | 2 | 2 / 2 | 0.5 → 0 | 0 | 0 |
-| **All** | **370** | **1** | **141** | **141 / 157 (89.8%)** | | **0** | **0** |
+| **All** | **370** | **1** | **143** | **143 / 157 (91.1%)** | | **0** | **0** |
 
 - **Nothing of the author's lost:** tables (73 files), headings, lists, figures, notes and links are all still
-  there after the repair, and all 248 picture descriptions the authors wrote are kept. 364 files were repaired
-  and 6 rebuilt.
+  there after the repair, and all 248 picture descriptions the authors wrote are kept. 362 files were repaired
+  and 8 rebuilt.
 - **Zero visual change, proven per page**, now including the form XObjects a page draws: drawing operators with
   the added marks taken out are byte-identical, PDFium renders are pixel-identical, and text is identical or
   better. If a repair ever made a veraPDF rule fail, the file would go out with settings fixes only; it didn't

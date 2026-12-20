@@ -16,6 +16,7 @@ from a11y_engine.structure.retag import (
     assess,
     carry_alts,
     guess_role,
+    has_form_fields,
     has_tag_marks,
     repair,
     strip_tags,
@@ -24,6 +25,8 @@ from a11y_engine.structure.tree import read_tree
 from a11y_engine.structure.verify import drawing_equivalent, visual_diff
 
 SHOWCASE = Path(__file__).resolve().parents[2] / "docs" / "showcase" / "before"
+MARKED = Path(__file__).parent / "fixtures" / "tagged"
+MARKS_NO_TREE = sorted(MARKED.glob("marks-no-tree-*.pdf"))
 
 
 def _font(pdf: pikepdf.Pdf) -> Dictionary:
@@ -133,9 +136,24 @@ def make_tagged(
     return path
 
 
+def _forms_tagged_inside(path: Path) -> dict[int, set[str]]:
+    """Per page, the form XObjects whose own content carries MCIDs (tagged through MCRs)."""
+    out: dict[int, set[str]] = {}
+    with pikepdf.open(path) as pdf:
+        for i, page in enumerate(pdf.pages):
+            xo = page.obj.get("/Resources", Dictionary()).get("/XObject", Dictionary())
+            out[i] = {
+                str(k)
+                for k, v in xo.items()
+                if str(v.get("/Subtype")) == "/Form" and b"/MCID" in v.read_bytes()
+            }
+    return out
+
+
 def untagged_ops(path: Path) -> list[str]:
     """Visible content still outside both the tree and artifacts."""
     out = []
+    inside = _forms_tagged_inside(path)
     for page in read_pages(path):
         by_op = {}
         for c in page.chars:
@@ -145,6 +163,10 @@ def untagged_ops(path: Path) -> list[str]:
                 continue
             if o.kind == "text" and not "".join(by_op.get(o.index, [])).strip():
                 continue
+            if o.kind == "xobject":
+                name = page.raw_ops[o.position].operands[0]
+                if str(name) in inside.get(page.index, set()):
+                    continue
             out.append(f"{o.kind}:{''.join(by_op.get(o.index, []))}")
     return out
 
@@ -168,6 +190,8 @@ def check_parent_tree(path: Path) -> None:
                     ]
         for page in pdf.pages:
             for annot in page.obj.get("/Annots", []):
+                if str(annot.get("/Subtype")) == "/Widget":
+                    continue  # form fields are left to a person
                 el = pt[int(annot.StructParent)]
                 assert any(isinstance(x, Dictionary) and x.get("/Obj") == annot for x in el.K)
 
@@ -438,3 +462,106 @@ def test_repair_that_breaks_validation_falls_back_to_settings_only(
     assert v.status.value == "done", v.summary
     assert "Repair undone" in v.summary and v.data["integrity"]["ok"]
     assert "repair_path" not in ctx.facts
+
+
+def _add_text_field(pdf: pikepdf.Pdf) -> Dictionary:
+    page = pdf.pages[0]
+    widget = pdf.make_indirect(
+        Dictionary(
+            Type=Name.Annot,
+            Subtype=Name.Widget,
+            FT=Name.Tx,
+            T=String("name"),
+            Rect=Array([300, 100, 500, 120]),
+            P=page.obj,
+        )
+    )
+    page.obj.Annots.append(widget)
+    pdf.Root.AcroForm = Dictionary(Fields=Array([widget]))
+    return widget
+
+
+@pytest.mark.parametrize("path", MARKS_NO_TREE, ids=lambda p: p.name)
+def test_marks_without_a_tree_and_an_empty_form_are_rebuilt(path: Path) -> None:
+    """Regression: an empty AcroForm is not a form, so these files are rebuilt, not skipped."""
+    with pikepdf.open(path) as pdf:
+        assert "/StructTreeRoot" not in pdf.Root and "/AcroForm" in pdf.Root
+        assert not has_form_fields(pdf)
+    a = assess(path)
+    assert a.route == "rebuild" and not a.forms
+
+
+@pytest.mark.parametrize("path", MARKS_NO_TREE, ids=lambda p: p.name)
+def test_pipeline_tags_marks_without_a_tree(path: Path, tmp_path: Path, settings) -> None:
+    from a11y_engine.pipeline import JobContext, run_pipeline
+
+    settings.tables_enabled = False  # the table models are tested on their own
+    work = tmp_path / "w"
+    work.mkdir()
+    ctx = JobContext("j", path.name, path, work, settings)
+    by = {r.stage: r for r in run_pipeline(ctx)}
+    assert by["layout"].data["route"] == "rebuild", by["layout"].summary
+    assert by["structure"].status.value == "done", by["structure"].summary
+    v = by["validate"]
+    assert v.status.value == "done", v.summary
+    assert "repair_undone" not in v.data
+    assert v.data["integrity"]["ok"]
+    with pikepdf.open(ctx.facts["output_path"]) as pdf:
+        assert "/StructTreeRoot" in pdf.Root
+
+
+@pytest.mark.parametrize("path", MARKS_NO_TREE, ids=lambda p: p.name)
+def test_repair_builds_a_tree_from_marks_when_it_cannot_rebuild(path: Path, tmp_path: Path) -> None:
+    """The repair route works without a tree too (used when a rebuild is not possible)."""
+    dst = tmp_path / "out.pdf"
+    plan = repair(path, dst, assess(path))
+    assert plan.changes["structure tree built from existing marks"] == 1
+    assert drawing_equivalent(path, dst) == [] and visual_diff(path, dst) == []
+    assert untagged_ops(dst) == []
+    check_parent_tree(dst)
+    tree = read_tree(dst)
+    assert tree.count("Figure") >= 2  # the author's /Figure marks stay pictures
+    assert any("has no description" in i for i in plan.open_items())
+
+
+def test_marks_without_a_tree_and_real_form_fields_are_repaired(tmp_path: Path) -> None:
+    """Real form fields: never rebuilt; the tree is built from the marks, each with its own
+    tag, and the fields are left as they are for a person."""
+    src = make_tagged(tmp_path / "in.pdf")
+    with pikepdf.open(src, allow_overwriting_input=True) as pdf:
+        del pdf.Root["/StructTreeRoot"]
+        del pdf.pages[0].obj["/StructParents"]
+        widget = _add_text_field(pdf)
+        widget_before = dict(widget.items())
+        pdf.save(src)
+    a = assess(src)
+    assert a.route == "repair" and a.forms and "form fields" in a.reason
+    dst = tmp_path / "out.pdf"
+    plan = repair(src, dst, a)
+    assert drawing_equivalent(src, dst) == [] and visual_diff(src, dst) == []
+    assert untagged_ops(dst) == []
+    check_parent_tree(dst)
+    with pikepdf.open(dst) as pdf:
+        doc = pdf.Root.StructTreeRoot.K[0]
+        types = [str(k.S) for k in doc.K]
+        widget = next(x for x in pdf.pages[0].obj.Annots if str(x.Subtype) == "/Widget")
+        assert set(widget.keys()) == set(widget_before)  # the field is untouched
+    # the marks' own tags: H1 and H3 kept (then levels closed up), the custom tag a paragraph
+    assert types[:5] == ["/H1", "/P", "/H3", "/Figure", "/P"]
+    assert any("form fields are left as they are" in i for i in plan.open_items())
+    assert any("has no description" in i for i in plan.open_items())
+
+
+def test_reviewed_description_reaches_a_new_figure(tmp_path: Path) -> None:
+    src = make_tagged(tmp_path / "in.pdf")
+    with pikepdf.open(src, allow_overwriting_input=True) as pdf:
+        del pdf.Root["/StructTreeRoot"]
+        del pdf.pages[0].obj["/StructParents"]
+        _add_text_field(pdf)
+        pdf.save(src)
+    first = repair(src, tmp_path / "a.pdf", assess(src))
+    item = next(i for i in first.items if i.kind == "new_figure")
+    reviewed = RepairPlan(reviewed_alts={item.id: "Team photo"})
+    second = repair(src, tmp_path / "b.pdf", assess(src), reviewed)
+    assert any(e.alt == "Team photo" for e in read_tree(tmp_path / "b.pdf").elements)
+    assert not any("has no description" in i for i in second.open_items())

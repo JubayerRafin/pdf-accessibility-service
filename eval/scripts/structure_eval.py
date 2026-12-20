@@ -263,8 +263,22 @@ def main() -> int:
     ap.add_argument("--small", action="store_true")
     ap.add_argument("--out")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--redo", nargs="*", default=None,
+                    help="run only these file ids again and update the stored results")
     args = ap.parse_args()
     verapdf = str(Path(args.verapdf).resolve()) if Path(args.verapdf).exists() else args.verapdf
+    if args.redo is not None:
+        out = Path(args.out) if args.out else ROOT / "eval" / "results" / (
+            "structure-small.json" if args.small else "structure.json")
+        data = json.loads(out.read_text())
+        by_id = {it["id"]: it for it in _files(args.small)}
+        for i, row in enumerate(data["files"]):
+            if row["id"] in set(args.redo) and row["id"] in by_id:
+                data["files"][i] = evaluate(by_id[row["id"]], verapdf)
+        data["summary"] = summarise(data["files"])
+        out.write_text(json.dumps(data, indent=1))
+        print(markdown(data["summary"]))
+        return 0
     items = _files(args.small)
     t0 = time.perf_counter()
     with ProcessPoolExecutor(args.workers) as ex:
