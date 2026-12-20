@@ -21,7 +21,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
-RUN uv sync --frozen --no-dev
+# Postgres driver included: the single-server stack and Supabase both use Postgres
+RUN uv sync --frozen --no-dev --extra postgres
 # Docling's table models (layout and TableFormer, about 500 MB) are fetched once here, so the
 # worker never downloads at run time and can run with no internet access.
 RUN HF_HUB_DISABLE_XET=1 /app/.venv/bin/a11y-engine fetch-table-models /app/models \

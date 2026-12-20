@@ -70,6 +70,23 @@ flowchart LR
   wrapped as data, JSON schema output validated again with Pydantic, and one log line per call with model,
   tokens, cost and time per page. Claude never decides that a file passes.
 
+## Online flow for pilot clients
+
+- **Upload page** (`apps/web/src/app/upload`): signs in with an access link, sends PDFs or a ZIP straight to
+  signed upload links with progress, then follows the batch every 5 seconds and announces changes to screen
+  readers. Its security policy allows connections only to its own site and the engine.
+- **Client routes** (`engine/src/a11y_engine/client_api.py`, `/v1/client/*`): batches, upload links,
+  registering an upload (a PDF becomes one job; a ZIP is opened with limits and each PDF in it becomes a job),
+  status with the place in the queue, and links to the fixed file, its report and a ZIP of the batch. Every
+  route checks that the batch or file belongs to the caller.
+- **Report** (`client_report.py`): what changed, the automated checks before and after, that the pages look
+  the same, what a person still has to check, and the deletion date; HTML served with a policy that runs
+  nothing.
+- **Deletion**: each job carries its deletion date; the janitor (`a11y-engine purge --every 3600`) deletes
+  every file past it and keeps a deletion log without names.
+- **One machine**: `deploy/compose.yaml` runs Caddy, the website, the API, one worker, the janitor, Postgres and
+  Redis. See [ADR 12](decisions/0012-online-flow.md) and [deploy-hetzner.md](deploy-hetzner.md).
+
 ## Targets and how they are measured
 
 | Target | Measured by | Phase 1 result |
