@@ -122,12 +122,37 @@ python3 deploy/smoke_test.py --api http://127.0.0.1:8000 --access-link "<link>" 
   --reviewer-token "$A11Y_REVIEWER_TOKEN" docs/showcase/before/*.pdf --zip reference/pdf-a11y-prototype/samples/[1-5]*.pdf
 ```
 
+## Limits, crashes and load
+
+Every file runs in a child process with its own limits ([ADR 15](decisions/0015-limits-and-isolation.md),
+[security.md](security.md)): `A11Y_JOB_TIMEOUT_S` (900) and `A11Y_JOB_MEMORY_MB` (3200) for the worker's job,
+`A11Y_REVIEW_TIMEOUT_S` / `A11Y_REVIEW_MEMORY_MB` (300 / 1200) for a reviewer's edit, `A11Y_RENDER_TIMEOUT_S` /
+`A11Y_RENDER_MEMORY_MB` (30 / 600) for a page picture. Intake refuses, with a reason the client sees, pages over
+`A11Y_MAX_PAGE_SIDE_PT` (14400, 200 inches), more than `A11Y_MAX_CONTENT_MB_PER_PAGE` (64) or
+`A11Y_MAX_CONTENT_MB_TOTAL` (512) MB of drawing instructions, a picture over `A11Y_MAX_IMAGE_MB` (1024) once
+opened, and more than `A11Y_MAX_OBJECTS` (1,000,000) objects.
+
+If the worker dies mid-file, nothing needs doing by hand: the janitor (`purge --every 3600`, which checks the
+queue every `--recover-every` 60 seconds) puts the file back in line once RQ shows no live worker on it
+(`A11Y_STUCK_AFTER_S`, 120, after its last update), and fails it plainly the second time
+(`A11Y_JOB_ATTEMPTS`, 2). Files Redis lost go back in line after `A11Y_LOST_AFTER_S` (600). To see what it did:
+`docker compose -f deploy/compose.yaml logs janitor`.
+
+Load test a running stack (several clients at once, standard library only; `--watch` samples memory when run on
+the server):
+
+```bash
+python3 deploy/load_test.py --api http://127.0.0.1:8000 --access-link "<link 1>" --access-link "<link 2>" \
+  --reviewer-token "$A11Y_REVIEWER_TOKEN" --watch --out load.json files/*.pdf
+```
+
 ## Retention
 
 Every file gets a deletion date when it is uploaded: `A11Y_OUTPUT_RETENTION_DAYS` (7) later. The janitor
 service runs `a11y-engine purge --every 3600`; without Docker, run `uv run a11y-engine purge` hourly from cron.
-It deletes uploads, fixed files, plans, reports and batch ZIPs past their date, and upload links nobody
-finished, marks the jobs expired, and appends one line per job to `deletion-log.jsonl` in the data folder (job,
+It deletes uploads, fixed files, plans, reports and batch ZIPs past their date, upload links nobody
+finished, files nothing points at any more and work folders a killed process left behind, marks the jobs
+expired, and appends one line per job to `deletion-log.jsonl` in the data folder (job,
 batch and client numbers; never file names). Originals are deleted sooner, when the review is recorded.
 
 ## Evaluation

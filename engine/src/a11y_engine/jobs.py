@@ -11,6 +11,7 @@ hash of it is stored), sends one or more files as a batch, and sees only its own
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -34,6 +35,7 @@ from sqlalchemy import (
     update,
 )
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 
 metadata = MetaData()
 
@@ -161,8 +163,18 @@ class JobStore:
             # the API, the worker and the purge may write at the same time
             kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
         self.engine: Engine = create_engine(url, **kwargs)
-        metadata.create_all(self.engine)
-        self._add_missing_columns()
+        # The API, the worker and the janitor start together on a fresh database; two of them
+        # creating the same table (or adding the same column) at once is an error for the loser,
+        # which then finds the work done on its next try.
+        for attempt in range(5):
+            try:
+                metadata.create_all(self.engine)
+                self._add_missing_columns()
+                break
+            except (IntegrityError, ProgrammingError, OperationalError):
+                if attempt == 4:
+                    raise
+                time.sleep(0.5 + attempt)
 
     def _add_missing_columns(self) -> None:
         """Databases made before the online flow get its columns (all nullable)."""

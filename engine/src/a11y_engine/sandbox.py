@@ -43,10 +43,13 @@ ALLOWED = {
     "a11y_engine.review:rewrite_repair_in_child",
     "a11y_engine.review:rewrite_forms_in_child",
     "a11y_engine.structure.verify:render_png_in_child",
+    "a11y_engine.pipeline.stages:analyse_in_child",
     "a11y_engine.sandbox:_selftest",
 }
 
 _PAGE = os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 4096
+# Set in the child: its memory limit, so heavy steps can choose a lighter road before reaching it
+BUDGET_ENV = "A11Y_SANDBOX_MEMORY_MB"
 
 
 @dataclass(frozen=True)
@@ -101,6 +104,29 @@ def _tree_rss_mb(root_pid: int) -> int:
     return total // (1024 * 1024)
 
 
+def trim_memory() -> None:
+    """Collect garbage and hand freed heap back to the system (glibc keeps it otherwise), so the
+    next heavy step starts from what is really in use. Linux only; a no-op elsewhere."""
+    import ctypes
+    import gc
+
+    gc.collect()
+    with contextlib.suppress(OSError, AttributeError):
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+
+
+def memory_room_mb() -> float | None:
+    """Inside a sandbox child: MB left before the limit (the child and what it started count).
+    None outside a sandbox."""
+    budget = os.environ.get(BUDGET_ENV)
+    if not budget:
+        return None
+    try:
+        return float(budget) - _tree_rss_mb(os.getsid(0))
+    except (ValueError, OSError):
+        return None
+
+
 def _kill_session(proc: subprocess.Popen[bytes]) -> None:
     with contextlib.suppress(ProcessLookupError, PermissionError):
         os.killpg(proc.pid, signal.SIGKILL)
@@ -121,8 +147,18 @@ def _set_own_limits(file_mb: int, open_files: int) -> None:
     resource.setrlimit(resource.RLIMIT_NOFILE, (want, want))
 
 
-def run(target: str, args: dict[str, Any], limits: Limits, work_dir: Path) -> Outcome:
-    """Run `target(**args)` in a limited child process; `args` and the result are JSON."""
+def run(
+    target: str,
+    args: dict[str, Any],
+    limits: Limits,
+    work_dir: Path,
+    own_session: bool = True,
+) -> Outcome:
+    """Run `target(**args)` in a limited child process; `args` and the result are JSON.
+
+    `own_session=False` is for a step inside a sandbox child that should give its memory back when
+    it ends: it stays in the parent's session, so the parent's watcher counts it and stops it with
+    everything else, and only the wall time is watched here."""
     if target not in ALLOWED:
         raise ValueError(f"not an allowed sandbox target: {target}")
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -137,6 +173,7 @@ def run(target: str, args: dict[str, Any], limits: Limits, work_dir: Path) -> Ou
                 "result": str(result),
                 "file_mb": limits.file_mb,
                 "open_files": limits.open_files,
+                "memory_mb": limits.memory_mb,
             }
         )
     )
@@ -150,7 +187,7 @@ def run(target: str, args: dict[str, Any], limits: Limits, work_dir: Path) -> Ou
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=err,
-            start_new_session=True,
+            start_new_session=own_session,
             close_fds=True,
         )
     code: str | None = None
@@ -161,7 +198,7 @@ def run(target: str, args: dict[str, Any], limits: Limits, work_dir: Path) -> Ou
                 break
             except subprocess.TimeoutExpired:
                 pass
-            rss = _tree_rss_mb(proc.pid)
+            rss = _tree_rss_mb(proc.pid) if own_session else 0
             peak = max(peak, rss)
             if rss > limits.memory_mb:
                 code = "memory"
@@ -172,7 +209,11 @@ def run(target: str, args: dict[str, Any], limits: Limits, work_dir: Path) -> Ou
                 proc.wait()
                 break
     finally:
-        _kill_session(proc)  # anything the child left running in its session
+        if own_session:
+            _kill_session(proc)  # anything the child left running in its session
+        else:
+            with contextlib.suppress(ProcessLookupError):
+                proc.kill()
     stderr = _tail(err_path)
     err_path.unlink(missing_ok=True)
     request.unlink(missing_ok=True)
@@ -212,6 +253,8 @@ def _selftest(
     """For the tests: behave well, hog memory, sleep, crash, or start a grandchild that hogs."""
     if mode == "ok":
         return {"echo": mb}
+    if mode == "room":
+        return {"room": memory_room_mb()}
     if mode == "memory":
         hog = []
         for _ in range(mb):
@@ -238,6 +281,7 @@ def _selftest(
 def _main(request_path: str) -> int:
     request = json.loads(Path(request_path).read_text())
     _set_own_limits(int(request["file_mb"]), int(request["open_files"]))
+    os.environ[BUDGET_ENV] = str(request["memory_mb"])
     target = request["target"]
     if target not in ALLOWED:
         return 2

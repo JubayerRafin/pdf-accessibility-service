@@ -364,8 +364,12 @@ def _collect_chars(layout: LTPage) -> list[Char]:
     return out
 
 
-def read_pages(path: Path) -> list[PageContent]:
-    """Read every page with both parsers. Never raises on a bad page; marks it unsupported."""
+def read_pages(path: Path, keep_raw: bool = True) -> list[PageContent]:
+    """Read every page with both parsers. Never raises on a bad page; marks it unsupported.
+
+    `keep_raw=False` drops pikepdf's operator list once the page is read: only the repair of
+    already-tagged files rewrites operators, and holding them costs several MB a page (most of a
+    200-page file's memory)."""
     pages: list[PageContent] = []
     rsrc = PDFResourceManager(caching=True)
     with pikepdf.open(path) as pdf, path.open("rb") as fh:
@@ -428,7 +432,7 @@ def read_pages(path: Path) -> list[PageContent]:
                 chars=_collect_chars(layout),
                 visuals=device.visuals,
                 paths=device.paths,
-                raw_ops=raw,
+                raw_ops=raw if keep_raw else [],
             )
             if seen != len(ops):
                 page.supported = False

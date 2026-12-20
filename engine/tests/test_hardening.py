@@ -332,13 +332,13 @@ def test_recovery_puts_a_dead_workers_job_back_then_stops(
         return False
 
     assert store.claim(job.id)  # a worker took it, then died
-    _age(store, job.id, settings.job_timeout_s + 400)
+    _age(store, job.id, settings.stuck_after_s + 60)
     r = cli.recover_once(settings, store, storage, enqueue, nothing_waiting)
     assert r["requeued"] == 1 and queued == [job.id]
     assert store.get(job.id).status == "queued"  # type: ignore[union-attr]
 
     assert store.claim(job.id)  # second try, died again
-    _age(store, job.id, settings.job_timeout_s + 400)
+    _age(store, job.id, settings.stuck_after_s + 60)
     r = cli.recover_once(settings, store, storage, enqueue, nothing_waiting)
     fresh = store.get(job.id)
     assert r["failed"] == 1 and fresh is not None
@@ -351,7 +351,7 @@ def test_recovery_leaves_a_slow_job_alone(settings: Settings, untagged_pdf: Path
     storage = LocalStorage(settings.data_dir, settings.signing_secret, settings.public_base_url)
     job = store.create(_stored(storage, untagged_pdf))
     store.claim(job.id)
-    _age(store, job.id, settings.job_timeout_s + 400)
+    _age(store, job.id, settings.stuck_after_s + 60)
     r = cli.recover_once(settings, store, storage, lambda *a: None, lambda job_id: True)
     assert r == {"requeued": 0, "failed": 0, "relined": 0}
     assert store.get(job.id).status == "running"  # type: ignore[union-attr]
@@ -543,3 +543,142 @@ def test_local_settings_pass(settings: Settings) -> None:
 def test_hostile_set_is_small_on_disk(files: Path) -> None:
     total = sum(p.stat().st_size for p in files.iterdir())
     assert total < 20 * 1024 * 1024
+
+
+def test_services_starting_together_create_tables_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On a fresh database the API, the worker and the janitor all create the tables; the loser
+    of that race gets an error from the database and must simply try again."""
+    from sqlalchemy.exc import IntegrityError
+
+    from a11y_engine import jobs
+
+    real = jobs.metadata.create_all
+    calls = {"n": 0}
+
+    def racing(engine: object, *a: object, **k: object) -> None:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            real(engine, *a, **k)  # the other service got there first...
+            raise IntegrityError("CREATE TABLE jobs", {}, Exception("duplicate key"))
+        real(engine, *a, **k)
+
+    monkeypatch.setattr(jobs.metadata, "create_all", racing)
+    monkeypatch.setattr(jobs.time, "sleep", lambda s: None)
+    store = JobStore(f"sqlite:///{tmp_path / 'race.db'}")
+    assert calls["n"] == 2
+    assert store.create("uploads/abcdefghijkl.pdf").status == "queued"
+
+
+def test_a_started_job_counts_as_waiting_only_while_its_worker_lives(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import fakeredis
+    import redis
+    from rq.job import Job as RQJob
+    from rq.job import JobStatus
+
+    from a11y_engine import jobqueue
+
+    fake = fakeredis.FakeRedis()
+    monkeypatch.setattr(redis.Redis, "from_url", staticmethod(lambda url: fake))
+    jobqueue.rq_enqueue(settings)("job-9", "a.pdf")
+    waiting = jobqueue.rq_waiting(settings)
+    assert waiting("job-9")  # in line
+    job = RQJob.fetch("job-9", connection=fake)
+    job.set_status(JobStatus.STARTED)
+    job.worker_name = "w1"
+    job.save()
+    assert not waiting("job-9")  # started by a worker with no heartbeat: lost
+    fake.hset("rq:worker:w1", "state", "busy")
+    assert waiting("job-9")  # its worker is alive: leave it
+    job.set_status(JobStatus.FAILED)
+    assert not waiting("job-9")
+
+
+def test_each_docling_run_is_released(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Docling keeps each run's parsed pages until told; the reader must let go of every run
+    (a 50-page file grew to 4 GB otherwise)."""
+    from a11y_engine.tables import docling_reader
+
+    unloaded: list[int] = []
+
+    class Backend:
+        def __init__(self, n: int) -> None:
+            self.n = n
+
+        def unload(self) -> None:
+            unloaded.append(self.n)
+
+    class Res:
+        def __init__(self, n: int) -> None:
+            self.input = type("Input", (), {"_backend": Backend(n)})()
+
+    class Conv:
+        def convert(self, path: str, page_range: tuple[int, int], raises_on_error: bool) -> Res:
+            return Res(page_range[0])
+
+    monkeypatch.setattr(docling_reader, "RUN", 8)
+    reader = docling_reader.DoclingReader.__new__(docling_reader.DoclingReader)
+    reader._conv = Conv()
+    monkeypatch.setattr(reader, "_tables", lambda res, run, frames: {})
+    found, left = reader.read("x.pdf", list(range(20)), {}, budget_s=60)
+    assert unloaded == [1, 9, 17]  # every 8-page run, even the last short one
+    assert sorted(found) == list(range(20)) and left == []
+
+
+def test_layout_reads_pages_without_keeping_operators(untagged_pdf: Path) -> None:
+    """Tagging untagged pages never rewrites operators, so the layout step drops pikepdf's operator
+    list (most of a long file's memory) and must see exactly the same page content."""
+    from a11y_engine.structure.content import read_pages
+
+    full = read_pages(untagged_pdf)
+    lean = read_pages(untagged_pdf, keep_raw=False)
+    assert all(p.raw_ops for p in full if p.supported)
+    assert all(not p.raw_ops for p in lean)
+    for a, b in zip(full, lean, strict=True):
+        assert a.ops == b.ops and a.chars == b.chars and a.visuals == b.visuals
+
+
+def test_docling_hands_the_rest_to_the_light_reader_when_memory_runs_low(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from a11y_engine.tables import docling_reader
+
+    converted: list[int] = []
+
+    class Res:
+        input = type("Input", (), {"_backend": None})()
+
+    class Conv:
+        def convert(self, path: str, page_range: tuple[int, int], raises_on_error: bool) -> Res:
+            converted.append(page_range[0])
+            return Res()
+
+    monkeypatch.setattr(docling_reader, "RUN", 8)
+    rooms = iter([2000.0, 1500.0, 500.0])  # room before each run: the third is too little
+    monkeypatch.setattr(docling_reader, "memory_room_mb", lambda: next(rooms))
+    released: list[bool] = []
+    monkeypatch.setattr(docling_reader, "release_models", lambda: released.append(True))
+    reader = docling_reader.DoclingReader.__new__(docling_reader.DoclingReader)
+    reader._conv = Conv()
+    reader.threads = 3
+    monkeypatch.setattr(reader, "_tables", lambda res, run, frames: {})
+    found, left = reader.read("x.pdf", list(range(40)), {}, budget_s=600)
+    assert converted == [1, 9]  # two runs, then out of room
+    assert sorted(found) == list(range(16))
+    assert left == list(range(16, 40))  # the light reader takes these
+    assert released and reader._conv is None
+
+
+def test_a_sandbox_child_knows_its_room(tmp_path: Path) -> None:
+    out = sandbox.run(
+        "a11y_engine.sandbox:_selftest",
+        {"mode": "room"},
+        sandbox.Limits(wall_s=30, memory_mb=900),
+        tmp_path / "box",
+    )
+    assert out.ok
+    assert 500 < out.value["room"] < 900  # the limit minus what the child itself uses
+    assert sandbox.memory_room_mb() is None  # outside a sandbox

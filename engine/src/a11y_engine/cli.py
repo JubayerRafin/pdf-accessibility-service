@@ -118,13 +118,14 @@ def recover_once(
 ) -> dict[str, int]:
     """Jobs a dead worker left behind, and jobs Redis forgot, go back in line (or fail plainly).
 
-    - running, untouched for longer than a job may take: the worker died (restart, power, the
-      container's own memory limit). Tried again up to `job_attempts` times, then failed.
-    - queued in the database for 10 minutes but unknown to Redis: put back in line.
+    - running, untouched for `stuck_after_s`, and RQ has no live worker on it: the worker died
+      (restart, power, the container's own memory limit). Tried again up to `job_attempts` times,
+      then failed.
+    - queued in the database for `lost_after_s` (10 minutes) but unknown to Redis: back in line.
     """
     now = datetime.now(UTC)
     requeued = failed = relined = 0
-    stuck_cutoff = now - timedelta(seconds=settings.job_timeout_s + 300)
+    stuck_cutoff = now - timedelta(seconds=settings.stuck_after_s)
     for job in store.untouched_since("running", stuck_cutoff):
         if waiting(job.id):
             continue  # RQ still has it started: the worker is alive, the job just slow
@@ -149,10 +150,10 @@ def recover_once(
         )
         storage.delete(job.upload_key)
         failed += 1
-    for job in store.untouched_since("queued", now - timedelta(minutes=10)):
+    for job in store.untouched_since("queued", now - timedelta(seconds=settings.lost_after_s)):
         if storage.exists(job.upload_key) and not waiting(job.id):
             enqueue(job.id, job.file_name or "document.pdf")
-            store.update(job.id)  # touch, so it isn't put in line again for 10 minutes
+            store.update(job.id)  # touch, so it isn't put in line again straight away
             relined += 1
     return {"requeued": requeued, "failed": failed, "relined": relined}
 

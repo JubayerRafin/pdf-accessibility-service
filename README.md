@@ -15,6 +15,9 @@ with a person reviewing every fixed file.
 - **Online flow for pilots:** a client opens an access link, sends PDFs or a ZIP of PDFs, follows each file
   through the queue and the review, and downloads the fixed files with a plain-language report. Files are
   deleted by date (7 days by default). The whole service runs on one CPU server with Docker Compose.
+- **Safe with clients' files:** every file runs in a child process with a time and a memory limit, intake
+  refuses files built to inflate to gigabytes before any heavy reader opens them, and a file whose worker died
+  goes back in line by itself ([security](docs/security.md), [ADR 15](docs/decisions/0015-limits-and-isolation.md)).
 - **Measured:** **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
   rule after the engine, and **294 of 370 (79.5%)** already-tagged files (none did before; 143 before the engine
   embedded missing fonts), with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
@@ -362,17 +365,42 @@ held to 3 cores, Postgres, Redis, RQ and the real veraPDF, where tables used SLA
 be installed there. Without Docling, most of each file's time goes to veraPDF (before and after) and the
 page-by-page comparison that proves nothing looks different. CI runs the stack check on every pull request.
 
+### Safety, crashes and load (one machine)
+
+Measured 2026-12-20 on a 4-core, 15 GB CPU-only machine running the services of `deploy/compose.yaml` directly:
+Postgres 16, Redis 7, one API process, one RQ worker held to 3 cores, the janitor, the real veraPDF and Docling
+(PyTorch from PyPI, as its CPU-only index was out of reach there; the image uses the CPU build). Load and crash
+tests use `deploy/load_test.py` through the HTTP API, as clients would.
+
+| Measure | Result |
+|---|---|
+| 16 hostile files (inflating bombs, giant pages and pictures, deep nesting, loops, scripts, damage) | each ends with a plain status; the 3 bombs are refused at intake in under 1 s (before: a 2 MB file ran past 400 s and 4 GB, enough to kill the worker) |
+| 4 clients sending 39 files at once (30 benchmark papers, the 4 public documents, 5 hostile files) | 39 of 39 finished, 0 errors: 35 waiting for review, 4 refused in plain words (3 bombs, 1 password) |
+| Throughput on those files (1 to 8 pages each) | 346 files an hour; engine time per file median 6.6 s, 95th percentile 19.5 s, slowest 22.7 s |
+| API while the worker was busy | 874 client calls: median 13 ms, 95th percentile 33 ms, slowest 207 ms; `/healthz` 95th percentile 4 ms, 0 failures |
+| Peak memory during the load test | worker (with the file's child and veraPDF) 2,048 MB, API 141 MB, Redis 13 MB |
+LONG_ROWS
+| Worker killed (SIGKILL) in the middle of a file | the janitor put the file back in line; all 3 files of the batch were waiting for review 150 s later |
+| Redis emptied with 2 files waiting | both put back in line and fixed (65 s with the wait set to 30 s; 10 minutes by default) |
+| Hostile files in the browser checker | the 3 bombs stop in about 1 s (before: over 6 GB); agreement with veraPDF unchanged at 97.3%, same speed |
+
+What each limit is and the test behind it: [docs/security.md](docs/security.md).
+
 ### Tests
 
 - Engine: 242 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after).
-- Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
+- Checker: 48 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
 - Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
   sideways scrolling, 44 px tap targets, and a full walk through the review console with axe on every step.
+- Safety and recovery: 49 engine tests on files built by `engine/tests/hostile.py` (bombs, nesting, loops,
+  scripts, damage), the child-process limits, crash recovery, a lost queue, upload links, cleanup and unsafe
+  settings, and 6 checker tests on the same kinds of file. CI also audits every locked package for known
+  vulnerabilities.
 - Online flow: 21 engine tests (access links, other clients' files, ZIP bombs and fake PDFs, limits, the pause
   switch, deletion by date) and browser tests of the upload page with axe on every state. CI also runs the
   whole Docker stack: 18 files through upload, queue, fix, review, download and deletion.
@@ -431,13 +459,13 @@ where the layout and the file disagree. The review console is at `/review` and n
 apps/web     Next.js site: landing page, checker (Web Worker), ten guides, upload page, review console
 engine       FastAPI API, RQ worker, pipeline stages, structure engine, veraPDF and Claude wrappers
 eval         dataset scripts, results, thresholds checked in CI
-deploy       one-server stack (Docker Compose, Caddy), smoke test
+deploy       one-server stack (Docker Compose, Caddy), smoke test, load test
 docs         architecture, decisions, learning guide, runbook, server runbook, disclaimer
 reference    the first prototype, read-only
 ```
 
 - [Architecture](docs/architecture.md) and [decisions](docs/decisions/)
-- [Deploy on one Hetzner server](docs/deploy-hetzner.md)
+- [Deploy on one Hetzner server](docs/deploy-hetzner.md) and [security and reliability](docs/security.md)
 - [Learning guide](docs/LEARNING_GUIDE.md)
 
 ## Versions checked on 2026-12-20

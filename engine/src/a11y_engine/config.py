@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     job_timeout_s: int = 900  # wall time for one file, all stages
     job_memory_mb: int = 3200  # the worker container has 4 GB; the rest is the worker itself
     job_attempts: int = 2  # a file whose worker died (restart, power) is tried this many times
+    # a running file untouched this long, whose worker is gone, is put back in line by the janitor
+    stuck_after_s: int = 120
+    # a file queued in the database this long but unknown to Redis is put back in line
+    lost_after_s: int = 600
     sandbox: bool = True  # False runs jobs in the worker process (tests that patch stages only)
     review_timeout_s: int = 300  # a reviewer's edit, which writes the file again
     review_memory_mb: int = 1200

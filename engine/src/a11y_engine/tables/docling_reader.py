@@ -19,12 +19,17 @@ import time
 from pathlib import Path
 from typing import Any
 
+from a11y_engine.sandbox import memory_room_mb, trim_memory
 from a11y_engine.tables.base import Box, DetectedCell, DetectedTable
 
 log = logging.getLogger(__name__)
 
 NAME = "docling-fast"
-RUN = 8  # pages per conversion: bounds memory on long files
+# Pages per conversion. Docling's memory rises with the pages it holds at once: on 48 pages of
+# papers the peak was 2,470 MB with 8 a run, 2,130 MB with 4 and 1,699 MB with 2, all in 48 s
+# (ADR 15).
+RUN = 2
+RUN_MIN_ROOM_MB = 800  # in a sandbox: below this much room, the light reader takes the rest
 MIN_TABLE_CONFIDENCE = 0.5  # layout confidence under which a region is not read as a table
 
 _lock = threading.Lock()
@@ -97,6 +102,25 @@ def _converter(threads: int) -> Any:
         return conv
 
 
+def release_models() -> None:
+    """Drop the loaded converters (about 1 GB of models); the next reader loads them again."""
+    with _lock:
+        _converters.clear()
+    trim_memory()
+
+
+def _release(res: Any) -> None:
+    """Give back what one run held. Without this, each 8-page run left about 100 MB behind
+    (2.5 GB after 50 pages, 4 GB for the whole job: past the worker's limit); with it the reader
+    stays at about 1.5 GB however long the file (measured, ADR 15)."""
+    try:
+        res.input._backend.unload()  # docling-parse keeps the parsed pages until told
+    except Exception as exc:
+        log.debug("Docling backend unload: %s", type(exc).__name__)
+    del res
+    trim_memory()
+
+
 def _runs(pages: list[int], size: int) -> list[list[int]]:
     """Consecutive page indexes grouped into runs of at most `size`."""
     out: list[list[int]] = []
@@ -124,7 +148,7 @@ class DoclingReader:
 
     def __init__(self, threads: int = 4) -> None:
         self.threads = threads
-        self._conv = _converter(threads)  # fails here when Docling or its models are missing
+        self._conv: Any = _converter(threads)  # fails here when Docling or its models are missing
 
     def read(
         self, path: str, pages: list[int], frames: dict[int, tuple[float, float]], budget_s: float
@@ -132,8 +156,20 @@ class DoclingReader:
         found: dict[int, list[DetectedTable]] = {}
         left: list[int] = []
         start = time.perf_counter()
+        if self._conv is None:  # let go after an earlier file ran low on memory
+            self._conv = _converter(self.threads)
+        out_of_room = False
         for run in _runs(pages, RUN):
-            if time.perf_counter() - start > budget_s:
+            if not out_of_room and time.perf_counter() - start <= budget_s:
+                room = memory_room_mb()
+                if room is not None and room < RUN_MIN_ROOM_MB:
+                    # near the sandbox's limit: the light reader takes the rest of the file,
+                    # and Docling's models are let go so it has the room
+                    log.info("Docling stops at page %d: %.0f MB left", run[0], room)
+                    out_of_room = True
+                    self._conv = None
+                    release_models()
+            if out_of_room or time.perf_counter() - start > budget_s:
                 left.extend(run)
                 continue
             try:
@@ -144,11 +180,20 @@ class DoclingReader:
                 log.info("pages %d-%d: Docling failed (%s)", run[0], run[-1], type(exc).__name__)
                 left.extend(run)
                 continue
-            for index, tables in self._tables(res, set(run), frames).items():
-                found[index] = tables
+            try:
+                for index, tables in self._tables(res, set(run), frames).items():
+                    found[index] = tables
+            finally:
+                _release(res)
             for p in run:
                 found.setdefault(p, [])
         return found, left
+
+    def release(self) -> None:
+        """Let go of the models once this file's tables are read (a sandbox child reads one file,
+        and veraPDF's Java needs the room next)."""
+        self._conv = None
+        release_models()
 
     def _tables(
         self, res: Any, run: set[int], frames: dict[int, tuple[float, float]]

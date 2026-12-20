@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pikepdf
 
+from a11y_engine import sandbox
+from a11y_engine.config import Settings
 from a11y_engine.forms import FormPlan, apply_forms
 from a11y_engine.llm.client import JudgmentClient
 from a11y_engine.pdf import integrity
@@ -26,6 +28,7 @@ from a11y_engine.pdf.safety import SafetyLimits
 from a11y_engine.pdf.settings_fix import apply_settings_fixes
 from a11y_engine.pdf.uaid import IDENTIFIER_RULE, add_pdfua_identifier
 from a11y_engine.pipeline.base import JobContext, StageResult, StageStatus
+from a11y_engine.sandbox import memory_room_mb, trim_memory
 from a11y_engine.structure.content import read_pages
 from a11y_engine.structure.judgment import draft_repair_alts, run_judgment
 from a11y_engine.structure.layout import analyse
@@ -154,18 +157,49 @@ def save_plan(ctx: JobContext, plan: StructurePlan) -> None:
 
 
 def analyse_file(ctx: JobContext, path: Path) -> tuple[StructurePlan, dict[str, object]]:
-    """Layout analysis with the tables the detector finds (when tables are switched on)."""
-    pages = read_pages(path)
+    """Layout analysis with the tables the detector finds (when tables are switched on).
+
+    Inside a sandbox child, this runs in a process of its own (in the same session, under the
+    same limits): the page readers and the table models hold about 2 GB on a 200-page file and
+    Python gives little of it back, so the later steps and veraPDF's Java would start from there.
+    When that process ends, all of it is returned (ADR 15)."""
+    if memory_room_mb() is None:
+        return _analyse_file(ctx.settings, path)
+    v = sandbox.run(
+        "a11y_engine.pipeline.stages:analyse_in_child",
+        {
+            "path": str(path),
+            "settings_json": ctx.settings.model_dump_json(
+                exclude={"signing_secret", "reviewer_token"}
+            ),
+        },
+        sandbox.Limits(wall_s=ctx.settings.job_timeout_s, memory_mb=ctx.settings.job_memory_mb),
+        ctx.work_dir / "layout",
+        own_session=False,
+    )
+    if not v.ok:
+        raise RuntimeError(f"layout stopped: {v.code}")
+    return StructurePlan.model_validate_json(v.value["plan"]), dict(v.value["info"])
+
+
+def analyse_in_child(path: str, settings_json: str) -> dict[str, object]:
+    plan, info = _analyse_file(Settings.model_validate_json(settings_json), Path(path))
+    return {"plan": plan.model_dump_json(), "info": info}
+
+
+def _analyse_file(settings: Settings, path: Path) -> tuple[StructurePlan, dict[str, object]]:
+    pages = read_pages(path, keep_raw=False)  # tagging untagged pages never rewrites operators
+    trim_memory()  # what the readers freed goes back before the table models load
     found = None
     info: dict[str, object] = {}
-    if ctx.settings.tables_enabled:
+    if settings.tables_enabled:
         found = find_tables(
             path,
             pages,
-            name=ctx.settings.table_detector,
-            threads=ctx.settings.table_threads,
-            budget_s=ctx.settings.table_docling_budget_s,
-            min_free_mb=ctx.settings.table_docling_min_free_mb,
+            name=settings.table_detector,
+            threads=settings.table_threads,
+            budget_s=settings.table_docling_budget_s,
+            min_free_mb=settings.table_docling_min_free_mb,
         )
         info = {
             "detector": found.detector,

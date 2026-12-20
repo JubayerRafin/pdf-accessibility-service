@@ -50,22 +50,30 @@ def rq_enqueue(settings: Settings) -> Enqueue:
 
 
 def rq_waiting(settings: Settings) -> Callable[[str], bool]:
-    """A test: is this job id in line or being worked on, as far as Redis knows?"""
+    """A test: is this job in line, or being worked on by a worker that is still alive?
+
+    A worker killed mid-job (out of memory, restart, power) leaves its RQ job "started" until RQ's
+    own timeout. Its heartbeat key expires within RQ's worker TTL (7 minutes), so a started job
+    whose worker key is gone is counted as lost."""
 
     def waiting(job_id: str) -> bool:
         from rq.job import Job as RQJob
         from rq.job import JobStatus
+        from rq.worker import Worker
 
         q = _queue(settings)
         try:
-            status = RQJob.fetch(job_id, connection=q.connection).get_status()
-        except Exception:
+            job = RQJob.fetch(job_id, connection=q.connection)
+            status = job.get_status()
+        except Exception:  # NoSuchJobError
             return False
-        return status in (
-            JobStatus.QUEUED,
-            JobStatus.STARTED,
-            JobStatus.DEFERRED,
-            JobStatus.SCHEDULED,
-        )
+        if status in (JobStatus.QUEUED, JobStatus.DEFERRED, JobStatus.SCHEDULED):
+            return True
+        if status == JobStatus.STARTED:
+            name = job.worker_name
+            return bool(name) and bool(
+                q.connection.exists(Worker.redis_worker_namespace_prefix + str(name))
+            )
+        return False
 
     return waiting
