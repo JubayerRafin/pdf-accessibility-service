@@ -1,0 +1,25 @@
+name: Lock refresh (temporary)
+
+# Temporary: the PyTorch CPU index can't be reached from the development machine, so the lock
+# is made here and printed in the log. Removed again before the branch is merged.
+on:
+  push:
+    branches: [feature/ocr-text-layer]
+    paths: [engine/pyproject.toml, .github/workflows/lock-refresh.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+      - run: cd engine && uv lock
+      - run: |
+          echo "=== uv.lock.gz.b64 begin"
+          gzip -9c engine/uv.lock | base64 -w 1000
+          echo "=== uv.lock.gz.b64 end"
