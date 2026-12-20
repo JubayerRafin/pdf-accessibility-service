@@ -1,5 +1,5 @@
 {
-"note": "Engine results before the font step (main at 2de9fef, Dec 20 2026): per file, the veraPDF rules still failing after the engine. font_eval.py compares against these.",
+"note": "Engine results before the font step (main at c2c02f7, Dec 20 2026, with table tagging): per file, the veraPDF rules still failing after the engine. font_eval.py compares against these.",
 "retag": {
 "7e8297a0227716e1": {
 "set": "benchmark",
@@ -611,8 +611,7 @@
 "5-1",
 "7.21.4.1-1",
 "7.21.4.1-2",
-"7.21.5-1",
-"7.5-1"
+"7.21.5-1"
 ],
 "clean": false
 },
@@ -2342,8 +2341,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2389,8 +2387,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2399,8 +2396,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2436,8 +2432,7 @@
 "failed_after": [
 "5-1",
 "7.2-10",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2472,8 +2467,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2509,8 +2503,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2545,8 +2538,7 @@
 "5-1",
 "7.2-20",
 "7.21.4.1-1",
-"7.21.7-2",
-"7.5-1"
+"7.21.7-2"
 ],
 "clean": false
 },
@@ -2581,8 +2573,7 @@
 "5-1",
 "7.2-20",
 "7.21.4.1-1",
-"7.21.7-2",
-"7.5-1"
+"7.21.7-2"
 ],
 "clean": false
 },
@@ -2615,8 +2606,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.1-3",
-"7.5-1"
+"7.1-3"
 ],
 "clean": false
 },
@@ -2641,11 +2631,8 @@
 "8e177761d8347ad6": {
 "set": "wide set: public documents",
 "status": "done",
-"failed_after": [
-"5-1",
-"7.5-1"
-],
-"clean": false
+"failed_after": [],
+"clean": true
 },
 "4bcd49a75889e47e": {
 "set": "wide set: public documents",
@@ -2668,11 +2655,8 @@
 "517836737478cc6e": {
 "set": "wide set: public documents",
 "status": "done",
-"failed_after": [
-"5-1",
-"7.5-1"
-],
-"clean": false
+"failed_after": [],
+"clean": true
 },
 "6a3084268c65c76c": {
 "set": "wide set: public documents",
@@ -2695,11 +2679,8 @@
 "2be679d9e33dd278": {
 "set": "wide set: public documents",
 "status": "done",
-"failed_after": [
-"5-1",
-"7.5-1"
-],
-"clean": false
+"failed_after": [],
+"clean": true
 },
 "988439230bc30b00": {
 "set": "wide set: public documents",
@@ -2732,8 +2713,7 @@
 "5-1",
 "7.1-1",
 "7.1-2",
-"7.2-10",
-"7.5-1"
+"7.2-10"
 ],
 "clean": false
 },
@@ -2742,8 +2722,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2770,8 +2749,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2780,8 +2758,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2809,8 +2786,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2819,8 +2795,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2847,8 +2822,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2857,8 +2831,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2894,8 +2867,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2931,8 +2903,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -2968,8 +2939,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -3005,8 +2975,7 @@
 "status": "done",
 "failed_after": [
 "5-1",
-"7.21.4.1-1",
-"7.5-1"
+"7.21.4.1-1"
 ],
 "clean": false
 },
@@ -4472,26 +4441,29 @@
 },
 "448df16220a7b148": {
 "set": "benchmark: semantic_tagging",
-"status": "not tagged: The file has form fields; forms are quoted and fixed by hand.",
+"status": "not tagged: repair route: Existing tags will be repaired: the file has tag marks but no structure tree, but it has form fields, which are kept; repaired instead of rebuilt",
 "failed_after": null,
 "clean": false
 },
 "238cd4df6558b13b": {
 "set": "benchmark: semantic_tagging",
-"status": "not tagged: Not tagged: 2 page(s) not supported: page already has tagged content",
-"failed_after": null,
-"clean": false
+"status": "tagged",
+"failed_after": [],
+"clean": true
 },
 "afb0c1a7e90e00e1": {
 "set": "benchmark: semantic_tagging",
-"status": "not tagged: The file has form fields; forms are quoted and fixed by hand.",
+"status": "not tagged: repair route: Existing tags will be repaired: the file has tag marks but no structure tree, but it has form fields, which are kept; repaired instead of rebuilt",
 "failed_after": null,
 "clean": false
 },
 "7dae164c2979344c": {
 "set": "benchmark: semantic_tagging",
-"status": "not tagged: Not tagged: 1 page(s) not supported: page already has tagged content",
-"failed_after": null,
+"status": "tagged",
+"failed_after": [
+"5-1",
+"7.21.4.1-1"
+],
 "clean": false
 },
 "243618b5acf03b27": {
@@ -4850,9 +4822,9 @@
 },
 "4b4e107e86dddd58": {
 "set": "benchmark: table_structure",
-"status": "not tagged: Not tagged: 1 page(s) not supported: page already has tagged content",
-"failed_after": null,
-"clean": false
+"status": "tagged",
+"failed_after": [],
+"clean": true
 },
 "0c13ca47b0572495": {
 "set": "benchmark: table_structure",
