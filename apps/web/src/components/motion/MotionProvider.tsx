@@ -45,20 +45,22 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     // keyboard scrolling stays native.
     let instance: Lenis | null = null;
     let cancelled = false;
-    // Load smooth scrolling after the page is idle, so it doesn't compete with first paint.
-    const load = () =>
-      import("lenis").then(({ default: LenisCtor }) => {
+    // Load smooth scrolling on the first sign that someone is about to scroll or interact, so
+    // it never competes with the first paint and visitors who don't scroll never download it.
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const load = () => {
+      stopListening();
+      void import("lenis").then(({ default: LenisCtor }) => {
         if (cancelled) return;
         instance = new LenisCtor({ anchors: true, autoRaf: true, lerp: 0.12 });
         setLenis(instance);
       });
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(() => void load(), { timeout: 2500 })
-      : window.setTimeout(() => void load(), 1200);
+    };
+    const stopListening = () => events.forEach((e) => window.removeEventListener(e, load));
+    events.forEach((e) => window.addEventListener(e, load, { passive: true }));
     return () => {
       cancelled = true;
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
+      stopListening();
       instance?.destroy();
       setLenis(null);
     };

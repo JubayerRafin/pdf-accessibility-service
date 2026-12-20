@@ -120,7 +120,7 @@ if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMM
 writeFileSync(
   out,
   JSON.stringify(
-    pages.map(({ requests, ...p }) => p),
+    pages.map((p) => ({ ...p, requests: undefined })),
     null,
     2,
   ) + "\n",
