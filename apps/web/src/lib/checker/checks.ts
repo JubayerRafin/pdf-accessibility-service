@@ -19,6 +19,34 @@ function orphanPages(s: StructureFacts, c: ContentFacts): string[] {
     .map(([pg]) => pg);
 }
 
+/** Text inside a Figure counts once it passes this many characters (spaces left out). */
+export const FIGURE_TEXT_LIMIT = 40;
+/** A figure that holds this share of the document's text is hiding body text, not labels. */
+export const FIGURE_TEXT_SHARE = 0.25;
+
+/** How much text is tagged inside pictures, where a screen reader skips it. */
+export function hiddenText(
+  s: StructureFacts,
+  c: ContentFacts,
+): { status: Status; detail: string; chars: number } {
+  let chars = 0;
+  for (const k of s.figureMcids) chars += c.textByMcid[k] ?? 0;
+  if (chars <= FIGURE_TEXT_LIMIT) return { status: "pass", detail: "", chars };
+  const share = c.chars ? chars / c.chars : 0;
+  const pct = Math.round(share * 100);
+  if (chars > 200 && share >= FIGURE_TEXT_SHARE)
+    return {
+      status: "fail",
+      chars,
+      detail: `${pct}% of the text (${plural(chars, "character")}) is tagged inside pictures, so a screen reader skips it and reads only the picture's description. That text should be tagged as text.`,
+    };
+  return {
+    status: "warn",
+    chars,
+    detail: `${plural(chars, "character")} of text ${chars === 1 ? "is" : "are"} tagged inside pictures and will not be read aloud. Check that this is only labels the description covers.`,
+  };
+}
+
 export function buildChecks(s: StructureFacts | null, c: ContentFacts): CheckResult[] {
   const out: CheckResult[] = [];
   const add = (id: CheckId, status: Status, detail: string) =>
@@ -205,11 +233,20 @@ export function buildChecks(s: StructureFacts | null, c: ContentFacts): CheckRes
     const total = s.figures + s.formulas;
     const what = s.formulas ? "tagged pictures and formulas" : "tagged pictures";
     const one = s.formulas ? "tagged formula" : "tagged picture";
-    if (missing && total === 1) add("alt", "fail", `The ${one} has no description.`);
+    // Text tagged inside a picture is skipped: a screen reader reads the description instead.
+    const hidden = hiddenText(s, c);
+    let status: Status | null = null,
+      detail = "";
+    if (missing && total === 1) [status, detail] = ["fail", `The ${one} has no description.`];
     else if (missing)
-      add("alt", "fail", `${missing} of ${total} ${what} ${hasHave(missing)} no description.`);
-    else if (total === 1) add("alt", "pass", `The ${one} has a description.`);
-    else if (total) add("alt", "pass", `All ${total} ${what} have descriptions.`);
+      [status, detail] = ["fail", `${missing} of ${total} ${what} ${hasHave(missing)} no description.`];
+    else if (total === 1) [status, detail] = ["pass", `The ${one} has a description.`];
+    else if (total) [status, detail] = ["pass", `All ${total} ${what} have descriptions.`];
+    if (status && hidden.status !== "pass") {
+      if (hidden.status === "fail" || status === "pass") status = hidden.status;
+      detail += ` ${hidden.detail}`;
+    }
+    if (status) add("alt", status, detail);
     else if (c.images)
       add(
         "alt",

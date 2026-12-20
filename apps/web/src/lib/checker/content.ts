@@ -4,6 +4,12 @@ type PdfjsModule = typeof import("pdfjs-dist");
 
 export const PAGE_SCAN_LIMIT = 150;
 
+/** "p12R_mc3" (gen 0) or "p12R1_mc3" (gen 1) -> "12 0 R:3", the key the content scan uses. */
+export function mcidKey(id: string): string | null {
+  const m = /^p(\d+)R(\d*)_mc(\d+)$/.exec(id);
+  return m ? `${m[1]} ${m[2] || "0"} R:${m[3]}` : null;
+}
+
 const IMAGE_OPS = [
   "paintImageXObject",
   "paintInlineImageXObject",
@@ -115,13 +121,30 @@ export async function contentFromPdfjs(
   const imageOnlyList: number[] = [];
   const unmarkedList: number[] = [];
   const mcidsByPage: Record<string, number[]> = {};
+  const textByMcid: Record<string, number> = {};
+  let textKeys = 0;
   for (let i = 1; i <= scanCount; i++) {
     const page = await pdf.getPage(i);
-    const tc = await page.getTextContent();
+    const tc = await page.getTextContent({ includeMarkedContent: true });
     let c = 0;
+    // Which tagged sequence each piece of text sits in, so the checks can see text hidden
+    // inside a Figure (a screen reader reads the figure's alt text instead).
+    const open: (string | null)[] = [];
     for (const it of tc.items) {
-      const s = ("str" in it ? it.str : "").replace(/\s+/g, "");
+      if ("type" in it) {
+        if (it.type === "beginMarkedContentProps" || it.type === "beginMarkedContent") {
+          const key = it.type === "beginMarkedContentProps" && it.id ? mcidKey(it.id) : null;
+          open.push(key ?? (open.length ? open[open.length - 1] : null));
+        } else if (it.type === "endMarkedContent") open.pop();
+        continue;
+      }
+      const s = it.str.replace(/\s+/g, "");
       c += s.length;
+      const at = open.length ? open[open.length - 1] : null;
+      if (at && s.length && textKeys < 50_000) {
+        if (!(at in textByMcid)) textKeys++;
+        textByMcid[at] = (textByMcid[at] ?? 0) + s.length;
+      }
       for (const ch of s) {
         const cp = ch.codePointAt(0)!;
         // Symbol-font bullets (U+F020-F0FF) are common and harmless; other private-use or
@@ -191,5 +214,6 @@ export async function contentFromPdfjs(
     unmarkedPages,
     unmarkedList,
     mcidsByPage,
+    textByMcid,
   };
 }

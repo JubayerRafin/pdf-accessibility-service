@@ -15,8 +15,10 @@ import {
   type CheckResult,
   type Report,
 } from "../src/lib/checker";
+import { hiddenText } from "../src/lib/checker/checks";
+import { isPlaceholderAlt } from "../src/lib/checker/structure";
 import { mcidKey } from "../src/lib/checker/structure-pdfjs";
-import type { CheckId, Status } from "../src/lib/checker/types";
+import type { CheckId, ContentFacts, Status, StructureFacts } from "../src/lib/checker/types";
 
 const FIX = join(__dirname, "fixtures");
 const read = (f: string) => new Uint8Array(readFileSync(join(FIX, f)));
@@ -151,5 +153,37 @@ describe("backup reader for files pdf-lib can't open", () => {
     expect(mcidKey("p12R_mc3")).toBe("12 0 R:3");
     expect(mcidKey("p7R2_mc0")).toBe("7 2 R:0");
     expect(mcidKey("nonsense")).toBeNull();
+  });
+});
+
+describe("text hidden inside pictures", () => {
+  it("does not give 100 to a file whose body text is tagged as one picture", async () => {
+    const r = await check("engine-agenda-text-in-figure.pdf");
+    const alt = r.checks.find((c) => c.id === "alt")!;
+    expect(alt.status).toBe("fail");
+    expect(alt.detail).toMatch(/tagged inside pictures/);
+    expect(alt.detail).toMatch(/no description/); // "Description needed" is a placeholder
+    expect(r.score).not.toBe(100);
+  });
+
+  it("scores the same agenda well once its text is tagged as text", async () => {
+    const r = await check("engine-agenda-fixed.pdf");
+    expect(status(r, "alt")).toBe("na");
+    expect(status(r, "lists")).toBe("pass");
+    expect(r.score).toBe(100);
+  });
+
+  it("asks for a check when a few labels sit inside a picture", () => {
+    const s = { figureMcids: new Set(["5 0 R:1"]) } as unknown as StructureFacts;
+    const c = { chars: 5000, textByMcid: { "5 0 R:1": 60, "5 0 R:2": 4000 } } as unknown as ContentFacts;
+    expect(hiddenText(s, c).status).toBe("warn");
+    expect(hiddenText(s, { ...c, textByMcid: { "5 0 R:1": 30 } }).status).toBe("pass");
+    expect(hiddenText(s, { ...c, chars: 1000, textByMcid: { "5 0 R:1": 900 } }).status).toBe("fail");
+  });
+
+  it("treats a stand-in description as missing", () => {
+    expect(isPlaceholderAlt("Description needed")).toBe(true);
+    expect(isPlaceholderAlt(" image. ")).toBe(true);
+    expect(isPlaceholderAlt("Bar chart of water use by year")).toBe(false);
   });
 });

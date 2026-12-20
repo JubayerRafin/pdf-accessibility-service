@@ -87,6 +87,8 @@ export interface StructureFacts {
   pagesUntagged: number;
   /** MCIDs the structure tree points to, as "12 0 R:3" (page object and MCID). */
   structMcids: Set<string>;
+  /** The subset of structMcids inside a Figure. Their text is replaced by the figure's alt text. */
+  figureMcids: Set<string>;
   fonts: number;
   fontsNotEmbedded: number;
   fontNamesNotEmbedded: string[];
@@ -120,6 +122,8 @@ export interface ContentFacts {
   unmarkedList: number[];
   /** MCIDs used in each scanned page's content, keyed by page object ("12 0 R"). */
   mcidsByPage: Record<string, number[]>;
+  /** Characters of text (spaces left out) drawn inside each MCID, keyed "12 0 R:3". */
+  textByMcid: Record<string, number>;
 }
 
 export interface Report {
