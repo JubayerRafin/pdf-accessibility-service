@@ -32,6 +32,11 @@ def repair_key(job_id: str) -> str:
     return f"plans/{job_id.replace('-', '')}-repair.json"
 
 
+def ocr_key(job_id: str) -> str:
+    """The words the OCR put on scanned pages, so a reviewed plan is written without OCR."""
+    return f"plans/{job_id.replace('-', '')}-ocr.json"
+
+
 def report_key(job_id: str) -> str:
     return f"reports/{job_id.replace('-', '')}.json"
 
@@ -100,6 +105,8 @@ def process_job(
             storage.put_file(repair_key(job_id), ctx.facts["repair_path"])
         if "form_path" in ctx.facts:
             storage.put_file(forms_key(job_id), ctx.facts["form_path"])
+        if "ocr_text_path" in ctx.facts:
+            storage.put_file(ocr_key(job_id), ctx.facts["ocr_text_path"])
         store.update(
             job_id,
             status="awaiting_review",

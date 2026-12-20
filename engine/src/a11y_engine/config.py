@@ -75,6 +75,14 @@ class Settings(BaseSettings):
     table_docling_budget_s: float = 240.0  # then the rest of a long file goes to SLANet-plus
     table_docling_min_free_mb: float = 1500.0  # less free memory than this: SLANet-plus only
 
+    # OCR for scanned pages (ADR 12), on CPU: Tesseract first, PaddleOCR when Tesseract is
+    # unsure. Model files are read from A11Y_OCR_MODELS_DIR (the image fills it at build time).
+    ocr_enabled: bool = True
+    ocr_languages: str = "eng+spa"  # Tesseract languages; each needs its file in the models dir
+    ocr_threads: int = 3
+    ocr_hybrid_below: float = 0.94  # Tesseract confidence under which PaddleOCR reads the page
+    ocr_budget_s: float = 420.0  # then the remaining scanned pages are left for the reviewer
+
     verapdf_cmd: str = "verapdf"
     verapdf_timeout_s: int = 180
 

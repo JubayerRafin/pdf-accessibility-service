@@ -140,6 +140,21 @@ class StructurePlan(BaseModel):
         """What still blocks approval: placeholder alt text and unconfirmed review items."""
         items: list[str] = []
         for p in self.pages:
+            if "ocr_uncertain" in p.flags:
+                items.append(
+                    f"page {p.index + 1}: the text read from the scan is uncertain; "
+                    "compare it with the page image"
+                )
+            if "scan_picture" in p.flags:
+                items.append(
+                    f"page {p.index + 1}: the scan seems to hold a picture or chart; it is part "
+                    "of the scanned image, so say what it shows in the text around it"
+                )
+            if "scanner_text_layer" in p.flags:
+                items.append(
+                    f"page {p.index + 1}: its text comes from the scanner's own OCR "
+                    "and was not checked"
+                )
             for b in p.blocks:
                 where = f"page {p.index + 1}: picture {b.id}"
                 if b.role == "figure" and not b.confirmed:
@@ -168,6 +183,11 @@ class StructurePlan(BaseModel):
                 elif b.role == "figure" and b.alt_source == "claude" and not b.confirmed:
                     note = f" ({b.alt_note})" if b.alt_note else ""
                     items.append(f"{where} has an AI-drafted description to check{note}")
+                elif "ocr_low_confidence" in b.flags and b.needs_review and not b.confirmed:
+                    items.append(
+                        f"page {p.index + 1}: {b.id} ({b.role}) was read from the scan with "
+                        "low confidence; check its text"
+                    )
                 elif b.role == "table" and b.needs_review and not b.confirmed:
                     why = ", ".join(TABLE_FLAG_TEXT[f] for f in b.flags if f in TABLE_FLAG_TEXT)
                     items.append(

@@ -20,6 +20,7 @@ from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, PagePlan, Structu
 from a11y_engine.structure.tables import build_table, link_continuations
 
 if TYPE_CHECKING:
+    from a11y_engine.ocr.read import OcrReport
     from a11y_engine.tables.find import FoundTables
 
 BULLETS = "•●○◦▪▫■□‣⁃∙·–—-*\uf0b7\uf0a7\uf076\uf0d8\uf0fc\uf0a8"
@@ -337,8 +338,17 @@ def _touch(a: tuple[float, ...], b: tuple[float, ...], pad: float = 2.0) -> bool
     return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
 
 
-def _figures(page: PageContent, repeated_images: set[tuple[int, ...]]) -> list[Block]:
-    """Image and picture-like XObjects become figures unless they look decorative."""
+def _figures(
+    page: PageContent,
+    repeated_images: set[tuple[int, ...]],
+    under_text: list[Char] | None = None,
+) -> list[Block]:
+    """Image and picture-like XObjects become figures unless they look decorative.
+
+    On a scan with a text layer (`under_text` holds the layer's characters), a picture that
+    has layer text on it is the scanned page itself: its text is tagged from the layer, so the
+    picture is a background artifact, whatever its size.
+    """
     area = page.width * page.height
     groups: list[list[Visual]] = []
     for v in page.visuals:
@@ -359,7 +369,13 @@ def _figures(page: PageContent, repeated_images: set[tuple[int, ...]]) -> list[B
         kind = None
         if w < 6 or h < 6 or w * h < 0.001 * area:
             kind = "decorative"
-        elif w * h >= 0.85 * area:
+        elif w * h >= 0.85 * area or (
+            under_text is not None
+            and any(
+                box[0] <= (c.x0 + c.x1) / 2 <= box[2] and box[1] <= (c.y0 + c.y1) / 2 <= box[3]
+                for c in under_text
+            )
+        ):
             kind = "background"
         elif key in repeated_images and _in_margin(box[1], box[3], page.height):
             kind = "header" if box[1] > page.height / 2 else "footer"
@@ -586,12 +602,31 @@ def _without_tables(page: PageContent, tables: list[Block]) -> PageContent:
     )
 
 
-def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> StructurePlan:
+# A block read from a scan is checked by a person when its words' mean confidence is under
+# OCR_BLOCK_MEAN, or more than OCR_BLOCK_LOW_SHARE of its words are under OCR_LOW_WORD (ADR 12).
+OCR_BLOCK_MEAN = 0.75
+OCR_LOW_WORD = 0.6
+OCR_BLOCK_LOW_SHARE = 0.3
+
+
+def text_layer_only(page: PageContent) -> bool:
+    """All of the page's text is invisible: a scan with a text layer (ours or the scanner's)."""
+    text_ops = [o for o in page.ops if o.kind == "text"]
+    return bool(text_ops) and all(o.invisible for o in text_ops)
+
+
+def analyse(
+    pages: list[PageContent],
+    tables: FoundTables | None = None,
+    ocr: OcrReport | None = None,
+) -> StructurePlan:
     plan = StructurePlan()
     usable_chars: list[list[Char]] = []
     table_blocks: dict[int, list[Block]] = {}
     for page in pages:
-        skip = {o.index for o in page.ops if o.in_artifact or o.invisible}
+        # Invisible text is skipped, except on a scan whose only text is its text layer.
+        layer = text_layer_only(page)
+        skip = {o.index for o in page.ops if o.in_artifact or (o.invisible and not layer)}
         chars = [
             c
             for c in page.chars
@@ -631,11 +666,21 @@ def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> Stru
         plan.pages.append(pp)
         if not page.supported:
             continue
-        text_ops = [o for o in page.ops if o.kind == "text"]
-        if text_ops and all(o.invisible for o in text_ops):
+        layer = text_layer_only(page)
+        read = ocr.page(page.index) if ocr is not None else None
+        if ocr is not None and page.index in ocr.not_read:
             pp.supported = False
-            pp.reason = "scanned page (invisible text layer)"
+            pp.reason = f"scanned page not read ({ocr.not_read[page.index]})"
             continue
+        if layer:
+            if read is not None:
+                pp.flags.append("ocr")
+                if read.uncertain:
+                    pp.flags.append("ocr_uncertain")
+                if read.pictures:
+                    pp.flags.append("scan_picture")
+            else:
+                pp.flags.append("scanner_text_layer")
         named = [(f"p{page.index + 1}-b{i + 1}", b) for i, b in enumerate(raw)]
         owner = _assign_ops(named)
         for bid, b in named:
@@ -688,7 +733,9 @@ def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> Stru
             pp.blocks.append(blk)
         pp.blocks.extend(table_blocks.get(page.index, []))
         seen = _without_tables(page, table_blocks.get(page.index, []))
-        pp.blocks.extend(_figures(seen, repeated_images))
+        pp.blocks.extend(_figures(seen, repeated_images, under_text=page.chars if layer else None))
+        if read is not None:
+            _ocr_confidence(page, pp, read.word_confidences)
         _vector_figures(seen, pp, body)
         figure_safety(pp)
         _link_captions(pp)
@@ -731,6 +778,31 @@ def _link_captions(pp: PagePlan) -> None:
                 best = (dist, c)
         if best:
             fig.caption = best[1].text
+
+
+def _ocr_confidence(page: PageContent, pp: PagePlan, confidences: list[float]) -> None:
+    """Flag blocks whose words the OCR read with low confidence.
+
+    The layer is written after the page's own content, one Tj per word, so its words are the
+    page's last text operators, in the order of `confidences`.
+    """
+    text_ops = sorted(o.index for o in page.ops if o.kind == "text")
+    if not confidences or len(confidences) > len(text_ops):
+        return
+    conf = dict(zip(text_ops[-len(confidences) :], confidences, strict=True))
+    for b in pp.blocks:
+        ops = [*b.ops]
+        if b.table is not None:
+            ops += [op for c in b.table.cells for op in c.ops]
+        got = [conf[op] for op in ops if op in conf]
+        if not got:
+            continue
+        mean = sum(got) / len(got)
+        low = sum(c < OCR_LOW_WORD for c in got) / len(got)
+        if mean < OCR_BLOCK_MEAN or low > OCR_BLOCK_LOW_SHARE:
+            b.flags.append("ocr_low_confidence")
+            if b.role != "artifact":
+                b.needs_review = True
 
 
 def _page_flags(page: PageContent, pp: PagePlan, lines: list[Line]) -> None:

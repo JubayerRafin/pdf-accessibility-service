@@ -2,10 +2,10 @@
 
 Phase 2 adds layout, judgment and structure for born-digital files. A file that already has
 tags is repaired in place, or rebuilt when its tags hold too little (structure/retag.py).
-The text layer for scanned pages is still a stub (phase 3). Fillable form fields are named
-from their visible labels and tagged after the structure step (forms/). A file that the
-structure stages can't handle (scans) still gets the settings fixes and goes to review with
-the reason, so nothing is silently skipped.
+Scanned pages get an invisible OCR text layer first (ocr/, ADR 12) and are then tagged like
+any other page. Fillable form fields are named from their visible labels and tagged after the
+structure step (forms/). A file that the structure stages can't handle still gets the settings
+fixes and goes to review with the reason, so nothing is silently skipped.
 """
 
 from __future__ import annotations
@@ -99,17 +99,77 @@ class BaselineStage:
         )
 
 
-class _Stub:
-    name = "stub"
-    plan = ""
+class TextLayerStage:
+    """OCR the scanned pages and add an invisible text layer (ADR 12)."""
+
+    name = "text_layer"
 
     def run(self, ctx: JobContext) -> StageResult:
-        return StageResult(self.name, StageStatus.NOT_IMPLEMENTED, self.plan)
+        from a11y_engine.ocr.layer import PageText, add_text_layer
+        from a11y_engine.ocr.read import OcrReport, add_ocr_layer
 
-
-class TextLayerStage(_Stub):
-    name = "text_layer"
-    plan = "Phase 2: OCR scanned pages (OCRmyPDF) and add an invisible text layer."
+        stored = ctx.facts.get("ocr_text")
+        if isinstance(stored, list):
+            # A reviewed plan is written again: put back the same words, without reading again.
+            texts = [PageText.from_json(t) for t in stored]
+            if not texts:
+                return StageResult(self.name, StageStatus.SKIPPED, "No scanned pages.")
+            out = ctx.next_path(self.name)
+            written = add_text_layer(ctx.current_path, out, texts)
+            ctx.current_path = out
+            ctx.facts["ocr_pages"] = sorted(written)
+            return StageResult(
+                self.name, StageStatus.DONE, f"Text layer put back on {len(written)} page(s)"
+            )
+        if not ctx.settings.ocr_enabled:
+            return StageResult(self.name, StageStatus.SKIPPED, "OCR is switched off.")
+        out = ctx.next_path(self.name)
+        try:
+            report: OcrReport = add_ocr_layer(
+                ctx.current_path,
+                out,
+                languages=ctx.settings.ocr_languages,
+                threads=ctx.settings.ocr_threads,
+                hybrid_below=ctx.settings.ocr_hybrid_below,
+                budget_s=ctx.settings.ocr_budget_s,
+            )
+        except Exception as exc:  # a file PDFium or pikepdf can't take: go on without a layer
+            return StageResult(
+                self.name, StageStatus.SKIPPED, f"OCR not run ({type(exc).__name__})"
+            )
+        ctx.facts["ocr"] = report
+        data = report.as_dict()
+        if report.texts:
+            ctx.current_path = out
+            ctx.facts["ocr_pages"] = [p.index for p in report.read]
+            path = ctx.work_dir / "ocr.json"
+            path.write_text(json.dumps([t.to_json() for t in report.texts]))
+            ctx.facts["ocr_text_path"] = path
+        if not report.scanned and not report.scanner_layers:
+            msg = "No scanned pages."
+            if report.partly_scanned:
+                n = len(report.partly_scanned)
+                msg += f" {n} page(s) are mostly a picture with a little text; not read."
+            return StageResult(self.name, StageStatus.SKIPPED, msg, data)
+        if report.unavailable:
+            return StageResult(
+                self.name,
+                StageStatus.SKIPPED,
+                f"{len(report.scanned)} scanned page(s) not read: {report.unavailable}",
+                data,
+            )
+        engines = sorted({p.engine for p in report.read})
+        summary = f"Read {len(report.read)} of {len(report.scanned)} scanned page(s)"
+        if engines:
+            summary += f" ({', '.join(engines)})"
+        uncertain = [p.index + 1 for p in report.read if p.uncertain]
+        if uncertain:
+            summary += f"; reading uncertain on page(s) {uncertain[:10]}"
+        if report.not_read:
+            summary += f"; not read: page(s) {sorted(i + 1 for i in report.not_read)[:10]}"
+        if report.scanner_layers:
+            summary += f"; {len(report.scanner_layers)} page(s) keep the scanner's own text"
+        return StageResult(self.name, StageStatus.DONE, summary, data)
 
 
 def save_repair(ctx: JobContext, plan: RepairPlan) -> None:
@@ -149,7 +209,7 @@ def analyse_file(ctx: JobContext, path: Path) -> tuple[StructurePlan, dict[str, 
             info["unavailable"] = found.unavailable
         if found.fallback:
             info["fallback"] = found.fallback
-    plan = analyse(pages, found)
+    plan = analyse(pages, found, ctx.facts.get("ocr"))
     info["tables"] = sum(1 for b in plan.blocks() if b.role == "table")
     return plan, info
 
@@ -496,7 +556,8 @@ class ValidateStage:
         check = integrity.compare(
             ctx.input_path,
             ctx.current_path,
-            allow_text_change=bool(fonts is not None and fonts.tounicode_added),
+            allow_text_change=bool(fonts is not None and fonts.tounicode_added)
+            or bool(ctx.facts.get("ocr_pages")),
             letter_fonts=emb.font_names() if isinstance(emb, EmbedReport) else None,
         )
         data: dict[str, object] = {"integrity": check}
