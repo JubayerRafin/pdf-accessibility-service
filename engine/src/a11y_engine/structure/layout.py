@@ -28,6 +28,16 @@ _NUMBERED_HEADING = re.compile(r"^(\d{1,2}(\.\d{1,2}){0,3}|[A-Z]|[IVX]{1,4})\.?\
 _CAPTION = re.compile(r"^(figure|fig\.|table|chart|exhibit|graph|map)\s*[\dIVX]+", re.I)
 _PAGE_NUM = re.compile(r"^(page\s*)?(#+|[ivxlc]+)(\s*(of|/)\s*#+)?$|^-\s*#+\s*-$", re.I)
 _BULLET_SET = set(BULLETS) - {"-", "*"}
+# A label set apart from its text by a tab: "a.", "(3)", "iv.", "Section 1.", "Article II".
+# Word documents (ordinances, resolutions, minutes) put a tab after these, which is wider
+# than the gap that splits a line; without joining them, "a." and "Section 1." were tagged as
+# paragraphs of their own, and "Section 1." was read after its text.
+_TAB_LABEL = re.compile(
+    r"^(\(?(\d{1,3}|[a-zA-Z]|[ivxlcIVXLC]{1,5})[.):]|"
+    r"(section|sec\.|article|art\.|part|chapter|item|exhibit)\s+[\dA-Za-z]{1,6}(\.\d{1,3})*[.:]?)$",
+    re.I,
+)
+TAB_LABEL_GAP_EM = 6.0  # a tab after a label is at most this wide (Word's stops are 0.5")
 MARGIN_BAND = 0.1  # top and bottom share of the page where headers and footers live
 
 
@@ -129,13 +139,19 @@ def build_lines(chars: list[Char]) -> list[Line]:
     for _, _, band in bands:
         band.sort(key=lambda c: c.x0)
         seg: list[Char] = []
+        first_seg = True
         for c in band:
             gap = c.x0 - seg[-1].x1 if seg else 0.0
-            lone_bullet = bool(seg) and "".join(x.text for x in seg).strip() in _BULLET_SET
-            limit = (4.0 if lone_bullet else 1.0) * max(seg[-1].size if seg else 1, c.size, 1)
+            label = "".join(x.text for x in seg).strip() if seg else ""
+            lone_bullet = bool(seg) and label in _BULLET_SET
+            em = max(seg[-1].size if seg else 1, c.size, 1)
+            limit = (4.0 if lone_bullet else 1.0) * em
+            if first_seg and seg and len(label) <= 14 and _TAB_LABEL.match(label):
+                limit = max(limit, TAB_LABEL_GAP_EM * em)
             if seg and gap > limit:
                 lines.append(_make_line(seg))
                 seg = []
+                first_seg = False
             seg.append(c)
         if seg:
             lines.append(_make_line(seg))
@@ -216,8 +232,12 @@ def _new_paragraph(blk: RawBlock, ln: Line) -> bool:
     """
     last = blk.lines[-1]
     em = max(ln.size, 1)
-    if starts_item(blk.lines[0].text) and ln.x0 <= blk.lines[0].x0 + 0.5 * em:
-        return True
+    if starts_item(blk.lines[0].text):
+        if ln.x0 <= blk.lines[0].x0 + 0.5 * em:
+            return True
+        # the hanging indent: lines under the item's text, past its label
+        if ln.x0 - blk.lines[0].x0 <= TAB_LABEL_GAP_EM * em:
+            return False
     left, right = blk.x0, max(blk.x1, ln.x1)
     if len(blk.lines) >= 1 and ln.x0 - left >= 0.8 * em and ln.x0 - left <= 4 * em:
         return abs(last.x0 - left) < 0.5 * em
@@ -270,6 +290,23 @@ def _heading_like(b: RawBlock, body: float) -> bool:
     if b.bold and b.size >= body * 0.95 and len(text) <= 120 and len(b.lines) <= 2:
         return not text.endswith((".", ",", ";")) or bool(_NUMBERED_HEADING.match(text))
     return False
+
+
+def caps_title_like(b: RawBlock, page_width: float, body: float) -> bool:
+    """A centred line in capitals at body size, such as "ORDINANCE NO. 2012-6" or
+    "RESOLUTION OF THE CITY COUNCIL": the way Word documents from councils and clerks mark
+    their titles and section names, with no bigger or bold font. Checked by the reviewer."""
+    text = b.text
+    if not text or len(text) > 160 or len(b.lines) > 3 or b.size < body * 0.95:
+        return False
+    letters = [ch for ch in text if ch.isalpha()]
+    if len(letters) < 4 or any(ch.islower() for ch in letters):
+        return False
+    if text.endswith((",", ";")) or _PAGE_NUM.match(_norm(text)):
+        return False
+    width = b.x1 - b.x0
+    centre = (b.x0 + b.x1) / 2
+    return width < 0.8 * page_width and abs(centre - page_width / 2) < 0.04 * page_width
 
 
 def heading_levels(sizes: list[tuple[float, bool]], body: float) -> dict[tuple[float, bool], int]:
@@ -641,6 +678,11 @@ def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> Stru
             elif _heading_like(b, body):
                 blk.role = "heading"
                 heading_styles.append((round(b.size * 2) / 2, b.bold))
+            elif caps_title_like(b, page.width, body):
+                blk.role = "heading"
+                blk.needs_review = True
+                blk.flags.append("caps_heading")
+                heading_styles.append((round(b.size * 2) / 2, b.bold))
             if not ops:
                 continue
             pp.blocks.append(blk)
@@ -665,6 +707,7 @@ def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> Stru
             _order(page, pp)
     link_continuations(plan)
     _normalise_levels(plan)
+    _flag_no_headings(plan)
     unsupported = [p for p in plan.pages if not p.supported]
     if unsupported:
         plan.supported = False
@@ -717,6 +760,21 @@ def _order(page: PageContent, pp: PagePlan) -> None:
             pp.flags.append("order_unclear")
             for b in tagged:
                 b.needs_review = b.needs_review or b.role != "figure"
+
+
+def _flag_no_headings(plan: StructurePlan) -> None:
+    """A document of some length with no heading at all usually has a title the engine
+    couldn't see. Ask the reviewer about its first block rather than say nothing."""
+    text = [b for b in plan.blocks() if b.role in ("paragraph", "list_item", "table")]
+    if len(text) < 5 or any(b.role == "heading" for b in plan.blocks()):
+        return
+    for pp in plan.pages:
+        by_id = {b.id: b for b in pp.blocks}
+        first = next((by_id[i] for i in pp.order if by_id[i].role == "paragraph"), None)
+        if first is not None:
+            first.needs_review = True
+            first.flags.append("no_headings")
+            return
 
 
 def _normalise_levels(plan: StructurePlan) -> None:

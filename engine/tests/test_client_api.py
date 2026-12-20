@@ -279,6 +279,10 @@ def test_only_pdf_and_zip(env: Env) -> None:
     # the content decides, not the name
     r = env.send(auth, batch, b"<html><script>alert(1)</script></html>", "page.pdf")
     assert r.status_code == 415
+    assert "web page saved with a .pdf name" in r.json()["detail"]
+    r = env.send(auth, batch, b"PK\x05\x06not really", "minutes.pdf")
+    assert r.status_code == 415
+    assert r.json()["detail"] == "The file is not a PDF or a ZIP of PDF files."
     assert env.queued == []
 
 
@@ -330,6 +334,28 @@ def test_failed_file_says_why(live: Env, samples: Path) -> None:
     f = r.json()["files"][0]
     assert f["status"] == "failed"
     assert "password" in f["status_text"]
+
+
+def test_failed_and_held_back_files_reach_the_reviewer(
+    live: Env, samples: Path, untagged_pdf: Path
+) -> None:
+    """The client is told "we will look at it and contact you"; the review console must show
+    the file, or nobody sees it (found in a pilot run: a failed scan was only in the log)."""
+    auth = live.pilot()
+    batch = live.batch(auth)
+    live.send(auth, batch, (samples / "6-password-protected.pdf").read_bytes(), "locked.pdf")
+    held = live.send(auth, batch, untagged_pdf.read_bytes(), "minutes.pdf").json()["files"][0]
+    note = {"approved": False, "reviewer": "J", "note": "Wrong file, asked the clerk"}
+    assert live.http.post(f"/v1/jobs/{held['id']}/review", json=note, headers=H).status_code == 200
+
+    assert live.http.get("/v1/review/attention").status_code in (401, 403)
+    items = live.http.get("/v1/review/attention", headers=H).json()
+    by_name = {i["file_name"]: i for i in items}
+    assert by_name["locked.pdf"]["status"] == "failed"
+    assert "password" in by_name["locked.pdf"]["reason"]
+    assert by_name["locked.pdf"]["client"]  # who to contact
+    assert by_name["minutes.pdf"]["status"] == "rejected"
+    assert "Wrong file" in by_name["minutes.pdf"]["reason"]
 
 
 def test_files_are_deleted_after_the_storage_period(
@@ -447,4 +473,76 @@ def test_report_escapes_what_it_shows() -> None:
     )  # fmt: skip
     page = client_report.render_html(client_report.build(job, {}, None, None))
     assert "<script>" not in page and "&lt;script&gt;" in page
-    assert "not tagged" in page  # no plan: says what was and wasn't done
+    assert "could not add tags" in page  # no plan: says what was and wasn't done
+
+
+def _report_job():
+    from a11y_engine.jobs import Job
+
+    now = datetime.now(UTC)
+    return Job(
+        id="x", status="approved", upload_key="u", output_key="o", report_key="r", pages=2,
+        error_code=None, stages=[], review={"at": now.isoformat()}, created_at=now,
+        updated_at=now, file_name="ordinance.pdf", expires_at=now,
+    )  # fmt: skip
+
+
+def test_report_lists_settings_and_plain_checks() -> None:
+    """Found in a pilot run: title and language fixes were missing from the report, and the
+    checks that still failed were quoted in the standard's own wording."""
+    from a11y_engine import client_report
+
+    report = {
+        "stages": [
+            {"stage": "baseline", "data": {"failed_rules": 6}},
+            {"stage": "structure", "status": "done", "data": {}},
+            {
+                "stage": "settings",
+                "data": {
+                    "changes": [
+                        {"rule": "title", "before": "", "after": "Ordinance 6"},
+                        {"rule": "lang", "before": "", "after": "en"},
+                    ]
+                },
+            },
+            {
+                "stage": "validate",
+                "data": {
+                    "after": {
+                        "failed_rules": 2,
+                        "failed": [
+                            {"rule_id": "5-1", "description": "The PDF/UA version shall..."},
+                            {"rule_id": "7.1-3", "description": "Content shall be marked..."},
+                        ],
+                    }
+                },
+            },
+        ]
+    }
+    plan = {"pages": [{"index": 0, "supported": True, "blocks": [{"role": "paragraph"}]}]}
+    data = client_report.build(_report_job(), report, plan, None)
+    assert any("title that screen readers announce" in c for c in data["changes"])
+    assert any("document language" in c for c in data["changes"])
+    # no header, footer or page number was found, so none is claimed
+    assert not any("page numbers as decoration" in c for c in data["changes"])
+    assert data["remaining_checks"][0].startswith("Some text or pictures are neither tagged")
+    assert "shall" not in " ".join(data["remaining_checks"])
+    assert "PDF/UA" in data["remaining_checks"][-1]  # the identifier, explained, not a failure
+    assert any("1 machine check still fails" in s for s in data["still_to_check"])
+
+
+@pytest.mark.parametrize(
+    ("summary", "words"),
+    [
+        ("Not tagged: no readable content found", "picture of paper pages"),
+        ("Not tagged: 2 page(s) not supported: scanned page (invisible text layer)", "hidden"),
+    ],
+)
+def test_report_says_plainly_why_a_scan_was_not_tagged(summary: str, words: str) -> None:
+    from a11y_engine import client_report
+
+    report = {"stages": [{"stage": "layout", "status": "skipped", "summary": summary}]}
+    data = client_report.build(_report_job(), report, None, None)
+    assert words in data["still_to_check"][0]
+    assert "The engine said" not in data["still_to_check"][0]
+    assert "talk to us before you publish" in data["still_to_check"][0]

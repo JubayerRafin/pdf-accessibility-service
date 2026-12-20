@@ -38,6 +38,51 @@ _ROLE_WORDS = {
 }
 
 
+# Machine checks that can still fail after the fix, in words a client understands: what it
+# means for a reader. The rule's own wording (from the PDF/UA standard) is the fallback.
+IDENTIFIER_RULE = "5-1"
+_CHECK_WORDS = {
+    "6.2-1": "The file is not marked as tagged, so assistive technology may ignore its tags.",
+    "7.1-11": "The file has no tags, so screen readers can't tell headings, lists and tables "
+    "apart.",
+    "7.1-1": "Some decoration (such as lines or page numbers) sits inside the tagged text, so a "
+    "screen reader may read it out.",
+    "7.1-2": "Some text sits inside parts marked as decoration, so a screen reader may skip it.",
+    "7.1-3": "Some text or pictures are neither tagged nor marked as decoration, so a screen "
+    "reader may skip them or read them out of order.",
+    "7.1-8": "The file has no title information for programs to read.",
+    "7.1-9": "The document title is missing from the file's information.",
+    "7.1-10": "The window shows the file name instead of the document title.",
+    "7.2-10": "Some table rows hold parts other than cells, so a screen reader may not read "
+    "the table as a grid.",
+    "7.2-33": "The document's language is not set, so a screen reader may pronounce the title "
+    "wrongly.",
+    "7.2-34": "The language of the text is not set, so a screen reader may pronounce it wrongly.",
+    "7.2-42": "Some table rows have a different number of cells, so a screen reader may "
+    "announce the wrong column header.",
+    "7.2-43": "Some table rows have a different number of cells, so a screen reader may "
+    "announce the wrong column header.",
+    "7.3-1": "A picture has no description.",
+    "7.4.2-1": "Heading levels skip a level, which makes the outline harder to follow.",
+    "7.5-1": "Some table header cells don't say whether they head a row or a column.",
+    "7.18.1-2": "A link or note on the page has no description.",
+    "7.18.5-2": "A link has no description of where it goes.",
+    "7.18.3-1": "On a page with links or form fields, the Tab key may not follow the reading "
+    "order.",
+    "7.21.4.1-1": "A font is not inside the file, so the text may look different or be read "
+    "wrongly on another computer.",
+    "7.21.7-1": "Some letters have no text meaning, so a screen reader may skip them or read "
+    "nonsense (often maths symbols).",
+    "7.21.7-2": "Some letters map to an empty character, so a screen reader may skip them.",
+    "7.21.8-1": "Some text draws an empty letter shape, which a screen reader may read as nothing.",
+}
+
+
+def check_words(rule_id: str, description: str) -> str:
+    """One machine check that still fails, in plain words."""
+    return _CHECK_WORDS.get(rule_id) or description.strip()
+
+
 def _count(n: int, words: tuple[str, str]) -> str:
     return f"{n} {words[0] if n == 1 else words[1]}"
 
@@ -93,7 +138,12 @@ def build(
             changes.append(f"Tagged {_count(links, ('link', 'links'))} so they can be reached")
         if counts.get("table"):
             changes.append("Marked table header cells, so each cell is read with its header")
-        changes.append("Marked page headers, footers and page numbers as decoration")
+        if any(
+            b.get("role") == "artifact"
+            for page in plan.get("pages", [])
+            for b in page.get("blocks", [])
+        ):
+            changes.append("Marked page headers, footers and page numbers as decoration")
         unsupported = [p["index"] + 1 for p in plan.get("pages", []) if not p.get("supported")]
         if unsupported:
             still.append(f"These pages could not be tagged and need a person: {unsupported[:20]}")
@@ -107,15 +157,10 @@ def build(
         described = len([a for a in alts.values() if a])
         figures = described
     else:
-        reason = layout.get("summary") or structure.get("summary") or ""
-        still.append(
-            "This file was not tagged, so it only got the settings fixes below"
-            + (f". The engine said: {reason}" if reason else ".")
-            + " A person has to add the tags."
-        )
+        still.append(_not_tagged_words(str(layout.get("summary") or structure.get("summary"))))
 
     for c in settings.get("changes", []):
-        words = _SETTING_WORDS.get(str(c.get("field", "")))
+        words = _SETTING_WORDS.get(str(c.get("rule") or c.get("field") or ""))
         if words:
             changes.append(words)
     fonts = settings.get("fonts") or {}
@@ -152,13 +197,22 @@ def build(
     still.append(
         "Listen to the file with a screen reader (NVDA is free) to confirm the reading order."
     )
-    remaining = [str(r.get("description", "")).strip() for r in after.get("failed", [])]
-    remaining = [r for r in remaining if r][:10]
+    failed = [r for r in after.get("failed", []) if isinstance(r, dict)]
+    others = [r for r in failed if r.get("rule_id") != IDENTIFIER_RULE]
+    remaining = [
+        check_words(str(r.get("rule_id", "")), str(r.get("description", ""))) for r in others
+    ]
+    remaining = list(dict.fromkeys(r for r in remaining if r))[:10]
     if remaining:
         still.append(
             f"{_count(len(remaining), ('machine check', 'machine checks'))} still "
             f"{'fails' if len(remaining) == 1 else 'fail'}; see the list below."
         )
+        if len(others) < len(failed):
+            remaining.append(
+                "The file is not marked as PDF/UA yet: we add that mark only when every "
+                "other machine check passes."
+            )
 
     unchanged = (
         integrity.get("pages_rendering_differently") == []
@@ -179,6 +233,32 @@ def build(
         "remaining_checks": remaining,
         "disclaimer": DISCLAIMER,
     }
+
+
+def _not_tagged_words(reason: str) -> str:
+    """Why a file got no tags, for the client: what the file is and what happens next."""
+    if "invisible text layer" in reason:
+        return (
+            "This file is a scan of paper pages with hidden text from text recognition. We "
+            "have not added tags to scans yet, so a screen reader reads the hidden text with no "
+            "headings, lists or tables, and only the settings fixes below were made. Please "
+            "talk to us before you publish it."
+        )
+    if "no readable content" in reason:
+        return (
+            "This file is a picture of paper pages (a scan) with no text a screen reader can "
+            "read. It needs text recognition before it can be tagged, so only the settings "
+            "fixes below were made. Please talk to us before you publish it."
+        )
+    if "form field" in reason:
+        return (
+            "This file has form fields, which we have not tagged yet, so only the settings "
+            "fixes below were made. Please talk to us before you publish it."
+        )
+    return (
+        "We could not add tags to this file, so only the settings fixes below were made. "
+        "Please talk to us before you publish it."
+    )
 
 
 def _date(value: str | None) -> str:

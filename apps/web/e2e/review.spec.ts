@@ -70,6 +70,19 @@ async function engine(page: Page, puts: unknown[], figure: object = {}) {
       return json([
         { id: payload().job.id, pages: 1, created_at: "2026-12-20T10:00:00Z", tagged: true, open_items: 1 },
       ]);
+    if (url.pathname === "/v1/review/attention")
+      return json([
+        {
+          id: "9a8b7c6d-0000-0000-0000-000000000000",
+          file_name: "scan-of-ordinance.pdf",
+          client: "Riverside Town Clerk",
+          pages: 19,
+          status: "failed",
+          reason: "validate: 1 rule(s) newly failing (validate_failed)",
+          updated_at: "2026-12-20T10:05:00Z",
+          expires_at: "2026-12-27T10:05:00Z",
+        },
+      ]);
     if (url.pathname.includes("/pages/"))
       return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
     if (req.method() === "PUT") {
@@ -95,6 +108,9 @@ test("a reviewer walks a file through the guided steps", async ({ page }) => {
 
   await page.getByLabel("Reviewer token").fill("secret-token");
   await page.getByRole("button", { name: "Show waiting files" }).click();
+  // a run that failed is listed too: its client was told someone would contact them
+  await expect(page.getByRole("heading", { name: "Clients waiting to hear from you (1)" })).toBeVisible();
+  await expect(page.getByText("scan-of-ordinance.pdf")).toBeVisible();
   await page.getByRole("button", { name: /Review file 0f1e2d3c/ }).click();
   await expect(page.getByRole("heading", { name: "Step 1: Regions" })).toBeFocused();
   expect(await axe(page)).toEqual([]);

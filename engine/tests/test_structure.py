@@ -345,3 +345,60 @@ def test_reviewer_can_turn_a_drawn_figure_back_into_text(tmp_path: Path) -> None
     out = tmp_path / "as-text.pdf"
     write_tagged(src, out, edited)
     assert drawing_equivalent(src, out) == [] and visual_diff(src, out) == []
+
+
+def test_ordinance_labels_lists_and_capital_title(tmp_path: Path) -> None:
+    """A Word ordinance as clerks send it (found in a pilot run on San Mateo ordinances): a
+    centred title in capitals at body size, "Section 1." and "a." labels set apart by a tab,
+    and list items whose second line hangs under the text. Before, the labels were paragraphs
+    of their own, "Section 1." was read after its text, each item's second line was a separate
+    paragraph and the document had no heading."""
+    from tests.conftest import make_text_pdf
+
+    body = "WHEREAS, the City is following the procedure set forth for this charge; and"
+    pdf = make_text_pdf(
+        tmp_path / "ordinance.pdf",
+        [
+            [
+                (232, 720, 12, "ORDINANCE NO. 2026-6"),
+                (108, 690, 12, body),
+                (72, 676, 12, "the notice was mailed to ratepayers and property owners in May."),
+                (108, 648, 12, "a."),
+                (144, 648, 12, "The revenues derived from the charge do not exceed the funds"),
+                (144, 634, 12, "required to provide sewer service."),
+                (108, 606, 12, "b."),
+                (144, 606, 12, "The revenues will not be used for any other purpose than this,"),
+                (144, 592, 12, "the provision of sewer service."),
+                (108, 564, 12, "Section 1."),
+                (180, 564, 12, "The sewer service charge for the year is hereby set as shown"),
+                (72, 550, 12, "in the report of the engineer, incorporated by reference here."),
+            ]
+        ],
+    )
+    plan = analyse(read_pages(pdf))
+    got = roles(plan)
+    texts = [t for _, _, t in got]
+    assert got[0][:2] == ("heading", 1) and texts[0].startswith("ORDINANCE NO. 2026-6")
+    head = plan.pages[0].block(plan.pages[0].order[0])
+    assert head is not None and head.needs_review and "caps_heading" in head.flags
+    items = [t for r, _, t in got if r == "list_item"]
+    assert len(items) == 2
+    assert items[0].startswith("a. The revenues") and items[0].endswith("sewer service.")
+    assert items[1].endswith("provision of sewer service.")
+    section = next(t for t in texts if "Section 1." in t)
+    assert section.startswith("Section 1. The sewer service charge")
+    assert section.endswith("incorporated by reference here.")
+    assert not any(t in ("a.", "b.", "Section 1.") for t in texts)
+    assert any("centred in capitals" in i for i in plan.open_items())
+
+
+def test_a_document_with_no_heading_asks_the_reviewer(tmp_path: Path) -> None:
+    from tests.conftest import make_text_pdf
+
+    lines = [
+        (72, 720 - 30 * i, 11, f"Plain paragraph number {i} of a notice with no title at all.")
+        for i in range(6)
+    ]
+    plan = analyse(read_pages(make_text_pdf(tmp_path / "flat.pdf", [lines])))
+    assert "heading" not in {r for r, _, _ in roles(plan)}
+    assert any("no headings were found" in i for i in plan.open_items())

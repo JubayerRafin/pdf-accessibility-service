@@ -46,6 +46,7 @@ class StageSummary(BaseModel):
 class JobResponse(BaseModel):
     id: str
     status: str
+    file_name: str | None = None  # the client's name for the file (online orders)
     pages: int | None
     error_code: str | None
     stages: list[StageSummary]
@@ -72,6 +73,19 @@ class QueueItem(BaseModel):
     created_at: datetime
     tagged: bool
     open_items: int
+
+
+class AttentionItem(BaseModel):
+    """A file the client was told someone would look at: it failed, or was not released."""
+
+    id: str
+    file_name: str | None = None
+    client: str | None = None
+    pages: int | None
+    status: str  # failed | rejected
+    reason: str
+    updated_at: datetime
+    expires_at: datetime | None = None
 
 
 class ReviewPayload(BaseModel):

@@ -173,6 +173,16 @@ class StructurePlan(BaseModel):
                     items.append(
                         f"page {p.index + 1}: table {b.id} needs a check ({why or 'grid'})"
                     )
+                elif "no_headings" in b.flags and b.needs_review and not b.confirmed:
+                    items.append(
+                        f"page {p.index + 1}: no headings were found; check whether "
+                        f"“{b.text[:60]}” is the title and mark the headings"
+                    )
+                elif "caps_heading" in b.flags and b.needs_review and not b.confirmed:
+                    items.append(
+                        f"page {p.index + 1}: “{b.text[:60]}” was made a heading because it "
+                        "is centred in capitals; check it"
+                    )
                 elif (
                     b.needs_review
                     and not b.confirmed
