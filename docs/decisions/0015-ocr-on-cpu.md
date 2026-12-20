@@ -83,9 +83,25 @@ divided by the characters of the answer key. Research scripts and full results a
 - **Limits**: `A11Y_OCR_BUDGET_S` (420 s) for one file's reading; the remaining scanned pages are listed as
   not read. `A11Y_OCR_ENABLED=false` turns the stage off.
 
+- **The language of a scanned form** comes from its OCR text. Forms have too few common words for the usual
+  guess (27 of the 100 real forms got none, and veraPDF failed them on 7.2-34), so when the text came from OCR
+  the language is chosen between the OCR languages by common form words and Spanish letters, needing a 1.5:1
+  lead, and marked for the reviewer. On the true text of the 100 forms it never picks the wrong one.
+- **Heading sizes on a scan** come from OCR line heights, which vary by a few percent within one style; sizes
+  within 12% count as one heading style on scanned pages (born-digital pages keep exact sizes). Heading levels
+  on the typed document scans: 47% right before, 72% after.
+- **Memory**: the OCR models are freed once a file is read, before the table models load (about 0.2 GB less
+  at the peak).
+
+**Measured** (`eval/scripts/ocr_eval.py` in CI, 142 files, one file per process as the job queue runs it; full
+table in the README): 36 of 36 typed documents scanned in English and Spanish are tagged and clean in veraPDF
+with 1.4% and 1.1% wrong characters, 6 of 6 turned pages, 50 of 50 English forms (FUNSD, 11.8%), XFUND_LINE;
+0 pages changed on any file. Reading takes about 2 s a page on typed scans and 5.5 s on forms (PaddleOCR reads
+most of them); one job's engine process peaks at 2.3 to 2.8 GB with the table models.
+
 **Consequences.** Scanned PDFs are now tagged, with their text readable, searchable and selectable, and the
 reviewer sees where the reading is uncertain. Born-digital files are not affected (no page is rendered or read).
-A typed scan costs about 1.5 s a page for reading; a noisy one about 4 to 5 s. Memory: Tesseract and PaddleOCR
-together add up to about 0.7 GB to the worker. What this can't fix yet: handwriting (not measured on its own;
+A typed scan costs about 2 s a page for reading; a noisy one about 5.5 s. Memory: Tesseract and PaddleOCR
+together add up to about 0.7 GB while a file is read, and are freed before the tables are read. What this can't fix yet: handwriting (not measured on its own;
 neither engine is made for it), and pictures inside a scan, which have no description of their own. Both readers are behind one small interface
 (`OcrEngine.read`), so a better model can replace either without touching the layer or the tagging.

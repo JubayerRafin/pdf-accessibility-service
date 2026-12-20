@@ -197,6 +197,43 @@ cap. Draft quality needs a person to grade a live run (`--live --max-usd 2`).
 
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
 
+### Scanned pages (OCR)
+
+A page with almost no real text and a picture over half of it is a scan. The engine reads it on CPU with
+Tesseract, and again with PaddleOCR when Tesseract is unsure (noisy faxes, forms), and adds the words as an
+invisible text layer over the picture; then the page is tagged like any other. Only scanned pages are read, so
+born-digital files cost nothing extra ([ADR 15](docs/decisions/0015-ocr-on-cpu.md)).
+
+Measured 2026-12-20 with `eval/scripts/ocr_eval.py` in CI (veraPDF 1.30.4 PDF/UA-1, no Claude, one file at a
+time in its own process as the job queue runs it, 3 cores) on 142 files with an answer key: our 24 Word-style
+documents and the 4 public showcase PDFs printed and scanned in three qualities (a 300 dpi office scan, a 200 dpi
+fax, a 150 dpi blurred phone scan), 8 Spanish documents of our own, 6 pages turned sideways or upside down, and
+100 real scanned forms whose words were typed by people (FUNSD: 50 English faxes; XFUND: 50 Spanish forms).
+"Wrong characters" counts each character against the true word at that place on the page.
+
+| Set | Files | Tagged and clean in veraPDF | Pages that changed | Wrong characters | Words exactly right | Reading time per page | Whole job per page |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Typed documents, scanned (English) | 28 | 28 | 0 | 1.4% | 97.6% | 1.9 s | 7.4 s |
+| Typed documents, scanned (Spanish) | 8 | 8 | 0 | 1.1% | 98.5% (accents 97.8%) | 2.7 s | 10.3 s |
+| Pages turned 90, 180, 270 degrees | 6 | 6 | 0 | (98.9% of words found) | | 4.9 s | 13.4 s |
+| Real English forms and faxes (FUNSD) | 50 | 50 | 0 | 11.8% | 79.9% | 5.5 s | 14.3 s |
+| Real Spanish forms (XFUND) | 50 | XFUND_CLEAN | 0 | 4.9% | 90.0% (accents 90.1%) | 5.6 s | 15.5 s |
+
+- **The page looks exactly as before:** on every page of every file, the drawing operators with the text layer
+  taken out are byte-identical to the original, and PDFium renders are pixel-identical.
+- **By scan quality** (typed documents): 0.3% wrong characters on the office scan, 1.4% on the phone scan,
+  2.9% on the fax.
+- **Structure on the typed documents, whose source is known:** headings found F1 0.98, heading levels 72%
+  right (a scan has no bold, and sizes come from line heights), reading order Kendall tau 1.0.
+- **Uncertain reading goes to the reviewer:** a block read with low confidence is flagged "check its text", and
+  a page read with low confidence is marked; a scan that holds a picture or chart gets a note, since the
+  picture can't get its own description. On forms, where few common words show the language, the language is
+  chosen between the OCR languages (English and Spanish by default) and marked for the reviewer.
+- **Memory:** one job's engine process peaks at 2.3 GB on typed scans and 2.8 GB on the real forms (tables
+  included; the OCR models are freed before the tables are read). veraPDF's Java runs on its own and peaked at
+  1.5 to 1.9 GB on the typed scans.
+- Not covered yet: handwriting, and descriptions for pictures inside a scan.
+
 ### Engine repair of files that already have tags (370 files)
 
 Measured 2026-12-20 with `make eval` (`eval/scripts/retag_eval.py`), veraPDF 1.30.4 PDF/UA-1, no Claude, on every
