@@ -104,10 +104,50 @@ export interface RepairEdits {
   confirm_all?: boolean;
 }
 
+// Fillable form fields and the names a screen reader says for them (engine/src/a11y_engine/forms/plan.py).
+export interface FormWidget {
+  page: number;
+  bbox: [number, number, number, number];
+  option: string;
+  state: string;
+  hidden: boolean;
+}
+
+export interface FormField {
+  id: string;
+  name: string;
+  kind: "text" | "check" | "radio" | "choice" | "list" | "push" | "signature";
+  widgets: FormWidget[];
+  author_tu: string;
+  label: string;
+  source: "author" | "left" | "above" | "inside" | "right" | "below" | "name" | "reviewer" | "none";
+  group: string;
+  required: boolean;
+  required_flag: boolean;
+  readonly: boolean;
+  flags: string[];
+  needs_review: boolean;
+  confirmed: boolean;
+}
+
+export interface FormPlan {
+  version: number;
+  xfa: boolean;
+  fields: FormField[];
+}
+
+export interface FormEdits {
+  names?: Record<string, string>;
+  required?: Record<string, boolean>;
+  confirmed?: Record<string, boolean>;
+  confirm_all?: boolean;
+}
+
 export interface ReviewPayload {
   job: { id: string; status: string; pages: number | null; stages: StageSummary[] };
   plan: Plan | null;
   repair?: Repair | null;
+  forms?: FormPlan | null;
   open_items: string[];
   /** Things the console cannot fix, such as fonts left not embedded. They do not block approval. */
   notes?: string[];

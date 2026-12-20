@@ -21,6 +21,7 @@ from a11y_engine import __version__
 from a11y_engine.client_api import client_router
 from a11y_engine.clients import ClientAuth, TokenAuth
 from a11y_engine.config import Settings, get_settings
+from a11y_engine.forms import FormPlan
 from a11y_engine.jobs import Job, JobStore
 from a11y_engine.models import (
     DownloadResponse,
@@ -39,11 +40,14 @@ from a11y_engine.pricing import quote
 from a11y_engine.ratelimit import RateLimiter
 from a11y_engine.review import (
     EditError,
+    FormEdits,
     PlanEdits,
     RepairEdits,
     apply_edits,
+    apply_form_edits,
     apply_repair_edits,
     rewrite,
+    rewrite_forms,
     rewrite_repair,
 )
 from a11y_engine.storage import LocalStorage, Storage
@@ -51,7 +55,7 @@ from a11y_engine.structure.plan import StructurePlan
 from a11y_engine.structure.retag import RepairPlan
 from a11y_engine.structure.verify import render_png
 from a11y_engine.uploads import download_name
-from a11y_engine.worker import plan_key, repair_key, report_key
+from a11y_engine.worker import forms_key, plan_key, repair_key, report_key
 
 Enqueue = Callable[[str, str], None]
 
@@ -126,10 +130,25 @@ def create_app(
             return None
         return RepairPlan.model_validate_json(storage.path(key).read_text())
 
+    def load_forms(job: Job) -> FormPlan | None:
+        key = forms_key(job.id)
+        if not storage.exists(key):
+            return None
+        return FormPlan.model_validate_json(storage.path(key).read_text())
+
+    def store_forms(job: Job, work: Path) -> None:
+        if (work / "forms.json").exists():
+            storage.put_file(forms_key(job.id), work / "forms.json")
+
     def open_items(job: Job) -> list[str]:
         plan = load_plan(job)
         rp = load_repair(job)
-        return (plan.open_items() if plan else []) + (rp.open_items() if rp else [])
+        fp = load_forms(job)
+        return (
+            (plan.open_items() if plan else [])
+            + (rp.open_items() if rp else [])
+            + (fp.open_items() if fp else [])
+        )
 
     def load_report(job: Job) -> dict[str, object]:
         if not job.report_key or not storage.exists(job.report_key):
@@ -272,7 +291,9 @@ def create_app(
                     file_name=job.file_name,
                     pages=job.pages,
                     created_at=job.created_at,
-                    tagged=plan is not None or storage.exists(repair_key(job.id)),
+                    tagged=plan is not None
+                    or storage.exists(repair_key(job.id))
+                    or storage.exists(forms_key(job.id)),
                     open_items=len(open_items(job)),
                 )
             )
@@ -286,10 +307,12 @@ def create_app(
         validate = stages.get("validate", {}).get("data", {})
         baseline = stages.get("baseline", {}).get("data", {})
         rp = load_repair(job)
+        fp = load_forms(job)
         return ReviewPayload(
             job=to_response(job),
             plan=plan.model_dump() if plan else None,
             repair=rp.model_dump() if rp else None,
+            forms=fp.model_dump() if fp else None,
             open_items=open_items(job),
             notes=list(stages.get("review", {}).get("data", {}).get("notes", [])),
             verapdf_before=baseline or None,
@@ -340,7 +363,7 @@ def create_app(
         except EditError as exc:
             raise HTTPException(422, str(exc)) from exc
         results, output, work = rewrite(
-            storage.path(job.upload_key), "document.pdf", new_plan, settings
+            storage.path(job.upload_key), "document.pdf", new_plan, settings, load_forms(job)
         )
         try:
             if output is None:
@@ -356,6 +379,7 @@ def create_app(
             storage.put_file(job.output_key, output)
             storage.put_file(plan_key(job.id), plan_file)
             storage.put_file(job.report_key or report_key(job.id), report_file)
+            store_forms(job, work)
         finally:
             shutil.rmtree(work, ignore_errors=True)
         fresh = store.get(job.id)
@@ -378,7 +402,7 @@ def create_app(
         except EditError as exc:
             raise HTTPException(422, str(exc)) from exc
         results, output, work, written = rewrite_repair(
-            storage.path(job.upload_key), "document.pdf", new_rp, settings
+            storage.path(job.upload_key), "document.pdf", new_rp, settings, load_forms(job)
         )
         try:
             if output is None or written is None:
@@ -395,6 +419,49 @@ def create_app(
             storage.put_file(job.output_key, output)
             storage.put_file(repair_key(job.id), repair_file)
             storage.put_file(job.report_key or report_key(job.id), report_file)
+            store_forms(job, work)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        fresh = store.get(job.id)
+        assert fresh is not None
+        return payload(fresh)
+
+    @app.put(
+        "/v1/review/jobs/{job_id}/forms",
+        response_model=ReviewPayload,
+        dependencies=[Depends(reviewer)],
+    )
+    def edit_forms(edits: FormEdits, job: Job = Depends(get_job)) -> ReviewPayload:  # noqa: B008
+        if job.status != "awaiting_review":
+            raise HTTPException(409, f"Job is {job.status}, not awaiting review")
+        fp = load_forms(job)
+        if fp is None:
+            raise HTTPException(409, "This file has no form fields")
+        try:
+            new_fp = apply_form_edits(fp, edits)
+        except EditError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        results, output, work = rewrite_forms(
+            storage.path(job.upload_key),
+            "document.pdf",
+            new_fp,
+            settings,
+            plan=load_plan(job),
+            repair=load_repair(job),
+        )
+        try:
+            if output is None:
+                failed = next((r for r in results if r.status.value == "failed"), None)
+                why = failed.summary if failed else "the file could not be written again"
+                raise HTTPException(422, f"The edited file did not pass: {why}")
+            report_file = work / "report.json"
+            report_file.write_text(
+                json.dumps({"job_id": job.id, "stages": [r.__dict__ for r in results]}, default=str)
+            )
+            assert job.output_key
+            storage.put_file(job.output_key, output)
+            storage.put_file(job.report_key or report_key(job.id), report_file)
+            store_forms(job, work)
         finally:
             shutil.rmtree(work, ignore_errors=True)
         fresh = store.get(job.id)

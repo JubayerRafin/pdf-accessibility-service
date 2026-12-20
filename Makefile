@@ -34,6 +34,8 @@ eval: ## full evaluation on the benchmark (needs eval/scripts/fetch_benchmark.sh
 	engine/.venv/bin/python eval/scripts/structure_eval.py --verapdf "$(VERAPDF)"
 	engine/.venv/bin/python eval/scripts/retag_eval.py --verapdf "$(VERAPDF)"
 	python3 eval/scripts/font_eval.py
+	engine/.venv/bin/python eval/scripts/forms_set.py fetch
+	engine/.venv/bin/python eval/scripts/forms_eval.py --verapdf "$(VERAPDF)"
 
 fix: ## tag or repair one PDF: make fix PDF=my.pdf (writes my-fixed.pdf and my-plan.json)
 	cd engine && A11Y_VERAPDF_CMD="$(if $(wildcard $(VERAPDF)),$(abspath $(VERAPDF)),$(VERAPDF))" uv run a11y-engine run "$(abspath $(PDF))" \

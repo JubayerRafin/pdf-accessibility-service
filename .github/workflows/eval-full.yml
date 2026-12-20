@@ -2,7 +2,7 @@ name: Full evaluation
 
 # The engine on every file of the benchmark and the wide test set's public documents, with
 # veraPDF before and after. Slow (about an hour), so it runs when a pull request that changes
-# the font step, the page checks or these scripts is opened (not on every push to it), when
+# the font step, the forms step, the page checks or these scripts is opened (not on every push to it), when
 # the label "full-eval" is added, or by hand (Actions > Full evaluation).
 on:
   workflow_dispatch:
@@ -13,6 +13,8 @@ on:
       - engine/src/a11y_engine/structure/verify.py
       - eval/scripts/font_eval.py
       - eval/scripts/fontrow.py
+      - engine/src/a11y_engine/forms/**
+      - eval/scripts/forms_eval.py
       - .github/workflows/eval-full.yml
 
 permissions:
@@ -67,10 +69,14 @@ jobs:
         run: engine/.venv/bin/python eval/scripts/structure_eval.py --verapdf eval/.cache/verapdf/verapdf --workers 4
       - name: Fonts before and after
         run: python3 eval/scripts/font_eval.py
+      - name: Fillable forms
+        run: |
+          engine/.venv/bin/python eval/scripts/forms_set.py fetch
+          engine/.venv/bin/python eval/scripts/forms_eval.py --verapdf eval/.cache/verapdf/verapdf --workers 4
       - name: Results in the log (compressed), for copying into eval/results
         if: always()
         run: |
-          for f in retag structure fonts; do
+          for f in retag structure fonts forms; do
             [ -f "eval/results/$f.json" ] || continue
             echo "=== $f.json.gz.b64 begin"
             gzip -9c "eval/results/$f.json" | base64 -w 1000
@@ -84,3 +90,4 @@ jobs:
             eval/results/retag.json
             eval/results/structure.json
             eval/results/fonts.json
+            eval/results/forms.json
