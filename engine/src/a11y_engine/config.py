@@ -75,7 +75,7 @@ class Settings(BaseSettings):
     table_docling_budget_s: float = 240.0  # then the rest of a long file goes to SLANet-plus
     table_docling_min_free_mb: float = 1500.0  # less free memory than this: SLANet-plus only
 
-    # OCR for scanned pages (ADR 12), on CPU: Tesseract first, PaddleOCR when Tesseract is
+    # OCR for scanned pages (ADR 14), on CPU: Tesseract first, PaddleOCR when Tesseract is
     # unsure. Model files are read from A11Y_OCR_MODELS_DIR (the image fills it at build time).
     ocr_enabled: bool = True
     # Tesseract languages the file may be in; the first scanned page picks one (ocr/read.py).

@@ -100,7 +100,7 @@ class BaselineStage:
 
 
 class TextLayerStage:
-    """OCR the scanned pages and add an invisible text layer (ADR 12)."""
+    """OCR the scanned pages and add an invisible text layer (ADR 14)."""
 
     name = "text_layer"
 

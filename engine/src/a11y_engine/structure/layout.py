@@ -603,7 +603,7 @@ def _without_tables(page: PageContent, tables: list[Block]) -> PageContent:
 
 
 # A block read from a scan is checked by a person when its words' mean confidence is under
-# OCR_BLOCK_MEAN, or more than OCR_BLOCK_LOW_SHARE of its words are under OCR_LOW_WORD (ADR 12).
+# OCR_BLOCK_MEAN, or more than OCR_BLOCK_LOW_SHARE of its words are under OCR_LOW_WORD (ADR 14).
 OCR_BLOCK_MEAN = 0.75
 OCR_LOW_WORD = 0.6
 OCR_BLOCK_LOW_SHARE = 0.3
