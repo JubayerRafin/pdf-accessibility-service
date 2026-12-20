@@ -7,7 +7,7 @@ name: Full evaluation
 on:
   workflow_dispatch:
   pull_request:
-    types: [opened, reopened, labeled, synchronize]
+    types: [opened, reopened, labeled]
     paths:
       - engine/src/a11y_engine/pdf/embed_fonts.py
       - engine/src/a11y_engine/structure/verify.py
