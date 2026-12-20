@@ -56,6 +56,11 @@ run can be repeated.
 | Machine checks that still fail, in the client report | the standard's wording ("…shall be specified using the PDF/UA Identification extension schema") | plain words, and the PDF/UA mark explained instead of listed as a failure |
 | Why a scan wasn't tagged, in the client report | "The engine said: Not tagged: no readable content found A person has to add the tags." | what the file is, that it needs text recognition, and to talk to us before publishing it |
 
+The layout change was also measured on the engine's gate set (`eval/scripts/structure_eval.py`): still 82 of
+96 simple born-digital files clean in veraPDF and 0 pages that look different, heading F1 and reading order
+unchanged at 1.0 on the synthetic Word-style set, and 11 benchmark files whose list items got their hanging
+lines back (in one paper 28 stray paragraphs rejoined their items).
+
 veraPDF rules failing before → after for the rest: tagged Word notices 5 → 0 and 5 → 0, tagged ordinances
 7 → 0 and 8 → 2, the form 9 → 2, the agendas and staff reports 7 → 2, 8 → 2 and 10 → 5, the resolution
 11 → 6, the scans 5 → 4, 5 → 4 and 6 → 5, and the scan with hidden text 8 → 6. No page looked different on
