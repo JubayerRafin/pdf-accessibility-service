@@ -73,9 +73,11 @@ The page says the file never leaves the device. That is backed by the Content Se
 - **Pipeline as fixed stages** (`pipeline/`): code decides the order; each stage returns a `StageResult`. A
   crash inside a stage becomes a generic "Internal error (TypeError)" so no PDF text leaks into logs.
 - **Settings fixes** (`pdf/settings_fix.py`) with pikepdf: title (keeps a good one; otherwise the first line of
-  page 1, otherwise a cleaned file name, both flagged for review), language (script detection plus stopwords;
+  page 1, otherwise a cleaned file name, both flagged for review; "Microsoft Word - …" titles count as
+  missing), language (script detection plus stopwords;
   if unsure, it sets nothing, because a wrong language is worse than none), DisplayDocTitle, MarkInfo (only if a
-  tag tree exists: never claim tags that aren't there), tab order on pages with annotations.
+  tag tree exists: never claim tags that aren't there), tab order on pages with annotations. With no language,
+  the title goes in the Info dictionary only: an XMP title without a language breaks rule 7.2-33.
 - **Validation**: drawing operators (with marked content taken out) and PDFium-rendered pixels must be
   identical; text must be identical, or better where font maps were added; veraPDF runs again; any rule that
   newly fails stops the job.
@@ -88,7 +90,8 @@ The page says the file never leaves the device. That is backed by the Content Se
   reported, not guessed.
 - **Layout** (`layout.py`): lines from overlapping character heights, paragraphs from small gaps and the same
   style (split at first-line indents), headings by size and weight against the body size, lists by bullets and
-  numbers, figures from images and from dense groups of drawn lines (charts), headers and footers by repeating in
+  numbers (a label set apart by a tab, such as "a." or "Section 1.", stays with its text, and an item keeps
+  its hanging lines), centred capitals at body size as headings the reviewer confirms, figures from images and from dense groups of drawn lines (charts), headers and footers by repeating in
   the page margins. Heading levels follow the size ranking, then the PDF/UA rule: first heading H1, no skipping.
 - **Reading order** (`order.py`): XY-cut that cuts beside wide blocks first, then column gaps (both sides need
   at least two blocks and half the height), then rows. The file's own drawing order is a second signal; their
@@ -118,7 +121,8 @@ The page says the file never leaves the device. That is backed by the Content Se
   drafts too. Every call is priced before it is sent against a per-file and a per-day cap (`llm/budget.py`).
   All of it is drafts for the reviewer. Off without a key (ADR 14).
 - **Review** (`review.py`, `apps/web/src/components/review`): six steps in the PAVE 2.0 order; each edit writes
-  the file again from the original and validates it. Approval waits for every picture description.
+  the file again from the original and validates it. Approval waits for every picture description. Failed
+  runs and files not released are listed too, because their clients were told someone would contact them.
 
 **Say it:** "The engine never redraws anything. It only adds labels around what is already drawn, and it proves
 that with an operator diff and a pixel diff on every page."

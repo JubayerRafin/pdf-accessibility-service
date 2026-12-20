@@ -96,6 +96,10 @@ The console walks each waiting file through regions, reading order, headings, ti
 a final check. Every saved step writes the file again from the untouched original and validates it. Approval is
 refused while a picture has no description or a flagged item is unchecked.
 
+Under the queue, "Clients waiting to hear from you" lists every failed run and every file that was not
+released, with the client's name and the reason. Each of those clients was told someone would contact them, so
+check this list whenever you open the console (`GET /v1/review/attention` gives the same list).
+
 ## Online flow for pilot clients
 
 ```bash
