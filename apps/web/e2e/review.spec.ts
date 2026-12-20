@@ -126,5 +126,5 @@ test("a wrong token is explained", async ({ page }) => {
   await page.goto("/review");
   await page.getByLabel("Reviewer token").fill("wrong");
   await page.getByRole("button", { name: "Show waiting files" }).click();
-  await expect(page.getByRole("alert")).toContainText("Reviewer token missing or wrong");
+  await expect(page.locator("main").getByRole("alert")).toContainText("Reviewer token missing or wrong");
 });
