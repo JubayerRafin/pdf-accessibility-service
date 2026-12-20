@@ -15,7 +15,8 @@ with a person reviewing every fixed file.
 - **Online flow for pilots:** a client opens an access link, sends PDFs or a ZIP of PDFs, follows each file
   through the queue and the review, and downloads the fixed files with a plain-language report. Files are
   deleted by date (7 days by default). The whole service runs on one CPU server with Docker Compose.
-- **Measured:** **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
+- **Measured:** **148 of 148** scanned test files (typed documents, real forms, turned pages) are read, tagged
+  and pass every machine-checkable veraPDF rule; **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
   rule after the engine, and **294 of 370 (79.5%)** already-tagged files (none did before; 143 before the engine
   embedded missing fonts), with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
   reads the structure of every one of 1,518 files in a wider test set that a PDF reader can open, or gives a
@@ -129,7 +130,7 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 | Synthetic Word-style documents (agendas, minutes, policies, reports, notices, newsletters) | 24 | 24 | 24 | 24 / 24 | 0 |
 | Benchmark: papers with links | 66 | 66 | 45 | 45 / 51 | 0 |
 | Benchmark: papers with tables | 27 | 27 | 9 | 9 / 17 | 0 |
-| Prototype samples | 4 | 2 | 1 | 1 / 1 | 0 |
+| Prototype samples (one scanned, read with OCR) | 4 | 3 | 2 | 1 / 1 | 0 |
 | Benchmark: semantic tagging | 4 | 4 | 3 | 3 / 3 | 0 |
 | **Gate set (all of the above)** | | | | **82 / 96 (85.4%)** | **0** |
 
@@ -205,19 +206,22 @@ invisible text layer over the picture; then the page is tagged like any other. O
 born-digital files cost nothing extra ([ADR 16](docs/decisions/0016-ocr-on-cpu.md)).
 
 Measured 2026-12-20 with `eval/scripts/ocr_eval.py` in CI (veraPDF 1.30.4 PDF/UA-1, no Claude, one file at a
-time in its own process as the job queue runs it, 3 cores) on 142 files with an answer key: our 24 Word-style
+time in its own process as the job queue runs it, 3 cores) on 148 files with an answer key: our 24 Word-style
 documents and the 4 public showcase PDFs printed and scanned in three qualities (a 300 dpi office scan, a 200 dpi
-fax, a 150 dpi blurred phone scan), 8 Spanish documents of our own, 6 pages turned sideways or upside down, and
-100 real scanned forms whose words were typed by people (FUNSD: 50 English faxes; XFUND: 50 Spanish forms).
+fax, a 150 dpi blurred phone scan), 8 Spanish documents of our own, 6 pages turned sideways or upside down, 6
+scans that came with a hidden text layer from another tool (Tesseract's PDF output, as OCRmyPDF and many
+scanners and records systems write), and 100 real scanned forms whose words were typed by people (FUNSD: 50 English faxes; XFUND: 50 Spanish forms).
 "Wrong characters" counts each character against the true word at that place on the page.
 
 | Set | Files | Tagged and clean in veraPDF | Pages that changed | Wrong characters | Words exactly right | Reading time per page | Whole job per page |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Typed documents, scanned (English) | 28 | 28 | 0 | 1.4% | 97.6% | 1.9 s | 7.4 s |
-| Typed documents, scanned (Spanish) | 8 | 8 | 0 | 1.1% | 98.5% (accents 97.8%) | 2.7 s | 10.3 s |
-| Pages turned 90, 180, 270 degrees | 6 | 6 | 0 | (98.9% of words found) | | 4.9 s | 13.4 s |
-| Real English forms and faxes (FUNSD) | 50 | 50 | 0 | 11.8% | 79.9% | 5.5 s | 14.3 s |
-| Real Spanish forms (XFUND) | 50 | XFUND_CLEAN | 0 | 4.9% | 90.0% (accents 90.1%) | 5.6 s | 15.5 s |
+| Typed documents, scanned (English) | 28 | 28 | 0 | 1.4% | 97.6% | 2.5 s | 10.4 s |
+| Typed documents, scanned (Spanish) | 8 | 8 | 0 | 1.1% | 98.5% (accents 97.8%) | 3.7 s | 14.8 s |
+| Pages turned 90, 180, 270 degrees | 6 | 6 | 0 | (98.9% of words found) | | 6.7 s | 19.1 s |
+| Scans with another tool's hidden text layer (kept, not read again) | 6 | 6 | 0 | 0.2% | 99.1% | none | 7.2 s |
+| Real English forms and faxes (FUNSD) | 50 | 50 | 0 | 11.8% | 79.9% | 6.4 s | 19.5 s |
+| Real Spanish forms (XFUND) | 50 | 50 | 0 | 5.1% | 89.7% (accents 90.1%) | 6.9 s | 21.8 s |
+| **All** | **148** | **148** | **0** | | | | |
 
 - **The page looks exactly as before:** on every page of every file, the drawing operators with the text layer
   taken out are byte-identical to the original, and PDFium renders are pixel-identical.
@@ -229,9 +233,14 @@ fax, a 150 dpi blurred phone scan), 8 Spanish documents of our own, 6 pages turn
   a page read with low confidence is marked; a scan that holds a picture or chart gets a note, since the
   picture can't get its own description. On forms, where few common words show the language, the language is
   chosen between the OCR languages (English and Spanish by default) and marked for the reviewer.
-- **Memory:** one job's engine process peaks at 2.3 GB on typed scans and 2.8 GB on the real forms (tables
+- **A scan that already has a hidden text layer** from another tool keeps it (no second layer) and is tagged
+  from it, with a note that its text was not checked.
+- **Memory:** one job's engine process peaks at 2.2 GB on typed scans and 2.7 GB on the real forms (tables
   included; the OCR models are freed before the tables are read). veraPDF's Java runs on its own and peaked at
-  1.5 to 1.9 GB on the typed scans.
+  1.4 to 1.9 GB on the typed scans.
+- **Time:** the whole job includes three veraPDF runs and loading the models for each file, so one-page files
+  pay most for those; reading itself is 2.5 to 3.7 s a page on typed scans and about 7 s on forms, where
+  PaddleOCR reads most pages. CI runners vary: an earlier run of the same set read typed scans at 1.9 s a page.
 - Not covered yet: handwriting, and descriptions for pictures inside a scan.
 
 ### Engine repair of files that already have tags (370 files)

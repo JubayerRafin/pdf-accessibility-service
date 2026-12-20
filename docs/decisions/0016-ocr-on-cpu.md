@@ -93,11 +93,15 @@ divided by the characters of the answer key. Research scripts and full results a
 - **Memory**: the OCR models are freed once a file is read, before the table models load (about 0.2 GB less
   at the peak).
 
-**Measured** (`eval/scripts/ocr_eval.py` in CI, 142 files, one file per process as the job queue runs it; full
-table in the README): 36 of 36 typed documents scanned in English and Spanish are tagged and clean in veraPDF
-with 1.4% and 1.1% wrong characters, 6 of 6 turned pages, 50 of 50 English forms (FUNSD, 11.8%), XFUND_LINE;
-0 pages changed on any file. Reading takes about 2 s a page on typed scans and 5.5 s on forms (PaddleOCR reads
-most of them); one job's engine process peaks at 2.3 to 2.8 GB with the table models.
+- **Scans that already have a hidden text layer** (a scanner's, OCRmyPDF's or a records system's) keep it: no
+  second layer is added, and the pages are tagged from that text with a note that it was not checked.
+
+**Measured** (`eval/scripts/ocr_eval.py` in CI, 148 files, one file per process as the job queue runs it; full
+table in the README): all 148 are tagged and clean in veraPDF, with 0 pages changed. Typed documents scanned in
+English and Spanish: 1.4% and 1.1% wrong characters; 6 of 6 turned pages; 6 of 6 scans with another tool's
+layer; real English forms (FUNSD) 11.8% and Spanish forms (XFUND) 5.1% wrong characters. Reading takes 2.5 to
+3.7 s a page on typed scans and about 7 s on forms (PaddleOCR reads most of them); one job's engine process
+peaks at 2.2 to 2.7 GB with the table models.
 
 **Consequences.** Scanned PDFs are now tagged, with their text readable, searchable and selectable, and the
 reviewer sees where the reading is uncertain. Born-digital files are not affected (no page is rendered or read).
