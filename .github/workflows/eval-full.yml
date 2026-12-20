@@ -1,11 +1,13 @@
 name: Full evaluation
 
 # The engine on every file of the benchmark and the wide test set's public documents, with
-# veraPDF before and after. Slow (about an hour), so it runs only when the font step, the
-# page checks or the evaluation scripts change, or by hand (Actions > Full evaluation).
+# veraPDF before and after. Slow (about an hour), so it runs when a pull request that changes
+# the font step, the page checks or these scripts is opened (not on every push to it), when
+# the label "full-eval" is added, or by hand (Actions > Full evaluation).
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, reopened, labeled]
     paths:
       - engine/src/a11y_engine/pdf/embed_fonts.py
       - engine/src/a11y_engine/structure/verify.py
@@ -18,11 +20,12 @@ permissions:
 
 concurrency:
   group: eval-full-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   full:
     name: Full evaluation (fonts)
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-eval'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
