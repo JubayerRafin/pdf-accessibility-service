@@ -32,7 +32,11 @@ So the author's tree is usually right about most of the document and wrong at th
 
 **Decision.** Option 3, in `structure/retag.py`:
 - **Assess** each file. Rebuild when the tree is missing (MCID marks with no tree), empty, loops back on itself,
-  or holds under 50% of the visible text, *and* the file has no tables or form fields. Otherwise repair. A file
+  or holds under 50% of the visible text, *and* the file has no tables or form fields. Form fields means an
+  AcroForm that lists fields, or widget annotations: InDesign often writes an empty AcroForm, which is not a form.
+  A file with marks, no tree and real form fields is repaired: the tree is built from the marks, each element
+  taking its mark's own tag (a heading mark stays a heading, a picture mark a figure, inline marks become
+  paragraphs), and the fields are left as they are, as a review item. Otherwise repair. A file
   that would be rebuilt but has tables is repaired and says why. A rebuild that the layout step cannot read
   falls back to repair.
 - **Rebuild** removes the MCIDs (keeping ActualText, Lang and other properties on the marks), the tree and the

@@ -9,14 +9,14 @@
     "files": 255,
     "processed": 255,
     "clean_before": 0,
-    "clean_after": 102,
+    "clean_after": 104,
     "fonts_embedded": 111,
-    "fonts_embedded_clean_after": 102,
+    "fonts_embedded_clean_after": 104,
     "median_rules_failing_before": 9,
     "median_rules_failing_after": 2,
     "routes": {
-     "repair": 249,
-     "rebuild": 6
+     "repair": 247,
+     "rebuild": 8
     },
     "not_processed": {},
     "pages_changed": 0,
@@ -72,13 +72,13 @@
   },
   "files": 370,
   "clean_before": 1,
-  "clean_after": 141,
+  "clean_after": 143,
   "visual_changes": 0,
   "files_losing_structure": 0,
   "rules": {
    "5-1": {
     "before": 365,
-    "after": 229
+    "after": 227
    },
    "7.1-10": {
     "before": 280,
@@ -90,7 +90,7 @@
    },
    "7.1-3": {
     "before": 227,
-    "after": 11
+    "after": 9
    },
    "7.21.4.1-1": {
     "before": 213,
@@ -166,7 +166,7 @@
    },
    "6.2-1": {
     "before": 23,
-    "after": 2
+    "after": 0
    },
    "7.21.4.1-2": {
     "before": 19,
@@ -190,7 +190,7 @@
    },
    "7.1-11": {
     "before": 5,
-    "after": 2
+    "after": 0
    },
    "7.2-10": {
     "before": 4,
@@ -5977,7 +5977,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/not_present/W2067815167.pdf",
    "pages": 1,
-   "seconds": 9.66,
+   "seconds": 5.36,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -5989,22 +5989,17 @@
     "7.2-33",
     "7.2-34"
    ],
-   "route": "repair",
-   "layout": "Existing tags will be repaired: the file has tag marks but no structure tree, but it has form fields, which are kept; repaired instead of rebuilt",
-   "structure": "Tags not repaired (AttributeError)",
+   "route": "rebuild",
+   "layout": "Old tags rebuilt (the file has tag marks but no structure tree); 0 author description(s) kept",
+   "structure": "Tagged 1 page(s): 40 tags, 0 link(s), 0 bookmark(s)",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "6.2-1",
-    "7.1-11",
-    "7.1-3"
-   ],
+   "failed_after": [],
    "unmasked": [],
-   "clean": false,
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 33,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -6055,7 +6050,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/not_present/W2895738059.pdf",
    "pages": 1,
-   "seconds": 9.46,
+   "seconds": 5.89,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -6068,22 +6063,17 @@
     "7.2-33",
     "7.2-34"
    ],
-   "route": "repair",
-   "layout": "Existing tags will be repaired: the file has tag marks but no structure tree, but it has form fields, which are kept; repaired instead of rebuilt",
-   "structure": "Tags not repaired (AttributeError)",
+   "route": "rebuild",
+   "layout": "Old tags rebuilt (the file has tag marks but no structure tree); 0 author description(s) kept",
+   "structure": "Tagged 1 page(s): 30 tags, 0 link(s), 0 bookmark(s)",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "6.2-1",
-    "7.1-11",
-    "7.1-3"
-   ],
+   "failed_after": [],
    "unmasked": [],
-   "clean": false,
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 30,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,

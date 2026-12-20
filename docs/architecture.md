@@ -75,7 +75,7 @@ flowchart LR
 | Checker agrees with veraPDF on shared rules ≥ 90% | `eval/scripts/agreement.py` | see README |
 | Settings fixes move title, language, display-title rules from fail to pass | `eval/scripts/settings_fix_eval.py` | see README |
 | Settings fixes never change page content or text | drawing-operator diff, pixel diff and text diff per file | see README |
-| Tagging: 80% clean veraPDF rate on simple born-digital files | `eval/scripts/structure_eval.py` (gate set) | 84.8% (78 of 92) |
+| Tagging: 80% clean veraPDF rate on simple born-digital files | `eval/scripts/structure_eval.py` (gate set) | 85.4% (82 of 96) |
 | Tagging: zero visual change | operator diff and PDFium pixel diff on every page | 0 pages changed |
 | Repair of existing tags: zero visual change, no author structure or description lost, no new failing rule | `eval/scripts/retag_eval.py` | see README |
 | Heading F1 ≥ 0.85, reading order tau ≥ 0.90 | synthetic Word-style set with known structure | 1.0 and 1.0 |
