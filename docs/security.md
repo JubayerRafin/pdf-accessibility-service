@@ -2,7 +2,7 @@
 
 What a pilot client's file can do to the service, what stops it, and the test that proves it. The engine's
 tests are in `engine/tests/test_hardening.py` (hostile files made by `engine/tests/hostile.py`), the checker's in
-`apps/web/test/safety.test.ts`. Decision: [ADR 15](decisions/0015-limits-and-isolation.md).
+`apps/web/test/safety.test.ts`. Decision: [ADR 16](decisions/0016-limits-and-isolation.md).
 
 ## Who can send what
 

@@ -124,7 +124,7 @@ python3 deploy/smoke_test.py --api http://127.0.0.1:8000 --access-link "<link>" 
 
 ## Limits, crashes and load
 
-Every file runs in a child process with its own limits ([ADR 15](decisions/0015-limits-and-isolation.md),
+Every file runs in a child process with its own limits ([ADR 16](decisions/0016-limits-and-isolation.md),
 [security.md](security.md)): `A11Y_JOB_TIMEOUT_S` (900) and `A11Y_JOB_MEMORY_MB` (3200) for the worker's job,
 `A11Y_REVIEW_TIMEOUT_S` / `A11Y_REVIEW_MEMORY_MB` (300 / 1200) for a reviewer's edit, `A11Y_RENDER_TIMEOUT_S` /
 `A11Y_RENDER_MEMORY_MB` (30 / 600) for a page picture. Intake refuses, with a reason the client sees, pages over

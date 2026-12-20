@@ -37,7 +37,7 @@ flowchart LR
   sit outside tagged or artifact marked content.
 - `src/lib/checker/safety.ts` runs first, on the pdf-lib parse: page and picture sizes and how far each page's
   drawing instructions inflate, so a file built to freeze the tab is refused in a second. The page stops a
-  worker that makes no progress for a minute ([ADR 15](decisions/0015-limits-and-isolation.md)).
+  worker that makes no progress for a minute ([ADR 16](decisions/0016-limits-and-isolation.md)).
 - `src/lib/checker/checks.ts` turns those facts into 25 checks with a status (pass, warn, fail, not applicable,
   could not check), a plain-language detail, and why/how copy from `copy.ts`.
 - The same module runs in a Web Worker in the browser and in Node for tests and evaluation.

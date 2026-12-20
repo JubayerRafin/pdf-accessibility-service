@@ -1,4 +1,4 @@
-# 15. Limits and isolation for clients' files: a limited child per file, cheap checks at intake, recovery by the janitor
+# 16. Limits and isolation for clients' files: a limited child per file, cheap checks at intake, recovery by the janitor
 
 Date: 2026-12-20 · Status: accepted
 

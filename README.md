@@ -17,7 +17,7 @@ with a person reviewing every fixed file.
   deleted by date (7 days by default). The whole service runs on one CPU server with Docker Compose.
 - **Safe with clients' files:** every file runs in a child process with a time and a memory limit, intake
   refuses files built to inflate to gigabytes before any heavy reader opens them, and a file whose worker died
-  goes back in line by itself ([security](docs/security.md), [ADR 15](docs/decisions/0015-limits-and-isolation.md)).
+  goes back in line by itself ([security](docs/security.md), [ADR 16](docs/decisions/0016-limits-and-isolation.md)).
 - **Measured:** **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
   rule after the engine, and **294 of 370 (79.5%)** already-tagged files (none did before; 143 before the engine
   embedded missing fonts), with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
@@ -388,16 +388,16 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 
 ### Tests
 
-- Engine: 242 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: 302 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after).
-- Checker: 48 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
+- Checker and website: 131 Vitest tests, among them the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
 - Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
   sideways scrolling, 44 px tap targets, and a full walk through the review console with axe on every step.
-- Safety and recovery: 49 engine tests on files built by `engine/tests/hostile.py` (bombs, nesting, loops,
+- Safety and recovery: 52 engine tests on files built by `engine/tests/hostile.py` (bombs, nesting, loops,
   scripts, damage), the child-process limits, crash recovery, a lost queue, upload links, cleanup and unsafe
   settings, and 6 checker tests on the same kinds of file. CI also audits every locked package for known
   vulnerabilities.

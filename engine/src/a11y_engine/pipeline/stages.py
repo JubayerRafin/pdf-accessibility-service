@@ -162,7 +162,7 @@ def analyse_file(ctx: JobContext, path: Path) -> tuple[StructurePlan, dict[str, 
     Inside a sandbox child, this runs in a process of its own (in the same session, under the
     same limits): the page readers and the table models hold about 2 GB on a 200-page file and
     Python gives little of it back, so the later steps and veraPDF's Java would start from there.
-    When that process ends, all of it is returned (ADR 15)."""
+    When that process ends, all of it is returned (ADR 16)."""
     if memory_room_mb() is None:
         return _analyse_file(ctx.settings, path)
     v = sandbox.run(
