@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+engine/var/
+.env
+
+# Node
+node_modules/
+.next/
+out/
+apps/web/test-results/
+apps/web/public/pdfjs/
+apps/web/playwright-report/
+.lighthouseci/
+*.tsbuildinfo
+next-env.d.ts
+
+# Evaluation: datasets are downloaded, not committed
+eval/datasets/*
+!eval/datasets/README.md
+!eval/datasets/real-world/
+eval/datasets/real-world/*
+!eval/datasets/real-world/README.md
+eval/.cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

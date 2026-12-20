@@ -1,0 +1,43 @@
+# Local stack: API, worker and Redis, with the limits the engine rules ask for.
+# Egress: the worker should reach only object storage and api.anthropic.com. Docker alone can't
+# filter by host, so production puts the worker behind an egress proxy (see docs/runbook.md).
+services:
+  redis:
+    image: redis:7-alpine
+    read_only: true
+    networks: [internal]
+  api:
+    build: .
+    environment:
+      A11Y_REDIS_URL: redis://redis:6379/0
+      A11Y_SIGNING_SECRET: ${A11Y_SIGNING_SECRET:?set a long random secret}
+    ports: ["8000:8000"]
+    volumes: ["data:/data"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    mem_limit: 512m
+    pids_limit: 128
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [internal, public]
+  worker:
+    build: .
+    command: ["/app/.venv/bin/rq", "worker", "pdf", "--url", "redis://redis:6379/0"]
+    environment:
+      A11Y_SIGNING_SECRET: ${A11Y_SIGNING_SECRET:?set a long random secret}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes: ["data:/data"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 256
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [internal]
+volumes:
+  data:
+networks:
+  internal:
+    internal: true
+  public:

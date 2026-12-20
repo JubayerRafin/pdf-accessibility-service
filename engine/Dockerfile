@@ -1,0 +1,24 @@
+# Engine image: FastAPI + RQ worker + veraPDF, running as a non-root user.
+# Resource limits (memory, CPU, PIDs, read-only root) are set at run time; see docker-compose.yml.
+
+FROM maven:3.9-eclipse-temurin-17 AS verapdf
+WORKDIR /build
+RUN printf '%s' '<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>local</groupId><artifactId>verapdf-cli</artifactId><version>1</version><dependencies><dependency><groupId>org.verapdf.apps</groupId><artifactId>cli</artifactId><version>1.30.4</version></dependency></dependencies></project>' > pom.xml \
+ && mvn -q dependency:copy-dependencies -DoutputDirectory=/opt/verapdf/lib
+
+FROM python:3.12-slim AS app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    A11Y_VERAPDF_CMD="java -Xmx768m -cp /opt/verapdf/lib/* org.verapdf.apps.GreenfieldCliWrapper" \
+    A11Y_DATA_DIR=/data
+RUN apt-get update && apt-get install -y --no-install-recommends default-jre-headless \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --create-home --uid 10001 engine && mkdir -p /data && chown engine /data
+COPY --from=verapdf /opt/verapdf /opt/verapdf
+COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /usr/local/bin/uv
+WORKDIR /app
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+RUN uv sync --frozen --no-dev && chown -R engine /app
+USER engine
+EXPOSE 8000
+CMD ["/app/.venv/bin/uvicorn", "a11y_engine.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

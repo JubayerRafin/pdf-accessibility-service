@@ -1,0 +1,64 @@
+[project]
+name = "a11y-engine"
+version = "0.1.0"
+description = "Fix engine for the PDF accessibility service: intake, baseline, settings fixes, validation"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "MD Jubayer Hossain" }]
+dependencies = [
+  "fastapi>=0.168",
+  "uvicorn[standard]>=0.58",
+  "pydantic>=2.14",
+  "pydantic-settings>=2.16",
+  "sqlalchemy>=2.1",
+  "rq>=3.1",
+  "redis>=5",
+  "pikepdf>=10.18",
+  "pypdf>=7.4",
+  "anthropic>=2.23",
+  "python-multipart>=0.0.20",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2",
+  "pytest-cov>=6",
+  "httpx>=0.29",
+  "fakeredis>=2.41",
+  "ruff>=0.17",
+  "mypy>=2.5",
+]
+
+[project.scripts]
+a11y-engine = "a11y_engine.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/a11y_engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["verapdf: needs the veraPDF CLI (skipped when VERAPDF_CMD is not set)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
+ignore = ["S101", "S603", "RUF001"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+files = ["src"]

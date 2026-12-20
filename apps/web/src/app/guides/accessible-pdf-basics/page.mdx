@@ -1,0 +1,27 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+
+export const metadata = { title: "What makes a PDF accessible" };
+
+<GuideArticle
+  title="What makes a PDF accessible"
+  summary="This is a placeholder article that shows the guide template. The real guides will be written and reviewed later."
+  toc={[
+    { id: "tags", label: "Tags" },
+    { id: "title-and-language", label: "Title and language" },
+    { id: "check-your-own-pdf", label: "Check your own PDF" },
+  ]}
+>
+
+## Tags
+
+Placeholder text. A tagged PDF carries labels for headings, paragraphs, lists, tables and figures, so a screen reader can announce them and move between them.
+
+## Title and language
+
+Placeholder text. The title is announced first, and the language picks the voice the screen reader uses.
+
+## Check your own PDF
+
+<Checker id="guide-check" />
+
+</GuideArticle>

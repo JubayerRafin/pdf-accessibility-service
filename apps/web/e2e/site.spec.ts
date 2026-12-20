@@ -1,0 +1,103 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { join } from "node:path";
+
+const SAMPLES = join(import.meta.dirname, "../../../reference/pdf-a11y-prototype/samples");
+const PAGES = ["/", "/guides", "/guides/accessible-pdf-basics"];
+
+async function axe(page: Page) {
+  const r = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+    .analyze();
+  return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+for (const path of PAGES) {
+  test(`no axe violations on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test(`no axe violations on ${path} with reduced motion`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test(`no sideways scrolling on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test("checker reports on an uploaded PDF and has no axe violations", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#check input[type=file]").setInputFiles(join(SAMPLES, "3-untagged-report.pdf"));
+  await expect(page.getByRole("status").first()).toContainText("Done. Score", { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: /Result for 3-untagged-report.pdf/ })).toBeFocused();
+  await expect(page.getByRole("region", { name: "Problems" })).toContainText("The PDF has tags");
+  await page.waitForTimeout(1500); // let the list finish its entrance before measuring contrast
+  expect(await axe(page)).toEqual([]);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download report (HTML)" }).click();
+  expect((await download).suggestedFilename()).toBe("3-untagged-report-accessibility-report.html");
+});
+
+test("checker explains a password-protected file", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#check input[type=file]").setInputFiles(join(SAMPLES, "6-password-protected.pdf"));
+  await expect(page.locator("#check [role=alert]")).toContainText("needs a password", { timeout: 20_000 });
+});
+
+test("checker works with the keyboard only", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard test runs on desktop");
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  const sample = page.getByRole("button", { name: "Try a tagged sample" });
+  for (let i = 0; i < 25 && !(await sample.evaluate((el) => el === document.activeElement)); i++)
+    await page.keyboard.press("Tab");
+  await expect(sample).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status").first()).toContainText("Done. Score", { timeout: 30_000 });
+});
+
+test("reduce motion toggle is remembered", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("switch", { name: "Reduce motion" });
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
+  await expect(page.getByRole("switch", { name: "Reduce motion" })).toHaveAttribute("aria-checked", "true");
+});
+
+test("system reduced motion turns off smooth scrolling", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
+  await page.waitForTimeout(500);
+  await expect(page.locator("html")).not.toHaveClass(/lenis/);
+});
+
+test("content is in the HTML without JavaScript", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("Reading order decides what comes next")).toBeVisible();
+  await expect(page.getByText(/agreement with veraPDF/)).toBeVisible();
+  await ctx.close();
+});
+
+test("buttons are big enough to tap", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "tap targets are checked on the phone");
+  await page.goto("/");
+  for (const name of ["Try a tagged sample", "Try a broken sample", "Check a PDF"]) {
+    const el = page.getByRole(name === "Check a PDF" ? "link" : "button", { name, exact: true }).first();
+    const box = await el.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
+});
