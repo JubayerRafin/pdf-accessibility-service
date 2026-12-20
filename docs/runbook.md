@@ -23,7 +23,7 @@ The important ones:
 | `A11Y_CLAUDE_ENABLED` | force the judgment steps on or off; unset means "on when the key is set" |
 | `A11Y_CLAUDE_DEFAULT_MODEL`, `A11Y_CLAUDE_STEP_MODELS` | model per judgment step, for example `{"alt_text": "claude-opus-5-5", "reading_order": "claude-sonnet-5-5"}` |
 | `A11Y_CLAUDE_MAX_FIGURES` | alt text drafts per file (40), to cap cost on picture-heavy files |
-| `A11Y_CLAUDE_MAX_USD_PER_FILE` | spending cap for all Claude calls on one file, in US dollars (default `1.00`). Each call is priced before it is sent; one that would pass the cap is not sent and the picture keeps its placeholder ([ADR 13](decisions/0013-alt-text-drafts.md)) |
+| `A11Y_CLAUDE_MAX_USD_PER_FILE` | spending cap for all Claude calls on one file, in US dollars (default `1.00`). Each call is priced before it is sent; one that would pass the cap is not sent and the picture keeps its placeholder ([ADR 14](decisions/0014-alt-text-drafts.md)) |
 | `A11Y_CLAUDE_MAX_USD_PER_DAY` | spending cap per UTC day for the whole machine, shared by every worker through `data_dir/claude-spend` (default `20.00`; `0` turns it off). Set it below the monthly limit you set on the key in the Claude Console |
 | `A11Y_CLAUDE_ESTIMATE_OUTPUT_TOKENS` | output tokens assumed when a call is priced before it is sent (default `3000`); the real cost replaces the estimate once the answer comes back |
 | `A11Y_CLAUDE_TIMEOUT_S`, `A11Y_CLAUDE_MAX_RETRIES` | per-request timeout (120 s) and retries (3) for the Claude SDK; failed pictures keep the placeholder |
