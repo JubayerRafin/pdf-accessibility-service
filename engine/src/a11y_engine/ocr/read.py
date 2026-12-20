@@ -3,8 +3,11 @@
 For each page that `detect` calls a scan:
 1. render it with PDFium at 300 dpi (less for very large pages, so a page stays under 12
    million pixels);
-2. read it with Tesseract; when the text came out sideways or upside down (few words, low
-   confidence), ask Tesseract's orientation check and read the turned image again;
+2. read it with Tesseract, in the language of the file: the first page with enough text is
+   read with every configured language, its language is guessed, and from then on only that
+   language's model is used (accents come out better that way); when the text came out
+   sideways or upside down (few words, low confidence), ask Tesseract's orientation check and
+   read the turned image again;
 3. when Tesseract is unsure (confidence under `hybrid_below`), read it again with PaddleOCR
    and keep that reading: the hybrid of ADR 12;
 4. drop words that sit on real text the page already has (a stamped page number, say), so
@@ -271,6 +274,25 @@ def picture_regions(
     return out
 
 
+_LANG_MODELS = {"en": "eng", "es": "spa", "fr": "fra", "de": "deu", "it": "ita", "pt": "por"}
+
+
+def _pick_language(image: np.ndarray, languages: str, threads: int) -> str:
+    """The one Tesseract language of the file, from a first reading with all of them.
+
+    Returns "" when the page has too little text to tell; the next page tries again.
+    """
+    from a11y_engine.pdf.language import guess_language
+
+    first = _engine("tesseract", languages, threads).read(image)
+    text = " ".join(w.text for ln in first.lines for w in ln.words)
+    guess = guess_language(text)
+    if guess is None:
+        return ""
+    model = _LANG_MODELS.get(guess.code, "")
+    return model if model in languages.split("+") else languages
+
+
 def _drop_on_text(pt: PageText, scan: PageScan, matrix: tuple[float, ...]) -> int:
     """Remove words that lie on the page's own visible text."""
     if not scan.text_boxes:
@@ -302,7 +324,7 @@ def add_ocr_layer(
     dst: Path,
     languages: str = "eng+spa",
     threads: int = 3,
-    hybrid_below: float = 0.94,
+    hybrid_below: float = 0.92,
     budget_s: float = 420.0,
 ) -> OcrReport:
     """Read the scanned pages of `src`; write `dst` with the text layer when any page got one."""
@@ -322,6 +344,7 @@ def add_ocr_layer(
         report.not_read = {s.index: "OCR is not installed" for s in todo}
         return report
     texts: list[PageText] = []
+    chosen = languages if "+" not in languages else ""
     with pikepdf.open(src) as pdf:
         for scan in todo:
             if time.perf_counter() - t0 > budget_s:
@@ -330,7 +353,11 @@ def add_ocr_layer(
             t1 = time.perf_counter()
             try:
                 image, scale = _render(src, scan.index)
-                result, turned, tess_conf = _read_page(image, languages, threads, hybrid_below)
+                if not chosen:
+                    chosen = _pick_language(image, languages, threads)
+                result, turned, tess_conf = _read_page(
+                    image, chosen or languages, threads, hybrid_below
+                )
             except Exception as exc:  # a page the renderer or an engine can't take
                 report.not_read[scan.index] = f"could not be read ({type(exc).__name__})"
                 continue

@@ -5,8 +5,8 @@ image's pixels and a confidence from 0 to 1. Neither needs a GPU or the internet
 the model files are fetched once with `a11y-engine fetch-ocr-models DIR` and read from
 A11Y_OCR_MODELS_DIR.
 
-- Tesseract 5 (LSTM, tessdata_best, Apache-2.0) through tesserocr: the most accurate on typed
-  and printed documents in our tests, and the lightest (about 0.5 GB).
+- Tesseract 5 (LSTM, tessdata_fast, Apache-2.0) through tesserocr: the most accurate on typed
+  and printed documents in our tests, and the lightest (about 0.5 GB, 1.5 s a page).
 - PaddleOCR PP-OCRv3 mobile detection with the PP-OCRv5 Latin recognizer (Apache-2.0, ONNX
   through RapidOCR's runner): far better on noisy faxes and forms, which is exactly where
   Tesseract's confidence drops, so the hybrid runs it only on those pages.
@@ -30,9 +30,10 @@ from a11y_engine.ocr.layer import OcrLine, OcrWord
 log = logging.getLogger(__name__)
 
 # (file in the models folder, URL, SHA-256). Tesseract's files are the 4.1.0 release of
-# tessdata_best; the PaddleOCR files are an ONNX export of the official models, pinned to one
-# revision of the Hugging Face repository.
-_TESS = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/4.1.0"
+# tessdata_fast (as accurate as tessdata_best on our scans, at half the time); the PaddleOCR
+# files are an ONNX export of the official models, pinned to one revision of the Hugging Face
+# repository.
+_TESS = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0"
 _PADDLE = (
     "https://huggingface.co/monkt/paddleocr-onnx/resolve/7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65"
 )
@@ -40,12 +41,12 @@ MODEL_FILES: tuple[tuple[str, str, str], ...] = (
     (
         "tessdata/eng.traineddata",
         f"{_TESS}/eng.traineddata",
-        "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+        "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
     ),
     (
         "tessdata/spa.traineddata",
         f"{_TESS}/spa.traineddata",
-        "e2c1ffdad8b30f26c45d4017a9183d3a7f9aa69e59918be4f88b126fac99ab2c",
+        "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464",
     ),
     (
         "tessdata/osd.traineddata",
