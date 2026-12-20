@@ -33,8 +33,8 @@ the build machine could not reach.
   (docling-layout-heron) finds the tables and TableFormer reads rows, columns, spans and which cells are column
   headers. Born-digital pages only, with OCR off: Docling matches its cells to the PDF's text. Pages are read in
   runs of 8 so memory stays flat on long files. Installed as `docling-slim` with only its PDF and local-model
-  parts; PyTorch and torchvision come from PyTorch's CPU-only index (`[tool.uv.sources]`), so no GPU library is
-  installed.
+  parts and the headless OpenCV; PyTorch and torchvision come from PyTorch's CPU-only index
+  (`[tool.uv.sources]`), so no GPU or GUI library is installed.
 - **Models are fetched when the image is built** (`a11y-engine fetch-table-models`, about 500 MB from Hugging
   Face) into `A11Y_TABLE_MODELS_DIR`; the worker runs with `HF_HUB_OFFLINE=1` and needs no internet access. CI
   caches the same folder and checks inside the image, offline and read-only, that Docling reads a table and that
