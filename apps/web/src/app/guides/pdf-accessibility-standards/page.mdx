@@ -1,0 +1,135 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
+
+export const metadata = guideMetadata("pdf-accessibility-standards");
+
+<GuideArticle
+  slug="pdf-accessibility-standards"
+  related={["ada-title-ii-pdf-rules", "accessible-pdf-basics", "check-pdf-accessibility"]}
+  toc={[
+    { id: "two-standards-and-several-laws", label: "Standards and laws" },
+    { id: "wcag-what-people-need", label: "WCAG" },
+    { id: "pdf-ua-how-the-file-is-built", label: "PDF/UA" },
+    { id: "u-s-laws", label: "U.S. laws" },
+    { id: "the-european-accessibility-act", label: "The European Accessibility Act" },
+    { id: "at-a-glance", label: "At a glance" },
+  ]}
+  sources={[
+    { title: "Web Content Accessibility Guidelines (WCAG) 2.2", publisher: "W3C", url: "https://www.w3.org/TR/WCAG22/" },
+    { title: "What's New in WCAG 2.2", publisher: "W3C Web Accessibility Initiative", url: "https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/" },
+    { title: "PDF Techniques for WCAG", publisher: "W3C", url: "https://www.w3.org/TR/WCAG-TECHS/pdf.html" },
+    { title: "ISO 14289-2 (PDF/UA-2) has arrived", publisher: "PDF Association", url: "https://pdfa.org/iso-14289-2-pdf-ua-2-the-gold-standard-for-accessibility-in-pdf-2-0-has-arrived/" },
+    { title: "Climbing the Matterhorn: an introduction to the algorithm for PDF/UA conformance", publisher: "PDF Association", url: "https://pdfa.org/climbing-the-matterhorn-an-introduction-to-the-definitive-algorithm-for-pdfua-conformance/" },
+    { title: "Applicability and conformance (Revised 508 Standards)", publisher: "Section508.gov", url: "https://www.section508.gov/develop/applicability-conformance/" },
+    { title: "Guidance on Web Accessibility and the ADA (18 March 2022)", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/web-guidance/" },
+    { title: "Accessibility of Web Content and Mobile Apps Provided by State and Local Government Entities: A Small Entity Compliance Guide", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/small-entity-compliance-guide/" },
+    { title: "Directive (EU) 2019/882 on the accessibility requirements for products and services", publisher: "EUR-Lex", url: "https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng" },
+    { title: "Directive (EU) 2019/882, Chapter I and Chapter XI (consolidated text)", publisher: "legislation.gov.uk", url: "https://www.legislation.gov.uk/eudr/2019/882/chapter/I/data.html" },
+    { title: "European Accessibility Act: guidelines for microenterprises", publisher: "Competition and Consumer Protection Commission (Ireland)", url: "https://www.ccpc.ie/business/enforcement/accessibility/european-accessibility-act-guidelines-for-microenterprises/" },
+    { title: "Directive (EU) 2016/2102 on the accessibility of public sector websites and mobile applications", publisher: "EUR-Lex", url: "https://eur-lex.europa.eu/eli/dir/2016/2102/oj/eng" },
+  ]}
+>
+
+## Two standards and several laws
+
+It helps to separate two kinds of document.
+
+- **Standards** say what "accessible" means. For PDFs there are two that matter: **WCAG**, which describes what people need, and **PDF/UA**, which describes how a PDF file must be built.
+- **Laws** say who must meet a standard and by when. In the U.S. the main ones are the ADA and Section 508. In the European Union it is the European Accessibility Act, and a separate directive for public sector websites.
+
+Most laws point to WCAG. PDF/UA is the practical way to meet WCAG inside a PDF.
+
+## WCAG: what people need
+
+The Web Content Accessibility Guidelines are published by the W3C. They are written as testable "success criteria", such as "non-text content has a text alternative" (1.1.1) or "information and relationships are available in the structure" (1.3.1). Each criterion has a level: A, AA or AAA. Laws almost always ask for **Level AA**, which includes everything at A.
+
+There are three versions in use:
+
+- **WCAG 2.0** (2008), referenced by the U.S. Section 508 Standards.
+- **WCAG 2.1** (2018), the standard in the ADA Title II web rule.
+- **WCAG 2.2**, published on 5 October 2023. It adds nine success criteria and removes one (4.1.1 Parsing). Most of the new criteria are about interactive content, such as keyboard focus, dragging and sign-in, so they change little for a static PDF.
+
+WCAG was written for web pages, but its criteria apply to documents too. The W3C publishes [PDF techniques](https://www.w3.org/TR/WCAG-TECHS/pdf.html) that show how to meet them in a PDF.
+
+## PDF/UA: how the file is built
+
+PDF/UA ("Universal Accessibility") is an ISO standard, number 14289. It sets the technical rules a PDF must follow so assistive technology can use it: everything meaningful tagged, decoration marked as such, fonts embedded, text that can be mapped to real characters, a title and a language, and more.
+
+- **PDF/UA-1** (ISO 14289-1) was introduced in 2012, last revised in 2014, and is built on PDF 1.7. It is the version most software supports.
+- **PDF/UA-2** (ISO 14289-2) was published in 2024 for PDF 2.0 files and adds rules for newer features such as mathematics.
+
+The PDF Association's Matterhorn Protocol turns PDF/UA-1 into 136 failure conditions. It says 89 can be checked entirely by software and 47 need some human judgment, which is why no tool alone can confirm a file meets PDF/UA.
+
+**How they fit together:** a file built to PDF/UA gives assistive technology what it needs, which covers much of WCAG. But WCAG also asks things no file format can ensure, such as enough color contrast, link text that makes sense, and descriptions that are accurate. You need both the right structure and the right content.
+
+## U.S. laws
+
+### ADA Title II: state and local governments
+
+The Justice Department's 2024 rule requires state and local governments to make their web content and mobile apps meet **WCAG 2.1 Level AA**, PDFs included, by 26 April 2027 (population of 50,000 or more) or 26 April 2028 (smaller governments and special districts). See the [Title II guide](/guides/ada-title-ii-pdf-rules).
+
+### ADA Title III: businesses open to the public
+
+There is no web rule with a technical standard for businesses. The Justice Department's 2022 guidance says businesses and governments "have flexibility in how they comply with the ADA's general requirements", but must still comply, and that "existing technical standards provide helpful guidance", naming WCAG and the Section 508 Standards. That guidance is informal and not legally binding. Many organizations use WCAG 2.1 or 2.2 Level AA as their target anyway, because it is the standard others measure against.
+
+### Section 508: federal agencies
+
+Section 508 of the Rehabilitation Act applies to U.S. federal agencies and the technology they develop, buy and use. The Revised 508 Standards incorporate **WCAG 2.0 Level A and AA** and apply them to electronic documents, including PDFs, "regardless of format". A business or nonprofit that sells to federal agencies may be asked to show its documents meet them.
+
+## The European Accessibility Act
+
+The European Accessibility Act, Directive (EU) 2019/882, applies from **28 June 2025**. It covers certain products and these services when they are provided to consumers:
+
+- electronic communications services (other than transmission services);
+- services giving access to audiovisual media services;
+- parts of air, bus, rail and waterborne passenger transport, such as websites, apps, e-tickets and travel information;
+- consumer banking services;
+- e-books and dedicated software;
+- e-commerce services.
+
+**Microenterprises that provide services are exempt.** The directive defines a microenterprise as one with fewer than 10 people and an annual turnover or balance sheet total of no more than 2 million euros. There are transition periods: service providers can keep using products they lawfully used before 28 June 2025 until 28 June 2030, and service contracts agreed before that date can continue unchanged until they expire, for no more than five years.
+
+The directive sets requirements for the services as a whole, so documents a covered service gives consumers, such as e-tickets or banking documents in PDF form, can fall within it. Each EU country has its own law putting the directive into effect, and those national laws and their regulators decide the details.
+
+Public sector websites and apps in the EU are covered by a different law, the Web Accessibility Directive (EU) 2016/2102.
+
+## At a glance
+
+<div className="table-wrap">
+  <table>
+    <caption>Which rule applies to whom</caption>
+    <thead>
+      <tr>
+        <th scope="col">Rule</th>
+        <th scope="col">Who it covers</th>
+        <th scope="col">Standard for PDFs</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">ADA Title II web rule</th>
+        <td>U.S. state and local governments</td>
+        <td>WCAG 2.1 AA</td>
+      </tr>
+      <tr>
+        <th scope="row">ADA Title III</th>
+        <td>U.S. businesses and nonprofits open to the public</td>
+        <td>No set standard; WCAG named as helpful guidance</td>
+      </tr>
+      <tr>
+        <th scope="row">Section 508</th>
+        <td>U.S. federal agencies</td>
+        <td>WCAG 2.0 A and AA</td>
+      </tr>
+      <tr>
+        <th scope="row">European Accessibility Act</th>
+        <td>Listed consumer products and services in the EU, except microenterprise services</td>
+        <td>Set by the directive and national law</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+Whichever applies, the practical work for a PDF is the same: the checklist in [what makes a PDF accessible](/guides/accessible-pdf-basics).
+
+</GuideArticle>
