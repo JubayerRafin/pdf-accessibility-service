@@ -36,3 +36,5 @@ eval/.cache/
 
 # Claude Code local settings (kept on your own machine only)
 .claude/
+CLAUDE.md
+CLAUDE.local.md
