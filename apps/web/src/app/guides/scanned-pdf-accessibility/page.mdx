@@ -1,0 +1,73 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
+
+export const metadata = guideMetadata("scanned-pdf-accessibility");
+
+<GuideArticle
+  slug="scanned-pdf-accessibility"
+  related={["ada-title-ii-old-pdfs", "check-pdf-accessibility", "accessible-pdf-basics"]}
+  toc={[
+    { id: "why-a-scan-fails", label: "Why a scan fails" },
+    { id: "how-to-tell-if-a-pdf-is-scanned", label: "How to tell" },
+    { id: "what-ocr-does", label: "What OCR does" },
+    { id: "what-ocr-doesn-t-do", label: "What OCR doesn't do" },
+    { id: "better-options", label: "Better options" },
+    { id: "old-scanned-records-and-the-ada", label: "Old records and the ADA" },
+  ]}
+  sources={[
+    { title: "PDF Techniques for WCAG (PDF7: Performing OCR on a scanned PDF document)", publisher: "W3C", url: "https://www.w3.org/TR/WCAG-TECHS/pdf.html" },
+    { title: "Web Content Accessibility Guidelines (WCAG) 2.2, success criterion 1.4.5 Images of Text", publisher: "W3C", url: "https://www.w3.org/TR/WCAG22/#images-of-text" },
+    { title: "Appendix D to Part 35: Guidance to the 2024 web rule", publisher: "Electronic Code of Federal Regulations", url: "https://www.ecfr.gov/current/title-28/chapter-I/part-35/appendix-Appendix%20D%20to%20Part%2035" },
+    { title: "Accessibility of Web Content and Mobile Apps Provided by State and Local Government Entities: A Small Entity Compliance Guide", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/small-entity-compliance-guide/" },
+  ]}
+>
+
+## Why a scan fails
+
+When you scan a page, the scanner takes a photograph of it. The PDF it makes contains a picture of the page and no text at all. You can read it, but a screen reader finds nothing to read, search finds no words, text can't be enlarged or reflowed without blurring, and nobody can copy a sentence out of it.
+
+WCAG treats this as an image of text. Success criterion 1.4.5 asks that text is presented as real text rather than as an image of text, except where the visual form is essential, such as a logo.
+
+Signed letters, old minutes, handouts that were printed and rescanned, and documents faxed from another office are the usual sources.
+
+## How to tell if a PDF is scanned
+
+- **Try to select a word.** In a scan, you either can't select anything or the whole page highlights as one picture.
+- **Search for a word you can see.** A scan returns no results.
+- **Zoom in a long way.** Scanned text goes blurry or blocky at the edges; real text stays sharp.
+- **Run a checker.** Our free checker, at the bottom of this page, tells you when pages have no text layer.
+
+A PDF can also be partly scanned: one signed page added to an otherwise digital report is common.
+
+## What OCR does
+
+OCR, optical character recognition, looks at the picture of each page and works out the letters. It then adds an invisible layer of real text behind the picture, in the same positions. After OCR you can select, search and copy text, and a screen reader has words to read.
+
+The W3C describes the process in technique PDF7: scan at high resolution, run text recognition, correct the words the software wasn't sure about, add tags, and then run a full accessibility check. Acrobat Pro and many scanners and document tools include OCR.
+
+OCR quality depends on the scan. Straight, clean, high-resolution scans of printed text work well. Faint copies, handwriting, stamps, tables, small print and pages scanned at an angle produce errors, such as "rn" read as "m" or numbers misread in a budget. Someone has to read the result.
+
+## What OCR doesn't do
+
+Recognizing the letters is only the first step. An OCR'd PDF usually still has:
+
+- **no tags**, or rough automatic ones: no headings, lists or table structure;
+- **no reliable reading order**, especially in columns, forms and tables;
+- **no descriptions** for photos, signatures, seals or charts;
+- **no document title or language**;
+- **recognition mistakes** that a screen reader will read out exactly as they are.
+
+So a scanned document needs the same work as any other PDF after OCR: tagging, reading order, alt text and a check. The [checklist](/guides/accessible-pdf-basics) applies in full.
+
+## Better options
+
+- **Find the original.** If the document was typed on a computer, the original Word or PDF file will give a far better result than any scan. Ask the author or the office that sent it.
+- **Publish the text separately.** For a signed letter, publish the letter's text as a web page or accessible PDF, and keep the signed scan as a record if you need it.
+- **Scan well if you must scan.** Use the highest practical resolution, keep pages straight, use black text on white, and turn on OCR in the scanner's settings.
+- **Don't print and rescan.** If a file started as digital, keep it digital.
+
+## Old scanned records and the ADA
+
+For U.S. state and local governments, the ADA Title II web rule's guidance (Appendix D) says a scan that reproduces paper documents created before the compliance date can count as archived web content, as long as it is kept for reference in an archive area and isn't substantially edited. Minor redactions are allowed. The Justice Department's small entity guide adds that exempt content may still need to be provided in an accessible form when someone asks. The [old PDFs guide](/guides/ada-title-ii-old-pdfs) explains the conditions. Documents created and scanned after your compliance date, such as minutes signed at a later meeting, are new content and need to be accessible.
+
+</GuideArticle>
