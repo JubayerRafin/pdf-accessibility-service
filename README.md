@@ -7,8 +7,8 @@ with a person reviewing every fixed file.
   visitor's device and never uploaded; the page's security policy blocks sending it anywhere.
 - **Engine:** FastAPI service with a fixed ten-stage pipeline. It tags untagged born-digital PDFs (headings,
   paragraphs, lists, figures, links, tables with header cells and merged cells, bookmarks, headers and footers
-  as decoration), repairs files that already
-  have tags while keeping the author's tables, lists and descriptions, fixes document settings and font text
+  as decoration), reads scanned pages with OCR on CPU and gives them an invisible text layer, repairs files that
+  already have tags while keeping the author's tables, lists and descriptions, fixes document settings and font text
   maps, embeds free fonts with the same letter widths for fonts a file doesn't carry, proves that no page looks
   different, and validates every output with veraPDF. A review console
   walks a person through each file before it goes back.
@@ -145,7 +145,9 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 - **Structure on the synthetic set**, whose source is known: heading detection F1 1.0, heading levels 100%
   right, reading order Kendall tau 1.0 (targets 0.85 and 0.90). These are simple one-column documents; the
   benchmark has no labels for headings or order, so those numbers are not measured on papers yet.
-- **Not tagged here and said so:** 1 scan, 1 password-protected. Files with form fields are now tagged. Two files with tag marks
+- **Not tagged here and said so:** 1 password-protected. Files with form fields are now tagged, and the scanned
+  sample is read with OCR and tagged ([Scanned pages](#scanned-pages-ocr)); it stays out of the gate, which
+  counts files with text on every page. Two files with tag marks
   but no tree and an empty form dictionary (no fields) are now rebuilt and clean; an empty form dictionary no
   longer counts as form fields.
 - **Tables** ([ADR 11](docs/decisions/0011-tables-on-cpu.md)) are found and read on CPU by Docling's fast mode,
@@ -364,9 +366,12 @@ page-by-page comparison that proves nothing looks different. CI runs the stack c
 
 ### Tests
 
-- Engine: 242 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: TESTCOUNT pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
-  (no form rule failing after).
+  (no form rule failing after). 22 tests are for scans: what counts as a scan, the text layer changing no pixel
+  and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
+  tags and review notes on scanned pages, a reviewed plan put back without reading again, and real OCR on a
+  scanned sample, a sideways page and a noisy fax.
 - Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
@@ -445,11 +450,13 @@ reference    the first prototype, read-only
 Next.js 16.5, React 19.3, Tailwind 4.3, Radix (switch 1.4, accordion 1.3), Lenis 1.3, GSAP 3.15, Motion 15,
 pdf.js 6.5 (the prototype used 3.11), pdf-lib 1.17, FastAPI 0.168, RQ 3.1, pikepdf 10.18, pypdf 7.4,
 anthropic 2.23, pdfminer.six 20260107, pypdfium2 5.15, Pillow 13, veraPDF 1.30.4, Docling 2.159 with
-docling-ibm-models 4.0, PyTorch 2.16 (CPU build), ONNX Runtime 1.32. TypeScript stays on 5.9
+docling-ibm-models 4.0, PyTorch 2.16 (CPU build), ONNX Runtime 1.32, Tesseract 5.5 through tesserocr 2.13 with
+the tessdata_fast 4.1.0 models, PaddleOCR PP-OCRv5 Latin recognition and PP-OCRv3 detection as ONNX run by
+RapidOCR 1.4.4. TypeScript stays on 5.9
 because the Next.js toolchain doesn't support the TypeScript 7 native compiler yet. Layout comes from the PDF's
 own text instead of PaddleOCR for born-digital files ([ADR 8](docs/decisions/0008-layout-from-the-pdf-text.md));
-tables use Docling and SLANet-plus ([ADR 11](docs/decisions/0011-tables-on-cpu.md)); a layout model is still the
-plan for scans.
+tables use Docling and SLANet-plus ([ADR 11](docs/decisions/0011-tables-on-cpu.md)); scanned pages are read by
+Tesseract, and by PaddleOCR where Tesseract is unsure ([ADR 15](docs/decisions/0015-ocr-on-cpu.md)).
 
 ### Pilot review (fresh town documents)
 
@@ -463,9 +470,10 @@ wrote by itself are replaced. The ranked backlog and what to build next are at t
 
 ## Not done yet
 
-Turning heading-like styles that authors mapped to paragraphs into headings, OCR for scanned pages (and tables
-on them), table tags for files that already have tags but none for their tables, Form tags on files that can't be
-tagged (scans, pages with no text) and comment annotations, same-width fonts for Georgia and
+Turning heading-like styles that authors mapped to paragraphs into headings, handwriting on scans, a description
+of its own for a picture inside a scanned page, bold text on scans (OCR gives no weight), table tags for files
+that already have tags but none for their tables, Form tags on files that can't be tagged (pages with no text)
+and comment annotations, same-width fonts for Georgia and
 symbol fonts (and Arial's bullet), alt text quality measured by a person, accounts and Supabase (the online flow
 uses access links and local storage behind interfaces Supabase can fill), a live server and domain, and payments.
 

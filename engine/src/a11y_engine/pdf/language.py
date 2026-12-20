@@ -477,6 +477,6 @@ def guess_between(text: str, codes: list[str]) -> LanguageGuess | None:
         hits["es"] += sum(1 for w in words if _SPANISH_LETTERS.search(w))
     ranked = sorted(hits.items(), key=lambda kv: kv[1], reverse=True)
     (top, top_n), (_, second_n) = ranked[0], ranked[1]
-    if top_n < 4 or top_n < 2 * second_n:
+    if top_n < 4 or top_n < 1.5 * second_n:
         return None
     return LanguageGuess(top, round(0.4 * (top_n - second_n) / top_n, 3), "form words")
