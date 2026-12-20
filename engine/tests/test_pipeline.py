@@ -19,7 +19,7 @@ def test_untagged_run(untagged_pdf: Path, settings, tmp_path: Path) -> None:
     results = run_pipeline(ctx_for(untagged_pdf, settings, tmp_path))
     by = {r.stage: r for r in results}
     assert [r.stage for r in results] == list(STAGE_ORDER)
-    assert by["text_layer"].status is StageStatus.NOT_IMPLEMENTED
+    assert by["text_layer"].status is StageStatus.SKIPPED  # born digital: nothing to read
     assert by["layout"].status is StageStatus.DONE
     assert by["judgment"].status is StageStatus.SKIPPED  # Claude is off in tests
     assert "1 picture(s)" in by["judgment"].summary

@@ -43,6 +43,16 @@ jobs:
             HF_HUB_DISABLE_XET=1 uv run --frozen a11y-engine fetch-table-models ~/.cache/a11y-table-models
           echo "A11Y_TABLE_MODELS_DIR=$HOME/.cache/a11y-table-models" >> "$GITHUB_ENV"
           echo "HF_HUB_OFFLINE=1" >> "$GITHUB_ENV"
+      # OCR models (Tesseract and PaddleOCR, about 50 MB), checked by checksum, cached
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/a11y-ocr-models
+          key: ocr-models-${{ hashFiles('engine/src/a11y_engine/ocr/engines.py') }}
+      - name: Fetch OCR models
+        working-directory: engine
+        run: |
+          uv run --frozen a11y-engine fetch-ocr-models ~/.cache/a11y-ocr-models
+          echo "A11Y_OCR_MODELS_DIR=$HOME/.cache/a11y-ocr-models" >> "$GITHUB_ENV"
       - run: uv run ruff check src tests
       - run: uv run ruff format --check src tests
       - run: uv run mypy
@@ -138,6 +148,16 @@ jobs:
             HF_HUB_DISABLE_XET=1 uv run --frozen a11y-engine fetch-table-models ~/.cache/a11y-table-models
           echo "A11Y_TABLE_MODELS_DIR=$HOME/.cache/a11y-table-models" >> "$GITHUB_ENV"
           echo "HF_HUB_OFFLINE=1" >> "$GITHUB_ENV"
+      # OCR models (Tesseract and PaddleOCR, about 50 MB), checked by checksum, cached
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/a11y-ocr-models
+          key: ocr-models-${{ hashFiles('engine/src/a11y_engine/ocr/engines.py') }}
+      - name: Fetch OCR models
+        working-directory: engine
+        run: |
+          uv run --frozen a11y-engine fetch-ocr-models ~/.cache/a11y-ocr-models
+          echo "A11Y_OCR_MODELS_DIR=$HOME/.cache/a11y-ocr-models" >> "$GITHUB_ENV"
       - run: eval/scripts/fetch_verapdf.sh
       - run: make eval-small VERAPDF=eval/.cache/verapdf/verapdf
 
@@ -196,6 +216,17 @@ jobs:
           p = Path('/f/merged-ruled.pdf'); r = find_tables(p, read_pages(p))
           print(r.detector, r.count(), r.fallback)
           assert r.detector.startswith('docling') and r.count() == 1 and not r.fallback
+          "
+      - name: A scan is read inside the image, offline (Tesseract and PaddleOCR)
+        run: |
+          docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/reference/pdf-a11y-prototype/samples:/f:ro" a11y-engine \
+            /app/.venv/bin/python -c "
+          from pathlib import Path
+          from a11y_engine.ocr.read import _engine, add_ocr_layer
+          r = add_ocr_layer(Path('/f/4-scanned-report.pdf'), Path('/tmp/o.pdf'))
+          print(r.as_dict())
+          assert len(r.read) == 1 and r.read[0].words > 50, r.as_dict()
+          _engine('paddle', '', 3)  # PaddleOCR's models load too
           "
           docker image ls a11y-engine
           docker run --rm a11y-engine /app/.venv/bin/python -c "from a11y_engine.pdf.embed_fonts import available_fonts as f; n = len(f()); print(n, 'free fonts'); assert n == 20"

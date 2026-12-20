@@ -478,6 +478,13 @@ def build_table(
         if vis.kind != "image" and not (vis.has_image and not vis.has_text):
             continue
         cx, cy = (vis.bbox[0] + vis.bbox[2]) / 2, (vis.bbox[1] + vis.bbox[3]) / 2
+        # a picture in a cell lies within the table; a scanned page behind it does not
+        vx0, vy0, vx1, vy1 = vis.bbox
+        overlap = max(0.0, min(vx1, region[2]) - max(vx0, region[0])) * max(
+            0.0, min(vy1, region[3]) - max(vy0, region[1])
+        )
+        if overlap < 0.6 * max((vx1 - vx0) * (vy1 - vy0), 1e-6):
+            continue
         if _inside(cx, cy, region, REGION_PAD) and vis.op not in taken_ops:
             _locate(g, cx, cy).figure_ops.append(vis.op)
             pictures += 1
