@@ -300,14 +300,16 @@ time Lighthouse observes; the 2.8 s could not be reproduced.
 | Measure | Result |
 |---|---|
 | Files sent, fixed, approved and downloaded with reports and batch ZIP | 18 of 18 (13 PDFs and a ZIP of 5) |
-| Worker time per file, 3 CPU cores (median / slowest) | 5.5 s / 6.0 s |
+| Worker time per file in the Docker image, tables read by Docling, CI runner (median / slowest) | 18.8 s / 20.0 s |
+| Worker time per file with SLANet-plus for tables, 3 CPU cores (median / slowest) | 5.5 s / 6.0 s |
 | Files left after the deletion date passed and the janitor ran | 0 |
 | Upload page: axe, Lighthouse accessibility, LCP, CLS | 0 violations, 100, 0.76 s, 0.003 |
 
-Measured on 2026-12-20 on a 4 vCPU machine with the worker held to 3 cores, Postgres, Redis, RQ and the real
-veraPDF (`deploy/smoke_test.py`). Tables there used SLANet-plus because PyTorch couldn't be installed on that
-machine; CI runs the same check in the Docker image with Docling on every pull request. Most of each file's
-time goes to veraPDF (before and after) and the page-by-page comparison that proves nothing looks different.
+Measured on 2026-12-20 with `deploy/smoke_test.py`: in CI, the whole Docker stack (`deploy/compose.yaml`) on a
+GitHub runner, with Docling loading its table models for each file; and on a 4 vCPU machine with the worker
+held to 3 cores, Postgres, Redis, RQ and the real veraPDF, where tables used SLANet-plus because PyTorch couldn't
+be installed there. Without Docling, most of each file's time goes to veraPDF (before and after) and the
+page-by-page comparison that proves nothing looks different. CI runs the stack check on every pull request.
 
 ### Tests
 
