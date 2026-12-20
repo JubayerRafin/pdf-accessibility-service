@@ -25,6 +25,13 @@ The important ones:
 | `A11Y_CLAUDE_MAX_FIGURES` | alt text drafts per file (40), to cap cost on picture-heavy files |
 | `A11Y_REVIEWER_TOKEN` | long random token for the review console and review API. Empty turns review off (503) |
 | `A11Y_REVIEW_ORIGINS` | where the review console is served from, for CORS, for example `["https://example.org"]` |
+| `A11Y_OUTPUT_RETENTION_DAYS` | days after upload when every file of a job is deleted (7) |
+| `A11Y_ACCEPTING_ORDERS` | `false` refuses new batches with `A11Y_PAUSE_MESSAGE`; downloads keep working |
+| `A11Y_SITE_URL`, `A11Y_SITE_ORIGINS` | the website's address (access links point at `/upload`) and its origin for CORS |
+| `A11Y_MAX_FILES_PER_BATCH`, `A11Y_FILES_PER_DAY`, `A11Y_BATCHES_PER_DAY` | limits per batch and per client (50, 200, 50) |
+| `A11Y_MAX_ZIP_BYTES`, `A11Y_MAX_ZIP_UNCOMPRESSED_BYTES`, `A11Y_MAX_ZIP_ENTRIES`, `A11Y_MAX_ZIP_RATIO` | ZIP limits (200 MB, 500 MB, 500, 100:1) |
+| `A11Y_RATE_PER_MINUTE`, `A11Y_AUTH_FAILURES_PER_MINUTE` | API calls per client, wrong access codes per address (120, 10) |
+| `A11Y_ANONYMOUS_JOBS` | `true` opens the plain `/v1/uploads` and `/v1/jobs` routes without an access link (local use only) |
 | `A11Y_TABLES_ENABLED` | tag tables (default on); off leaves table text as paragraphs |
 | `A11Y_TABLE_DETECTOR` | `docling` (default: Docling fast mode, SLANet-plus for what it can't take) or `slanet-plus` (the light reader alone) |
 | `A11Y_TABLE_MODELS_DIR` | folder with Docling's table models; the image sets `/app/models` and fills it at build time. Locally: `uv run a11y-engine fetch-table-models ~/.cache/a11y-table-models` once (about 500 MB from Hugging Face), then set this to that folder |
@@ -80,11 +87,35 @@ The console walks each waiting file through regions, reading order, headings, ti
 a final check. Every saved step writes the file again from the untouched original and validates it. Approval is
 refused while a picture has no description or a flagged item is unchecked.
 
+## Online flow for pilot clients
+
+```bash
+cd engine
+uv run a11y-engine pilot add "Riverside Library"   # prints the access link once
+uv run a11y-engine pilot list
+uv run a11y-engine pilot revoke <id>
+uv run rq worker pdf                                 # the worker (needs Redis)
+```
+
+The client opens the link, which lands on `/upload` and signs them in. They send PDFs or a ZIP of PDFs, follow
+each file through the queue, and download the fixed files, a report per file and a ZIP of the batch once a
+person approves them in the review console. [ADR 12](decisions/0012-online-flow.md) explains the choices;
+[deploy-hetzner.md](deploy-hetzner.md) is the server runbook.
+
+Check a running stack end to end (upload, queue, fix, review, download; standard library only):
+
+```bash
+python3 deploy/smoke_test.py --api http://127.0.0.1:8000 --access-link "<link>" \
+  --reviewer-token "$A11Y_REVIEWER_TOKEN" docs/showcase/before/*.pdf --zip reference/pdf-a11y-prototype/samples/[1-5]*.pdf
+```
+
 ## Retention
 
-Run `uv run a11y-engine purge` daily (cron). It deletes uploads, outputs and reports of jobs older than
-`A11Y_OUTPUT_RETENTION_DAYS` (7) and marks the jobs expired. Originals are already deleted when a review is
-recorded.
+Every file gets a deletion date when it is uploaded: `A11Y_OUTPUT_RETENTION_DAYS` (7) later. The janitor
+service runs `a11y-engine purge --every 3600`; without Docker, run `uv run a11y-engine purge` hourly from cron.
+It deletes uploads, fixed files, plans, reports and batch ZIPs past their date, and upload links nobody
+finished, marks the jobs expired, and appends one line per job to `deletion-log.jsonl` in the data folder (job,
+batch and client numbers; never file names). Originals are deleted sooner, when the review is recorded.
 
 ## Evaluation
 

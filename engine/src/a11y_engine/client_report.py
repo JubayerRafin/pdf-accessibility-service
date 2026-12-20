@@ -1,0 +1,285 @@
+"""The report a client gets with each fixed file: what changed, what was checked, and what a
+person still has to check. Plain words, no internal codes, and no promise the file meets a law.
+
+Built from the per-job report object and the structure plan or repair record, so it holds no page
+text beyond what those already keep, and it is deleted with them.
+"""
+
+from __future__ import annotations
+
+import html
+from datetime import datetime
+from typing import Any
+
+from a11y_engine.jobs import Job
+
+DISCLAIMER = (
+    "This report describes the changes we made and the automated checks we ran. It is not a "
+    "legal certificate: no tool can confirm every accessibility requirement, so a person who "
+    "uses a screen reader should still try the file."
+)
+
+# Settings the engine changes, in words a client understands.
+_SETTING_WORDS = {
+    "title": "Gave the document a title that screen readers announce",
+    "lang": "Set the document language, so screen readers pronounce the words correctly",
+    "display_doc_title": "Made the title show in the window instead of the file name",
+    "mark_info": "Marked the file as tagged, so assistive technology uses the tags",
+    "tab_order": "Made the Tab key follow the document structure",
+}
+
+_ROLE_WORDS = {
+    "heading": ("heading", "headings"),
+    "paragraph": ("paragraph", "paragraphs"),
+    "list_item": ("list item", "list items"),
+    "table": ("table", "tables"),
+    "figure": ("picture", "pictures"),
+    "caption": ("caption", "captions"),
+}
+
+
+def _count(n: int, words: tuple[str, str]) -> str:
+    return f"{n} {words[0] if n == 1 else words[1]}"
+
+
+def _stages(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {s.get("stage", ""): s for s in report.get("stages", []) if isinstance(s, dict)}
+
+
+def build(
+    job: Job,
+    report: dict[str, Any],
+    plan: dict[str, Any] | None,
+    repair: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Structured content of the report; `render_html` turns it into a page."""
+    st = _stages(report)
+    baseline = st.get("baseline", {}).get("data", {}) or {}
+    validate = st.get("validate", {}).get("data", {}) or {}
+    after = validate.get("after") or {}
+    integrity = validate.get("integrity") or {}
+    layout = st.get("layout", {})
+    structure = st.get("structure", {})
+    settings = st.get("settings", {}).get("data", {}) or {}
+
+    changes: list[str] = []
+    still: list[str] = []
+    figures = described = decorative = links = 0
+
+    if plan is not None and structure.get("status") == "done":
+        counts: dict[str, int] = {}
+        for page in plan.get("pages", []):
+            for b in page.get("blocks", []):
+                role = b.get("role")
+                if role == "artifact":
+                    continue
+                counts[role] = counts.get(role, 0) + 1
+                if role == "figure":
+                    figures += 1
+                    if "decorative" in b.get("flags", []):
+                        decorative += 1
+                    elif b.get("alt"):
+                        described += 1
+        parts = [_count(counts[r], w) for r, w in _ROLE_WORDS.items() if counts.get(r)]
+        changes.append(
+            "Added tags so screen readers can tell the parts of the document apart"
+            + (f": {', '.join(parts)}" if parts else "")
+        )
+        sdata = structure.get("data", {}) or {}
+        if sdata.get("bookmarks"):
+            changes.append(f"Added {_count(sdata['bookmarks'], ('bookmark', 'bookmarks'))}")
+        links = int(sdata.get("links_tagged") or 0)
+        if links:
+            changes.append(f"Tagged {_count(links, ('link', 'links'))} so they can be reached")
+        if counts.get("table"):
+            changes.append("Marked table header cells, so each cell is read with its header")
+        changes.append("Marked page headers, footers and page numbers as decoration")
+        unsupported = [p["index"] + 1 for p in plan.get("pages", []) if not p.get("supported")]
+        if unsupported:
+            still.append(f"These pages could not be tagged and need a person: {unsupported[:20]}")
+    elif repair is not None and structure.get("status") == "done":
+        n = sum(int(v) for v in (repair.get("changes") or {}).values())
+        changes.append(
+            "Kept the tags the file already had and repaired them"
+            + (f" ({_count(n, ('change', 'changes'))})" if n else "")
+        )
+        alts = repair.get("reviewed_alts") or {}
+        described = len([a for a in alts.values() if a])
+        figures = described
+    else:
+        reason = layout.get("summary") or structure.get("summary") or ""
+        still.append(
+            "This file was not tagged, so it only got the settings fixes below"
+            + (f". The engine said: {reason}" if reason else ".")
+            + " A person has to add the tags."
+        )
+
+    for c in settings.get("changes", []):
+        words = _SETTING_WORDS.get(str(c.get("field", "")))
+        if words:
+            changes.append(words)
+    fonts = settings.get("fonts") or {}
+    if fonts.get("tounicode_added"):
+        n = len(fonts["tounicode_added"])
+        changes.append(
+            f"Added text maps for {_count(n, ('font', 'fonts'))}, so the words can be read "
+            "aloud, searched and copied"
+        )
+    if validate.get("identifier", "").startswith("added"):
+        changes.append("Marked the file as PDF/UA, because every machine check passed")
+
+    if described:
+        changes.append(
+            f"Wrote {_count(described, ('picture description', 'picture descriptions'))}"
+        )
+    if decorative:
+        changes.append(f"Marked {_count(decorative, ('picture', 'pictures'))} as decoration")
+
+    if figures:
+        still.append("Read the picture descriptions and make sure they say what you mean.")
+    still.append("Check that text and background colours have enough contrast.")
+    if links:
+        still.append("Check that each link's text makes sense on its own.")
+    still.append(
+        "Listen to the file with a screen reader (NVDA is free) to confirm the reading order."
+    )
+    remaining = [str(r.get("description", "")).strip() for r in after.get("failed", [])]
+    remaining = [r for r in remaining if r][:10]
+    if remaining:
+        still.append(
+            f"{_count(len(remaining), ('machine check', 'machine checks'))} still "
+            f"{'fails' if len(remaining) == 1 else 'fail'}; see the list below."
+        )
+
+    unchanged = (
+        integrity.get("pages_rendering_differently") == []
+        and integrity.get("pages_with_changed_content") == []
+    )
+    review = job.review or {}
+    return {
+        "file_name": job.file_name or "document.pdf",
+        "pages": job.pages,
+        "approved_at": review.get("at"),
+        "deleted_on": job.expires_at.date().isoformat() if job.expires_at else None,
+        "checks_before": baseline.get("failed_rules"),
+        "checks_after": after.get("failed_rules"),
+        "checks_passed_after": after.get("passed_rules"),
+        "looks_the_same": unchanged,
+        "changes": changes,
+        "still_to_check": still,
+        "remaining_checks": remaining,
+        "disclaimer": DISCLAIMER,
+    }
+
+
+def _date(value: str | None) -> str:
+    if not value:
+        return ""
+    try:
+        d = datetime.fromisoformat(value)
+        return f"{d.day} {d:%B %Y}"
+    except ValueError:
+        return value
+
+
+def render_html(data: dict[str, Any]) -> str:
+    """A small, self-contained, accessible HTML page. Every value is escaped."""
+    e = html.escape
+    name = e(str(data["file_name"]))
+
+    def items(xs: list[str]) -> str:
+        return "".join(f"<li>{e(x)}</li>" for x in xs)
+
+    before, after = data.get("checks_before"), data.get("checks_after")
+    if before is not None and after is not None:
+        checks = (
+            f"<p>Automated checks (veraPDF, the PDF/UA-1 rules a machine can test): "
+            f"<strong>{e(str(before))}</strong> failed before, "
+            f"<strong>{e(str(after))}</strong> fail now.</p>"
+        )
+    else:
+        checks = "<p>The automated checks could not be compared for this file.</p>"
+    look = (
+        "<p>Every page looks exactly as before: we compared each page as an image and its "
+        "drawing instructions before and after.</p>"
+        if data.get("looks_the_same")
+        else ""
+    )
+    remaining = (
+        f"<h2>Machine checks that still fail</h2><ul>{items(data['remaining_checks'])}</ul>"
+        if data.get("remaining_checks")
+        else ""
+    )
+    meta = []
+    if data.get("pages"):
+        meta.append(f"{e(str(data['pages']))} page(s)")
+    if data.get("approved_at"):
+        meta.append(f"checked and released by a person on {e(_date(data['approved_at']))}")
+    if data.get("deleted_on"):
+        meta.append(f"our copy is deleted on {e(_date(data['deleted_on']))}")
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility report: {name}</title>
+<style>
+body {{ font: 16px/1.6 system-ui, sans-serif; color: #0b1220; background: #fff;
+  max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }}
+h1 {{ font-size: 1.6rem; line-height: 1.25; }}
+h2 {{ font-size: 1.2rem; margin-top: 2rem; }}
+.meta {{ color: #374151; }}
+.note {{ border-left: 4px solid #1d4ed8; padding: .5rem 1rem; background: #eef2ff; }}
+</style>
+</head>
+<body>
+<main>
+<h1>Accessibility report: {name}</h1>
+<p class="meta">{"; ".join(meta)}</p>
+<h2>What we checked</h2>
+{checks}
+{look}
+<h2>What we changed</h2>
+<ul>{items(data["changes"])}</ul>
+<h2>What a person still has to check</h2>
+<ul>{items(data["still_to_check"])}</ul>
+{remaining}
+<p class="note">{e(data["disclaimer"])}</p>
+</main>
+</body>
+</html>
+"""
+
+
+def render_summary_html(rows: list[dict[str, Any]], deleted_on: str | None) -> str:
+    """One page for a whole batch, put in the ZIP with the files."""
+    e = html.escape
+    body = "".join(
+        f'<tr><th scope="row">{e(str(r["file_name"]))}</th>'
+        f"<td>{e(str(r.get('checks_before', '')))}</td>"
+        f"<td>{e(str(r.get('checks_after', '')))}</td>"
+        f"<td>{len(r.get('still_to_check', []))}</td></tr>"
+        for r in rows
+    )
+    when = f"<p>Our copies are deleted on {e(_date(deleted_on))}.</p>" if deleted_on else ""
+    return f"""<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixed files: summary</title>
+<style>body {{ font: 16px/1.6 system-ui, sans-serif; color: #0b1220; max-width: 52rem;
+margin: 2rem auto; padding: 0 1rem; }} table {{ border-collapse: collapse; width: 100%; }}
+th, td {{ border: 1px solid #9ca3af; padding: .4rem .6rem; text-align: left; }}</style>
+</head>
+<body><main>
+<h1>Fixed files: summary</h1>
+<p>Each file has its own report next to it in this ZIP.</p>
+{when}
+<table>
+<caption>Machine checks failing before and after, and items a person still has to check</caption>
+<thead><tr><th scope="col">File</th><th scope="col">Failed before</th>
+<th scope="col">Failing now</th><th scope="col">Items to check</th></tr></thead>
+<tbody>{body}</tbody>
+</table>
+<p>{e(DISCLAIMER)}</p>
+</main></body></html>
+"""

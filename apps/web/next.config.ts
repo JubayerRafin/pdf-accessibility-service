@@ -15,7 +15,8 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
-// The review console (reviewer only) also talks to the engine API, and nothing else.
+// The review console (reviewer only) and the upload page for pilot clients also talk to the
+// engine API, and nothing else.
 const engineOrigin = new URL(process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000").origin;
 const reviewCsp = csp.replace("connect-src 'self'", `connect-src 'self' ${engineOrigin}`);
 
@@ -36,6 +37,13 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/review",
+        headers: [
+          { key: "Content-Security-Policy", value: reviewCsp },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
+      {
+        source: "/upload",
         headers: [
           { key: "Content-Security-Policy", value: reviewCsp },
           { key: "X-Robots-Tag", value: "noindex" },

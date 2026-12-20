@@ -1,4 +1,5 @@
-# Local stack: API, worker and Redis, with the limits the engine rules ask for.
+# Engine-only stack for development: API, worker, janitor and Redis, with SQLite on the data
+# volume. The full single-server stack (Postgres, website, HTTPS) is deploy/compose.yaml.
 # Egress: the worker should reach only object storage and api.anthropic.com. Docker alone can't
 # filter by host, so production puts the worker behind an egress proxy (see docs/runbook.md).
 services:
@@ -10,7 +11,9 @@ services:
     build: .
     environment:
       A11Y_REDIS_URL: redis://redis:6379/0
+      A11Y_DATABASE_URL: sqlite:////data/jobs.db
       A11Y_SIGNING_SECRET: ${A11Y_SIGNING_SECRET:?set a long random secret}
+      A11Y_REVIEWER_TOKEN: ${A11Y_REVIEWER_TOKEN:-}
     ports: ["8000:8000"]
     volumes: ["data:/data"]
     read_only: true
@@ -26,6 +29,7 @@ services:
     # 2 to 2.5 GB at their peak and veraPDF about 1 GB; three cores go to the models.
     command: ["/app/.venv/bin/rq", "worker", "pdf", "--url", "redis://redis:6379/0"]
     environment:
+      A11Y_DATABASE_URL: sqlite:////data/jobs.db
       A11Y_SIGNING_SECRET: ${A11Y_SIGNING_SECRET:?set a long random secret}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes: ["data:/data"]
@@ -34,6 +38,20 @@ services:
     mem_limit: 4g
     cpus: 3
     pids_limit: 256
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [internal]
+  janitor:
+    build: .
+    # deletes files past their date, hourly
+    command: ["/app/.venv/bin/a11y-engine", "purge", "--every", "3600"]
+    environment:
+      A11Y_DATABASE_URL: sqlite:////data/jobs.db
+      A11Y_SIGNING_SECRET: ${A11Y_SIGNING_SECRET:?set a long random secret}
+    volumes: ["data:/data"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    mem_limit: 256m
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     networks: [internal]

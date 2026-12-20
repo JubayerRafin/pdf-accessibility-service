@@ -1,0 +1,26 @@
+# One domain for the site and the API, with automatic HTTPS (Let's Encrypt).
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	@engine path /v1/* /healthz
+	handle @engine {
+		request_body {
+			max_size 210MB
+		}
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	log {
+		# addresses and paths only; no request bodies
+		output stdout
+		format json
+	}
+}

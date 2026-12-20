@@ -56,6 +56,10 @@ def process_job(
     job = store.get(job_id)
     if job is None:
         raise LookupError(job_id)
+    if job.status != "queued" or not storage.exists(job.upload_key):
+        # deleted by the purge while it waited, or already taken by another worker
+        log.info("skip job %s (%s)", job_id, job.status)
+        return "skipped"
     store.update(job_id, status="running")
     work = Path(tempfile.mkdtemp(prefix="job-", dir=settings.data_dir))
     try:
