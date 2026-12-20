@@ -40,7 +40,7 @@ def full_alt(b: Block) -> str:
     """The text written to the Figure's /Alt: the short text, then any long description.
 
     PDF has no separate long-description field that screen readers announce, so a chart's
-    description follows its short alt text in the same entry (ADR 12).
+    description follows its short alt text in the same entry (ADR 13).
     """
     return " ".join(t.strip() for t in (b.alt, b.alt_long) if t.strip())
 

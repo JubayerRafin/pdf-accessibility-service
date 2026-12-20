@@ -1,4 +1,4 @@
-# 12. Picture descriptions: AI drafts that follow alt text practice, with a money cap and a person's check
+# 13. Picture descriptions: AI drafts that follow alt text practice, with a money cap and a person's check
 
 Date: 2026-12-20 · Status: accepted
 

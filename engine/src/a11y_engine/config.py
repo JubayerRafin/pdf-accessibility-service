@@ -83,7 +83,7 @@ class Settings(BaseSettings):
     # reviewer writes the alt text.
     claude_enabled: bool | None = None
     claude_max_figures: int = 40  # per file, to cap cost on picture-heavy files
-    # Spending caps in US dollars (ADR 12). Each call is priced before it is sent; a call
+    # Spending caps in US dollars (ADR 13). Each call is priced before it is sent; a call
     # that would pass a cap is not sent and the picture keeps its placeholder for the
     # reviewer. Per file covers every Claude call for one file (one job). Per day is shared
     # by all workers through a small ledger in data_dir; 0 turns that cap off.

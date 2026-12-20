@@ -71,7 +71,7 @@ flowchart LR
   tokens, cost and time per page. Claude never decides that a file passes. Each call is priced first and
   checked against a per-file and a per-day cap (`llm/budget.py`); API failures leave the placeholder.
   `structure/judgment.py` drafts picture descriptions for untagged and tagged files; every draft is an open
-  review item ([ADR 12](decisions/0012-alt-text-drafts.md)).
+  review item ([ADR 13](decisions/0013-alt-text-drafts.md)).
 
 ## Online flow for pilot clients
 

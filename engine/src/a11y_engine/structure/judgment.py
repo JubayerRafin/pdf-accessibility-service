@@ -5,7 +5,7 @@ order check only routes pages to careful review; it never reorders anything by i
 Only the cropped picture or page image and short text snippets are sent, never the file.
 
 Alt text follows the W3C images tutorial (decorative, informative, images of text, complex
-images) and WCAG techniques PDF1 and PDF4; see docs/decisions/0012-alt-text-drafts.md.
+images) and WCAG techniques PDF1 and PDF4; see docs/decisions/0013-alt-text-drafts.md.
 Every call is priced first and checked against the caps; when a cap is reached, or the API
 fails, the remaining pictures keep their placeholder and the reviewer writes the text.
 """

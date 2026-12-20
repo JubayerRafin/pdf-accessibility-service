@@ -185,7 +185,7 @@ alike, following W3C alt text practice: decorative pictures become artifacts, ch
 long description, pictures of text get their words. Every draft is marked in the review console and must be
 checked by a person before a file can be approved. Each call is priced before it is sent against a per-file cap
 ($1) and a per-day cap for the server ($20); when a cap is reached, the rest of the pictures wait for the
-reviewer ([ADR 12](docs/decisions/0012-alt-text-drafts.md)).
+reviewer ([ADR 13](docs/decisions/0013-alt-text-drafts.md)).
 
 Measured 2026-12-20 with `eval/scripts/alt_text_eval.py` in dry mode (the real code path with a stand-in for the
 API) on 137 local files: 105 pictures in 60 files would be sent, 46 of them in tagged files that got no draft

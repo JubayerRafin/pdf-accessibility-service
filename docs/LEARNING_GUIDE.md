@@ -115,7 +115,7 @@ The page says the file never leaves the device. That is backed by the Content Se
   order signals disagree. It names the picture's kind first: decorative pictures become artifacts, charts and
   diagrams get a long description after the short alt, pictures of text get their words. Tagged files get
   drafts too. Every call is priced before it is sent against a per-file and a per-day cap (`llm/budget.py`).
-  All of it is drafts for the reviewer. Off without a key (ADR 12).
+  All of it is drafts for the reviewer. Off without a key (ADR 13).
 - **Review** (`review.py`, `apps/web/src/components/review`): six steps in the PAVE 2.0 order; each edit writes
   the file again from the original and validates it. Approval waits for every picture description.
 

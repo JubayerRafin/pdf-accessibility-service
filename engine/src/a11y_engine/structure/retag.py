@@ -177,7 +177,7 @@ class RepairPlan(BaseModel):
     kept: dict[str, int] = Field(default_factory=dict)  # author structure kept, by type
     items: list[RepairItem] = Field(default_factory=list)
     reviewed_alts: dict[str, str] = Field(default_factory=dict)  # item id -> reviewer's text
-    # item id -> AI draft and its note, used until a reviewer saves their own text (ADR 12)
+    # item id -> AI draft and its note, used until a reviewer saves their own text (ADR 13)
     drafted_alts: dict[str, str] = Field(default_factory=dict)
     drafted_notes: dict[str, str] = Field(default_factory=dict)
 
