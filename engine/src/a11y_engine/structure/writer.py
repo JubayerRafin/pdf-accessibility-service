@@ -20,6 +20,7 @@ import pikepdf
 from pikepdf import Array, Dictionary, Name, Operator, String
 
 from a11y_engine.structure.content import TEXT_OPS, read_ops
+from a11y_engine.structure.layout import BULLETS
 from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, StructurePlan
 
 _HEADING = {i: Name(f"/H{i}") for i in range(1, 7)}
@@ -129,9 +130,14 @@ def write_tagged(src: Path, dst: Path, plan: StructurePlan, title: str = "") -> 
             targets: dict[tuple[str, str], Any] = {}  # (kind, block id) -> element for MCIDs
             page_elems: dict[str, Any] = {}
             current_list: Any = None
+            list_kind = ""
             for bid in pp.order:
                 b = blocks[bid]
                 if b.role == "list_item":
+                    kind = "bullet" if b.text[:1] in BULLETS else "number"
+                    if current_list is not None and kind != list_kind:
+                        current_list = None  # a bulleted list next to a numbered one
+                    list_kind = kind
                     if current_list is None:
                         current_list = tree.elem(Name.L, tree.doc, page.obj)
                         tree.doc.K.append(current_list)

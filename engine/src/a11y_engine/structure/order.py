@@ -58,11 +58,12 @@ def _cut(ids: list[str], boxes: dict[str, Box], page_width: float) -> list[str]:
         left = [i for i in ids if (boxes[i][0] + boxes[i][2]) / 2 < mid]
         right = [i for i in ids if (boxes[i][0] + boxes[i][2]) / 2 >= mid]
         height = max(boxes[i][3] for i in ids) - min(boxes[i][1] for i in ids)
-        if (
-            left
-            and right
-            and (not ygaps or min(_cover(left, boxes), _cover(right, boxes)) >= 0.5 * height)
-        ):
+        columns = (
+            len(left) >= 2
+            and len(right) >= 2
+            and min(_extent(left, boxes), _extent(right, boxes)) >= 0.5 * height
+        )
+        if left and right and (not ygaps or columns):
             return _cut(left, boxes, page_width) + _cut(right, boxes, page_width)
 
     if ygaps:
@@ -70,6 +71,11 @@ def _cut(ids: list[str], boxes: dict[str, Box], page_width: float) -> list[str]:
 
     # Overlapping boxes with no clean cut: top to bottom, then left to right.
     return sorted(ids, key=lambda i: (-round(boxes[i][3]), boxes[i][0]))
+
+
+def _extent(ids: list[str], boxes: dict[str, Box]) -> float:
+    """Top of the highest box to the bottom of the lowest one."""
+    return max(boxes[i][3] for i in ids) - min(boxes[i][1] for i in ids)
 
 
 def _cover(ids: list[str], boxes: dict[str, Box]) -> float:
