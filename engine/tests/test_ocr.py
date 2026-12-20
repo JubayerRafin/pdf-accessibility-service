@@ -360,3 +360,37 @@ def test_heading_sizes_read_from_a_scan_are_grouped_into_styles() -> None:
     assert group(13.0) == 13.0
     exact = size_groups([12.0, 11.5], tol=0.0)
     assert exact(12.0) != exact(11.5)
+
+
+@needs_models
+def test_another_tools_text_layer_is_kept_and_tagged(scan: Path, settings, tmp_path: Path) -> None:
+    """A scan with an OCR layer made elsewhere (Tesseract's PDF output, as OCRmyPDF and many
+    scanners write) keeps that layer: nothing is read again, and the pages are tagged."""
+    import pypdfium2 as pdfium
+    import tesserocr
+
+    from a11y_engine.ocr.engines import models_dir
+    from a11y_engine.pipeline import JobContext, run_pipeline
+    from a11y_engine.pipeline.stages import (
+        IntakeStage,
+        LayoutStage,
+        StructureStage,
+        TextLayerStage,
+    )
+
+    img = pdfium.PdfDocument(str(scan))[0].render(scale=200 / 72).to_pil()
+    img.save(tmp_path / "page.png", dpi=(200, 200))
+    with tesserocr.PyTessBaseAPI(path=str(models_dir() / "tessdata"), lang="eng") as api:
+        api.SetVariable("tessedit_create_pdf", "1")
+        assert api.ProcessPages(str(tmp_path / "other"), str(tmp_path / "page.png"))
+    src = tmp_path / "other.pdf"
+    (tmp_path / "work").mkdir()
+    ctx = JobContext("t", src.name, src, tmp_path / "work", settings)
+    stages = [IntakeStage(), TextLayerStage(), LayoutStage(), StructureStage()]
+    results = {r.stage: r for r in run_pipeline(ctx, stages=stages)}
+    assert "keep the scanner's own text" in results["text_layer"].summary
+    assert not ctx.facts.get("ocr_pages")  # no second layer
+    assert "plan" in ctx.facts, {k: (r.status, r.summary) for k, r in results.items()}
+    plan = ctx.facts["plan"]
+    assert plan.supported and "scanner_text_layer" in plan.pages[0].flags
+    assert plan.counts().get("paragraph", 0) > 3

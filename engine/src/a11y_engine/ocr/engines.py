@@ -1,4 +1,4 @@
-"""OCR on CPU: Tesseract first, PaddleOCR (PP-OCRv5) when Tesseract is unsure (ADR 15).
+"""OCR on CPU: Tesseract first, PaddleOCR (PP-OCRv5) when Tesseract is unsure (ADR 16).
 
 Both read a page image (RGB, uint8) and return lines of words with four corners in that
 image's pixels and a confidence from 0 to 1. Neither needs a GPU or the internet at run time:

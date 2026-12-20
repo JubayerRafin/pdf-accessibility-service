@@ -9,7 +9,7 @@ For each page that `detect` calls a scan:
    sideways or upside down (few words, low confidence), ask Tesseract's orientation check and
    read the turned image again;
 3. when Tesseract is unsure (confidence under `hybrid_below`), read it again with PaddleOCR
-   and keep that reading: the hybrid of ADR 15;
+   and keep that reading: the hybrid of ADR 16;
 4. drop words that sit on real text the page already has (a stamped page number, say), so
    nothing is read twice;
 5. write all pages' words as one invisible layer (layer.py).
@@ -46,7 +46,7 @@ log = logging.getLogger(__name__)
 
 DPI = 300
 MAX_PIXELS = 12_000_000
-# Calibrated on the research set (ADR 15): under these the reading is called uncertain.
+# Calibrated on the research set (ADR 16): under these the reading is called uncertain.
 UNCERTAIN_PAGE = 0.80  # mean word confidence of the kept reading
 LOW_WORD = 0.60  # a word under this counts as a low-confidence word
 UNCERTAIN_LOW_SHARE = 0.25  # share of low-confidence words that makes a page uncertain

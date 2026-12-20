@@ -138,7 +138,7 @@ def create_app(
         return FormPlan.model_validate_json(storage.path(key).read_text())
 
     def load_ocr_text(job: Job) -> list[dict[str, object]] | None:
-        """The words OCR put on a scan's pages, to put back as they were (ADR 15)."""
+        """The words OCR put on a scan's pages, to put back as they were (ADR 16)."""
         key = ocr_key(job.id)
         if not storage.exists(key):
             return None

@@ -202,7 +202,7 @@ Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
 A page with almost no real text and a picture over half of it is a scan. The engine reads it on CPU with
 Tesseract, and again with PaddleOCR when Tesseract is unsure (noisy faxes, forms), and adds the words as an
 invisible text layer over the picture; then the page is tagged like any other. Only scanned pages are read, so
-born-digital files cost nothing extra ([ADR 15](docs/decisions/0015-ocr-on-cpu.md)).
+born-digital files cost nothing extra ([ADR 16](docs/decisions/0016-ocr-on-cpu.md)).
 
 Measured 2026-12-20 with `eval/scripts/ocr_eval.py` in CI (veraPDF 1.30.4 PDF/UA-1, no Claude, one file at a
 time in its own process as the job queue runs it, 3 cores) on 142 files with an answer key: our 24 Word-style
@@ -493,7 +493,7 @@ RapidOCR 1.4.4. TypeScript stays on 5.9
 because the Next.js toolchain doesn't support the TypeScript 7 native compiler yet. Layout comes from the PDF's
 own text instead of PaddleOCR for born-digital files ([ADR 8](docs/decisions/0008-layout-from-the-pdf-text.md));
 tables use Docling and SLANet-plus ([ADR 11](docs/decisions/0011-tables-on-cpu.md)); scanned pages are read by
-Tesseract, and by PaddleOCR where Tesseract is unsure ([ADR 15](docs/decisions/0015-ocr-on-cpu.md)).
+Tesseract, and by PaddleOCR where Tesseract is unsure ([ADR 16](docs/decisions/0016-ocr-on-cpu.md)).
 
 ### Pilot review (fresh town documents)
 

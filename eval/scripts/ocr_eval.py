@@ -245,6 +245,44 @@ def make_turned_scans(docs: list[dict]) -> list[dict]:
     return items
 
 
+def make_layered_scans(docs: list[dict]) -> list[dict]:
+    """Six documents scanned by a tool that adds its own hidden text layer (Tesseract's PDF
+    output, as OCRmyPDF and many scanners make): the engine must keep that layer and tag it."""
+    import pypdfium2 as pdfium
+    import tesserocr
+
+    from a11y_engine.ocr.engines import models_dir
+
+    picks = [d for d in docs if d["origin"] == "synthetic" and d["profile"] == "office300"][:6]
+    items = []
+    for d in picks:
+        out = GEN / f"layered-{d['id']}.pdf"
+        if not out.exists():
+            doc = pdfium.PdfDocument(d["path"])
+            imgs = [doc[i].render(scale=200 / 72, grayscale=True).to_pil() for i in range(len(doc))]
+            with tempfile.TemporaryDirectory() as tmp:
+                tif = Path(tmp) / "scan.tif"
+                imgs[0].save(tif, save_all=True, append_images=imgs[1:], dpi=(200, 200))
+                with tesserocr.PyTessBaseAPI(
+                    path=str(models_dir() / "tessdata"), lang="eng"
+                ) as api:
+                    api.SetVariable("tessedit_create_pdf", "1")
+                    if not api.ProcessPages(str(Path(tmp) / "scan"), str(tif)):
+                        continue
+                shutil.copyfile(Path(tmp) / "scan.pdf", out)
+        items.append(
+            {
+                "id": out.stem,
+                "path": str(out),
+                "key": d["key"],
+                "set": "scans with another tool's text layer",
+                "origin": d["origin"],
+                "source_id": d["id"],
+            }
+        )
+    return items
+
+
 def make_real_scans(limit: int) -> list[dict]:
     """Download the real scans once (Parquet, pinned revision) and write one PDF per page."""
     import pyarrow.parquet as pq
@@ -529,7 +567,8 @@ def evaluate(item: dict, verapdf: str) -> dict:
                 from structure_eval import _structure_scores
 
                 labels = json.loads((SYNTH / "labels.json").read_text())
-                row["structure"] = _structure_scores(plan, labels[f"{item['id']}.pdf"])
+                name = item.get("source_id", item["id"])
+                row["structure"] = _structure_scores(plan, labels[f"{name}.pdf"])
         # the text layer, read back from the fixed file
         key = json.loads(Path(item["key"]).read_text())
         got = layer_words(ctx.facts["output_path"])
@@ -660,7 +699,12 @@ def main() -> int:
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     docs = make_document_scans()
-    items = docs + make_turned_scans(docs) + make_real_scans(3 if args.small else args.real)
+    items = (
+        docs
+        + make_turned_scans(docs)
+        + make_layered_scans(docs)
+        + make_real_scans(3 if args.small else args.real)
+    )
     if args.small:
         picked: dict[str, int] = defaultdict(int)
         small = []

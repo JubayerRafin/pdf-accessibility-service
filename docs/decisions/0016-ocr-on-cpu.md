@@ -1,4 +1,4 @@
-# 15. Scanned pages: Tesseract reads first, PaddleOCR where Tesseract is unsure, as an invisible text layer
+# 16. Scanned pages: Tesseract reads first, PaddleOCR where Tesseract is unsure, as an invisible text layer
 
 Date: 2026-12-20 · Status: accepted
 

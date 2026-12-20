@@ -2,7 +2,7 @@
 
 Phase 2 adds layout, judgment and structure for born-digital files. A file that already has
 tags is repaired in place, or rebuilt when its tags hold too little (structure/retag.py).
-Scanned pages get an invisible OCR text layer first (ocr/, ADR 12) and are then tagged like
+Scanned pages get an invisible OCR text layer first (ocr/, ADR 16) and are then tagged like
 any other page. Fillable form fields are named from their visible labels and tagged after the
 structure step (forms/). A file that the structure stages can't handle still gets the settings
 fixes and goes to review with the reason, so nothing is silently skipped.
@@ -100,7 +100,7 @@ class BaselineStage:
 
 
 class TextLayerStage:
-    """OCR the scanned pages and add an invisible text layer (ADR 15)."""
+    """OCR the scanned pages and add an invisible text layer (ADR 16)."""
 
     name = "text_layer"
 
