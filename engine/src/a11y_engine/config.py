@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     price_per_page_usd: float = 1.50
     min_order_usd: float = 9.00
 
+    # Embed same-width free fonts (Liberation, Carlito, Caladea) for fonts the file does not
+    # carry; see docs/decisions/0011-embed-free-fonts.md. A11Y_FONT_DIRS lists where to find
+    # them (default: /usr/share/fonts and /usr/local/share/fonts).
+    embed_fonts: bool = True
+
     # veraPDF CLI, for example "verapdf" or a java -cp command (see docs/runbook.md)
     # tables (ADR 11), all on CPU. "docling": Docling fast mode first, SLANet-plus for the
     # pages it cannot take; "slanet-plus": the light reader alone. Off: tables stay paragraphs.

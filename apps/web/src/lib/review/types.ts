@@ -101,11 +101,15 @@ export interface ReviewPayload {
   plan: Plan | null;
   repair?: Repair | null;
   open_items: string[];
+  /** Things the console cannot fix, such as fonts left not embedded. They do not block approval. */
+  notes?: string[];
   verapdf_before: { failed_rules: number; passed_rules: number } | null;
   verapdf_after: { failed_rules: number; passed_rules: number } | null;
   integrity: {
     pages_with_changed_content: number[];
     pages_rendering_differently: number[];
+    /** Pages where only the outlines of letters changed, because a font was embedded. */
+    pages_with_new_letter_outlines?: number[];
     text_identical: boolean;
   } | null;
   identifier: string | null;

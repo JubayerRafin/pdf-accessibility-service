@@ -28,6 +28,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Free fonts with the same widths (as in the engine image)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
       - run: uv sync --frozen
       # Docling's table models (about 500 MB), cached between runs
       - uses: actions/cache@v4
@@ -48,6 +50,8 @@ jobs:
         working-directory: .
         run: echo "A11Y_VERAPDF_CMD=$(eval/scripts/fetch_verapdf.sh)" >> "$GITHUB_ENV"
       - run: uv run pytest -q --cov=a11y_engine --cov-report=term
+        env:
+          A11Y_REQUIRE_FONTS: "1"  # font tests fail, not skip, when the free fonts are missing
 
   web:
     name: Web (lint, types, unit, browser, Lighthouse)
@@ -119,6 +123,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Free fonts with the same widths (as in the engine image)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
       - run: cd engine && uv sync --frozen
       # Docling's table models (about 500 MB), cached between runs
       - uses: actions/cache@v4
@@ -192,3 +198,4 @@ jobs:
           assert r.detector.startswith('docling') and r.count() == 1 and not r.fallback
           "
           docker image ls a11y-engine
+          docker run --rm a11y-engine /app/.venv/bin/python -c "from a11y_engine.pdf.embed_fonts import available_fonts as f; n = len(f()); print(n, 'free fonts'); assert n == 20"

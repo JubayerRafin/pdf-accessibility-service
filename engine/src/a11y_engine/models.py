@@ -80,6 +80,8 @@ class ReviewPayload(BaseModel):
     plan: dict[str, Any] | None
     repair: dict[str, Any] | None = None  # a file that already had tags: what was repaired
     open_items: list[str]
+    # Things a person should know that the console cannot fix (fonts left not embedded).
+    notes: list[str] = []
     verapdf_before: dict[str, Any] | None
     verapdf_after: dict[str, Any] | None
     integrity: dict[str, Any] | None

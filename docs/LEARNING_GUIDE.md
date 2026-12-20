@@ -103,7 +103,13 @@ The page says the file never leaves the device. That is backed by the Content Se
   pictures without a description get the placeholder. Rebuild only when the tree holds under half of the text and
   has nothing we can't make again (tables, forms, notes). See ADR 10.
 - **Fonts** (`pdf/fonts.py`): ToUnicode maps from the encoding the file states, plus a table of TeX math glyph
-  names; never from guesses. Non-embedded fonts are left alone because embedding would change the look.
+  names; never from guesses.
+- **Missing fonts** (`pdf/embed_fonts.py`, ADR 11): a font the file uses but doesn't carry (Times, Helvetica,
+  Arial, Times New Roman, Courier, Calibri, Cambria) gets a free font drawn to the same widths (Liberation,
+  Carlito, Caladea), but only if every letter the file draws exists in it and has exactly the width the file
+  states, so no letter can move. Then `letter_check` in `structure/verify.py` renders each changed page before
+  and after and compares every letter at its own size (ink, shape, lean); a font whose letters look different
+  is put back. Try it: `eval/scripts/letter_check_eval.py real` shows what the engine embeds and gives up on.
 - **Judgment** (`judgment.py`): Claude drafts alt text from a crop of the picture and checks reading order on
   pages where the two order signals disagree. Both are drafts for the reviewer. Off without a key.
 - **Review** (`review.py`, `apps/web/src/components/review`): six steps in the PAVE 2.0 order; each edit writes

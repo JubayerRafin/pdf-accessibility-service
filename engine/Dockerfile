@@ -10,7 +10,10 @@ FROM python:3.12-slim AS app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     A11Y_VERAPDF_CMD="java -Xmx768m -cp /opt/verapdf/lib/* org.verapdf.apps.GreenfieldCliWrapper" \
     A11Y_DATA_DIR=/data
+# fonts-*: free fonts with the same letter widths as Arial/Helvetica, Times, Courier, Calibri
+# and Cambria, embedded in files that do not carry their fonts (docs/decisions/0011).
 RUN apt-get update && apt-get install -y --no-install-recommends default-jre-headless \
+    fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --uid 10001 engine && mkdir -p /data && chown engine /data
 COPY --from=verapdf /opt/verapdf /opt/verapdf

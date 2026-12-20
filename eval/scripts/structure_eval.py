@@ -36,6 +36,7 @@ from pathlib import Path
 import pikepdf
 
 sys.path.insert(0, str(Path(__file__).parent))
+from fontrow import font_row  # noqa: E402
 from dataset import ROOT, abs_path, list_files  # noqa: E402
 
 SYNTH = ROOT / "eval" / "datasets" / "synthetic"
@@ -156,6 +157,7 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
                 integ = v.data.get("integrity", {})
                 row["pages_changed"] = integ.get("pages_with_changed_content", [])
                 row["pages_rendering_differently"] = integ.get("pages_rendering_differently", [])
+            row.update(font_row(results))
             return row
         after = v.data["after"]
         row["status"] = "tagged"
@@ -165,6 +167,7 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
         row["pages_changed"] = integ["pages_with_changed_content"]
         row["pages_rendering_differently"] = integ["pages_rendering_differently"]
         row["text"] = "identical" if integ["text_identical"] else "improved by font maps"
+        row.update(font_row(results))
         row["seconds_per_page"] = round(float(row["seconds"]) / max(int(row["pages"]), 1), 3)
         plan = ctx.facts["plan"]
         row["counts"] = plan.counts()

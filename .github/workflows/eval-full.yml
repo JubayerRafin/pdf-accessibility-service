@@ -1,0 +1,71 @@
+name: Full evaluation
+
+# The engine on every file of the benchmark and the wide test set's public documents, with
+# veraPDF before and after. Slow (about an hour), so it runs only when the font step, the
+# page checks or the evaluation scripts change, or by hand (Actions > Full evaluation).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - engine/src/a11y_engine/pdf/embed_fonts.py
+      - engine/src/a11y_engine/structure/verify.py
+      - eval/scripts/font_eval.py
+      - eval/scripts/fontrow.py
+      - .github/workflows/eval-full.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-full-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  full:
+    name: Full evaluation (fonts)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Free fonts with the same widths (as in the engine image)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
+      - run: cd engine && uv sync --frozen
+      - run: eval/scripts/fetch_verapdf.sh
+      - run: eval/scripts/fetch_benchmark.sh
+      - uses: actions/cache@v4
+        with:
+          path: |
+            eval/datasets/corpus
+            !eval/datasets/corpus/generated
+          key: corpus-${{ hashFiles('eval/scripts/corpus.py') }}
+      - run: engine/.venv/bin/python eval/scripts/corpus.py all
+      - name: Files that already have tags
+        run: engine/.venv/bin/python eval/scripts/retag_eval.py --verapdf eval/.cache/verapdf/verapdf --workers 4
+      - name: Untagged files
+        run: engine/.venv/bin/python eval/scripts/structure_eval.py --verapdf eval/.cache/verapdf/verapdf --workers 4
+      - name: Fonts before and after
+        run: python3 eval/scripts/font_eval.py
+      - name: Results in the log (compressed), for copying into eval/results
+        if: always()
+        run: |
+          for f in retag structure fonts; do
+            [ -f "eval/results/$f.json" ] || continue
+            echo "=== $f.json.gz.b64 begin"
+            gzip -9c "eval/results/$f.json" | base64 -w 1000
+            echo "=== $f.json.gz.b64 end"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-evaluation
+          path: |
+            eval/results/retag.json
+            eval/results/structure.json
+            eval/results/fonts.json

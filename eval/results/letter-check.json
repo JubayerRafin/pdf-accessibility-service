@@ -1,0 +1,150 @@
+{
+ "thresholds": {
+  "LETTER_SCALE": 3.0,
+  "SHAPE_RADIUS": 0.08,
+  "SHAPE_RADIUS_TIGHT": 0.04,
+  "LETTER_INK_LIMIT": 2.0,
+  "CHAR_SHAPE_LIMIT": 0.5,
+  "GROUP_INK_LIMIT": 0.15,
+  "GROUP_SHAPE_LIMIT": 0.06,
+  "GROUP_LEAN_LIMIT": 0.06,
+  "LETTER_SAMPLES": 5
+ },
+ "modes": [
+  {
+   "mode": "real",
+   "files": 214,
+   "groups of 1-4 letters": {
+    "groups": 54,
+    "flagged": 0,
+    "share": 0.0
+   },
+   "groups of 5+ letters": {
+    "groups": 748,
+    "flagged": 34,
+    "share": 0.045
+   },
+   "reasons": {
+    "the letters are heavier or lighter": 31,
+    "the letters have another shape": 2,
+    "letter": 1
+   },
+   "pages_changed_outside_letters": 0,
+   "seconds_per_file": {
+    "median": 0.4,
+    "p90": 1.78,
+    "max": 18.66
+   },
+   "letters_measured": 84078,
+   "files_with_a_group_flagged": [
+    "BDTF-HouseClerk-Update-2019-07-09.pdf",
+    "BulkDataTaskForce-July-14-2021-PublicMeeting-RELEASED.pdf",
+    "Clerk-QR7-Standardized-Formats.pdf",
+    "Gullickson-BDTF-Feb-8-2018-Intro-Background.pdf",
+    "Gullickson-Reeves-LDTC2018-MorningSession.pdf",
+    "Gullickson_BDTF-Feb2018_ComparativePrintProject.pdf",
+    "W2951147986.pdf",
+    "W2951147986.pdf"
+   ]
+  },
+  {
+   "mode": "bold",
+   "files": 214,
+   "groups of 1-4 letters": {
+    "groups": 54,
+    "flagged": 5,
+    "share": 0.093
+   },
+   "groups of 5+ letters": {
+    "groups": 757,
+    "flagged": 756,
+    "share": 0.999
+   },
+   "reasons": {
+    "letter": 452,
+    "the letters are heavier or lighter": 306,
+    "something outside the letters changed": 3
+   },
+   "pages_changed_outside_letters": 3
+  },
+  {
+   "mode": "italic",
+   "files": 214,
+   "groups of 1-4 letters": {
+    "groups": 54,
+    "flagged": 3,
+    "share": 0.056
+   },
+   "groups of 5+ letters": {
+    "groups": 757,
+    "flagged": 559,
+    "share": 0.738
+   },
+   "reasons": {
+    "the letters have another shape": 295,
+    "the letters lean differently (italic or upright)": 166,
+    "letter": 59,
+    "the letters are heavier or lighter": 33,
+    "something outside the letters changed": 9
+   },
+   "pages_changed_outside_letters": 3
+  },
+  {
+   "mode": "typeface",
+   "files": 214,
+   "groups of 1-4 letters": {
+    "groups": 54,
+    "flagged": 5,
+    "share": 0.093
+   },
+   "groups of 5+ letters": {
+    "groups": 758,
+    "flagged": 756,
+    "share": 0.997
+   },
+   "reasons": {
+    "letter": 409,
+    "the letters are heavier or lighter": 343,
+    "the letters have another shape": 6,
+    "something outside the letters changed": 3
+   },
+   "pages_changed_outside_letters": 3
+  },
+  {
+   "mode": "missing",
+   "files": 214,
+   "groups of 1-4 letters": {
+    "groups": 2,
+    "flagged": 2,
+    "share": 1.0
+   },
+   "groups of 5+ letters": {
+    "groups": 669,
+    "flagged": 667,
+    "share": 0.997
+   },
+   "reasons": {
+    "letter": 669
+   },
+   "pages_changed_outside_letters": 27
+  },
+  {
+   "mode": "lookalike",
+   "files": 214,
+   "groups of 1-4 letters": {
+    "groups": 0,
+    "flagged": 0,
+    "share": null
+   },
+   "groups of 5+ letters": {
+    "groups": 104,
+    "flagged": 4,
+    "share": 0.038
+   },
+   "reasons": {
+    "letter": 4
+   },
+   "pages_changed_outside_letters": 0
+  }
+ ]
+}
