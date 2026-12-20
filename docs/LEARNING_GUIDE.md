@@ -51,7 +51,7 @@ The page says the file never leaves the device. That is backed by the Content Se
 
 ## 5. The website
 
-- Next.js 16 App Router, static pages, Tailwind 4 tokens from CLAUDE.md, Radix for the switch and accordion.
+- Next.js 16 App Router, static pages, Tailwind 4 design tokens in the `@theme` block of `apps/web/src/app/globals.css`, Radix for the switch and accordion.
 - **Motion budget**: GSAP loads only when the tag scene nears the viewport, Lenis after the browser is idle,
   Motion with the first result. Landing JS went from 262 KB to 163 KB gzipped.
 - **Reduced motion**: system setting or a remembered switch; a tiny script in `<head>` applies it before first
