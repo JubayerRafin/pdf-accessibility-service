@@ -44,14 +44,29 @@ function cleanTitle(raw: string): string {
   return title.replace(/\u0000/g, "").trim();
 }
 
+export interface PdfjsOptions {
+  /** Folder with pdf.js character maps, needed to read text in many CJK fonts. */
+  cMapUrl?: string;
+  standardFontDataUrl?: string;
+  /** Folder with pdf.js WebAssembly image decoders (JPEG 2000, JBIG2). */
+  wasmUrl?: string;
+  /** Let pdf.js fetch those assets itself. Needed inside a Web Worker, which has no document. */
+  useWorkerFetch?: boolean;
+}
+
 export async function contentFromPdfjs(
   bytes: Uint8Array,
   pdfjs: PdfjsModule,
   onProgress?: Progress,
+  opts: PdfjsOptions = {},
 ): Promise<ContentFacts> {
   const task = pdfjs.getDocument({
     data: bytes,
-    isEvalSupported: false,
+    cMapUrl: opts.cMapUrl,
+    cMapPacked: true,
+    standardFontDataUrl: opts.standardFontDataUrl,
+    wasmUrl: opts.wasmUrl,
+    ...(opts.useWorkerFetch !== undefined ? { useWorkerFetch: opts.useWorkerFetch } : {}),
     disableFontFace: true,
     useSystemFonts: false,
     stopAtErrors: false,

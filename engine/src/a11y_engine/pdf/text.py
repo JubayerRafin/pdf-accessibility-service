@@ -8,6 +8,7 @@ from pathlib import Path
 from pypdf import PdfReader
 
 log = logging.getLogger(__name__)
+logging.getLogger("pypdf").setLevel(logging.ERROR)  # font parsing notes are noise here
 
 
 def extract_text(path: Path, max_pages: int = 3, max_chars: int = 20000) -> list[str]:

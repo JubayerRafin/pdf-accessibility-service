@@ -77,7 +77,10 @@ describe("checker on the prototype samples", () => {
 
   it("reports progress", async () => {
     const seen: string[] = [];
-    await analyzePdf(read("5-long-untagged-form.pdf"), { ...libs, onProgress: (d, t, p) => void seen.push(`${p}:${d}/${t}`) });
+    await analyzePdf(read("5-long-untagged-form.pdf"), {
+      ...libs,
+      onProgress: (d, t, p) => void seen.push(`${p}:${d}/${t}`),
+    });
     expect(seen).toContain("pages:25/25");
     expect(seen.at(-1)).toBe("structure:0/1");
   });

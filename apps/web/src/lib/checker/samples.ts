@@ -5,7 +5,10 @@ type PDFLibModule = typeof import("pdf-lib");
 
 const TEXT = {
   h1: "Riverside Town Library",
-  p1: ["This sample report shows how residents used the library in 2026.", "Visits grew every year, reaching 360,000."],
+  p1: [
+    "This sample report shows how residents used the library in 2026.",
+    "Visits grew every year, reaching 360,000.",
+  ],
   h2: "Plans for 2027",
   p2: ["Longer Saturday hours and a quiet study room."],
 };
@@ -34,7 +37,15 @@ function chartPixels(w: number, h: number): Uint8Array {
 }
 
 async function build(L: PDFLibModule, tagged: boolean): Promise<Uint8Array> {
-  const { PDFDocument, StandardFonts, PDFName, PDFNumber, PDFOperator, PDFOperatorNames: Op, PDFHexString } = L;
+  const {
+    PDFDocument,
+    StandardFonts,
+    PDFName,
+    PDFNumber,
+    PDFOperator,
+    PDFOperatorNames: Op,
+    PDFHexString,
+  } = L;
   const doc = await PDFDocument.create();
   const ctx = doc.context;
   const page = doc.addPage([595, 842]);
@@ -43,7 +54,10 @@ async function build(L: PDFLibModule, tagged: boolean): Promise<Uint8Array> {
   let mcid = 0;
   const elems: { tag: string; mcid: number; extra?: Record<string, unknown> }[] = [];
   const begin = (tag: string) => {
-    if (tagged) page.pushOperators(PDFOperator.of(Op.BeginMarkedContentSequence, [PDFName.of(tag), ctx.obj({ MCID: mcid })]));
+    if (tagged)
+      page.pushOperators(
+        PDFOperator.of(Op.BeginMarkedContentSequence, [PDFName.of(tag), ctx.obj({ MCID: mcid }) as never]),
+      );
   };
   const end = (tag: string, extra?: Record<string, unknown>) => {
     if (!tagged) return;
@@ -65,13 +79,29 @@ async function build(L: PDFLibModule, tagged: boolean): Promise<Uint8Array> {
   const W = 160,
     H = 80;
   const img = ctx.register(
-    ctx.stream(chartPixels(W, H), { Type: "XObject", Subtype: "Image", Width: W, Height: H, ColorSpace: "DeviceRGB", BitsPerComponent: 8 }),
+    ctx.stream(chartPixels(W, H), {
+      Type: "XObject",
+      Subtype: "Image",
+      Width: W,
+      Height: H,
+      ColorSpace: "DeviceRGB",
+      BitsPerComponent: 8,
+    }),
   );
   const name = page.node.newXObject("Im", img);
   y -= 160;
   begin("Figure");
-  page.pushOperators(L.pushGraphicsState(), L.concatTransformationMatrix(320, 0, 0, 160, 56, y), L.drawObject(name), L.popGraphicsState());
-  end("Figure", { Alt: PDFHexString.fromText("Bar chart: library visits rose every year from 2023 to 2026, reaching 360,000.") });
+  page.pushOperators(
+    L.pushGraphicsState(),
+    L.concatTransformationMatrix(320, 0, 0, 160, 56, y),
+    L.drawObject(name),
+    L.popGraphicsState(),
+  );
+  end("Figure", {
+    Alt: PDFHexString.fromText(
+      "Bar chart: library visits rose every year from 2023 to 2026, reaching 360,000.",
+    ),
+  });
   y -= 40;
   begin("H2");
   line(TEXT.h2, bold, 18, 30);
@@ -86,10 +116,27 @@ async function build(L: PDFLibModule, tagged: boolean): Promise<Uint8Array> {
     const rootRef = ctx.nextRef();
     const docElRef = ctx.nextRef();
     const kids = elems.map((e) =>
-      ctx.register(ctx.obj({ Type: "StructElem", S: e.tag, P: docElRef, Pg: page.ref, K: e.mcid, ...(e.extra ?? {}) } as never)),
+      ctx.register(
+        ctx.obj({
+          Type: "StructElem",
+          S: e.tag,
+          P: docElRef,
+          Pg: page.ref,
+          K: e.mcid,
+          ...(e.extra ?? {}),
+        } as never),
+      ),
     );
     ctx.assign(docElRef, ctx.obj({ Type: "StructElem", S: "Document", P: rootRef, K: kids }));
-    ctx.assign(rootRef, ctx.obj({ Type: "StructTreeRoot", K: [docElRef], ParentTree: ctx.obj({ Nums: [0, kids] }), ParentTreeNextKey: 1 }));
+    ctx.assign(
+      rootRef,
+      ctx.obj({
+        Type: "StructTreeRoot",
+        K: [docElRef],
+        ParentTree: ctx.obj({ Nums: [0, kids] }),
+        ParentTreeNextKey: 1,
+      }),
+    );
     page.node.set(PDFName.of("StructParents"), PDFNumber.of(0));
     page.node.set(PDFName.of("Tabs"), PDFName.of("S"));
     doc.catalog.set(PDFName.of("StructTreeRoot"), rootRef);

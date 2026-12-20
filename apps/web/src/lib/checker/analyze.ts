@@ -8,6 +8,10 @@ export interface Libraries {
   PDFLib: typeof import("pdf-lib");
   onProgress?: Progress;
   now?: () => number;
+  cMapUrl?: string;
+  standardFontDataUrl?: string;
+  wasmUrl?: string;
+  useWorkerFetch?: boolean;
 }
 
 export const MAX_BYTES = 100 * 1024 * 1024;
@@ -17,15 +21,31 @@ export async function analyzePdf(bytes: Uint8Array, libs: Libraries): Promise<Re
   const now = libs.now ?? (() => Date.now());
   const t0 = now();
   if (bytes.byteLength > MAX_BYTES)
-    return { error: "too_large", message: "This file is larger than 100 MB, which is more than the checker can open on this device." };
+    return {
+      error: "too_large",
+      message: "This file is larger than 100 MB, which is more than the checker can open on this device.",
+    };
   let content;
   try {
-    content = await contentFromPdfjs(bytes.slice(), libs.pdfjs, libs.onProgress);
+    content = await contentFromPdfjs(bytes.slice(), libs.pdfjs, libs.onProgress, {
+      cMapUrl: libs.cMapUrl,
+      standardFontDataUrl: libs.standardFontDataUrl,
+      wasmUrl: libs.wasmUrl,
+      useWorkerFetch: libs.useWorkerFetch,
+    });
   } catch (e) {
     const name = (e as { name?: string })?.name;
     if (name === "PasswordException")
-      return { error: "password", message: "This PDF needs a password to open. A screen reader can't open it either until the password is removed." };
-    return { error: "unreadable", message: "This file could not be opened as a PDF. It may be damaged or not a PDF." };
+      return {
+        error: "password",
+        message:
+          "This PDF needs a password to open. A screen reader can't open it either until the password is removed.",
+      };
+    return {
+      error: "unreadable",
+      message: "This file could not be opened as a PDF. It may be damaged or not a PDF.",
+      debug: String((e as Error)?.message ?? e).slice(0, 300),
+    };
   }
   let struct: StructureFacts | null = null;
   let structError = "";

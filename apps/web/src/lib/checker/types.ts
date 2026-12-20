@@ -133,6 +133,8 @@ export interface Report {
 export interface ReportError {
   error: "password" | "unreadable" | "too_large";
   message: string;
+  /** Technical reason, for the browser console only. */
+  debug?: string;
 }
 
 export type Progress = (done: number, total: number, phase: "pages" | "structure") => void | Promise<void>;

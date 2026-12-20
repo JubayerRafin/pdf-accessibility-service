@@ -15,6 +15,7 @@ node_modules/
 .next/
 out/
 apps/web/test-results/
+apps/web/public/pdfjs/
 apps/web/playwright-report/
 .lighthouseci/
 *.tsbuildinfo

@@ -1,7 +1,13 @@
 import type { StructureFacts } from "./types";
 
+import type { PDFDict as PDFDictT } from "pdf-lib";
+
 // pdf-lib is passed in so the same code runs in the browser worker and in Node tests.
 type PDFLibModule = typeof import("pdf-lib");
+// pdf-lib's object classes have protected constructors, which defeats TypeScript's narrowing,
+// so values read from the file are typed loosely and checked with instanceof at runtime.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Obj = any;
 
 // Standard structure types of PDF 1.7 (ISO 32000-1), which PDF/UA-1 builds on. PDF 2.0 types
 // such as Aside or Title are not standard there and must be role-mapped.
@@ -15,10 +21,7 @@ const STD = new Set(
 const NODE_LIMIT = 200_000;
 const FONT_LIMIT = 2_000;
 
-export async function structureFromPdfLib(
-  bytes: Uint8Array,
-  PDFLib: PDFLibModule,
-): Promise<StructureFacts> {
+export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModule): Promise<StructureFacts> {
   const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFNumber, PDFStream } = PDFLib;
   const doc = await PDFDocument.load(bytes, {
     ignoreEncryption: true,
@@ -27,7 +30,6 @@ export async function structureFromPdfLib(
   });
   const ctx = doc.context;
   const cat = doc.catalog;
-  type Obj = ReturnType<typeof ctx.lookup>;
   const N = (s: string) => PDFName.of(s);
   const look = (o: unknown): Obj | undefined => {
     try {
@@ -58,7 +60,7 @@ export async function structureFromPdfLib(
   // Security: bit 10 (value 512) of /P lets assistive technology extract content.
   let accessibilityAllowed = true;
   if (encrypted) {
-    const enc = look(ctx.trailerInfo.Encrypt);
+    const enc = look((ctx.trailerInfo as { Encrypt?: unknown }).Encrypt);
     const p = get(enc, "P");
     const r = get(enc, "R");
     const pv = p instanceof PDFNumber ? p.asNumber() : -1;
@@ -106,7 +108,7 @@ export async function structureFromPdfLib(
     return s ? toStd(nameOf(s)) : null;
   };
   /** Standard roles of the direct child elements of a structure element. */
-  const childRoles = (d: InstanceType<typeof PDFDict>): string[] => {
+  const childRoles = (d: PDFDictT): string[] => {
     const k = look(d.get(N("K")));
     const items = k instanceof PDFArray ? k.asArray() : k ? [k] : [];
     const out: string[] = [];
@@ -116,25 +118,26 @@ export async function structureFromPdfLib(
     }
     return out;
   };
-  const children = (d: InstanceType<typeof PDFDict>) => {
+  const children = (d: PDFDictT) => {
     const k = look(d.get(N("K")));
     const items = k instanceof PDFArray ? k.asArray() : k ? [k] : [];
-    return items.map(look).filter((x): x is InstanceType<typeof PDFDict> => roleOf(x) !== null);
+    return items.map(look).filter((x): x is PDFDictT => roleOf(x) !== null);
   };
-  const tableOk = (t: InstanceType<typeof PDFDict>): boolean => {
+  const tableOk = (t: PDFDictT): boolean => {
     for (const c of children(t)) {
       const r = roleOf(c);
       if (r === "Caption") continue;
       if (r === "THead" || r === "TBody" || r === "TFoot") {
         if (!childRoles(c).every((x) => x === "TR")) return false;
-        for (const tr of children(c)) if (!childRoles(tr).every((x) => x === "TH" || x === "TD")) return false;
+        for (const tr of children(c))
+          if (!childRoles(tr).every((x) => x === "TH" || x === "TD")) return false;
       } else if (r === "TR") {
         if (!childRoles(c).every((x) => x === "TH" || x === "TD")) return false;
       } else return false;
     }
     return children(t).length > 0;
   };
-  const listOk = (l: InstanceType<typeof PDFDict>): boolean => {
+  const listOk = (l: PDFDictT): boolean => {
     const kids = children(l);
     if (!kids.length) return false;
     for (const c of kids) {
@@ -145,7 +148,7 @@ export async function structureFromPdfLib(
     }
     return true;
   };
-  const hasScope = (th: InstanceType<typeof PDFDict>): boolean => {
+  const hasScope = (th: PDFDictT): boolean => {
     const a = look(th.get(N("A")));
     const attrs = a instanceof PDFArray ? a.asArray().map(look) : [a];
     return attrs.some((x) => x instanceof PDFDict && !!x.get(N("Scope")));
@@ -174,7 +177,7 @@ export async function structureFromPdfLib(
   if (hasRoot) {
     const seen = new Set<string>();
     type Item = { k?: unknown; table?: { th: number } | null; endTable?: { th: number }; pg?: string };
-    const stack: Item[] = [{ k: (root as InstanceType<typeof PDFDict>).get(N("K")), table: null }];
+    const stack: Item[] = [{ k: (root as PDFDictT).get(N("K")), table: null }];
     while (stack.length) {
       const item = stack.pop()!;
       if (item.endTable) {
@@ -314,8 +317,7 @@ export async function structureFromPdfLib(
   for (const p of pages) {
     const node = p.node;
     const contents = look(node.get(N("Contents")));
-    const hasContent =
-      contents instanceof PDFStream || (contents instanceof PDFArray && contents.size() > 0);
+    const hasContent = contents instanceof PDFStream || (contents instanceof PDFArray && contents.size() > 0);
     if (hasContent) {
       pagesWithContent++;
       if (hasRoot && node.get(N("StructParents")) === undefined) pagesUntagged++;

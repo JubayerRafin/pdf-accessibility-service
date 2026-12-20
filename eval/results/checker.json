@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-19T23:53:10Z",
- "total_ms": 33911,
+ "generated_at": "2026-12-20T00:12:07Z",
+ "total_ms": 28794,
  "files": [
   {
    "id": "7e8297a0227716e1",
    "score": 71,
    "pages": 1,
-   "ms": 1053,
+   "ms": 769,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -39,7 +39,7 @@
    "id": "4e1436bd7aececce",
    "score": 64,
    "pages": 1,
-   "ms": 129,
+   "ms": 100,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -72,7 +72,7 @@
    "id": "88f9b9e3f9b64c87",
    "score": 51,
    "pages": 1,
-   "ms": 121,
+   "ms": 82,
    "checks": {
     "tagged": "warn",
     "text": "pass",
@@ -105,7 +105,7 @@
    "id": "34cc0965bf0501c7",
    "score": 51,
    "pages": 1,
-   "ms": 59,
+   "ms": 49,
    "checks": {
     "tagged": "warn",
     "text": "pass",
@@ -138,7 +138,7 @@
    "id": "1596ab96f930665e",
    "score": 77,
    "pages": 1,
-   "ms": 44,
+   "ms": 51,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -171,7 +171,7 @@
    "id": "1ab49dcb521e044e",
    "score": 84,
    "pages": 1,
-   "ms": 65,
+   "ms": 75,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -204,7 +204,7 @@
    "id": "8495d8e9a4012742",
    "score": 82,
    "pages": 1,
-   "ms": 54,
+   "ms": 53,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -237,7 +237,7 @@
    "id": "77042b26e0a5bee5",
    "score": 71,
    "pages": 1,
-   "ms": 230,
+   "ms": 211,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -270,7 +270,7 @@
    "id": "3cb6ed20e0fb4b44",
    "score": 64,
    "pages": 1,
-   "ms": 63,
+   "ms": 67,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -303,7 +303,7 @@
    "id": "6f55c8ac7c762ed9",
    "score": 51,
    "pages": 1,
-   "ms": 48,
+   "ms": 51,
    "checks": {
     "tagged": "warn",
     "text": "pass",
@@ -336,7 +336,7 @@
    "id": "2a79c430ea3c7810",
    "score": 51,
    "pages": 1,
-   "ms": 51,
+   "ms": 39,
    "checks": {
     "tagged": "warn",
     "text": "pass",
@@ -369,7 +369,7 @@
    "id": "c08afa381448c8f6",
    "score": 77,
    "pages": 1,
-   "ms": 34,
+   "ms": 28,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -402,7 +402,7 @@
    "id": "5ec41a85da5ff507",
    "score": 84,
    "pages": 1,
-   "ms": 71,
+   "ms": 63,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -435,7 +435,7 @@
    "id": "526e3fae868380ad",
    "score": 82,
    "pages": 1,
-   "ms": 57,
+   "ms": 55,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -468,7 +468,7 @@
    "id": "dcda16d8a9b11954",
    "score": 58,
    "pages": 1,
-   "ms": 200,
+   "ms": 176,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -501,7 +501,7 @@
    "id": "63128241465e1cba",
    "score": 64,
    "pages": 1,
-   "ms": 67,
+   "ms": 78,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -534,7 +534,7 @@
    "id": "5a5aa70a13081b24",
    "score": 51,
    "pages": 1,
-   "ms": 48,
+   "ms": 41,
    "checks": {
     "tagged": "warn",
     "text": "pass",
@@ -567,7 +567,7 @@
    "id": "6aba2f8879ad067e",
    "score": 51,
    "pages": 1,
-   "ms": 44,
+   "ms": 39,
    "checks": {
     "tagged": "warn",
     "text": "pass",
@@ -633,7 +633,7 @@
    "id": "8cd0d998e726f0c7",
    "score": 84,
    "pages": 1,
-   "ms": 52,
+   "ms": 68,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -666,7 +666,7 @@
    "id": "9fd2bc7b5fc7743b",
    "score": 69,
    "pages": 1,
-   "ms": 27,
+   "ms": 26,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -699,7 +699,7 @@
    "id": "a13223b3a5f353a8",
    "score": 71,
    "pages": 1,
-   "ms": 175,
+   "ms": 179,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -732,7 +732,7 @@
    "id": "e37ffeb030aa8aa5",
    "score": 64,
    "pages": 1,
-   "ms": 57,
+   "ms": 78,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -765,7 +765,7 @@
    "id": "4cc6e1281cf02b1b",
    "score": 51,
    "pages": 1,
-   "ms": 43,
+   "ms": 51,
    "checks": {
     "tagged": "warn",
     "text": "pass",
@@ -798,7 +798,7 @@
    "id": "0bca087432d8489b",
    "score": 51,
    "pages": 1,
-   "ms": 39,
+   "ms": 38,
    "checks": {
     "tagged": "warn",
     "text": "pass",
@@ -831,7 +831,7 @@
    "id": "b8d62467076ffa2d",
    "score": 77,
    "pages": 1,
-   "ms": 26,
+   "ms": 25,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -864,7 +864,7 @@
    "id": "326f04682d6ed5f7",
    "score": 84,
    "pages": 1,
-   "ms": 50,
+   "ms": 74,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -897,7 +897,7 @@
    "id": "5da738586158a51e",
    "score": 82,
    "pages": 1,
-   "ms": 35,
+   "ms": 39,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -930,7 +930,7 @@
    "id": "472d0dc092757478",
    "score": 66,
    "pages": 1,
-   "ms": 48,
+   "ms": 46,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -963,7 +963,7 @@
    "id": "680576fa64477854",
    "score": 58,
    "pages": 1,
-   "ms": 125,
+   "ms": 118,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -996,7 +996,7 @@
    "id": "da1f8e9f5c5c9301",
    "score": 58,
    "pages": 1,
-   "ms": 119,
+   "ms": 144,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1029,7 +1029,7 @@
    "id": "3a27471d35e057f7",
    "score": 58,
    "pages": 1,
-   "ms": 161,
+   "ms": 129,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1062,7 +1062,7 @@
    "id": "1b75e136064f9ccb",
    "score": 66,
    "pages": 1,
-   "ms": 59,
+   "ms": 76,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1095,7 +1095,7 @@
    "id": "479109d652061750",
    "score": 58,
    "pages": 1,
-   "ms": 200,
+   "ms": 187,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1128,7 +1128,7 @@
    "id": "baef043a13e82b29",
    "score": 58,
    "pages": 1,
-   "ms": 56,
+   "ms": 86,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1161,7 +1161,7 @@
    "id": "1cfae8692b3b1054",
    "score": 58,
    "pages": 1,
-   "ms": 181,
+   "ms": 169,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1194,7 +1194,7 @@
    "id": "3033c1232a6395e3",
    "score": 58,
    "pages": 1,
-   "ms": 116,
+   "ms": 98,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1227,7 +1227,7 @@
    "id": "d51d2954c6907dba",
    "score": 65,
    "pages": 1,
-   "ms": 46,
+   "ms": 54,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1260,7 +1260,7 @@
    "id": "dc1ec02adfa7dc66",
    "score": 56,
    "pages": 1,
-   "ms": 99,
+   "ms": 106,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1293,7 +1293,7 @@
    "id": "887b068583ebafb4",
    "score": 66,
    "pages": 1,
-   "ms": 83,
+   "ms": 64,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1326,7 +1326,7 @@
    "id": "c750f59aa61ef41b",
    "score": 58,
    "pages": 1,
-   "ms": 175,
+   "ms": 142,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1359,7 +1359,7 @@
    "id": "9f1c5576ff186138",
    "score": 58,
    "pages": 1,
-   "ms": 101,
+   "ms": 146,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1392,7 +1392,7 @@
    "id": "36ecfb52d89df713",
    "score": 58,
    "pages": 1,
-   "ms": 124,
+   "ms": 131,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1425,7 +1425,7 @@
    "id": "a68b86ceb9eaa99c",
    "score": 66,
    "pages": 1,
-   "ms": 51,
+   "ms": 49,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1491,7 +1491,7 @@
    "id": "e1925cbc94554a33",
    "score": 58,
    "pages": 1,
-   "ms": 53,
+   "ms": 43,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1524,7 +1524,7 @@
    "id": "16edb93f5cc435eb",
    "score": 58,
    "pages": 1,
-   "ms": 149,
+   "ms": 148,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1557,7 +1557,7 @@
    "id": "430709834e4f742a",
    "score": 58,
    "pages": 1,
-   "ms": 129,
+   "ms": 99,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1590,7 +1590,7 @@
    "id": "d63aeef3a69a2551",
    "score": 65,
    "pages": 1,
-   "ms": 60,
+   "ms": 54,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1623,7 +1623,7 @@
    "id": "e828ec69405ff10c",
    "score": 56,
    "pages": 1,
-   "ms": 99,
+   "ms": 83,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1656,7 +1656,7 @@
    "id": "5410bbee34c32abf",
    "score": 66,
    "pages": 1,
-   "ms": 85,
+   "ms": 62,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1689,7 +1689,7 @@
    "id": "69447f5cbf353a9d",
    "score": 58,
    "pages": 1,
-   "ms": 197,
+   "ms": 134,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1722,7 +1722,7 @@
    "id": "618418d130d08501",
    "score": 58,
    "pages": 1,
-   "ms": 134,
+   "ms": 100,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1755,7 +1755,7 @@
    "id": "0631a15c840df0bb",
    "score": 58,
    "pages": 1,
-   "ms": 166,
+   "ms": 125,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1788,7 +1788,7 @@
    "id": "f303bfda1fb328f4",
    "score": 66,
    "pages": 1,
-   "ms": 84,
+   "ms": 55,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1821,7 +1821,7 @@
    "id": "29a7d86b012c7e0c",
    "score": 58,
    "pages": 1,
-   "ms": 226,
+   "ms": 186,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1854,7 +1854,7 @@
    "id": "14a7804c93ef1f74",
    "score": 58,
    "pages": 1,
-   "ms": 58,
+   "ms": 63,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1887,7 +1887,7 @@
    "id": "129f030ebe14738e",
    "score": 58,
    "pages": 1,
-   "ms": 202,
+   "ms": 145,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1920,7 +1920,7 @@
    "id": "46ac2c83655592ba",
    "score": 58,
    "pages": 1,
-   "ms": 122,
+   "ms": 91,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1953,7 +1953,7 @@
    "id": "776d7194dbb49c79",
    "score": 65,
    "pages": 1,
-   "ms": 59,
+   "ms": 45,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -1986,7 +1986,7 @@
    "id": "8aed99c81ed37a5a",
    "score": 56,
    "pages": 1,
-   "ms": 94,
+   "ms": 74,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2019,7 +2019,7 @@
    "id": "2b5212ead8c09630",
    "score": 58,
    "pages": 1,
-   "ms": 72,
+   "ms": 53,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2052,7 +2052,7 @@
    "id": "fbab1ff0214f5000",
    "score": 64,
    "pages": 1,
-   "ms": 132,
+   "ms": 84,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2085,7 +2085,7 @@
    "id": "f116cdd8322d2403",
    "score": 58,
    "pages": 1,
-   "ms": 82,
+   "ms": 64,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2118,7 +2118,7 @@
    "id": "f6768183158bb19e",
    "score": 58,
    "pages": 1,
-   "ms": 76,
+   "ms": 58,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2151,7 +2151,7 @@
    "id": "3370a1c0be4f0ee1",
    "score": 66,
    "pages": 1,
-   "ms": 51,
+   "ms": 38,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2184,7 +2184,7 @@
    "id": "81224b26c1fa8409",
    "score": 76,
    "pages": 1,
-   "ms": 40,
+   "ms": 30,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2217,7 +2217,7 @@
    "id": "1666284e846defff",
    "score": 58,
    "pages": 1,
-   "ms": 69,
+   "ms": 50,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2250,7 +2250,7 @@
    "id": "734eac2c260e0b6e",
    "score": 63,
    "pages": 1,
-   "ms": 76,
+   "ms": 63,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2283,7 +2283,7 @@
    "id": "8dcf8bbfb34993fe",
    "score": 58,
    "pages": 1,
-   "ms": 68,
+   "ms": 63,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2316,7 +2316,7 @@
    "id": "9d3bc5c2b0b5bc01",
    "score": 58,
    "pages": 1,
-   "ms": 57,
+   "ms": 48,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2349,7 +2349,7 @@
    "id": "e0d086ee855f5480",
    "score": 66,
    "pages": 1,
-   "ms": 33,
+   "ms": 34,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2415,7 +2415,7 @@
    "id": "e4c606f9bd578a74",
    "score": 58,
    "pages": 1,
-   "ms": 73,
+   "ms": 64,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2448,7 +2448,7 @@
    "id": "d511c1414069f633",
    "score": 64,
    "pages": 1,
-   "ms": 79,
+   "ms": 55,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2481,7 +2481,7 @@
    "id": "43f5a4059f7eef7b",
    "score": 58,
    "pages": 1,
-   "ms": 78,
+   "ms": 67,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2514,7 +2514,7 @@
    "id": "592a0acad71a33ca",
    "score": 58,
    "pages": 1,
-   "ms": 64,
+   "ms": 49,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -2613,7 +2613,7 @@
    "id": "77fd519f2bf46f99",
    "score": 32,
    "pages": 1,
-   "ms": 45,
+   "ms": 62,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2679,7 +2679,7 @@
    "id": "6ff6c9f7bbc62d94",
    "score": 30,
    "pages": 1,
-   "ms": 901,
+   "ms": 909,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2712,7 +2712,7 @@
    "id": "0aadab2b4f4c2cc3",
    "score": 32,
    "pages": 1,
-   "ms": 84,
+   "ms": 87,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2745,7 +2745,7 @@
    "id": "878e4d8264f26c39",
    "score": 30,
    "pages": 1,
-   "ms": 428,
+   "ms": 356,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2778,7 +2778,7 @@
    "id": "b7385cbd1a576612",
    "score": 30,
    "pages": 1,
-   "ms": 321,
+   "ms": 361,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2811,7 +2811,7 @@
    "id": "ce225bf6d62feaff",
    "score": 30,
    "pages": 1,
-   "ms": 508,
+   "ms": 548,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2844,7 +2844,7 @@
    "id": "5f1df1a1db98ed89",
    "score": 30,
    "pages": 1,
-   "ms": 63,
+   "ms": 69,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2877,7 +2877,7 @@
    "id": "0155edbd8562c751",
    "score": 28,
    "pages": 1,
-   "ms": 107,
+   "ms": 99,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2910,7 +2910,7 @@
    "id": "21154ff3ef8bcefa",
    "score": 34,
    "pages": 1,
-   "ms": 59,
+   "ms": 50,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2943,7 +2943,7 @@
    "id": "77a7bb7589f719fa",
    "score": 30,
    "pages": 1,
-   "ms": 68,
+   "ms": 57,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -2976,7 +2976,7 @@
    "id": "d7e9bee1d38c770b",
    "score": 30,
    "pages": 1,
-   "ms": 77,
+   "ms": 46,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3009,7 +3009,7 @@
    "id": "0807d819d8b9e51f",
    "score": 30,
    "pages": 1,
-   "ms": 52,
+   "ms": 28,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3042,7 +3042,7 @@
    "id": "468f96bea5f4fe58",
    "score": 32,
    "pages": 1,
-   "ms": 103,
+   "ms": 62,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3075,7 +3075,7 @@
    "id": "0d9f2936702caa45",
    "score": 34,
    "pages": 1,
-   "ms": 69,
+   "ms": 46,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3108,7 +3108,7 @@
    "id": "41417bf60debe654",
    "score": 34,
    "pages": 1,
-   "ms": 53,
+   "ms": 46,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3141,7 +3141,7 @@
    "id": "fcda1568adcf687b",
    "score": 34,
    "pages": 1,
-   "ms": 78,
+   "ms": 72,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3174,7 +3174,7 @@
    "id": "461fedd000aa80dc",
    "score": 34,
    "pages": 1,
-   "ms": 34,
+   "ms": 20,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3207,7 +3207,7 @@
    "id": "8afca11b2f5dfc45",
    "score": 28,
    "pages": 1,
-   "ms": 100,
+   "ms": 82,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3240,7 +3240,7 @@
    "id": "12e238ca58182569",
    "score": 34,
    "pages": 1,
-   "ms": 61,
+   "ms": 38,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3273,7 +3273,7 @@
    "id": "ee29bf521744efc4",
    "score": 34,
    "pages": 1,
-   "ms": 94,
+   "ms": 68,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3306,7 +3306,7 @@
    "id": "99bc4f94178ee31c",
    "score": 34,
    "pages": 1,
-   "ms": 160,
+   "ms": 129,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3372,7 +3372,7 @@
    "id": "c54b383911a03da7",
    "score": 34,
    "pages": 1,
-   "ms": 69,
+   "ms": 73,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3405,7 +3405,7 @@
    "id": "2d8ca213a11bd51f",
    "score": 30,
    "pages": 1,
-   "ms": 1098,
+   "ms": 974,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3438,7 +3438,7 @@
    "id": "020040969e5265cd",
    "score": 32,
    "pages": 1,
-   "ms": 57,
+   "ms": 51,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3471,7 +3471,7 @@
    "id": "56940db37b7a505f",
    "score": 30,
    "pages": 1,
-   "ms": 368,
+   "ms": 415,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3504,7 +3504,7 @@
    "id": "c2d36a0087f874d8",
    "score": 30,
    "pages": 1,
-   "ms": 432,
+   "ms": 308,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3537,7 +3537,7 @@
    "id": "171e5ecb98590c8f",
    "score": 30,
    "pages": 1,
-   "ms": 731,
+   "ms": 561,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3603,7 +3603,7 @@
    "id": "3621dba46a6a83fe",
    "score": 28,
    "pages": 1,
-   "ms": 145,
+   "ms": 89,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3636,7 +3636,7 @@
    "id": "1a84143c4a3e882a",
    "score": 34,
    "pages": 1,
-   "ms": 48,
+   "ms": 47,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3669,7 +3669,7 @@
    "id": "9c9a1f53a43ef20c",
    "score": 30,
    "pages": 1,
-   "ms": 79,
+   "ms": 58,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3702,7 +3702,7 @@
    "id": "9bf2c0e1c7f2967d",
    "score": 30,
    "pages": 1,
-   "ms": 61,
+   "ms": 46,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3735,7 +3735,7 @@
    "id": "85c1d72e6c25e681",
    "score": 30,
    "pages": 1,
-   "ms": 38,
+   "ms": 30,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3768,7 +3768,7 @@
    "id": "a4a94f7028d61860",
    "score": 32,
    "pages": 1,
-   "ms": 70,
+   "ms": 54,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3801,7 +3801,7 @@
    "id": "30f5779c53c13408",
    "score": 34,
    "pages": 1,
-   "ms": 55,
+   "ms": 45,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3834,7 +3834,7 @@
    "id": "5813c3a8cd07a8a8",
    "score": 34,
    "pages": 1,
-   "ms": 55,
+   "ms": 43,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3867,7 +3867,7 @@
    "id": "375e734a4f9a07de",
    "score": 34,
    "pages": 1,
-   "ms": 103,
+   "ms": 81,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3900,7 +3900,7 @@
    "id": "5ac54cd35c894823",
    "score": 34,
    "pages": 1,
-   "ms": 26,
+   "ms": 24,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3933,7 +3933,7 @@
    "id": "e9293f6df6d90b92",
    "score": 28,
    "pages": 1,
-   "ms": 104,
+   "ms": 88,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3966,7 +3966,7 @@
    "id": "9a66db7c13e448ec",
    "score": 34,
    "pages": 1,
-   "ms": 48,
+   "ms": 39,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -3999,7 +3999,7 @@
    "id": "be36b8fa49e7c895",
    "score": 34,
    "pages": 1,
-   "ms": 88,
+   "ms": 72,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -4032,7 +4032,7 @@
    "id": "7809d957636e0d53",
    "score": 34,
    "pages": 1,
-   "ms": 173,
+   "ms": 132,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -4065,7 +4065,7 @@
    "id": "b8a6bd35273f5f28",
    "score": 82,
    "pages": 1,
-   "ms": 79,
+   "ms": 66,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4098,7 +4098,7 @@
    "id": "48bf06525904983b",
    "score": 69,
    "pages": 1,
-   "ms": 123,
+   "ms": 104,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4131,7 +4131,7 @@
    "id": "7d9c62e317e3c51a",
    "score": 71,
    "pages": 1,
-   "ms": 953,
+   "ms": 912,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4164,7 +4164,7 @@
    "id": "bd0ae93b22a8c54a",
    "score": 71,
    "pages": 1,
-   "ms": 94,
+   "ms": 98,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4197,7 +4197,7 @@
    "id": "5bea8cee750de704",
    "score": 62,
    "pages": 1,
-   "ms": 410,
+   "ms": 364,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4230,7 +4230,7 @@
    "id": "8f072258291d971f",
    "score": 64,
    "pages": 1,
-   "ms": 408,
+   "ms": 322,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4263,7 +4263,7 @@
    "id": "39e18479bba7131c",
    "score": 64,
    "pages": 1,
-   "ms": 569,
+   "ms": 545,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4296,7 +4296,7 @@
    "id": "0a7be016a7c707d3",
    "score": 69,
    "pages": 1,
-   "ms": 97,
+   "ms": 78,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4329,7 +4329,7 @@
    "id": "813cef44cec0ba64",
    "score": 72,
    "pages": 1,
-   "ms": 128,
+   "ms": 101,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4362,7 +4362,7 @@
    "id": "0d3e0d70b6a415d6",
    "score": 62,
    "pages": 1,
-   "ms": 68,
+   "ms": 50,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4395,7 +4395,7 @@
    "id": "f1785278af2f877c",
    "score": 62,
    "pages": 1,
-   "ms": 88,
+   "ms": 67,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4428,7 +4428,7 @@
    "id": "24d1fdb8968c2f5c",
    "score": 64,
    "pages": 1,
-   "ms": 70,
+   "ms": 59,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4461,7 +4461,7 @@
    "id": "7e4f8155ef016112",
    "score": 69,
    "pages": 1,
-   "ms": 57,
+   "ms": 39,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4494,7 +4494,7 @@
    "id": "b7648c0b3d659f0f",
    "score": 62,
    "pages": 1,
-   "ms": 70,
+   "ms": 59,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4527,7 +4527,7 @@
    "id": "1f0c51c502999734",
    "score": 61,
    "pages": 1,
-   "ms": 69,
+   "ms": 54,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4560,7 +4560,7 @@
    "id": "78b33ec4ecd97238",
    "score": 62,
    "pages": 1,
-   "ms": 58,
+   "ms": 45,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4593,7 +4593,7 @@
    "id": "1adc72d991fc0c13",
    "score": 62,
    "pages": 1,
-   "ms": 101,
+   "ms": 78,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4626,7 +4626,7 @@
    "id": "35c4696734bbf30c",
    "score": 71,
    "pages": 1,
-   "ms": 28,
+   "ms": 23,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4659,7 +4659,7 @@
    "id": "e513d4cf70eef470",
    "score": 62,
    "pages": 1,
-   "ms": 83,
+   "ms": 89,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4692,7 +4692,7 @@
    "id": "5f59f7fb9c154451",
    "score": 71,
    "pages": 1,
-   "ms": 74,
+   "ms": 52,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4725,7 +4725,7 @@
    "id": "67149c5a3476e8f2",
    "score": 62,
    "pages": 1,
-   "ms": 117,
+   "ms": 79,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4758,7 +4758,7 @@
    "id": "6a292583d2c63eea",
    "score": 62,
    "pages": 1,
-   "ms": 185,
+   "ms": 142,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -4791,7 +4791,7 @@
    "id": "4860b1c3bad59413",
    "score": 32,
    "pages": 1,
-   "ms": 41,
+   "ms": 33,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -4824,7 +4824,7 @@
    "id": "1de4aca9a15f84a1",
    "score": 34,
    "pages": 1,
-   "ms": 83,
+   "ms": 62,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -4857,7 +4857,7 @@
    "id": "fbea20f617e23b44",
    "score": 30,
    "pages": 1,
-   "ms": 1272,
+   "ms": 874,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -4890,7 +4890,7 @@
    "id": "0f4d7e09166af152",
    "score": 32,
    "pages": 1,
-   "ms": 67,
+   "ms": 50,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -4923,7 +4923,7 @@
    "id": "f8ada7fd500b889d",
    "score": 30,
    "pages": 1,
-   "ms": 476,
+   "ms": 357,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -4956,7 +4956,7 @@
    "id": "c5a114b5fb2042d4",
    "score": 30,
    "pages": 1,
-   "ms": 419,
+   "ms": 270,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -4989,7 +4989,7 @@
    "id": "acac22aeff94d490",
    "score": 30,
    "pages": 1,
-   "ms": 481,
+   "ms": 544,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5022,7 +5022,7 @@
    "id": "5ee2143f0f9db9e2",
    "score": 30,
    "pages": 1,
-   "ms": 60,
+   "ms": 58,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5055,7 +5055,7 @@
    "id": "5087667353056f9d",
    "score": 28,
    "pages": 1,
-   "ms": 119,
+   "ms": 109,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5088,7 +5088,7 @@
    "id": "138ece589c7f8190",
    "score": 34,
    "pages": 1,
-   "ms": 51,
+   "ms": 37,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5121,7 +5121,7 @@
    "id": "2fecc5df4c7ab851",
    "score": 30,
    "pages": 1,
-   "ms": 56,
+   "ms": 49,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5154,7 +5154,7 @@
    "id": "b22130b210aafc3f",
    "score": 30,
    "pages": 1,
-   "ms": 59,
+   "ms": 39,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5187,7 +5187,7 @@
    "id": "f393f3ffc73f0a3d",
    "score": 30,
    "pages": 1,
-   "ms": 35,
+   "ms": 26,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5220,7 +5220,7 @@
    "id": "507a7ac36a080329",
    "score": 32,
    "pages": 1,
-   "ms": 67,
+   "ms": 47,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5253,7 +5253,7 @@
    "id": "201ab992e12b00d8",
    "score": 34,
    "pages": 1,
-   "ms": 53,
+   "ms": 36,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5286,7 +5286,7 @@
    "id": "0d671dabb0d0f0b1",
    "score": 34,
    "pages": 1,
-   "ms": 51,
+   "ms": 34,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5319,7 +5319,7 @@
    "id": "511ed95a5d852edb",
    "score": 34,
    "pages": 1,
-   "ms": 101,
+   "ms": 65,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5352,7 +5352,7 @@
    "id": "04a1d3e3a4ef1378",
    "score": 34,
    "pages": 1,
-   "ms": 28,
+   "ms": 16,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5385,7 +5385,7 @@
    "id": "73c3582a08cb1966",
    "score": 28,
    "pages": 1,
-   "ms": 78,
+   "ms": 62,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5418,7 +5418,7 @@
    "id": "143a52b2b0161486",
    "score": 34,
    "pages": 1,
-   "ms": 32,
+   "ms": 30,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5451,7 +5451,7 @@
    "id": "ca6db80b0df5ddc6",
    "score": 34,
    "pages": 1,
-   "ms": 72,
+   "ms": 55,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5484,7 +5484,7 @@
    "id": "797e63442a3fb466",
    "score": 34,
    "pages": 1,
-   "ms": 159,
+   "ms": 112,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -5517,7 +5517,7 @@
    "id": "8392ec4802c0ba60",
    "score": 62,
    "pages": 1,
-   "ms": 16,
+   "ms": 26,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5550,7 +5550,7 @@
    "id": "4e09b04f3e4c8e36",
    "score": 64,
    "pages": 1,
-   "ms": 12,
+   "ms": 15,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5583,7 +5583,7 @@
    "id": "2bff5350df8f5e5a",
    "score": 64,
    "pages": 1,
-   "ms": 13,
+   "ms": 16,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5616,7 +5616,7 @@
    "id": "80ba017531323333",
    "score": 64,
    "pages": 1,
-   "ms": 13,
+   "ms": 18,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5649,7 +5649,7 @@
    "id": "2410d3e8b6261feb",
    "score": 64,
    "pages": 1,
-   "ms": 5,
+   "ms": 11,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5682,7 +5682,7 @@
    "id": "cf8759500d9ada3c",
    "score": 62,
    "pages": 1,
-   "ms": 25,
+   "ms": 31,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5715,7 +5715,7 @@
    "id": "d32caed9c888e6e4",
    "score": 64,
    "pages": 1,
-   "ms": 7,
+   "ms": 16,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5748,7 +5748,7 @@
    "id": "53362ddcc6989bea",
    "score": 64,
    "pages": 1,
-   "ms": 8,
+   "ms": 17,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5781,7 +5781,7 @@
    "id": "6aaaaf88bdd33297",
    "score": 56,
    "pages": 1,
-   "ms": 94,
+   "ms": 102,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5814,7 +5814,7 @@
    "id": "14cdf46b9a34c7c6",
    "score": 63,
    "pages": 1,
-   "ms": 31,
+   "ms": 45,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5847,7 +5847,7 @@
    "id": "4e71619226fe7df2",
    "score": 71,
    "pages": 1,
-   "ms": 23,
+   "ms": 31,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5880,7 +5880,7 @@
    "id": "3d701a128cc85556",
    "score": 74,
    "pages": 1,
-   "ms": 10,
+   "ms": 16,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5913,7 +5913,7 @@
    "id": "d9693ed79a39271d",
    "score": 74,
    "pages": 1,
-   "ms": 10,
+   "ms": 15,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5946,7 +5946,7 @@
    "id": "b1a0e7552cc6a28e",
    "score": 74,
    "pages": 1,
-   "ms": 7,
+   "ms": 12,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -5979,7 +5979,7 @@
    "id": "2a6fffad339559bd",
    "score": 79,
    "pages": 1,
-   "ms": 77,
+   "ms": 66,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6012,7 +6012,7 @@
    "id": "facb229037bc87f2",
    "score": 73,
    "pages": 1,
-   "ms": 72,
+   "ms": 66,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6045,7 +6045,7 @@
    "id": "7cb5cd8ac8add1fa",
    "score": 73,
    "pages": 1,
-   "ms": 65,
+   "ms": 57,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6078,7 +6078,7 @@
    "id": "80a16fb87eb0d9ff",
    "score": 79,
    "pages": 1,
-   "ms": 65,
+   "ms": 56,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6111,7 +6111,7 @@
    "id": "20654d6fb6607efb",
    "score": 77,
    "pages": 1,
-   "ms": 95,
+   "ms": 51,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6144,7 +6144,7 @@
    "id": "0477e7e13b54252b",
    "score": 75,
    "pages": 1,
-   "ms": 23,
+   "ms": 26,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6177,7 +6177,7 @@
    "id": "8cba2692d55fc4d6",
    "score": 74,
    "pages": 1,
-   "ms": 34,
+   "ms": 31,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6210,7 +6210,7 @@
    "id": "f556086b0cee5905",
    "score": 62,
    "pages": 1,
-   "ms": 16,
+   "ms": 30,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6243,7 +6243,7 @@
    "id": "491741509954e217",
    "score": 64,
    "pages": 1,
-   "ms": 14,
+   "ms": 16,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6276,7 +6276,7 @@
    "id": "83bbe5130dbb5ad7",
    "score": 64,
    "pages": 1,
-   "ms": 11,
+   "ms": 15,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6309,7 +6309,7 @@
    "id": "331f92cebefe33d9",
    "score": 64,
    "pages": 1,
-   "ms": 12,
+   "ms": 27,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6342,7 +6342,7 @@
    "id": "e551a77be4a6b4f7",
    "score": 64,
    "pages": 1,
-   "ms": 5,
+   "ms": 10,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6375,7 +6375,7 @@
    "id": "850a8571165ef75e",
    "score": 62,
    "pages": 1,
-   "ms": 20,
+   "ms": 25,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6408,7 +6408,7 @@
    "id": "1706effc6104bb09",
    "score": 64,
    "pages": 1,
-   "ms": 10,
+   "ms": 15,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6441,7 +6441,7 @@
    "id": "f0339af352963a5b",
    "score": 64,
    "pages": 1,
-   "ms": 21,
+   "ms": 17,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6474,7 +6474,7 @@
    "id": "77559afe009c8e88",
    "score": 56,
    "pages": 1,
-   "ms": 172,
+   "ms": 103,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6507,7 +6507,7 @@
    "id": "f438a2668280d509",
    "score": 63,
    "pages": 1,
-   "ms": 19,
+   "ms": 32,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6540,7 +6540,7 @@
    "id": "1aeb72c5a4ce7369",
    "score": 71,
    "pages": 1,
-   "ms": 30,
+   "ms": 37,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6573,7 +6573,7 @@
    "id": "4284444c43d7fc81",
    "score": 74,
    "pages": 1,
-   "ms": 15,
+   "ms": 16,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6606,7 +6606,7 @@
    "id": "588e16541aedd1c1",
    "score": 74,
    "pages": 1,
-   "ms": 19,
+   "ms": 15,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6639,7 +6639,7 @@
    "id": "a5adb82859cf9341",
    "score": 74,
    "pages": 1,
-   "ms": 9,
+   "ms": 15,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6672,7 +6672,7 @@
    "id": "2361fe67bea03da2",
    "score": 73,
    "pages": 1,
-   "ms": 121,
+   "ms": 74,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6705,7 +6705,7 @@
    "id": "a91c38a91aafebae",
    "score": 73,
    "pages": 1,
-   "ms": 92,
+   "ms": 66,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6738,7 +6738,7 @@
    "id": "6a4d6bef478f6a75",
    "score": 73,
    "pages": 1,
-   "ms": 59,
+   "ms": 49,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6771,7 +6771,7 @@
    "id": "7d7547724f81c37a",
    "score": 73,
    "pages": 1,
-   "ms": 72,
+   "ms": 48,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6804,7 +6804,7 @@
    "id": "bbc83012001ae0e5",
    "score": 77,
    "pages": 1,
-   "ms": 62,
+   "ms": 59,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6837,7 +6837,7 @@
    "id": "7469dace8259b4b7",
    "score": 75,
    "pages": 1,
-   "ms": 21,
+   "ms": 26,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6870,7 +6870,7 @@
    "id": "f2d5512bb0e020cf",
    "score": 74,
    "pages": 1,
-   "ms": 48,
+   "ms": 30,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6903,7 +6903,7 @@
    "id": "0b1acfccfd7aa9e9",
    "score": 62,
    "pages": 1,
-   "ms": 19,
+   "ms": 42,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -6936,7 +6936,7 @@
    "id": "a549d0673539eca4",
    "score": 64,
    "pages": 1,
-   "ms": 15,
+   "ms": 26,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7002,7 +7002,7 @@
    "id": "05a05402b283b7d0",
    "score": 64,
    "pages": 1,
-   "ms": 14,
+   "ms": 26,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7035,7 +7035,7 @@
    "id": "ff36afb5e5e88ee5",
    "score": 64,
    "pages": 1,
-   "ms": 5,
+   "ms": 9,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7068,7 +7068,7 @@
    "id": "fbab4b0b2cdfcca2",
    "score": 62,
    "pages": 1,
-   "ms": 27,
+   "ms": 28,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7101,7 +7101,7 @@
    "id": "2d818015c0b71093",
    "score": 64,
    "pages": 1,
-   "ms": 11,
+   "ms": 15,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7134,7 +7134,7 @@
    "id": "019147494d1eae56",
    "score": 64,
    "pages": 1,
-   "ms": 19,
+   "ms": 17,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7167,7 +7167,7 @@
    "id": "d7470b6b3103e488",
    "score": 56,
    "pages": 1,
-   "ms": 125,
+   "ms": 93,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7200,7 +7200,7 @@
    "id": "33a996fe736b05df",
    "score": 63,
    "pages": 1,
-   "ms": 23,
+   "ms": 41,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7233,7 +7233,7 @@
    "id": "e0a29575f787bf13",
    "score": 71,
    "pages": 1,
-   "ms": 17,
+   "ms": 32,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7266,7 +7266,7 @@
    "id": "58663b25feca01cf",
    "score": 74,
    "pages": 1,
-   "ms": 13,
+   "ms": 14,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7299,7 +7299,7 @@
    "id": "37b51fe9e35243ae",
    "score": 74,
    "pages": 1,
-   "ms": 11,
+   "ms": 13,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7332,7 +7332,7 @@
    "id": "c72729584d3f4cbb",
    "score": 74,
    "pages": 1,
-   "ms": 17,
+   "ms": 11,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7365,7 +7365,7 @@
    "id": "5cb7939ff210cf69",
    "score": 79,
    "pages": 1,
-   "ms": 98,
+   "ms": 61,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7398,7 +7398,7 @@
    "id": "31340695ac6ce37f",
    "score": 73,
    "pages": 1,
-   "ms": 82,
+   "ms": 85,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7431,7 +7431,7 @@
    "id": "ec9c304a7898688e",
    "score": 73,
    "pages": 1,
-   "ms": 62,
+   "ms": 58,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7464,7 +7464,7 @@
    "id": "1c97477f3fc1a25a",
    "score": 79,
    "pages": 1,
-   "ms": 77,
+   "ms": 51,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7530,7 +7530,7 @@
    "id": "4b681ad4d1762881",
    "score": 75,
    "pages": 1,
-   "ms": 17,
+   "ms": 34,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7563,7 +7563,7 @@
    "id": "4b6f526b20ff529b",
    "score": 74,
    "pages": 1,
-   "ms": 31,
+   "ms": 37,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7629,7 +7629,7 @@
    "id": "238cd4df6558b13b",
    "score": 30,
    "pages": 2,
-   "ms": 160,
+   "ms": 127,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -7662,7 +7662,7 @@
    "id": "afb0c1a7e90e00e1",
    "score": 32,
    "pages": 1,
-   "ms": 173,
+   "ms": 110,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -7695,7 +7695,7 @@
    "id": "7dae164c2979344c",
    "score": 36,
    "pages": 2,
-   "ms": 72,
+   "ms": 63,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -7728,7 +7728,7 @@
    "id": "243618b5acf03b27",
    "score": 61,
    "pages": 1,
-   "ms": 106,
+   "ms": 75,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7761,7 +7761,7 @@
    "id": "98570d18fff473ae",
    "score": 57,
    "pages": 2,
-   "ms": 129,
+   "ms": 89,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7794,7 +7794,7 @@
    "id": "7d9992631078cac0",
    "score": 78,
    "pages": 1,
-   "ms": 228,
+   "ms": 131,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7827,7 +7827,7 @@
    "id": "5ecf80f2cdd2fddf",
    "score": 74,
    "pages": 2,
-   "ms": 43,
+   "ms": 44,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7860,7 +7860,7 @@
    "id": "951e731027ca722c",
    "score": 79,
    "pages": 2,
-   "ms": 156,
+   "ms": 113,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7893,7 +7893,7 @@
    "id": "b951cddef5335c84",
    "score": 79,
    "pages": 1,
-   "ms": 22,
+   "ms": 16,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7926,7 +7926,7 @@
    "id": "190878d967d9681d",
    "score": 71,
    "pages": 1,
-   "ms": 73,
+   "ms": 55,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7959,7 +7959,7 @@
    "id": "78a5e42fec21d152",
    "score": 67,
    "pages": 1,
-   "ms": 102,
+   "ms": 72,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -7992,7 +7992,7 @@
    "id": "dc747fe677d45ac0",
    "score": 76,
    "pages": 1,
-   "ms": 37,
+   "ms": 30,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8025,7 +8025,7 @@
    "id": "3147fe103754dc3e",
    "score": 63,
    "pages": 1,
-   "ms": 61,
+   "ms": 65,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8058,7 +8058,7 @@
    "id": "15e815e298d89771",
    "score": 63,
    "pages": 1,
-   "ms": 55,
+   "ms": 49,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8091,7 +8091,7 @@
    "id": "d462c4117ff2bc94",
    "score": 65,
    "pages": 1,
-   "ms": 45,
+   "ms": 46,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8124,7 +8124,7 @@
    "id": "d4aa9f8e73cecc7b",
    "score": 65,
    "pages": 1,
-   "ms": 61,
+   "ms": 60,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8157,7 +8157,7 @@
    "id": "b6237de7e4d62ccc",
    "score": 72,
    "pages": 1,
-   "ms": 29,
+   "ms": 26,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8190,7 +8190,7 @@
    "id": "b97dfd3a5d419b86",
    "score": 64,
    "pages": 1,
-   "ms": 52,
+   "ms": 48,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8223,7 +8223,7 @@
    "id": "bab3280e270aea11",
    "score": 63,
    "pages": 1,
-   "ms": 32,
+   "ms": 35,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8256,7 +8256,7 @@
    "id": "54404d2ba898e538",
    "score": 73,
    "pages": 1,
-   "ms": 64,
+   "ms": 56,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8289,7 +8289,7 @@
    "id": "b8db2863b999028f",
    "score": 71,
    "pages": 1,
-   "ms": 42,
+   "ms": 32,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8322,7 +8322,7 @@
    "id": "6c10dd9d93635265",
    "score": 72,
    "pages": 1,
-   "ms": 54,
+   "ms": 41,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8355,7 +8355,7 @@
    "id": "ecc87fe9b6540b1c",
    "score": 64,
    "pages": 1,
-   "ms": 69,
+   "ms": 55,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8388,7 +8388,7 @@
    "id": "0763f65380b92b0d",
    "score": 65,
    "pages": 1,
-   "ms": 72,
+   "ms": 55,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8421,7 +8421,7 @@
    "id": "c156f7298cd980b7",
    "score": 64,
    "pages": 1,
-   "ms": 82,
+   "ms": 65,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8454,7 +8454,7 @@
    "id": "739f2a19ba120a39",
    "score": 58,
    "pages": 1,
-   "ms": 155,
+   "ms": 157,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8487,7 +8487,7 @@
    "id": "99831da2a7d02b0e",
    "score": 65,
    "pages": 1,
-   "ms": 58,
+   "ms": 59,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8520,7 +8520,7 @@
    "id": "aa78bee7d8159d09",
    "score": 55,
    "pages": 1,
-   "ms": 167,
+   "ms": 139,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8553,7 +8553,7 @@
    "id": "ab257604441b8034",
    "score": 63,
    "pages": 1,
-   "ms": 86,
+   "ms": 67,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8586,7 +8586,7 @@
    "id": "109b783d8a0bc4a7",
    "score": 62,
    "pages": 1,
-   "ms": 62,
+   "ms": 52,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8619,7 +8619,7 @@
    "id": "55eb9e3b92af81cb",
    "score": 66,
    "pages": 1,
-   "ms": 62,
+   "ms": 47,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8652,7 +8652,7 @@
    "id": "072344eb2faf50de",
    "score": 63,
    "pages": 1,
-   "ms": 43,
+   "ms": 40,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8685,7 +8685,7 @@
    "id": "1a36bc08c228148b",
    "score": 76,
    "pages": 1,
-   "ms": 60,
+   "ms": 58,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8718,7 +8718,7 @@
    "id": "7a83cce333fef64c",
    "score": 65,
    "pages": 1,
-   "ms": 45,
+   "ms": 39,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8751,7 +8751,7 @@
    "id": "c65d5f75d4aef816",
    "score": 72,
    "pages": 1,
-   "ms": 72,
+   "ms": 42,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8784,7 +8784,7 @@
    "id": "ddac9233423da836",
    "score": 79,
    "pages": 1,
-   "ms": 24,
+   "ms": 16,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8817,7 +8817,7 @@
    "id": "3b8036bae105b469",
    "score": 68,
    "pages": 1,
-   "ms": 85,
+   "ms": 50,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8850,7 +8850,7 @@
    "id": "3ea4c36e3ddfb6f5",
    "score": 67,
    "pages": 1,
-   "ms": 105,
+   "ms": 70,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8883,7 +8883,7 @@
    "id": "72eb7796266c88cc",
    "score": 76,
    "pages": 1,
-   "ms": 35,
+   "ms": 26,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8916,7 +8916,7 @@
    "id": "94eab50822c2684d",
    "score": 63,
    "pages": 1,
-   "ms": 65,
+   "ms": 50,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8949,7 +8949,7 @@
    "id": "05461de940a4651b",
    "score": 63,
    "pages": 1,
-   "ms": 52,
+   "ms": 42,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -8982,7 +8982,7 @@
    "id": "51e21261aa1ed7e7",
    "score": 65,
    "pages": 1,
-   "ms": 69,
+   "ms": 58,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9015,7 +9015,7 @@
    "id": "524ee424827666bf",
    "score": 62,
    "pages": 1,
-   "ms": 62,
+   "ms": 54,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9048,7 +9048,7 @@
    "id": "50c8824672ebdc76",
    "score": 72,
    "pages": 1,
-   "ms": 31,
+   "ms": 23,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9081,7 +9081,7 @@
    "id": "0332cdcccd12e4d6",
    "score": 64,
    "pages": 1,
-   "ms": 65,
+   "ms": 46,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9114,7 +9114,7 @@
    "id": "c0d076d05019b764",
    "score": 63,
    "pages": 1,
-   "ms": 46,
+   "ms": 35,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9147,7 +9147,7 @@
    "id": "29135d5ba27f234a",
    "score": 69,
    "pages": 1,
-   "ms": 61,
+   "ms": 56,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9180,7 +9180,7 @@
    "id": "d9d25aab96a6dfb2",
    "score": 71,
    "pages": 1,
-   "ms": 39,
+   "ms": 34,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9213,7 +9213,7 @@
    "id": "3448a9da040d6c55",
    "score": 72,
    "pages": 1,
-   "ms": 42,
+   "ms": 33,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9246,7 +9246,7 @@
    "id": "8d5a6d611d5fc694",
    "score": 64,
    "pages": 1,
-   "ms": 64,
+   "ms": 51,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9279,7 +9279,7 @@
    "id": "83e7a3c1d42ff70d",
    "score": 65,
    "pages": 1,
-   "ms": 57,
+   "ms": 53,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9312,7 +9312,7 @@
    "id": "dae4c90ab64c43e0",
    "score": 64,
    "pages": 1,
-   "ms": 80,
+   "ms": 55,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9345,7 +9345,7 @@
    "id": "5d86ec5a38b612fe",
    "score": 55,
    "pages": 1,
-   "ms": 163,
+   "ms": 151,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9378,7 +9378,7 @@
    "id": "cc1e35ec46b7e8d2",
    "score": 65,
    "pages": 1,
-   "ms": 77,
+   "ms": 59,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9411,7 +9411,7 @@
    "id": "cb7f4319d7df6dfe",
    "score": 55,
    "pages": 1,
-   "ms": 198,
+   "ms": 140,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9444,7 +9444,7 @@
    "id": "4768104d0a3049a3",
    "score": 63,
    "pages": 1,
-   "ms": 82,
+   "ms": 67,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9477,7 +9477,7 @@
    "id": "a8ecd18632fe72a4",
    "score": 62,
    "pages": 1,
-   "ms": 58,
+   "ms": 55,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9510,7 +9510,7 @@
    "id": "993ebdf283f6d420",
    "score": 66,
    "pages": 1,
-   "ms": 53,
+   "ms": 46,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9543,7 +9543,7 @@
    "id": "164801de63a94a8d",
    "score": 63,
    "pages": 1,
-   "ms": 47,
+   "ms": 40,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9576,7 +9576,7 @@
    "id": "c2c14bd1ed4c5f7e",
    "score": 73,
    "pages": 1,
-   "ms": 63,
+   "ms": 57,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9609,7 +9609,7 @@
    "id": "4609a495d5f1ba5c",
    "score": 65,
    "pages": 1,
-   "ms": 44,
+   "ms": 39,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9642,7 +9642,7 @@
    "id": "f5cdf7677f174605",
    "score": 72,
    "pages": 1,
-   "ms": 64,
+   "ms": 41,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -9675,7 +9675,7 @@
    "id": "4b4e107e86dddd58",
    "score": 46,
    "pages": 1,
-   "ms": 15,
+   "ms": 11,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -9708,7 +9708,7 @@
    "id": "0c13ca47b0572495",
    "score": 41,
    "pages": 1,
-   "ms": 35,
+   "ms": 25,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -9741,7 +9741,7 @@
    "id": "20f34f0d234b8031",
    "score": 41,
    "pages": 1,
-   "ms": 74,
+   "ms": 52,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -9774,7 +9774,7 @@
    "id": "48b20ecde4e4405a",
    "score": 47,
    "pages": 1,
-   "ms": 16,
+   "ms": 14,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -9807,7 +9807,7 @@
    "id": "376231bad7246823",
    "score": 36,
    "pages": 1,
-   "ms": 61,
+   "ms": 44,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -9840,7 +9840,7 @@
    "id": "b0dd71da2e4fc7e2",
    "score": 41,
    "pages": 1,
-   "ms": 47,
+   "ms": 35,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -9873,7 +9873,7 @@
    "id": "234c8952250cf01b",
    "score": 41,
    "pages": 1,
-   "ms": 46,
+   "ms": 34,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -9906,7 +9906,7 @@
    "id": "de474434be8905ad",
    "score": 41,
    "pages": 1,
-   "ms": 56,
+   "ms": 39,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -9939,7 +9939,7 @@
    "id": "09cf8110b831f9be",
    "score": 41,
    "pages": 1,
-   "ms": 21,
+   "ms": 16,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -9972,7 +9972,7 @@
    "id": "027086dcf41a7a5d",
    "score": 36,
    "pages": 1,
-   "ms": 57,
+   "ms": 39,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10005,7 +10005,7 @@
    "id": "8df9b7dddb2f2084",
    "score": 41,
    "pages": 1,
-   "ms": 35,
+   "ms": 26,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10038,7 +10038,7 @@
    "id": "f0670132aaf1bbca",
    "score": 41,
    "pages": 1,
-   "ms": 37,
+   "ms": 27,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10071,7 +10071,7 @@
    "id": "406e968ae63edd38",
    "score": 41,
    "pages": 1,
-   "ms": 30,
+   "ms": 23,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10104,7 +10104,7 @@
    "id": "8ee145cfc6905f10",
    "score": 41,
    "pages": 1,
-   "ms": 35,
+   "ms": 24,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10137,7 +10137,7 @@
    "id": "67d4af8897afe5f4",
    "score": 38,
    "pages": 1,
-   "ms": 27,
+   "ms": 22,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10170,7 +10170,7 @@
    "id": "8faf748f6b9cb0ce",
    "score": 44,
    "pages": 1,
-   "ms": 24,
+   "ms": 26,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10203,7 +10203,7 @@
    "id": "b116e6f5b9a5a544",
    "score": 44,
    "pages": 1,
-   "ms": 26,
+   "ms": 25,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10236,7 +10236,7 @@
    "id": "2c2bc5d36c9a3dd8",
    "score": 38,
    "pages": 1,
-   "ms": 89,
+   "ms": 92,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10269,7 +10269,7 @@
    "id": "f4e7be5c3b84f39f",
    "score": 44,
    "pages": 1,
-   "ms": 32,
+   "ms": 34,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10302,7 +10302,7 @@
    "id": "576853ca182fbc26",
    "score": 38,
    "pages": 1,
-   "ms": 123,
+   "ms": 112,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10335,7 +10335,7 @@
    "id": "4be958e8dca94f01",
    "score": 38,
    "pages": 1,
-   "ms": 39,
+   "ms": 38,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10368,7 +10368,7 @@
    "id": "348c204a2d448830",
    "score": 44,
    "pages": 1,
-   "ms": 26,
+   "ms": 22,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10401,7 +10401,7 @@
    "id": "881e3d743ac8c8f7",
    "score": 34,
    "pages": 1,
-   "ms": 34,
+   "ms": 28,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10434,7 +10434,7 @@
    "id": "3956aac8e91ff2d4",
    "score": 30,
    "pages": 1,
-   "ms": 32,
+   "ms": 27,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10467,7 +10467,7 @@
    "id": "50ad2f03a1563306",
    "score": 34,
    "pages": 1,
-   "ms": 41,
+   "ms": 32,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10500,7 +10500,7 @@
    "id": "32dfb53a9f3019c8",
    "score": 30,
    "pages": 1,
-   "ms": 32,
+   "ms": 22,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10533,7 +10533,7 @@
    "id": "1f5955187278fb9c",
    "score": 34,
    "pages": 1,
-   "ms": 30,
+   "ms": 25,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -10566,7 +10566,7 @@
    "id": "cec4d01396bd7f1b",
    "score": 79,
    "pages": 1,
-   "ms": 20,
+   "ms": 21,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10599,7 +10599,7 @@
    "id": "8da0cae5fbe81a3b",
    "score": 71,
    "pages": 1,
-   "ms": 67,
+   "ms": 46,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10632,7 +10632,7 @@
    "id": "abee3ccd3d3c8696",
    "score": 67,
    "pages": 1,
-   "ms": 122,
+   "ms": 75,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10665,7 +10665,7 @@
    "id": "4ea73c5d5e361a2b",
    "score": 76,
    "pages": 1,
-   "ms": 35,
+   "ms": 57,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10698,7 +10698,7 @@
    "id": "430fa08844ae8acd",
    "score": 63,
    "pages": 1,
-   "ms": 51,
+   "ms": 54,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10731,7 +10731,7 @@
    "id": "b34772edf3c0d45b",
    "score": 63,
    "pages": 1,
-   "ms": 46,
+   "ms": 48,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10764,7 +10764,7 @@
    "id": "18a11c67aff7ae47",
    "score": 65,
    "pages": 1,
-   "ms": 39,
+   "ms": 44,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10797,7 +10797,7 @@
    "id": "3cf7cb38ec8015b5",
    "score": 65,
    "pages": 1,
-   "ms": 57,
+   "ms": 59,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10830,7 +10830,7 @@
    "id": "1aa56a0b616eda52",
    "score": 72,
    "pages": 1,
-   "ms": 21,
+   "ms": 24,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10863,7 +10863,7 @@
    "id": "93bf3ec26422f78d",
    "score": 64,
    "pages": 1,
-   "ms": 43,
+   "ms": 49,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10896,7 +10896,7 @@
    "id": "3ca46364d8923b4c",
    "score": 63,
    "pages": 1,
-   "ms": 32,
+   "ms": 37,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10929,7 +10929,7 @@
    "id": "9b9e960d177dac8d",
    "score": 73,
    "pages": 1,
-   "ms": 55,
+   "ms": 60,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -10962,7 +10962,7 @@
    "id": "42240c71bb105a75",
    "score": 71,
    "pages": 1,
-   "ms": 31,
+   "ms": 36,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11061,7 +11061,7 @@
    "id": "1f298589a2fac928",
    "score": 65,
    "pages": 1,
-   "ms": 68,
+   "ms": 56,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11094,7 +11094,7 @@
    "id": "88887b9f5b85f30d",
    "score": 64,
    "pages": 1,
-   "ms": 102,
+   "ms": 70,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11127,7 +11127,7 @@
    "id": "40666fec3f75c2b9",
    "score": 58,
    "pages": 1,
-   "ms": 204,
+   "ms": 150,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11160,7 +11160,7 @@
    "id": "db39ba1c25a46117",
    "score": 65,
    "pages": 1,
-   "ms": 70,
+   "ms": 56,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11193,7 +11193,7 @@
    "id": "12801ca767aeaae0",
    "score": 55,
    "pages": 1,
-   "ms": 232,
+   "ms": 140,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11226,7 +11226,7 @@
    "id": "4bf89ec1624ca0e9",
    "score": 63,
    "pages": 1,
-   "ms": 101,
+   "ms": 67,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11259,7 +11259,7 @@
    "id": "7e7bf6718569181e",
    "score": 62,
    "pages": 1,
-   "ms": 68,
+   "ms": 56,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11292,7 +11292,7 @@
    "id": "bafe7eb910467e31",
    "score": 66,
    "pages": 1,
-   "ms": 62,
+   "ms": 48,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11325,7 +11325,7 @@
    "id": "433c8a263adaf6bf",
    "score": 63,
    "pages": 1,
-   "ms": 65,
+   "ms": 44,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11358,7 +11358,7 @@
    "id": "ea629e34a9dad67a",
    "score": 76,
    "pages": 1,
-   "ms": 86,
+   "ms": 57,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11391,7 +11391,7 @@
    "id": "a0f49be233356474",
    "score": 65,
    "pages": 1,
-   "ms": 61,
+   "ms": 40,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11424,7 +11424,7 @@
    "id": "84fc56f5a1aad41f",
    "score": 72,
    "pages": 1,
-   "ms": 66,
+   "ms": 41,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11457,7 +11457,7 @@
    "id": "62aea910a6344858",
    "score": 100,
    "pages": 1,
-   "ms": 43,
+   "ms": 27,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11490,7 +11490,7 @@
    "id": "e0d7a2810cf185dc",
    "score": 88,
    "pages": 1,
-   "ms": 33,
+   "ms": 19,
    "checks": {
     "tagged": "pass",
     "text": "pass",
@@ -11523,7 +11523,7 @@
    "id": "8f23f76d3fbe22c4",
    "score": 47,
    "pages": 1,
-   "ms": 35,
+   "ms": 20,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -11556,7 +11556,7 @@
    "id": "753f3b5d34bc71c7",
    "score": 11,
    "pages": 1,
-   "ms": 90,
+   "ms": 62,
    "checks": {
     "tagged": "fail",
     "text": "fail",
@@ -11589,7 +11589,7 @@
    "id": "4701320748ede073",
    "score": 34,
    "pages": 25,
-   "ms": 33,
+   "ms": 40,
    "checks": {
     "tagged": "fail",
     "text": "pass",
@@ -11621,7 +11621,7 @@
   {
    "id": "f5b2b5531c991038",
    "error": "password",
-   "ms": 3
+   "ms": 2
   }
  ]
 }

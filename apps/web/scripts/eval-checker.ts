@@ -12,9 +12,12 @@ import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { analyzePdf, isError } from "../src/lib/checker";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
+const PDFJS = resolve(import.meta.dirname, "../node_modules/pdfjs-dist");
 const small = process.argv.includes("--small");
 const baselinePath = join(ROOT, "eval/results", small ? "baseline-small.json" : "baseline.json");
-const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as { files: { id: string; path: string; split: string; source: string }[] };
+const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as {
+  files: { id: string; path: string; split: string; source: string }[];
+};
 
 const out: Record<string, unknown>[] = [];
 const t0 = performance.now();
@@ -24,7 +27,13 @@ for (const f of baseline.files) {
   const s = performance.now();
   let r;
   try {
-    r = await analyzePdf(bytes, { pdfjs: pdfjs as unknown as typeof import("pdfjs-dist"), PDFLib });
+    r = await analyzePdf(bytes, {
+      pdfjs: pdfjs as unknown as typeof import("pdfjs-dist"),
+      PDFLib,
+      cMapUrl: join(PDFJS, "cmaps") + "/",
+      standardFontDataUrl: join(PDFJS, "standard_fonts") + "/",
+      wasmUrl: join(PDFJS, "wasm") + "/",
+    });
   } catch (e) {
     r = { error: "crash", message: String(e).slice(0, 200) };
   }
@@ -43,6 +52,10 @@ for (const f of baseline.files) {
 const total = Math.round(performance.now() - t0);
 writeFileSync(
   join(ROOT, "eval/results", small ? "checker-small.json" : "checker.json"),
-  JSON.stringify({ generated_at: new Date().toISOString().slice(0, 19) + "Z", total_ms: total, files: out }, null, 1),
+  JSON.stringify(
+    { generated_at: new Date().toISOString().slice(0, 19) + "Z", total_ms: total, files: out },
+    null,
+    1,
+  ),
 );
 console.error(`checked ${out.length} files in ${(total / 1000).toFixed(1)} s`);
