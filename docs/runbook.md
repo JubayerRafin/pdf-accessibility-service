@@ -42,6 +42,10 @@ The important ones:
 | `A11Y_TABLE_MODELS_DIR` | folder with Docling's table models; the image sets `/app/models` and fills it at build time. Locally: `uv run a11y-engine fetch-table-models ~/.cache/a11y-table-models` once (about 500 MB from Hugging Face), then set this to that folder |
 | `A11Y_TABLE_THREADS` | CPU threads for the table models (3) |
 | `A11Y_TABLE_DOCLING_MIN_FREE_MB`, `A11Y_TABLE_DOCLING_BUDGET_S` | below this much free memory (1500), or past this many seconds on one file (240), pages go to SLANet-plus |
+| `A11Y_OCR_ENABLED` | read scanned pages (default on); off leaves scans untagged, with the reason |
+| `A11Y_OCR_MODELS_DIR` | folder with the OCR models; the image sets `/app/ocr-models` and fills it at build time. Locally: `uv run a11y-engine fetch-ocr-models ~/.cache/a11y-ocr-models` once (about 50 MB, checked by checksum), then set this to that folder |
+| `A11Y_OCR_LANGUAGES` | Tesseract languages a file may be in (`eng+spa`); the first scanned page picks one. Each needs its model file in the folder above |
+| `A11Y_OCR_THREADS`, `A11Y_OCR_HYBRID_BELOW`, `A11Y_OCR_BUDGET_S` | CPU threads (3); Tesseract confidence under which PaddleOCR reads the page again (0.92); seconds of reading per file before the remaining scanned pages are left for the reviewer (420) |
 
 The website reads `NEXT_PUBLIC_ENGINE_URL` (default `http://localhost:8000`) so that only the `/review` page may
 connect to the engine.
@@ -86,8 +90,9 @@ The command prints every stage as JSON: what the layout step found, the tags wri
 veraPDF before and after, and the zero-change evidence (`pages_with_changed_content` and
 `pages_rendering_differently` must both be empty). The plan lists each block with its role, reading order and
 any item a person still has to check; figures carry "Description needed" until someone writes the alt text.
-Files that already have tags, have form fields or are scans get the settings fixes only, and the layout stage
-says why.
+Scanned pages get an invisible OCR text layer first and are then tagged like other pages; the plan marks
+where the reading is uncertain. Untagged files with form fields get the settings fixes only, and the layout
+stage says why.
 
 ## Review a file
 

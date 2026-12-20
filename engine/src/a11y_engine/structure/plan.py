@@ -111,6 +111,7 @@ class PagePlan(BaseModel):
     order: list[str] = Field(default_factory=list)  # tagged block ids in reading order
     order_agreement: float | None = None  # Kendall tau: layout order vs content order
     flags: list[str] = Field(default_factory=list)
+    confirmed: bool = False  # a person checked the page's own notes (scans: OCR text, pictures)
 
     def block(self, block_id: str) -> Block | None:
         return next((b for b in self.blocks if b.id == block_id), None)
@@ -140,17 +141,17 @@ class StructurePlan(BaseModel):
         """What still blocks approval: placeholder alt text and unconfirmed review items."""
         items: list[str] = []
         for p in self.pages:
-            if "ocr_uncertain" in p.flags:
+            if "ocr_uncertain" in p.flags and not p.confirmed:
                 items.append(
                     f"page {p.index + 1}: the text read from the scan is uncertain; "
                     "compare it with the page image"
                 )
-            if "scan_picture" in p.flags:
+            if "scan_picture" in p.flags and not p.confirmed:
                 items.append(
                     f"page {p.index + 1}: the scan seems to hold a picture or chart; it is part "
                     "of the scanned image, so say what it shows in the text around it"
                 )
-            if "scanner_text_layer" in p.flags:
+            if "scanner_text_layer" in p.flags and not p.confirmed:
                 items.append(
                     f"page {p.index + 1}: its text comes from the scanner's own OCR "
                     "and was not checked"

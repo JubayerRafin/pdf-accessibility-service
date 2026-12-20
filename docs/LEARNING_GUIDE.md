@@ -114,6 +114,13 @@ The page says the file never leaves the device. That is backed by the Content Se
   states, so no letter can move. Then `letter_check` in `structure/verify.py` renders each changed page before
   and after and compares every letter at its own size (ink, shape, lean); a font whose letters look different
   is put back. Try it: `eval/scripts/letter_check_eval.py real` shows what the engine embeds and gives up on.
+- **Scanned pages** (`ocr/`, ADR 12): a page with almost no real text and a picture over half of it is a
+  scan. It is rendered at 300 dpi and read by Tesseract; if Tesseract's confidence is low (noisy faxes, forms),
+  PaddleOCR reads it again. The words go in as an invisible text layer: text render mode 3, a one-glyph font
+  that encloses no area, drawn after the page's own content. The validate step takes exactly those operators
+  out again and requires the original ones, byte for byte. From then on the page is tagged like any other: the
+  scanned picture becomes a background artifact, and words read with low confidence are flagged for the
+  reviewer. Try it: `eval/scripts/ocr_eval.py --small` scans our own documents and scores what comes back.
 - **Judgment** (`judgment.py`): Claude drafts alt text from a crop of the picture and the text around it
   (title, section heading, caption, text before and after), and checks reading order on pages where the two
   order signals disagree. It names the picture's kind first: decorative pictures become artifacts, charts and
@@ -154,8 +161,14 @@ person decide whether a file is done."
 - *How do you stop prompt injection from PDF text?* The text is wrapped as data, output must match a JSON
   schema, and the model can't change the flow or approve a file.
 - *Why not a layout model like PP-DocLayoutV3?* For born-digital files the PDF already says where every
-  character is and in which font; a model would re-guess that from pixels with about 1 GB of dependencies. It
-  stays the candidate for scans and tables (ADR 8).
+  character is and in which font; a model would re-guess that from pixels with about 1 GB of dependencies.
+  Scans get their text from OCR first (ADR 12), and then the same layout code works on the OCR text.
+- *Why two OCR engines?* Tesseract is the most accurate and lightest on typed pages but falls apart on noisy
+  faxes; PaddleOCR v5 is twice as good there but sometimes misses a line on clean pages. Tesseract's own
+  confidence decides when PaddleOCR reads a page again, so typed scans pay for one engine only.
+- *How can added text not change the page?* It is drawn in render mode 3 (invisible) with a glyph that
+  encloses no area, after the page's own content; the check takes exactly those operators out and compares the
+  rest byte for byte, and compares the rendered pixels.
 - *How do you know tagging changed nothing visible?* Every page is compared twice: drawing operators with
   marked content removed must match byte for byte, and PDFium renders must match pixel for pixel.
 - *Why is the clean rate not 100%?* The remaining failures are fonts: some files don't embed their fonts, and
@@ -164,5 +177,5 @@ person decide whether a file is done."
 - *Why repair existing tags instead of tagging again?* Most exported files have a tree that is right about
   99% of the text and wrong at the edges. Tagging again (what Acrobat's Autotag does) throws away the author's
   tables and descriptions, which the engine can't recreate. Repair keeps them and fixes the edges.
-- *What would you do next?* Simple tables, OCR for scans, turning InDesign styles that look like headings into
-  headings, and measuring alt text quality with a person rating Claude's drafts.
+- *What would you do next?* Turning InDesign styles that look like headings into headings, form fields,
+  describing pictures inside scans, and measuring alt text quality with a person rating Claude's drafts.

@@ -148,6 +148,8 @@ def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
     if edits.confirm_all:
         for b in plan.blocks():
             b.confirmed = True
+        for page in plan.pages:
+            page.confirmed = True
     _relevel(plan)
     return plan
 

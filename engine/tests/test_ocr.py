@@ -210,6 +210,10 @@ def test_layer_pages_are_tagged_and_flagged(scan: Path, tmp_path: Path) -> None:
     items = plan.open_items()
     assert any("uncertain" in i for i in items)
     assert any("low confidence" in i for i in items)
+    # the reviewer's "all checked" clears the page notes too, so the file can be approved
+    from a11y_engine.review import PlanEdits, apply_edits
+
+    assert apply_edits(plan, PlanEdits(confirm_all=True)).open_items() == []
 
 
 def test_a_scanner_layer_is_tagged_with_a_note(scan: Path, tmp_path: Path) -> None:

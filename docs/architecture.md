@@ -44,7 +44,9 @@ flowchart LR
 ## Engine
 
 - Code decides the flow; every stage has the same interface (`Stage.run(ctx) -> StageResult`).
-- Stages: **intake**, **baseline** (veraPDF), **text layer** (stub until phase 3), **layout** (blocks, roles,
+- Stages: **intake**, **baseline** (veraPDF), **text layer** (OCR on CPU for pages that are pictures of text:
+  Tesseract first, PaddleOCR where Tesseract is unsure, written as an invisible text layer that changes no
+  drawing operator or pixel; [ADR 12](decisions/0012-ocr-on-cpu.md)), **layout** (blocks, roles,
   reading order from the PDF's own text; [ADR 8](decisions/0008-layout-from-the-pdf-text.md); tables found and read on
   CPU by Docling, each grid checked against SLANet-plus, and filled with the page's own text,
   [ADR 11](decisions/0011-tables-on-cpu.md)), **judgment**
@@ -64,7 +66,8 @@ flowchart LR
   ([ADR 15](decisions/0015-forms.md)): each field gets a name from its visible label (or keeps a meaningful one
   the author gave), each widget its own Form element right after its label, and pages read in structure order.
   The fields' values, flags, actions and appearances are never changed. Unsure names go to the reviewer.
-- Scans skip layout, judgment and structure with a stated reason and still get the settings fixes.
+- Scans are tagged once their text layer is in place; a scanned page that could not be read (no OCR models,
+  time budget used up) leaves the file untagged with the reason, and it still gets the settings fixes.
 - The job table stores status, counts and stage summaries only. Before/after values (such as a derived title)
   live in a per-job report object that follows the file retention rules.
 - Downloads unlock only after a person approves the job. Originals are deleted when the review is recorded;
