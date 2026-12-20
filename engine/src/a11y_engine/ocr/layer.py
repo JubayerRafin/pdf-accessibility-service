@@ -4,7 +4,7 @@ The layer is drawn after everything the page already draws, in text render mode 
 filled nor stroked), with a font whose only glyph is empty. It is never painted, so the page
 looks exactly as before; it is only there to be found, selected, copied and read aloud.
 
-Each page that gets a layer ends up as
+Each word is drawn over its box, followed by one space. Each page that gets a layer ends up as
 
     q  <the page's own content, untouched>  Q
     q BT 3 Tr /A11yOcrText 1 Tf  (a Tm and a Tj per word)  ET Q
@@ -16,8 +16,7 @@ unchanged and in order.
 
 Word positions come from the OCR engine as four corners (top left, top right, bottom right,
 bottom left) in the pixels of the rendered page. Every word of a line gets the line's height,
-so the structure step sees one font size per line, and the space after a word runs to the
-start of the next word, so copied text keeps its spaces.
+so the structure step sees one font size per line.
 """
 
 from __future__ import annotations
@@ -229,7 +228,7 @@ def _line_ops(
     height = line.height or max(sorted(heights)[len(heights) // 2], 1.0)  # one size per line
     ops: list[pikepdf.ContentStreamInstruction] = []
     confs: list[float] = []
-    for i, w in enumerate(words):
+    for w in words:
         bl, br, tl = w.quad[3], w.quad[2], w.quad[0]
         along = _sub(br, bl)
         if _len(along) < 0.5:
@@ -240,16 +239,12 @@ def _line_ops(
         up = (unit[1], -unit[0])
         if up[0] * up_raw[0] + up[1] * up_raw[1] < 0:
             up = (-up[0], -up[1])
-        text = w.text.strip()
+        word_text = w.text.strip()
         width = _len(along)
-        if i + 1 < len(words):
-            gap = _sub(words[i + 1].quad[3], bl)
-            reach = gap[0] * unit[0] + gap[1] * unit[1]
-            if reach > width:
-                text += " "
-                width = reach
-        n = len(text)
-        sx = width / (n * GLYPH_WIDTH / 1000)
+        # The word's glyphs span exactly its box; a space glyph follows, so text tools and
+        # screen readers see a word break at line ends and between words.
+        text = word_text + " "
+        sx = width / (len(word_text) * GLYPH_WIDTH / 1000)
         a = _vec(m, (unit[0] * sx, unit[1] * sx))
         c = _vec(m, (up[0] * height, up[1] * height))
         o = _apply(m, bl)

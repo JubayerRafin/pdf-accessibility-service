@@ -1,0 +1,114 @@
+name: OCR evaluation
+
+# Scanned PDFs through the whole engine with veraPDF (eval/scripts/ocr_eval.py), and the
+# benchmark's untagged files with the text layer stage on, to show born-digital files are not
+# affected. Slow (about 40 minutes), so it runs when a pull request that changes the OCR code
+# or these scripts is opened (not on every push to it), when the label "full-eval" is added,
+# or by hand (Actions > OCR evaluation).
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, reopened, labeled]
+    paths:
+      - engine/src/a11y_engine/ocr/**
+      - eval/scripts/ocr_eval.py
+      - .github/workflows/eval-ocr.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-ocr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  scans:
+    name: OCR on scanned PDFs
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-eval'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: cd engine && uv sync --frozen && uv pip install pyarrow rapidfuzz
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/a11y-table-models
+          key: table-models-${{ hashFiles('engine/uv.lock') }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/a11y-ocr-models
+          key: ocr-models-${{ hashFiles('engine/src/a11y_engine/ocr/engines.py') }}
+      - name: Fetch table and OCR models
+        working-directory: engine
+        run: |
+          [ -d ~/.cache/a11y-table-models/docling-project--docling-models ] || \
+            HF_HUB_DISABLE_XET=1 uv run --frozen a11y-engine fetch-table-models ~/.cache/a11y-table-models
+          uv run --frozen a11y-engine fetch-ocr-models ~/.cache/a11y-ocr-models
+          echo "A11Y_TABLE_MODELS_DIR=$HOME/.cache/a11y-table-models" >> "$GITHUB_ENV"
+          echo "A11Y_OCR_MODELS_DIR=$HOME/.cache/a11y-ocr-models" >> "$GITHUB_ENV"
+          echo "HF_HUB_OFFLINE=1" >> "$GITHUB_ENV"
+      - run: eval/scripts/fetch_verapdf.sh
+      - name: Scanned PDFs (one file at a time, so the timing is honest)
+        run: engine/.venv/bin/python eval/scripts/ocr_eval.py --verapdf eval/.cache/verapdf/verapdf
+      - name: Results in the log (compressed), for copying into eval/results
+        if: always()
+        run: |
+          [ -f eval/results/ocr.json ] || exit 0
+          echo "=== ocr.json.gz.b64 begin"
+          gzip -9c eval/results/ocr.json | base64 -w 1000
+          echo "=== ocr.json.gz.b64 end"
+
+  benchmark:
+    name: Benchmark with the text layer stage on
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-eval'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: cd engine && uv sync --frozen
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/a11y-table-models
+          key: table-models-${{ hashFiles('engine/uv.lock') }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/a11y-ocr-models
+          key: ocr-models-${{ hashFiles('engine/src/a11y_engine/ocr/engines.py') }}
+      - name: Fetch table and OCR models
+        working-directory: engine
+        run: |
+          [ -d ~/.cache/a11y-table-models/docling-project--docling-models ] || \
+            HF_HUB_DISABLE_XET=1 uv run --frozen a11y-engine fetch-table-models ~/.cache/a11y-table-models
+          uv run --frozen a11y-engine fetch-ocr-models ~/.cache/a11y-ocr-models
+          echo "A11Y_TABLE_MODELS_DIR=$HOME/.cache/a11y-table-models" >> "$GITHUB_ENV"
+          echo "A11Y_OCR_MODELS_DIR=$HOME/.cache/a11y-ocr-models" >> "$GITHUB_ENV"
+          echo "HF_HUB_OFFLINE=1" >> "$GITHUB_ENV"
+      - run: eval/scripts/fetch_verapdf.sh
+      - run: eval/scripts/fetch_benchmark.sh
+      - name: Untagged files
+        run: engine/.venv/bin/python eval/scripts/structure_eval.py --verapdf eval/.cache/verapdf/verapdf --workers 4
+      - name: Files that already have tags
+        run: engine/.venv/bin/python eval/scripts/retag_eval.py --verapdf eval/.cache/verapdf/verapdf --workers 4
+      - name: Results in the log (compressed), for copying into eval/results
+        if: always()
+        run: |
+          for f in structure retag; do
+            [ -f "eval/results/$f.json" ] || continue
+            echo "=== $f.json.gz.b64 begin"
+            gzip -9c "eval/results/$f.json" | base64 -w 1000
+            echo "=== $f.json.gz.b64 end"
+          done
