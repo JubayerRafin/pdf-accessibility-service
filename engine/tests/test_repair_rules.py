@@ -274,6 +274,29 @@ def test_a_short_row_without_positions_is_left_for_the_reviewer(tmp_path: Path) 
     assert any("check the columns" in i.text for i in plan.items)
 
 
+def test_a_short_row_of_empty_cells_is_filled_up(tmp_path: Path) -> None:
+    content = [
+        mc("TH", 0, _text(150, 700, "First")),
+        mc("TH", 1, _text(300, 700, "Second")),
+        mc("TH", 2, _text(450, 700, "Third")),
+        mc("TD", 3, _text(150, 660, "1")),
+        mc("TD", 4, _text(300, 660, "2")),
+        mc("TD", 5, _text(450, 660, "3")),
+    ]
+    tree = [
+        (
+            "Table",
+            [
+                ("TR", [("TH", [0]), ("TH", [1]), ("TH", [2])]),
+                ("TR", [("TD", []), ("TD", [])]),
+                ("TR", [("TD", [3]), ("TD", [4]), ("TD", [5])]),
+            ],
+        )
+    ]
+    out, _ = run_repair(build(tmp_path / "in.pdf", content, tree), tmp_path)
+    assert _row_texts(out)[1] == ["TD-", "TD-", "TD-"]
+
+
 # ------------------------------------------------------------------ marks and the parent tree
 
 

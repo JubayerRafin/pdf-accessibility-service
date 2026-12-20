@@ -221,7 +221,10 @@ def _t1_program(t1: _Type1, name: str) -> list[Any]:
 def _t1_draws(program: list[Any]) -> bool:
     """Does a Type 1 charstring draw anything? Without running it: any path or subroutine
     operator other than the width and the end counts as drawing."""
-    quiet = {"hsbw", "sbw", "endchar", "hstem", "vstem", "hstem3", "vstem3", "dotsection"}
+    quiet = {
+        *("hsbw", "sbw", "endchar", "div", "pop"),  # width, and arithmetic for it
+        *("hstem", "vstem", "hstem3", "vstem3", "dotsection"),  # hints
+    }
     return any(isinstance(t, str) and t not in quiet for t in program)
 
 

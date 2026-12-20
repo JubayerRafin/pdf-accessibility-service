@@ -558,6 +558,12 @@ def _column_centres(
     return [statistics.median(v) if v else None for c, v in sorted(by_col.items())]
 
 
+def _all_mcrs(el: Element) -> list[Any]:
+    from a11y_engine.structure.retag import _all_mcrs as all_mcrs
+
+    return all_mcrs(el)
+
+
 def _place(
     row_cells: list[_Cell],
     free: list[int],
@@ -573,6 +579,9 @@ def _place(
     open_cols = [c for c in range(width) if c not in taken_by_above]
     if any(c.colspan != 1 for c in own) or len(own) > len(open_cols):
         return None
+    if not any(_all_mcrs(c.el) or c.el.objrs for c in own):
+        # a row of empty cells: where the extra empty cells go makes no difference
+        return [(col, own[i] if i < len(own) else None) for i, col in enumerate(open_cols)]
     xs: list[float] = []
     for c in own:
         b = boxes.box(c.el)
