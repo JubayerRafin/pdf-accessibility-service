@@ -3,7 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ReviewError, reviewApi } from "@/lib/review/api";
-import { ROLE_LABEL, allowedRoles, headingProblems, move, overlayBox } from "@/lib/review/geometry";
+import {
+  ROLE_LABEL,
+  allowedRoles,
+  figureWarnings,
+  headingProblems,
+  move,
+  overlayBox,
+} from "@/lib/review/geometry";
 import type { Block, PagePlan, PlanEdits, QueueItem, ReviewPayload, Role } from "@/lib/review/types";
 
 // The steps follow PAVE 2.0's guided order: regions, reading order, heading levels, document
@@ -302,7 +309,7 @@ function Regions(props: { token: string; id: string; page: PagePlan; save: Save 
               <label className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="min-w-0 flex-1 truncate">
                   {b.needs_review && !b.confirmed && <span className="text-warn">Check: </span>}
-                  {b.text || "(picture)"}
+                  {b.role === "figure" ? `(picture) ${b.text}` : b.text || "(picture)"}
                 </span>
                 <select
                   value={b.role}
@@ -322,6 +329,7 @@ function Regions(props: { token: string; id: string; page: PagePlan; save: Save 
                   ))}
                 </select>
               </label>
+              <FigureWarnings block={b} page={page} />
             </li>
           ))}
         </ul>
@@ -502,20 +510,36 @@ function Figures(props: { token: string; id: string; page: PagePlan; save: Save 
       </PageImage>
       <ul className="space-y-4">
         {figures.map((b, n) => (
-          <FigureEditor key={b.id + b.alt} block={b} n={n + 1} save={props.save} />
+          <FigureEditor key={b.id + b.alt} block={b} page={props.page} n={n + 1} save={props.save} />
         ))}
       </ul>
     </div>
   );
 }
 
-function FigureEditor(props: { block: Block; n: number; save: Save }) {
+/** Warns when a figure covers much of the page or holds text, so body text can't hide in it. */
+function FigureWarnings(props: { block: Block; page: PagePlan }) {
+  const warnings = figureWarnings(props.block, props.page);
+  if (!warnings.length) return null;
+  return (
+    <ul className="mt-2 space-y-1 text-sm text-warn" role="note">
+      {warnings.map((w) => (
+        <li key={w}>{w}</li>
+      ))}
+    </ul>
+  );
+}
+
+function FigureEditor(props: { block: Block; page: PagePlan; n: number; save: Save }) {
   const b = props.block;
   const decorative = b.flags.includes("decorative");
   const [alt, setAlt] = useState(b.alt_source === "placeholder" ? "" : b.alt);
+  const drawn = b.flags.includes("vector_figure");
   return (
     <li className="rounded-md border border-line p-3">
       <p className="text-sm font-semibold">Figure {props.n}</p>
+      <FigureWarnings block={b} page={props.page} />
+      {b.text && <p className="mt-1 text-sm text-muted">Text inside: {b.text}</p>}
       {b.caption && <p className="mt-1 text-sm text-muted">Caption: {b.caption}</p>}
       {b.alt_source === "claude" && (
         <p className="mt-1 text-sm text-muted">
@@ -563,6 +587,20 @@ function FigureEditor(props: { block: Block; n: number; save: Save }) {
           >
             {decorative ? "It carries information" : "It is decoration only"}
           </button>
+          {drawn && (
+            <button
+              type="button"
+              onClick={() =>
+                void props.save(
+                  { blocks: [{ id: b.id, role: "paragraph", confirmed: true }] },
+                  "Now read as text.",
+                )
+              }
+              className="rounded-md border border-line px-3 py-1.5"
+            >
+              It is text, read it
+            </button>
+          )}
         </div>
       </form>
     </li>

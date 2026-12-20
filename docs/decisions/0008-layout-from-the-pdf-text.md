@@ -25,6 +25,16 @@ Charts drawn with lines (common in Word and Excel exports and in papers) are fou
 paths with little text inside; the group and its nearby small labels become one figure. A group with a lot of
 text inside is more likely a table and stays text, flagged for the reviewer.
 
+Shapes that sit behind reading text are not chart material. A shaded row, a table band or a coloured box behind
+a paragraph is background: on the December 2026 agenda, 34 shaded rows behind the text were once taken for a
+chart, and the whole body was tagged as one picture that a screen reader would skip. Now a path that lies under
+a text block is left out of chart candidates. If reading text (anything longer than a short label) still
+falls inside a candidate, it stays tagged as text: when it covers more than about a third of the area the
+candidate is dropped, otherwise only the drawing and its labels become the figure. Every figure that covers
+more than 40% of a page or holds more than 40 letters is flagged for the reviewer, and the review screen can
+turn a drawn figure back into text. The browser checker has the matching check, so a file with its body text
+inside a picture can no longer score 100.
+
 **Consequences.** No GPU and no model download; a page takes milliseconds. Scanned pages, complex tables and
 forms are out of scope and are reported as such. PP-DocLayoutV3 stays the candidate for phase 3 (scans and
 tables), behind the same plan format.

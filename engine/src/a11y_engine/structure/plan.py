@@ -26,6 +26,10 @@ PLACEHOLDER_ALT = "Description needed"
 PLAN_VERSION = 1
 
 
+def _area(bbox: tuple[float, float, float, float]) -> float:
+    return max(bbox[2] - bbox[0], 0.0) * max(bbox[3] - bbox[1], 0.0)
+
+
 class Block(BaseModel):
     id: str
     role: Role
@@ -87,8 +91,28 @@ class StructurePlan(BaseModel):
         items: list[str] = []
         for p in self.pages:
             for b in p.blocks:
+                where = f"page {p.index + 1}: picture {b.id}"
+                if b.role == "figure" and not b.confirmed:
+                    # Text inside a figure is not read aloud, so these come first.
+                    if "large_figure" in b.flags:
+                        share = round(100 * _area(b.bbox) / max(p.width * p.height, 1.0))
+                        items.append(
+                            f"{where} covers {share}% of the page; "
+                            "check no body text is hidden in it"
+                        )
+                    if "figure_has_text" in b.flags:
+                        items.append(
+                            f"{where} holds text that a screen reader will skip; "
+                            "keep it only if the text is part of the picture"
+                        )
                 if b.role == "figure" and (b.alt_source == "placeholder" or not b.alt.strip()):
-                    items.append(f"page {p.index + 1}: picture {b.id} has no description")
-                elif b.needs_review and not b.confirmed:
+                    items.append(f"{where} has no description")
+                elif (
+                    b.needs_review
+                    and not b.confirmed
+                    and not (
+                        b.role == "figure" and {"large_figure", "figure_has_text"} & set(b.flags)
+                    )
+                ):
                     items.append(f"page {p.index + 1}: {b.id} ({b.role}) needs a check")
         return items
