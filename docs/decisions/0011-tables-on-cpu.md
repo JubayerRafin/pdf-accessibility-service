@@ -76,8 +76,8 @@ the build machine could not reach.
 - **Files that already have tags** keep their tables exactly as the author made them; the repair only adds Scope
   to TH cells that have none (PDF/UA 7.5), unless the table links headers by ID.
 - **Server fit (4 vCPU, 8 GB)**: one job at a time per worker, `A11Y_TABLE_THREADS` 3 (one core left for the
-  rest), worker limit 4 GB and 3 CPUs in `docker-compose.yml`. Docling and SLANet-plus together peak at about
-  2 GB; veraPDF's Java heap is capped at 768 MB.
+  rest), worker limit 4 GB and 3 CPUs in `docker-compose.yml`. Docling and SLANet-plus together peak at 2 to
+  2.5 GB; veraPDF's Java heap is capped at 768 MB.
 - **Not adopted: a quick pre-check to skip Docling on pages with no table.** SLANet-plus's layout model was run
   on 355 pages next to Docling: at a threshold that skips most text-only pages it missed 3 of 36 pages where
   Docling found a table, and at one that missed none it skipped only 30% of pages, saving under 0.3 s a page.

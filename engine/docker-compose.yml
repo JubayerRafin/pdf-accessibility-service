@@ -23,7 +23,7 @@ services:
   worker:
     build: .
     # One job at a time per worker. Sized for a 4 vCPU, 8 GB server: the table models need
-    # about 2 GB at their peak and veraPDF about 1 GB; three cores go to the models.
+    # 2 to 2.5 GB at their peak and veraPDF about 1 GB; three cores go to the models.
     command: ["/app/.venv/bin/rq", "worker", "pdf", "--url", "redis://redis:6379/0"]
     environment:
       A11Y_SIGNING_SECRET: ${A11Y_SIGNING_SECRET:?set a long random secret}

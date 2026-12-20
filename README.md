@@ -154,14 +154,16 @@ font embedded: the engine never embeds a font, because a substitute font could c
   | **Docling fast, grid checked by SLANet-plus (default)** | **18 / 18** | **0.95** | **16** | 0.85 | 0.80 | **0.88** | **0** |
   | SLANet-plus alone (fallback) | 17 / 18 | 0.85 | 12 | 0.85 | 0.76 | 0.71 | 0 |
 
-  9 of the 18 tables go to the reviewer (an unsure header or text across cells). Reading tables takes about
+  9 of the 18 tables go to the reviewer (an unsure header or text across cells). On 300 random files from the
+  wide test set (`eval/scripts/table_wide.py`, first 3 pages of each), the table code never failed: 30 tables
+  on the 188 pages with text, 4 of them for review, at most 2.5 GB. Reading tables takes about
   2 s per page on 3 cores and 1.9 GB at its peak; SLANet-plus alone takes 0.6 s and 0.4 GB, and stands in when
   Docling is missing, short of memory, failing, or past its time budget on a long file. Charts drawn with lines
   become one figure with their axis labels inside; shaded rows and boxes behind text stay background, and
   sentences over a chart stay text. Any figure that covers over 40% of a page or holds more than 40 letters is
   flagged for a person to check.
-- **Speed:** the engine's own work (layout and tables, tags, fonts, settings) takes a median of 2.5 s per page
-  on the Word-style set and 3.3 to 3.6 s on papers, on one CPU core per file with four files at a time; reading
+- **Speed:** the engine's own work (layout and tables, tags, fonts, settings) takes a median of 2.1 s per page
+  on the Word-style set and 3.5 to 3.7 s on papers, on one CPU core per file with four files at a time; reading
   tables is most of it (0.09 and 0.56 s per page without tables). With three veraPDF runs per file (before,
   after, and the identifier check), a file takes 8 to 15 s per page here; veraPDF's Java start-up is a large part
   of that.

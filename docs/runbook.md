@@ -45,7 +45,7 @@ egress proxy that allows only object storage and `api.anthropic.com`. The table 
 so the worker needs no access to Hugging Face at run time.
 
 Sizing: one worker runs one job at a time and is limited to 3 CPUs and 4 GB, which fits a 4 vCPU, 8 GB server
-with the API and Redis. The table models peak at about 2 GB and veraPDF at about 1 GB. Each job loads the table
+with the API and Redis. The table models peak at 2 to 2.5 GB and veraPDF at about 1 GB. Each job loads the table
 models first (about 6 s). The image is about 6 GB on disk (1.7 GB compressed), most of it PyTorch, the models
 and Java.
 
