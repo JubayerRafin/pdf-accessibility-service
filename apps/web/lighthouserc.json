@@ -12,12 +12,23 @@
       "settings": { "chromeFlags": "--no-sandbox --headless=new" }
     },
     "assert": {
-      "assertions": {
-        "categories:accessibility": ["error", { "minScore": 1 }],
-        "categories:best-practices": ["warn", { "minScore": 0.9 }],
-        "largest-contentful-paint": ["warn", { "maxNumericValue": 2500 }],
-        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }]
-      }
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": ".*",
+          "assertions": {
+            "categories:accessibility": ["error", { "minScore": 1 }],
+            "categories:best-practices": ["warn", { "minScore": 0.9 }],
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2500, "aggregationMethod": "median" }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }]
+          }
+        },
+        {
+          "matchingUrlPattern": "^http://checker\\.test:3000/$",
+          "assertions": {
+            "resource-summary:script:size": ["error", { "maxNumericValue": 153600, "aggregationMethod": "median" }]
+          }
+        }
+      ]
     },
     "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
   }

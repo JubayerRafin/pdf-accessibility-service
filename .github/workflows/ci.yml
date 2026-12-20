@@ -54,7 +54,7 @@ jobs:
       - run: pnpm --filter web build
       - name: Landing JavaScript weight
         working-directory: apps/web
-        run: node scripts/landing-weight.mjs
+        run: node scripts/landing-weight.mjs --max-kib 145
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: pnpm --filter web test:e2e
       # Lighthouse skips network throttling for localhost, which hides how the site loads on a slow
