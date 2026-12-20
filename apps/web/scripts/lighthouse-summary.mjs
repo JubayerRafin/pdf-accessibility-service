@@ -45,6 +45,9 @@ for (const entry of manifest) {
     performance: lhr.categories.performance.score * 100,
     accessibility: lhr.categories.accessibility.score * 100,
     bestPractices: (lhr.categories["best-practices"]?.score ?? NaN) * 100,
+    bestPracticeMisses: (lhr.categories["best-practices"]?.auditRefs ?? [])
+      .filter((a) => a.weight > 0 && lhr.audits[a.id].score !== null && lhr.audits[a.id].score < 1)
+      .map((a) => a.id),
     lcpMs: lhr.audits["largest-contentful-paint"].numericValue,
     observedLcpMs: lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint ?? 0,
     fcpMs: lhr.audits["first-contentful-paint"].numericValue,
@@ -83,6 +86,7 @@ const pages = [...byUrl].map(([path, runs]) => {
     fontKiB: pick("fontKiB"),
     totalKiB: pick("totalKiB"),
     lcpElement: runs[0].lcpElement,
+    bestPracticeMisses: [...new Set(runs.flatMap((r) => r.bestPracticeMisses))],
     requests: runs[0].requests,
   };
 });
@@ -106,6 +110,9 @@ const md = [
   ...pages.map(
     (p) => `- Unthrottled LCP on ${p.path} (as observed on the CI machine): ${p.observedLcpMs} ms`,
   ),
+  ...pages
+    .filter((p) => p.bestPracticeMisses.length)
+    .map((p) => `- Best-practice audits not passed on ${p.path}: ${p.bestPracticeMisses.join(", ")}`),
   ...pages.map((p) => `- LCP element on ${p.path}: \`${p.lcpElement.replace(/`/g, "'").slice(0, 160)}\``),
   "",
 ].join("\n");
