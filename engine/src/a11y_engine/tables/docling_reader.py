@@ -27,7 +27,7 @@ log = logging.getLogger(__name__)
 NAME = "docling-fast"
 # Pages per conversion. Docling's memory rises with the pages it holds at once: on 48 pages of
 # papers the peak was 2,470 MB with 8 a run, 2,130 MB with 4 and 1,699 MB with 2, all in 48 s
-# (ADR 16).
+# (ADR 17).
 RUN = 2
 RUN_MIN_ROOM_MB = 800  # in a sandbox: below this much room, the light reader takes the rest
 MIN_TABLE_CONFIDENCE = 0.5  # layout confidence under which a region is not read as a table
@@ -112,7 +112,7 @@ def release_models() -> None:
 def _release(res: Any) -> None:
     """Give back what one run held. Without this, each 8-page run left about 100 MB behind
     (2.5 GB after 50 pages, 4 GB for the whole job: past the worker's limit); with it the reader
-    stays at about 1.5 GB however long the file (measured, ADR 16)."""
+    stays at about 1.5 GB however long the file (measured, ADR 17)."""
     try:
         res.input._backend.unload()  # docling-parse keeps the parsed pages until told
     except Exception as exc:

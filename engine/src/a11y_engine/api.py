@@ -59,7 +59,7 @@ from a11y_engine.structure.plan import StructurePlan
 from a11y_engine.structure.retag import RepairPlan
 from a11y_engine.structure.verify import render_png
 from a11y_engine.uploads import download_name
-from a11y_engine.worker import forms_key, plan_key, repair_key, report_key
+from a11y_engine.worker import forms_key, ocr_key, plan_key, repair_key, report_key
 
 Enqueue = Callable[[str, str], None]
 ANONYMOUS_SLOT = "anonymous"  # upload slots of the plain /v1/uploads route (local use only)
@@ -125,6 +125,13 @@ def create_app(
         if not storage.exists(key):
             return None
         return FormPlan.model_validate_json(storage.path(key).read_text())
+
+    def load_ocr_text(job: Job) -> list[dict[str, object]] | None:
+        """The words OCR put on a scan's pages, to put back as they were (ADR 16)."""
+        key = ocr_key(job.id)
+        if not storage.exists(key):
+            return None
+        return list(json.loads(storage.path(key).read_text()))
 
     def store_forms(job: Job, work: Path) -> None:
         if (work / "forms.json").exists():
@@ -195,7 +202,12 @@ def create_app(
     def do_rewrite(job: Job, plan: StructurePlan) -> tuple[list[Any], Path | None, Path]:
         if not settings.sandbox:
             return rewrite(
-                storage.path(job.upload_key), "document.pdf", plan, settings, load_forms(job)
+                storage.path(job.upload_key),
+                "document.pdf",
+                plan,
+                settings,
+                load_forms(job),
+                load_ocr_text(job),
             )
         v = in_sandbox(
             "a11y_engine.review:rewrite_in_child",
@@ -205,6 +217,7 @@ def create_app(
                 "plan_json": plan.model_dump_json(),
                 "settings_json": child_settings(),
                 "forms_json": forms_json(job),
+                "ocr_text": load_ocr_text(job),
             },
             settings.review_timeout_s,
             settings.review_memory_mb,
@@ -239,7 +252,13 @@ def create_app(
         plan, rp = load_plan(job), load_repair(job)
         if not settings.sandbox:
             return rewrite_forms(
-                storage.path(job.upload_key), "document.pdf", fp, settings, plan=plan, repair=rp
+                storage.path(job.upload_key),
+                "document.pdf",
+                fp,
+                settings,
+                plan=plan,
+                repair=rp,
+                ocr_text=load_ocr_text(job),
             )
         v = in_sandbox(
             "a11y_engine.review:rewrite_forms_in_child",
@@ -250,6 +269,7 @@ def create_app(
                 "settings_json": child_settings(),
                 "plan_json": plan.model_dump_json() if plan else None,
                 "repair_json": rp.model_dump_json() if rp else None,
+                "ocr_text": load_ocr_text(job),
             },
             settings.review_timeout_s,
             settings.review_memory_mb,

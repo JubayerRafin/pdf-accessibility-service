@@ -12,6 +12,8 @@ settings, validate) and records:
 Gate (blueprint phase 2b): 80% clean veraPDF rate on simple born-digital files, zero visual
 change. "Simple born-digital" here means: untagged, no form fields, text on every page, and
 every font embedded (the engine never embeds fonts, because that could change the look).
+Scans now get an OCR text layer and are tagged too; they are counted per set but kept out
+of the gate, and measured on their own by ocr_eval.py.
 Numbers are reported per set, never as one blended score.
 
     engine/.venv/bin/python eval/scripts/structure_eval.py --verapdf eval/.cache/verapdf/verapdf
@@ -107,6 +109,7 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
         LayoutStage,
         SettingsStage,
         StructureStage,
+        TextLayerStage,
         ValidateStage,
     )
 
@@ -127,7 +130,7 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
     try:
         settings = Settings(verapdf_cmd=verapdf, claude_enabled=False, data_dir=work)
         ctx = JobContext("eval", src.name, src, work, settings)
-        stages = [IntakeStage(), BaselineStage(), LayoutStage(), JudgmentStage(),
+        stages = [IntakeStage(), BaselineStage(), TextLayerStage(), LayoutStage(), JudgmentStage(),
                   StructureStage(), SettingsStage(), ValidateStage(), DeliverStage()]
         t0 = time.perf_counter()
         results = {r.stage: r for r in run_pipeline(ctx, stages=stages)}
@@ -142,6 +145,10 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
         before = sorted(r["rule_id"] for r in base.data["failed"])
         row["failed_before"] = before
         row["fonts_embedded"] = FONT_EMBED_RULE not in before
+        ocr = ctx.facts.get("ocr")
+        if ocr is not None and ocr.scanned:
+            # scans are measured by ocr_eval.py; here they are counted, outside the gate
+            row["scanned_pages"] = len(ocr.scanned)
         layout = results["layout"]
         if layout.status.value != "done":
             row["status"] = "not tagged: " + layout.summary
@@ -191,12 +198,13 @@ def summarise(rows: list[dict[str, object]]) -> dict[str, object]:
     for name, rs in sorted(by_set.items()):
         untagged = [r for r in rs if r.get("status") != "already tagged"]
         tagged = [r for r in untagged if r.get("status") == "tagged"]
-        gate = [r for r in tagged if r.get("fonts_embedded")]
+        gate = [r for r in tagged if r.get("fonts_embedded") and not r.get("scanned_pages")]
         s = {
             "files": len(rs),
             "already_tagged": len(rs) - len(untagged),
             "untagged": len(untagged),
             "tagged_by_engine": len(tagged),
+            "scans_tagged": sum(1 for r in tagged if r.get("scanned_pages")),
             "clean_after": sum(1 for r in tagged if r.get("clean")),
             "gate_files": len(gate),
             "gate_clean": sum(1 for r in gate if r.get("clean")),
@@ -217,7 +225,7 @@ def summarise(rows: list[dict[str, object]]) -> dict[str, object]:
                 s[k] = round(statistics.mean(float(x[k]) for x in scores), 3)  # type: ignore[index]
         sets[name] = s
     tagged_all = [r for r in rows if r.get("status") == "tagged"]
-    gate_all = [r for r in tagged_all if r.get("fonts_embedded")]
+    gate_all = [r for r in tagged_all if r.get("fonts_embedded") and not r.get("scanned_pages")]
     remaining = Counter(rule for r in tagged_all for rule in r.get("failed_after", []))
     before_counts = [len(r.get("failed_before", [])) for r in tagged_all]
     after_counts = [len(r.get("failed_after", [])) for r in tagged_all]

@@ -35,6 +35,11 @@ def repair_key(job_id: str) -> str:
     return f"plans/{job_id.replace('-', '')}-repair.json"
 
 
+def ocr_key(job_id: str) -> str:
+    """The words the OCR put on scanned pages, so a reviewed plan is written without OCR."""
+    return f"plans/{job_id.replace('-', '')}-ocr.json"
+
+
 def report_key(job_id: str) -> str:
     return f"reports/{job_id.replace('-', '')}.json"
 
@@ -94,7 +99,7 @@ def _run_pipeline(
             str(failed.data.get("code", f"{failed.stage}_failed")) if failed is not None else None
         ),
     }
-    for key in ("output_path", "plan_path", "repair_path", "form_path"):
+    for key in ("output_path", "plan_path", "repair_path", "form_path", "ocr_text_path"):
         if key in ctx.facts:
             out[key] = str(ctx.facts[key])
     return out
@@ -219,6 +224,8 @@ def _store_outcome(
         storage.put_file(repair_key(job_id), Path(str(facts["repair_path"])))
     if "form_path" in facts:
         storage.put_file(forms_key(job_id), Path(str(facts["form_path"])))
+    if "ocr_text_path" in facts:
+        storage.put_file(ocr_key(job_id), Path(str(facts["ocr_text_path"])))
     store.update(
         job_id, status="awaiting_review", output_key=output_key, report_key=rkey, pages=pages
     )

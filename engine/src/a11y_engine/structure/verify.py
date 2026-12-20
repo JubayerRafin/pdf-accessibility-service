@@ -4,6 +4,9 @@ Two independent checks, both per page:
 1. Drawing operators: with every marked-content operator (BMC, BDC, EMC) taken out, the
    tagged page's operators must be byte-for-byte the original's.
 2. Pixels: both versions are rendered with PDFium and must be identical.
+
+A page that got an invisible OCR text layer (ocr/layer.py) passes check 1 only if taking the
+layer's own operators out leaves the original operators, byte for byte and in order.
 """
 
 from __future__ import annotations
@@ -18,19 +21,19 @@ import pikepdf
 import pypdfium2 as pdfium
 from PIL import Image
 
+from a11y_engine.ocr.layer import strip_layer
+
 _MARKED = {"BMC", "BDC", "EMC"}
 
 
 def _drawing_ops(page: pikepdf.Page) -> list[bytes]:
-    out: list[bytes] = []
-    for item in pikepdf.parse_content_stream(page):
-        if isinstance(item, pikepdf.ContentStreamInlineImage):
-            out.append(pikepdf.unparse_content_stream([item]))
-            continue
-        if str(item.operator) in _MARKED:
-            continue
-        out.append(pikepdf.unparse_content_stream([item]))
-    return out
+    items = [
+        item
+        for item in pikepdf.parse_content_stream(page)
+        if isinstance(item, pikepdf.ContentStreamInlineImage) or str(item.operator) not in _MARKED
+    ]
+    own = strip_layer(items)
+    return [pikepdf.unparse_content_stream([item]) for item in (items if own is None else own)]
 
 
 def _form_ops(

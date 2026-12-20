@@ -1,0 +1,6997 @@
+{
+ "generated": "2026-12-20T23:19:22+00:00",
+ "minutes": 52.3,
+ "summary": {
+  "document scans, English": {
+   "files": 28,
+   "pages": 47,
+   "tagged": 28,
+   "verapdf_clean": 28,
+   "pages_changed": 0,
+   "pages_rendering_differently": 0,
+   "not_tagged": [],
+   "rules_still_failing": {},
+   "seconds_per_page": 10.4,
+   "ocr_seconds_per_page": 2.49,
+   "pages_read_by_paddleocr": 3,
+   "pages_uncertain": 0,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1903,
+   "cer": 0.0141,
+   "word_accuracy": 0.9764,
+   "words_missed": 0.0032,
+   "accent_word_accuracy": 0.0,
+   "heading_f1": 0.984,
+   "heading_level_acc": 0.718,
+   "order_tau": 0.999
+  },
+  "document scans, Spanish": {
+   "files": 8,
+   "pages": 9,
+   "tagged": 8,
+   "verapdf_clean": 8,
+   "pages_changed": 0,
+   "pages_rendering_differently": 0,
+   "not_tagged": [],
+   "rules_still_failing": {},
+   "seconds_per_page": 14.81,
+   "ocr_seconds_per_page": 3.65,
+   "pages_read_by_paddleocr": 0,
+   "pages_uncertain": 0,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1482,
+   "cer": 0.0106,
+   "word_accuracy": 0.9846,
+   "words_missed": 0.0082,
+   "accent_word_accuracy": 0.9781
+  },
+  "profile fax200": {
+   "files": 12,
+   "pages": 15,
+   "tagged": 12,
+   "verapdf_clean": 12,
+   "pages_changed": 0,
+   "pages_rendering_differently": 0,
+   "not_tagged": [],
+   "rules_still_failing": {},
+   "seconds_per_page": 12.55,
+   "ocr_seconds_per_page": 2.7,
+   "pages_read_by_paddleocr": 2,
+   "pages_uncertain": 0,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1482,
+   "cer": 0.0287,
+   "word_accuracy": 0.9652,
+   "words_missed": 0.001,
+   "accent_word_accuracy": 0.935,
+   "heading_f1": 1.0,
+   "heading_level_acc": 0.579,
+   "order_tau": 1.0
+  },
+  "profile low150": {
+   "files": 12,
+   "pages": 20,
+   "tagged": 12,
+   "verapdf_clean": 12,
+   "pages_changed": 0,
+   "pages_rendering_differently": 0,
+   "not_tagged": [],
+   "rules_still_failing": {},
+   "seconds_per_page": 10.36,
+   "ocr_seconds_per_page": 2.64,
+   "pages_read_by_paddleocr": 1,
+   "pages_uncertain": 0,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1903,
+   "cer": 0.0144,
+   "word_accuracy": 0.9761,
+   "words_missed": 0.009,
+   "accent_word_accuracy": 0.9769,
+   "heading_f1": 1.0,
+   "heading_level_acc": 0.807,
+   "order_tau": 1.0
+  },
+  "profile office300": {
+   "files": 12,
+   "pages": 21,
+   "tagged": 12,
+   "verapdf_clean": 12,
+   "pages_changed": 0,
+   "pages_rendering_differently": 0,
+   "not_tagged": [],
+   "rules_still_failing": {},
+   "seconds_per_page": 10.79,
+   "ocr_seconds_per_page": 2.9,
+   "pages_read_by_paddleocr": 0,
+   "pages_uncertain": 0,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1477,
+   "cer": 0.0029,
+   "word_accuracy": 0.9886,
+   "words_missed": 0.0018,
+   "accent_word_accuracy": 0.9784,
+   "heading_f1": 0.952,
+   "heading_level_acc": 0.768,
+   "order_tau": 0.998
+  },
+  "real scans, English forms (FUNSD)": {
+   "files": 50,
+   "pages": 50,
+   "tagged": 50,
+   "verapdf_clean": 50,
+   "pages_changed": 0,
+   "pages_rendering_differently": 0,
+   "not_tagged": [],
+   "rules_still_failing": {},
+   "seconds_per_page": 19.45,
+   "ocr_seconds_per_page": 6.37,
+   "pages_read_by_paddleocr": 50,
+   "pages_uncertain": 2,
+   "peak_rss_mb": 2603,
+   "verapdf_peak_mb": 2603,
+   "cer": 0.1177,
+   "word_accuracy": 0.7988,
+   "words_missed": 0.0498,
+   "accent_word_accuracy": null
+  },
+  "real scans, Spanish forms (XFUND)": {
+   "files": 50,
+   "pages": 50,
+   "tagged": 50,
+   "verapdf_clean": 50,
+   "pages_changed": 0,
+   "pages_rendering_differently": 0,
+   "not_tagged": [],
+   "rules_still_failing": {},
+   "seconds_per_page": 21.79,
+   "ocr_seconds_per_page": 6.89,
+   "pages_read_by_paddleocr": 32,
+   "pages_uncertain": 0,
+   "peak_rss_mb": 2658,
+   "verapdf_peak_mb": 2658,
+   "cer": 0.0511,
+   "word_accuracy": 0.8974,
+   "words_missed": 0.0483,
+   "accent_word_accuracy": 0.9008
+  },
+  "scans with another tool's text layer": {
+   "files": 6,
+   "pages": 12,
+   "tagged": 6,
+   "verapdf_clean": 6,
+   "pages_changed": 0,
+   "pages_rendering_differently": 0,
+   "not_tagged": [],
+   "rules_still_failing": {},
+   "seconds_per_page": 7.21,
+   "ocr_seconds_per_page": 0.0,
+   "pages_read_by_paddleocr": 0,
+   "pages_uncertain": 0,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1422,
+   "cer": 0.0017,
+   "word_accuracy": 0.9913,
+   "words_missed": 0.0,
+   "accent_word_accuracy": null,
+   "heading_f1": 0.949,
+   "heading_level_acc": 1.0,
+   "order_tau": 0.997
+  },
+  "turned pages": {
+   "files": 6,
+   "pages": 6,
+   "tagged": 6,
+   "verapdf_clean": 6,
+   "pages_changed": 0,
+   "pages_rendering_differently": 0,
+   "not_tagged": [],
+   "rules_still_failing": {},
+   "seconds_per_page": 19.14,
+   "ocr_seconds_per_page": 6.65,
+   "pages_read_by_paddleocr": 0,
+   "pages_uncertain": 0,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1502,
+   "word_recall": 0.9892,
+   "turned_back": 6
+  }
+ },
+ "files": [
+  {
+   "id": "01-agenda",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "office300",
+   "pages": 2,
+   "seconds": 26.17,
+   "seconds_per_page": 13.09,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1424,
+   "ocr_seconds_per_page": 2.44,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 17,
+    "h1": 1,
+    "h2": 3,
+    "h3": 2,
+    "list_item": 3,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 0.923,
+    "heading_level_acc": 0.667,
+    "order_tau": 1.0,
+    "order_items_found": 23,
+    "order_items": 27
+   },
+   "accuracy": {
+    "chars": 2372,
+    "errors": 5,
+    "words": 463,
+    "exact": 458,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "02-minutes",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "fax200",
+   "pages": 1,
+   "seconds": 15.0,
+   "seconds_per_page": 15.0,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1352,
+   "ocr_seconds_per_page": 2.76,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 11,
+    "h1": 1,
+    "h2": 4,
+    "list_item": 5,
+    "h3": 1,
+    "artifact": 2
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 1,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.833,
+    "order_tau": 1.0,
+    "order_items_found": 19,
+    "order_items": 22
+   },
+   "accuracy": {
+    "chars": 1179,
+    "errors": 9,
+    "words": 240,
+    "exact": 232,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "03-policy",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "low150",
+   "pages": 2,
+   "seconds": 17.67,
+   "seconds_per_page": 8.84,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1406,
+   "ocr_seconds_per_page": 2.0,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 14,
+    "h1": 1,
+    "h2": 6,
+    "list_item": 8,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 26,
+    "order_items": 31
+   },
+   "accuracy": {
+    "chars": 1761,
+    "errors": 9,
+    "words": 365,
+    "exact": 356,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "04-report",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "office300",
+   "pages": 2,
+   "seconds": 18.13,
+   "seconds_per_page": 9.06,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1401,
+   "ocr_seconds_per_page": 2.35,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 13,
+    "h1": 1,
+    "h2": 4,
+    "list_item": 4,
+    "h3": 1,
+    "artifact": 3
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 0.923,
+    "heading_level_acc": 0.833,
+    "order_tau": 1.0,
+    "order_items_found": 20,
+    "order_items": 23
+   },
+   "accuracy": {
+    "chars": 1839,
+    "errors": 3,
+    "words": 352,
+    "exact": 349,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "05-notice",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "fax200",
+   "pages": 2,
+   "seconds": 17.92,
+   "seconds_per_page": 8.96,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1413,
+   "ocr_seconds_per_page": 2.33,
+   "engines": [
+    "tesseract",
+    "paddleocr"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (paddleocr, tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 11,
+    "h1": 1,
+    "h2": 1,
+    "h3": 3,
+    "list_item": 7,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 1,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.4,
+    "order_tau": 1.0,
+    "order_items_found": 19,
+    "order_items": 21
+   },
+   "accuracy": {
+    "chars": 1045,
+    "errors": 13,
+    "words": 215,
+    "exact": 204,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "06-newsletter",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "low150",
+   "pages": 1,
+   "seconds": 14.37,
+   "seconds_per_page": 14.37,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1294,
+   "ocr_seconds_per_page": 2.55,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 8,
+    "h1": 1,
+    "h2": 2,
+    "h3": 2,
+    "list_item": 4,
+    "artifact": 2
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.6,
+    "order_tau": 1.0,
+    "order_items_found": 15,
+    "order_items": 17
+   },
+   "accuracy": {
+    "chars": 878,
+    "errors": 5,
+    "words": 180,
+    "exact": 175,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "07-agenda",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "office300",
+   "pages": 2,
+   "seconds": 19.4,
+   "seconds_per_page": 9.7,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1416,
+   "ocr_seconds_per_page": 2.79,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 24,
+    "h1": 1,
+    "h2": 3,
+    "h3": 3,
+    "list_item": 5,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.714,
+    "order_tau": 0.984,
+    "order_items_found": 28,
+    "order_items": 28
+   },
+   "accuracy": {
+    "chars": 3040,
+    "errors": 3,
+    "words": 600,
+    "exact": 597,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "08-minutes",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "fax200",
+   "pages": 1,
+   "seconds": 14.65,
+   "seconds_per_page": 14.65,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1355,
+   "ocr_seconds_per_page": 2.77,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 13,
+    "h1": 1,
+    "h2": 4,
+    "h3": 1,
+    "list_item": 5,
+    "artifact": 2
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 3,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.833,
+    "order_tau": 1.0,
+    "order_items_found": 21,
+    "order_items": 21
+   },
+   "accuracy": {
+    "chars": 1237,
+    "errors": 11,
+    "words": 245,
+    "exact": 237,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "09-policy",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "low150",
+   "pages": 2,
+   "seconds": 16.9,
+   "seconds_per_page": 8.45,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1406,
+   "ocr_seconds_per_page": 1.82,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 11,
+    "h1": 1,
+    "h2": 5,
+    "list_item": 11,
+    "caption": 1,
+    "artifact": 3,
+    "h3": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.857,
+    "order_tau": 1.0,
+    "order_items_found": 24,
+    "order_items": 29
+   },
+   "accuracy": {
+    "chars": 1505,
+    "errors": 8,
+    "words": 310,
+    "exact": 302,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "10-report",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "office300",
+   "pages": 2,
+   "seconds": 17.93,
+   "seconds_per_page": 8.96,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1387,
+   "ocr_seconds_per_page": 2.26,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 13,
+    "h1": 1,
+    "h2": 4,
+    "list_item": 4,
+    "h3": 1,
+    "artifact": 3
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 0.923,
+    "heading_level_acc": 0.833,
+    "order_tau": 1.0,
+    "order_items_found": 19,
+    "order_items": 23
+   },
+   "accuracy": {
+    "chars": 1699,
+    "errors": 4,
+    "words": 332,
+    "exact": 328,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "11-notice",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "fax200",
+   "pages": 2,
+   "seconds": 17.84,
+   "seconds_per_page": 8.92,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1463,
+   "ocr_seconds_per_page": 2.44,
+   "engines": [
+    "tesseract",
+    "paddleocr"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (paddleocr, tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 11,
+    "h1": 1,
+    "h2": 1,
+    "h3": 3,
+    "list_item": 4,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 1,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.4,
+    "order_tau": 1.0,
+    "order_items_found": 19,
+    "order_items": 20
+   },
+   "accuracy": {
+    "chars": 1187,
+    "errors": 8,
+    "words": 250,
+    "exact": 243,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "12-newsletter",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "low150",
+   "pages": 1,
+   "seconds": 14.7,
+   "seconds_per_page": 14.7,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1287,
+   "ocr_seconds_per_page": 2.7,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 10,
+    "h1": 1,
+    "h2": 2,
+    "h3": 2,
+    "list_item": 2,
+    "artifact": 2
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.6,
+    "order_tau": 1.0,
+    "order_items_found": 16,
+    "order_items": 17
+   },
+   "accuracy": {
+    "chars": 995,
+    "errors": 3,
+    "words": 192,
+    "exact": 189,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "13-agenda",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "office300",
+   "pages": 2,
+   "seconds": 18.01,
+   "seconds_per_page": 9.01,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1399,
+   "ocr_seconds_per_page": 2.17,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 12,
+    "h1": 1,
+    "h2": 3,
+    "h3": 3,
+    "list_item": 4,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 1,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.714,
+    "order_tau": 1.0,
+    "order_items_found": 22,
+    "order_items": 25
+   },
+   "accuracy": {
+    "chars": 1864,
+    "errors": 4,
+    "words": 380,
+    "exact": 376,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "14-minutes",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "fax200",
+   "pages": 1,
+   "seconds": 14.51,
+   "seconds_per_page": 14.51,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1347,
+   "ocr_seconds_per_page": 2.59,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 13,
+    "h1": 1,
+    "h2": 2,
+    "h3": 3,
+    "list_item": 1,
+    "artifact": 2
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 2,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.5,
+    "order_tau": 1.0,
+    "order_items_found": 19,
+    "order_items": 21
+   },
+   "accuracy": {
+    "chars": 1104,
+    "errors": 11,
+    "words": 218,
+    "exact": 210,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "15-policy",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "low150",
+   "pages": 2,
+   "seconds": 17.19,
+   "seconds_per_page": 8.6,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1365,
+   "ocr_seconds_per_page": 1.83,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 11,
+    "h1": 1,
+    "h2": 6,
+    "list_item": 7,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 1,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 23,
+    "order_items": 25
+   },
+   "accuracy": {
+    "chars": 1459,
+    "errors": 6,
+    "words": 298,
+    "exact": 292,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "16-report",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "office300",
+   "pages": 2,
+   "seconds": 18.68,
+   "seconds_per_page": 9.34,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1377,
+   "ocr_seconds_per_page": 2.48,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 15,
+    "h1": 1,
+    "h2": 4,
+    "list_item": 3,
+    "h3": 1,
+    "artifact": 3
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 0.923,
+    "heading_level_acc": 0.833,
+    "order_tau": 1.0,
+    "order_items_found": 21,
+    "order_items": 24
+   },
+   "accuracy": {
+    "chars": 2053,
+    "errors": 3,
+    "words": 403,
+    "exact": 400,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "17-notice",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "fax200",
+   "pages": 1,
+   "seconds": 14.07,
+   "seconds_per_page": 14.07,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1355,
+   "ocr_seconds_per_page": 2.6,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 10,
+    "h1": 1,
+    "h2": 1,
+    "h3": 3,
+    "list_item": 5,
+    "caption": 1,
+    "artifact": 2
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 2,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.4,
+    "order_tau": 1.0,
+    "order_items_found": 18,
+    "order_items": 19
+   },
+   "accuracy": {
+    "chars": 1057,
+    "errors": 9,
+    "words": 212,
+    "exact": 204,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "18-newsletter",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "low150",
+   "pages": 1,
+   "seconds": 15.03,
+   "seconds_per_page": 15.03,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1349,
+   "ocr_seconds_per_page": 2.97,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 9,
+    "h1": 1,
+    "h2": 3,
+    "h3": 1,
+    "list_item": 6,
+    "artifact": 2
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.8,
+    "order_tau": 1.0,
+    "order_items_found": 18,
+    "order_items": 19
+   },
+   "accuracy": {
+    "chars": 1144,
+    "errors": 5,
+    "words": 236,
+    "exact": 231,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "19-agenda",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "office300",
+   "pages": 2,
+   "seconds": 18.48,
+   "seconds_per_page": 9.24,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1383,
+   "ocr_seconds_per_page": 2.36,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 13,
+    "h1": 1,
+    "h2": 3,
+    "h3": 3,
+    "list_item": 5,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.714,
+    "order_tau": 1.0,
+    "order_items_found": 24,
+    "order_items": 26
+   },
+   "accuracy": {
+    "chars": 2047,
+    "errors": 3,
+    "words": 402,
+    "exact": 399,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "20-minutes",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "fax200",
+   "pages": 1,
+   "seconds": 14.88,
+   "seconds_per_page": 14.88,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1342,
+   "ocr_seconds_per_page": 2.77,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 10,
+    "h1": 1,
+    "h2": 3,
+    "h3": 2,
+    "list_item": 4,
+    "artifact": 2
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 1,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.667,
+    "order_tau": 1.0,
+    "order_items_found": 19,
+    "order_items": 19
+   },
+   "accuracy": {
+    "chars": 1255,
+    "errors": 7,
+    "words": 249,
+    "exact": 243,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "21-policy",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "low150",
+   "pages": 2,
+   "seconds": 16.92,
+   "seconds_per_page": 8.46,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1376,
+   "ocr_seconds_per_page": 1.8,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 13,
+    "h1": 1,
+    "h2": 6,
+    "list_item": 7,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 24,
+    "order_items": 27
+   },
+   "accuracy": {
+    "chars": 1411,
+    "errors": 6,
+    "words": 288,
+    "exact": 282,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "22-report",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "office300",
+   "pages": 2,
+   "seconds": 19.41,
+   "seconds_per_page": 9.71,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1388,
+   "ocr_seconds_per_page": 2.77,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 17,
+    "h1": 1,
+    "h2": 4,
+    "list_item": 3,
+    "h3": 1,
+    "artifact": 3
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 0.923,
+    "heading_level_acc": 0.833,
+    "order_tau": 1.0,
+    "order_items_found": 24,
+    "order_items": 26
+   },
+   "accuracy": {
+    "chars": 2673,
+    "errors": 4,
+    "words": 532,
+    "exact": 528,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "23-notice",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "fax200",
+   "pages": 1,
+   "seconds": 14.28,
+   "seconds_per_page": 14.28,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1360,
+   "ocr_seconds_per_page": 2.46,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 8,
+    "h1": 1,
+    "h2": 2,
+    "list_item": 6,
+    "caption": 1,
+    "h3": 2,
+    "artifact": 2
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 2,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.6,
+    "order_tau": 1.0,
+    "order_items_found": 18,
+    "order_items": 19
+   },
+   "accuracy": {
+    "chars": 875,
+    "errors": 10,
+    "words": 183,
+    "exact": 174,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "24-newsletter",
+   "set": "document scans, English",
+   "origin": "synthetic",
+   "profile": "low150",
+   "pages": 1,
+   "seconds": 14.27,
+   "seconds_per_page": 14.27,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1359,
+   "ocr_seconds_per_page": 2.41,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 9,
+    "h1": 1,
+    "h2": 2,
+    "h3": 2,
+    "list_item": 4,
+    "artifact": 2
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 1,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 0.6,
+    "order_tau": 1.0,
+    "order_items_found": 17,
+    "order_items": 17
+   },
+   "accuracy": {
+    "chars": 751,
+    "errors": 5,
+    "words": 154,
+    "exact": 149,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "Agenda-03-19-2024",
+   "set": "document scans, English",
+   "origin": "showcase",
+   "profile": "office300",
+   "pages": 1,
+   "seconds": 14.72,
+   "seconds_per_page": 14.72,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1366,
+   "ocr_seconds_per_page": 2.31,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 12,
+    "list_item": 6,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 719,
+    "errors": 20,
+    "words": 119,
+    "exact": 109,
+    "missed": 6,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "CDTF-agenda-December-3-2026",
+   "set": "document scans, English",
+   "origin": "showcase",
+   "profile": "fax200",
+   "pages": 1,
+   "seconds": 14.5,
+   "seconds_per_page": 14.5,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1353,
+   "ocr_seconds_per_page": 2.77,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 16,
+    "list_item": 1,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 864,
+    "errors": 349,
+    "words": 163,
+    "exact": 134,
+    "missed": 2,
+    "accent_words": 9,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "Clerk-Initial-Unique-ID",
+   "set": "document scans, English",
+   "origin": "showcase",
+   "profile": "low150",
+   "pages": 5,
+   "seconds": 32.57,
+   "seconds_per_page": 6.51,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1903,
+   "ocr_seconds_per_page": 2.76,
+   "engines": [
+    "paddleocr",
+    "tesseract",
+    "tesseract",
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 5,
+   "text_layer": "Read 5 of 5 scanned page(s) (paddleocr, tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 68,
+    "h1": 2,
+    "h2": 3,
+    "h3": 9,
+    "artifact": 8,
+    "list_item": 4
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 10142,
+    "errors": 196,
+    "words": 1871,
+    "exact": 1827,
+    "missed": 21,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "Excerpt-DataGovernance",
+   "set": "document scans, English",
+   "origin": "showcase",
+   "profile": "office300",
+   "pages": 2,
+   "seconds": 20.58,
+   "seconds_per_page": 10.29,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1391,
+   "ocr_seconds_per_page": 3.49,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 14,
+    "list_item": 4,
+    "artifact": 2
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 3623,
+    "errors": 13,
+    "words": 591,
+    "exact": 578,
+    "missed": 3,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "es-01",
+   "set": "document scans, Spanish",
+   "origin": "spanish",
+   "profile": "fax200",
+   "pages": 1,
+   "seconds": 16.99,
+   "seconds_per_page": 16.99,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1479,
+   "ocr_seconds_per_page": 3.79,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 8,
+    "h1": 1,
+    "list_item": 5,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 2168,
+    "errors": 16,
+    "words": 409,
+    "exact": 402,
+    "missed": 0,
+    "accent_words": 59,
+    "accent_exact": 57
+   }
+  },
+  {
+   "id": "es-02",
+   "set": "document scans, Spanish",
+   "origin": "spanish",
+   "profile": "low150",
+   "pages": 1,
+   "seconds": 16.14,
+   "seconds_per_page": 16.14,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1351,
+   "ocr_seconds_per_page": 3.95,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 10,
+    "h1": 1,
+    "list_item": 3,
+    "artifact": 1
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1649,
+    "errors": 4,
+    "words": 318,
+    "exact": 317,
+    "missed": 0,
+    "accent_words": 61,
+    "accent_exact": 60
+   }
+  },
+  {
+   "id": "es-03",
+   "set": "document scans, Spanish",
+   "origin": "spanish",
+   "profile": "office300",
+   "pages": 1,
+   "seconds": 17.75,
+   "seconds_per_page": 17.75,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1477,
+   "ocr_seconds_per_page": 4.38,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 10,
+    "h1": 1,
+    "list_item": 3,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1723,
+    "errors": 4,
+    "words": 321,
+    "exact": 320,
+    "missed": 0,
+    "accent_words": 56,
+    "accent_exact": 55
+   }
+  },
+  {
+   "id": "es-04",
+   "set": "document scans, Spanish",
+   "origin": "spanish",
+   "profile": "fax200",
+   "pages": 1,
+   "seconds": 15.03,
+   "seconds_per_page": 15.03,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1351,
+   "ocr_seconds_per_page": 3.04,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 7,
+    "h1": 1,
+    "list_item": 2,
+    "artifact": 1
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1633,
+    "errors": 7,
+    "words": 308,
+    "exact": 304,
+    "missed": 0,
+    "accent_words": 62,
+    "accent_exact": 60
+   }
+  },
+  {
+   "id": "es-05",
+   "set": "document scans, Spanish",
+   "origin": "spanish",
+   "profile": "low150",
+   "pages": 1,
+   "seconds": 15.14,
+   "seconds_per_page": 15.14,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1369,
+   "ocr_seconds_per_page": 3.25,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 9,
+    "h1": 1,
+    "list_item": 3,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1483,
+    "errors": 107,
+    "words": 280,
+    "exact": 258,
+    "missed": 22,
+    "accent_words": 53,
+    "accent_exact": 51
+   }
+  },
+  {
+   "id": "es-06",
+   "set": "document scans, Spanish",
+   "origin": "spanish",
+   "profile": "office300",
+   "pages": 1,
+   "seconds": 17.37,
+   "seconds_per_page": 17.37,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1370,
+   "ocr_seconds_per_page": 5.04,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 12,
+    "h1": 1,
+    "list_item": 5,
+    "artifact": 1
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 2233,
+    "errors": 8,
+    "words": 414,
+    "exact": 411,
+    "missed": 0,
+    "accent_words": 83,
+    "accent_exact": 81
+   }
+  },
+  {
+   "id": "es-07",
+   "set": "document scans, Spanish",
+   "origin": "spanish",
+   "profile": "fax200",
+   "pages": 2,
+   "seconds": 18.61,
+   "seconds_per_page": 9.3,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1482,
+   "ocr_seconds_per_page": 2.12,
+   "engines": [
+    "tesseract",
+    "tesseract"
+   ],
+   "turned": [
+    0,
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 2,
+   "text_layer": "Read 2 of 2 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 12,
+    "h1": 1,
+    "list_item": 6,
+    "table": 1,
+    "artifact": 2
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 2358,
+    "errors": 8,
+    "words": 439,
+    "exact": 435,
+    "missed": 1,
+    "accent_words": 70,
+    "accent_exact": 70
+   }
+  },
+  {
+   "id": "es-08",
+   "set": "document scans, Spanish",
+   "origin": "spanish",
+   "profile": "low150",
+   "pages": 1,
+   "seconds": 16.28,
+   "seconds_per_page": 16.28,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1353,
+   "ocr_seconds_per_page": 3.66,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 11,
+    "h1": 1,
+    "list_item": 4,
+    "artifact": 1
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1701,
+    "errors": 4,
+    "words": 310,
+    "exact": 309,
+    "missed": 0,
+    "accent_words": 59,
+    "accent_exact": 58
+   }
+  },
+  {
+   "id": "turned90-01-agenda",
+   "set": "turned pages",
+   "turn": 90,
+   "origin": "synthetic",
+   "pages": 1,
+   "seconds": 18.75,
+   "seconds_per_page": 18.75,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1353,
+   "ocr_seconds_per_page": 6.81,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    270
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 11,
+    "h1": 1,
+    "artifact": 1
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 1,
+   "word_recall": 0.9964
+  },
+  {
+   "id": "turned180-02-minutes",
+   "set": "turned pages",
+   "turn": 180,
+   "origin": "synthetic",
+   "pages": 1,
+   "seconds": 18.12,
+   "seconds_per_page": 18.12,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1354,
+   "ocr_seconds_per_page": 6.01,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    180
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 12,
+    "h1": 2,
+    "h2": 4,
+    "h3": 1,
+    "artifact": 1
+   },
+   "open_items": 19,
+   "blocks_low_confidence": 0,
+   "word_recall": 1.0
+  },
+  {
+   "id": "turned270-03-policy",
+   "set": "turned pages",
+   "turn": 270,
+   "origin": "synthetic",
+   "pages": 1,
+   "seconds": 17.93,
+   "seconds_per_page": 17.93,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1347,
+   "ocr_seconds_per_page": 5.23,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    90
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 23,
+    "h2": 3,
+    "h1": 2,
+    "caption": 1,
+    "h3": 1,
+    "list_item": 2,
+    "artifact": 1
+   },
+   "open_items": 33,
+   "blocks_low_confidence": 0,
+   "word_recall": 1.0
+  },
+  {
+   "id": "turned90-04-report",
+   "set": "turned pages",
+   "turn": 90,
+   "origin": "synthetic",
+   "pages": 1,
+   "seconds": 19.97,
+   "seconds_per_page": 19.97,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1356,
+   "ocr_seconds_per_page": 7.66,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    270
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 11,
+    "h1": 3,
+    "list_item": 1,
+    "h3": 1,
+    "h2": 3,
+    "artifact": 2
+   },
+   "open_items": 0,
+   "blocks_low_confidence": 0,
+   "word_recall": 1.0
+  },
+  {
+   "id": "turned180-es-01",
+   "set": "turned pages",
+   "turn": 180,
+   "origin": "spanish",
+   "pages": 1,
+   "seconds": 21.28,
+   "seconds_per_page": 21.28,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1502,
+   "ocr_seconds_per_page": 7.81,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    180
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 8,
+    "h1": 2,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 11,
+   "blocks_low_confidence": 1,
+   "word_recall": 0.9511
+  },
+  {
+   "id": "turned270-es-02",
+   "set": "turned pages",
+   "turn": 270,
+   "origin": "spanish",
+   "pages": 1,
+   "seconds": 18.81,
+   "seconds_per_page": 18.81,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1351,
+   "ocr_seconds_per_page": 6.4,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    90
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 7,
+    "list_item": 2,
+    "artifact": 1
+   },
+   "open_items": 10,
+   "blocks_low_confidence": 0,
+   "word_recall": 0.9875
+  },
+  {
+   "id": "layered-01-agenda",
+   "set": "scans with another tool's text layer",
+   "origin": "synthetic",
+   "source_id": "01-agenda",
+   "pages": 2,
+   "seconds": 14.59,
+   "seconds_per_page": 7.29,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1353,
+   "ocr_seconds_per_page": 0.0,
+   "engines": [],
+   "turned": [],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 0,
+   "text_layer": "Read 0 of 0 scanned page(s); 2 page(s) keep the scanner's own text",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 16,
+    "h1": 1,
+    "h2": 5,
+    "list_item": 3,
+    "caption": 1,
+    "artifact": 3
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 0.923,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 23,
+    "order_items": 27
+   },
+   "accuracy": {
+    "chars": 2372,
+    "errors": 5,
+    "words": 463,
+    "exact": 458,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "layered-04-report",
+   "set": "scans with another tool's text layer",
+   "origin": "synthetic",
+   "source_id": "04-report",
+   "pages": 2,
+   "seconds": 14.32,
+   "seconds_per_page": 7.16,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1422,
+   "ocr_seconds_per_page": 0.0,
+   "engines": [],
+   "turned": [],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 0,
+   "text_layer": "Read 0 of 0 scanned page(s); 2 page(s) keep the scanner's own text",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 14,
+    "h1": 1,
+    "h2": 5,
+    "list_item": 4,
+    "artifact": 3
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 0.923,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 21,
+    "order_items": 23
+   },
+   "accuracy": {
+    "chars": 1839,
+    "errors": 3,
+    "words": 352,
+    "exact": 349,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "layered-07-agenda",
+   "set": "scans with another tool's text layer",
+   "origin": "synthetic",
+   "source_id": "07-agenda",
+   "pages": 2,
+   "seconds": 14.43,
+   "seconds_per_page": 7.21,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1358,
+   "ocr_seconds_per_page": 0.0,
+   "engines": [],
+   "turned": [],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 0,
+   "text_layer": "Read 0 of 0 scanned page(s); 2 page(s) keep the scanner's own text",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 19,
+    "h1": 1,
+    "h2": 5,
+    "list_item": 5,
+    "caption": 1,
+    "artifact": 3,
+    "h3": 1
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 0.984,
+    "order_items_found": 28,
+    "order_items": 28
+   },
+   "accuracy": {
+    "chars": 3040,
+    "errors": 3,
+    "words": 600,
+    "exact": 597,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "layered-10-report",
+   "set": "scans with another tool's text layer",
+   "origin": "synthetic",
+   "source_id": "10-report",
+   "pages": 2,
+   "seconds": 14.39,
+   "seconds_per_page": 7.2,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1371,
+   "ocr_seconds_per_page": 0.0,
+   "engines": [],
+   "turned": [],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 0,
+   "text_layer": "Read 0 of 0 scanned page(s); 2 page(s) keep the scanner's own text",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 13,
+    "h1": 1,
+    "h2": 5,
+    "list_item": 3,
+    "artifact": 3
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 0.923,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 18,
+    "order_items": 23
+   },
+   "accuracy": {
+    "chars": 1699,
+    "errors": 4,
+    "words": 332,
+    "exact": 328,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "layered-13-agenda",
+   "set": "scans with another tool's text layer",
+   "origin": "synthetic",
+   "source_id": "13-agenda",
+   "pages": 2,
+   "seconds": 14.36,
+   "seconds_per_page": 7.18,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1383,
+   "ocr_seconds_per_page": 0.0,
+   "engines": [],
+   "turned": [],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 0,
+   "text_layer": "Read 0 of 0 scanned page(s); 2 page(s) keep the scanner's own text",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 12,
+    "h1": 1,
+    "h2": 5,
+    "list_item": 4,
+    "caption": 1,
+    "h3": 1,
+    "artifact": 3
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 1.0,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 22,
+    "order_items": 25
+   },
+   "accuracy": {
+    "chars": 1864,
+    "errors": 4,
+    "words": 380,
+    "exact": 376,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "layered-16-report",
+   "set": "scans with another tool's text layer",
+   "origin": "synthetic",
+   "source_id": "16-report",
+   "pages": 2,
+   "seconds": 14.41,
+   "seconds_per_page": 7.21,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1349,
+   "ocr_seconds_per_page": 0.0,
+   "engines": [],
+   "turned": [],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 0,
+   "text_layer": "Read 0 of 0 scanned page(s); 2 page(s) keep the scanner's own text",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 15,
+    "h1": 1,
+    "h2": 5,
+    "artifact": 3,
+    "list_item": 2
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 0,
+   "structure": {
+    "heading_f1": 0.923,
+    "heading_level_acc": 1.0,
+    "order_tau": 1.0,
+    "order_items_found": 20,
+    "order_items": 24
+   },
+   "accuracy": {
+    "chars": 2053,
+    "errors": 3,
+    "words": 403,
+    "exact": 400,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-0",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 18.86,
+   "seconds_per_page": 18.86,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1358,
+   "ocr_seconds_per_page": 6.62,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 24,
+    "h1": 3,
+    "artifact": 1
+   },
+   "open_items": 6,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 1123,
+    "errors": 70,
+    "words": 223,
+    "exact": 189,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-1",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 18.79,
+   "seconds_per_page": 18.79,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1491,
+   "ocr_seconds_per_page": 5.23,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 26,
+    "artifact": 2,
+    "h1": 6,
+    "list_item": 2,
+    "table": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 669,
+    "errors": 94,
+    "words": 167,
+    "exact": 137,
+    "missed": 10,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-2",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 18.8,
+   "seconds_per_page": 18.8,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1364,
+   "ocr_seconds_per_page": 6.87,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 3,
+    "paragraph": 25,
+    "artifact": 2
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 1119,
+    "errors": 118,
+    "words": 214,
+    "exact": 174,
+    "missed": 17,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-3",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 18.19,
+   "seconds_per_page": 18.19,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1366,
+   "ocr_seconds_per_page": 5.75,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "artifact": 2,
+    "paragraph": 26,
+    "list_item": 1,
+    "h1": 2
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 1108,
+    "errors": 58,
+    "words": 222,
+    "exact": 194,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-4",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 42.23,
+   "seconds_per_page": 42.23,
+   "peak_rss_mb": 2603,
+   "verapdf_peak_mb": 2603,
+   "ocr_seconds_per_page": 5.49,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 39,
+    "list_item": 2,
+    "h1": 1,
+    "artifact": 1
+   },
+   "open_items": 7,
+   "blocks_low_confidence": 6,
+   "accuracy": {
+    "chars": 555,
+    "errors": 100,
+    "words": 108,
+    "exact": 87,
+    "missed": 13,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-5",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 20.29,
+   "seconds_per_page": 20.29,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1374,
+   "ocr_seconds_per_page": 8.19,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 25,
+    "h1": 3,
+    "artifact": 3
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 1011,
+    "errors": 20,
+    "words": 187,
+    "exact": 170,
+    "missed": 2,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-6",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 22.04,
+   "seconds_per_page": 22.04,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1510,
+   "ocr_seconds_per_page": 6.37,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 22,
+    "list_item": 2,
+    "h1": 5,
+    "table": 2,
+    "artifact": 1
+   },
+   "open_items": 6,
+   "blocks_low_confidence": 4,
+   "accuracy": {
+    "chars": 1074,
+    "errors": 41,
+    "words": 234,
+    "exact": 206,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-7",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 21.67,
+   "seconds_per_page": 21.67,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1511,
+   "ocr_seconds_per_page": 5.95,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 4,
+    "list_item": 2,
+    "h2": 12,
+    "paragraph": 19,
+    "table": 2,
+    "artifact": 1
+   },
+   "open_items": 5,
+   "blocks_low_confidence": 5,
+   "accuracy": {
+    "chars": 989,
+    "errors": 57,
+    "words": 228,
+    "exact": 191,
+    "missed": 4,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-8",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 16.89,
+   "seconds_per_page": 16.89,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1373,
+   "ocr_seconds_per_page": 4.85,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 6,
+    "paragraph": 21,
+    "list_item": 4,
+    "h2": 6,
+    "h3": 1,
+    "artifact": 1
+   },
+   "open_items": 9,
+   "blocks_low_confidence": 6,
+   "accuracy": {
+    "chars": 521,
+    "errors": 42,
+    "words": 116,
+    "exact": 94,
+    "missed": 3,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-9",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 15.94,
+   "seconds_per_page": 15.94,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1368,
+   "ocr_seconds_per_page": 4.04,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 3,
+    "paragraph": 21,
+    "artifact": 1
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 407,
+    "errors": 12,
+    "words": 70,
+    "exact": 64,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-10",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 15.39,
+   "seconds_per_page": 15.39,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1371,
+   "ocr_seconds_per_page": 3.64,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 6,
+    "paragraph": 13,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 382,
+    "errors": 28,
+    "words": 63,
+    "exact": 51,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-11",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 18.53,
+   "seconds_per_page": 18.53,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1340,
+   "ocr_seconds_per_page": 6.49,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "artifact": 2,
+    "h1": 2,
+    "paragraph": 15,
+    "h2": 10,
+    "h3": 6
+   },
+   "open_items": 8,
+   "blocks_low_confidence": 7,
+   "accuracy": {
+    "chars": 973,
+    "errors": 107,
+    "words": 190,
+    "exact": 141,
+    "missed": 1,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-12",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 18.34,
+   "seconds_per_page": 18.34,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1369,
+   "ocr_seconds_per_page": 6.35,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "paragraph": 15,
+    "h2": 1,
+    "list_item": 1,
+    "h3": 8,
+    "h4": 2,
+    "artifact": 2,
+    "h5": 1
+   },
+   "open_items": 8,
+   "blocks_low_confidence": 5,
+   "accuracy": {
+    "chars": 669,
+    "errors": 267,
+    "words": 135,
+    "exact": 82,
+    "missed": 31,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-13",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 16.24,
+   "seconds_per_page": 16.24,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1372,
+   "ocr_seconds_per_page": 4.47,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 22,
+    "list_item": 9,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 510,
+    "errors": 18,
+    "words": 112,
+    "exact": 102,
+    "missed": 1,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-14",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.61,
+   "seconds_per_page": 17.61,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1383,
+   "ocr_seconds_per_page": 5.82,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 19,
+    "h1": 2,
+    "artifact": 1
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 969,
+    "errors": 95,
+    "words": 194,
+    "exact": 158,
+    "missed": 16,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-15",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 20.72,
+   "seconds_per_page": 20.72,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1494,
+   "ocr_seconds_per_page": 6.98,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 9,
+    "artifact": 2,
+    "h1": 2,
+    "table": 1
+   },
+   "open_items": 8,
+   "blocks_low_confidence": 7,
+   "accuracy": {
+    "chars": 1028,
+    "errors": 239,
+    "words": 204,
+    "exact": 147,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-16",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 21.64,
+   "seconds_per_page": 21.64,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1490,
+   "ocr_seconds_per_page": 7.88,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h2": 2,
+    "paragraph": 11,
+    "h1": 2,
+    "artifact": 2,
+    "h3": 5,
+    "h4": 3,
+    "table": 1
+   },
+   "open_items": 7,
+   "blocks_low_confidence": 4,
+   "accuracy": {
+    "chars": 1447,
+    "errors": 133,
+    "words": 299,
+    "exact": 233,
+    "missed": 3,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-17",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 15.54,
+   "seconds_per_page": 15.54,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1369,
+   "ocr_seconds_per_page": 3.99,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "artifact": 2,
+    "paragraph": 11,
+    "h1": 2,
+    "h2": 3,
+    "h3": 4,
+    "h4": 3,
+    "h5": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 4,
+   "accuracy": {
+    "chars": 442,
+    "errors": 71,
+    "words": 87,
+    "exact": 61,
+    "missed": 4,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-18",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.56,
+   "seconds_per_page": 17.56,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1374,
+   "ocr_seconds_per_page": 5.79,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 19,
+    "h1": 3,
+    "artifact": 2
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 951,
+    "errors": 138,
+    "words": 190,
+    "exact": 149,
+    "missed": 17,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-19",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 19.44,
+   "seconds_per_page": 19.44,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1374,
+   "ocr_seconds_per_page": 7.58,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [
+    1
+   ],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr); reading uncertain on page(s) [1]",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 3,
+    "paragraph": 22,
+    "h2": 6,
+    "h3": 4,
+    "h4": 2,
+    "artifact": 1
+   },
+   "open_items": 21,
+   "blocks_low_confidence": 20,
+   "accuracy": {
+    "chars": 692,
+    "errors": 359,
+    "words": 141,
+    "exact": 66,
+    "missed": 25,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-20",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 22.0,
+   "seconds_per_page": 22.0,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1537,
+   "ocr_seconds_per_page": 6.5,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 27,
+    "list_item": 2,
+    "artifact": 2,
+    "table": 2
+   },
+   "open_items": 9,
+   "blocks_low_confidence": 6,
+   "accuracy": {
+    "chars": 1009,
+    "errors": 53,
+    "words": 209,
+    "exact": 195,
+    "missed": 1,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-21",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 19.14,
+   "seconds_per_page": 19.14,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1367,
+   "ocr_seconds_per_page": 7.24,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 17,
+    "h2": 4,
+    "h1": 3,
+    "h3": 9,
+    "h4": 6,
+    "artifact": 1
+   },
+   "open_items": 7,
+   "blocks_low_confidence": 6,
+   "accuracy": {
+    "chars": 1219,
+    "errors": 243,
+    "words": 236,
+    "exact": 160,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-22",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.51,
+   "seconds_per_page": 17.51,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1370,
+   "ocr_seconds_per_page": 6.2,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 24,
+    "artifact": 2,
+    "h1": 2
+   },
+   "open_items": 27,
+   "blocks_low_confidence": 4,
+   "accuracy": {
+    "chars": 840,
+    "errors": 198,
+    "words": 162,
+    "exact": 104,
+    "missed": 10,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-23",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 16.28,
+   "seconds_per_page": 16.28,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1372,
+   "ocr_seconds_per_page": 4.34,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 39,
+    "h1": 2,
+    "h2": 3,
+    "list_item": 5,
+    "artifact": 1
+   },
+   "open_items": 6,
+   "blocks_low_confidence": 6,
+   "accuracy": {
+    "chars": 530,
+    "errors": 32,
+    "words": 98,
+    "exact": 83,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-24",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 16.45,
+   "seconds_per_page": 16.45,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1371,
+   "ocr_seconds_per_page": 4.63,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "h2": 3,
+    "paragraph": 20,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 420,
+    "errors": 12,
+    "words": 80,
+    "exact": 74,
+    "missed": 1,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-25",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 18.74,
+   "seconds_per_page": 18.74,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1372,
+   "ocr_seconds_per_page": 6.8,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 18,
+    "h1": 2,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 827,
+    "errors": 31,
+    "words": 154,
+    "exact": 137,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-26",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 14.77,
+   "seconds_per_page": 14.77,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1374,
+   "ocr_seconds_per_page": 3.14,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "paragraph": 8,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 175,
+    "errors": 25,
+    "words": 25,
+    "exact": 15,
+    "missed": 1,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-27",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.48,
+   "seconds_per_page": 17.48,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1371,
+   "ocr_seconds_per_page": 5.64,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 34,
+    "h1": 3,
+    "artifact": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 535,
+    "errors": 7,
+    "words": 94,
+    "exact": 89,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-28",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 16.73,
+   "seconds_per_page": 16.73,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1336,
+   "ocr_seconds_per_page": 4.71,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 5,
+    "paragraph": 22,
+    "list_item": 3,
+    "h2": 5,
+    "artifact": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 598,
+    "errors": 56,
+    "words": 125,
+    "exact": 90,
+    "missed": 2,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-29",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 18.16,
+   "seconds_per_page": 18.16,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1366,
+   "ocr_seconds_per_page": 6.22,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "artifact": 3,
+    "h1": 1,
+    "h2": 8,
+    "h3": 2,
+    "paragraph": 22,
+    "list_item": 1
+   },
+   "open_items": 12,
+   "blocks_low_confidence": 12,
+   "accuracy": {
+    "chars": 1102,
+    "errors": 132,
+    "words": 210,
+    "exact": 162,
+    "missed": 23,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-30",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 15.33,
+   "seconds_per_page": 15.33,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1369,
+   "ocr_seconds_per_page": 3.92,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 17,
+    "h1": 1,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 368,
+    "errors": 7,
+    "words": 75,
+    "exact": 70,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-31",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 19.28,
+   "seconds_per_page": 19.28,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1491,
+   "ocr_seconds_per_page": 5.67,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "artifact": 2,
+    "paragraph": 37,
+    "list_item": 2,
+    "h1": 3,
+    "table": 1
+   },
+   "open_items": 7,
+   "blocks_low_confidence": 4,
+   "accuracy": {
+    "chars": 670,
+    "errors": 44,
+    "words": 134,
+    "exact": 115,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-32",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.09,
+   "seconds_per_page": 17.09,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1370,
+   "ocr_seconds_per_page": 5.24,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 18,
+    "h1": 1,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 676,
+    "errors": 85,
+    "words": 118,
+    "exact": 99,
+    "missed": 11,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-33",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.43,
+   "seconds_per_page": 17.43,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1488,
+   "ocr_seconds_per_page": 4.2,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h2": 4,
+    "h1": 2,
+    "paragraph": 6,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 405,
+    "errors": 6,
+    "words": 80,
+    "exact": 76,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-34",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.05,
+   "seconds_per_page": 17.05,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1369,
+   "ocr_seconds_per_page": 5.25,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "h2": 7,
+    "paragraph": 19,
+    "artifact": 1
+   },
+   "open_items": 7,
+   "blocks_low_confidence": 6,
+   "accuracy": {
+    "chars": 466,
+    "errors": 192,
+    "words": 90,
+    "exact": 56,
+    "missed": 27,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-35",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.98,
+   "seconds_per_page": 17.98,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1377,
+   "ocr_seconds_per_page": 5.85,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 48,
+    "artifact": 2,
+    "h1": 2,
+    "h2": 2,
+    "list_item": 1
+   },
+   "open_items": 5,
+   "blocks_low_confidence": 5,
+   "accuracy": {
+    "chars": 932,
+    "errors": 68,
+    "words": 199,
+    "exact": 156,
+    "missed": 1,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-36",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 15.76,
+   "seconds_per_page": 15.76,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1321,
+   "ocr_seconds_per_page": 4.0,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 20,
+    "list_item": 2,
+    "artifact": 1
+   },
+   "open_items": 10,
+   "blocks_low_confidence": 9,
+   "accuracy": {
+    "chars": 309,
+    "errors": 38,
+    "words": 56,
+    "exact": 42,
+    "missed": 0,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-37",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 21.87,
+   "seconds_per_page": 21.87,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1446,
+   "ocr_seconds_per_page": 6.16,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 9,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 943,
+    "errors": 26,
+    "words": 194,
+    "exact": 182,
+    "missed": 1,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-38",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.81,
+   "seconds_per_page": 17.81,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1336,
+   "ocr_seconds_per_page": 5.78,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 16,
+    "h2": 2,
+    "artifact": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 367,
+    "errors": 32,
+    "words": 72,
+    "exact": 62,
+    "missed": 2,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-39",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 16.92,
+   "seconds_per_page": 16.92,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1413,
+   "ocr_seconds_per_page": 4.91,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [
+    1
+   ],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr); reading uncertain on page(s) [1]",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 26,
+    "h1": 2,
+    "artifact": 1
+   },
+   "open_items": 13,
+   "blocks_low_confidence": 11,
+   "accuracy": {
+    "chars": 440,
+    "errors": 76,
+    "words": 76,
+    "exact": 41,
+    "missed": 6,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-40",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 28.97,
+   "seconds_per_page": 28.97,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1509,
+   "ocr_seconds_per_page": 9.2,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "table": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1077,
+    "errors": 108,
+    "words": 204,
+    "exact": 171,
+    "missed": 11,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-41",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 17.18,
+   "seconds_per_page": 17.18,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1368,
+   "ocr_seconds_per_page": 5.33,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 30,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 4,
+   "accuracy": {
+    "chars": 827,
+    "errors": 54,
+    "words": 158,
+    "exact": 135,
+    "missed": 5,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-42",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 18.33,
+   "seconds_per_page": 18.33,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1381,
+   "ocr_seconds_per_page": 6.71,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 29,
+    "artifact": 1
+   },
+   "open_items": 10,
+   "blocks_low_confidence": 9,
+   "accuracy": {
+    "chars": 924,
+    "errors": 87,
+    "words": 187,
+    "exact": 159,
+    "missed": 9,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-43",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 21.51,
+   "seconds_per_page": 21.51,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1368,
+   "ocr_seconds_per_page": 9.35,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 51,
+    "artifact": 2,
+    "h1": 2,
+    "h2": 1
+   },
+   "open_items": 11,
+   "blocks_low_confidence": 11,
+   "accuracy": {
+    "chars": 1038,
+    "errors": 99,
+    "words": 198,
+    "exact": 167,
+    "missed": 4,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-44",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 23.99,
+   "seconds_per_page": 23.99,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1370,
+   "ocr_seconds_per_page": 11.9,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "artifact": 2,
+    "h1": 2,
+    "paragraph": 34,
+    "h2": 3,
+    "h4": 14,
+    "h3": 5,
+    "h5": 9
+   },
+   "open_items": 7,
+   "blocks_low_confidence": 6,
+   "accuracy": {
+    "chars": 1891,
+    "errors": 267,
+    "words": 411,
+    "exact": 301,
+    "missed": 41,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-45",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 26.34,
+   "seconds_per_page": 26.34,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1508,
+   "ocr_seconds_per_page": 13.22,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h2": 6,
+    "h1": 1,
+    "list_item": 21,
+    "paragraph": 19,
+    "h3": 1,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 18,
+   "blocks_low_confidence": 15,
+   "accuracy": {
+    "chars": 2344,
+    "errors": 478,
+    "words": 433,
+    "exact": 317,
+    "missed": 51,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-46",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 22.5,
+   "seconds_per_page": 22.5,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1371,
+   "ocr_seconds_per_page": 10.31,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 46,
+    "list_item": 3,
+    "h1": 1,
+    "artifact": 1
+   },
+   "open_items": 11,
+   "blocks_low_confidence": 11,
+   "accuracy": {
+    "chars": 1631,
+    "errors": 183,
+    "words": 311,
+    "exact": 245,
+    "missed": 17,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-47",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 23.74,
+   "seconds_per_page": 23.74,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1511,
+   "ocr_seconds_per_page": 9.95,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 4,
+    "paragraph": 20,
+    "h2": 1,
+    "list_item": 5,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 1820,
+    "errors": 112,
+    "words": 354,
+    "exact": 303,
+    "missed": 12,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-48",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 20.69,
+   "seconds_per_page": 20.69,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1405,
+   "ocr_seconds_per_page": 8.69,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 37,
+    "h1": 2,
+    "h2": 3,
+    "list_item": 1,
+    "artifact": 2,
+    "h3": 1
+   },
+   "open_items": 9,
+   "blocks_low_confidence": 9,
+   "accuracy": {
+    "chars": 1392,
+    "errors": 86,
+    "words": 270,
+    "exact": 230,
+    "missed": 7,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "funsd-49",
+   "set": "real scans, English forms (FUNSD)",
+   "pages": 1,
+   "seconds": 20.51,
+   "seconds_per_page": 20.51,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1366,
+   "ocr_seconds_per_page": 8.87,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 5,
+    "paragraph": 20,
+    "h2": 8,
+    "list_item": 7,
+    "artifact": 1
+   },
+   "open_items": 5,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 1650,
+    "errors": 284,
+    "words": 310,
+    "exact": 223,
+    "missed": 44,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "xfund-es_val_0",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 17.65,
+   "seconds_per_page": 17.65,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1401,
+   "ocr_seconds_per_page": 5.86,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 3,
+    "h2": 5,
+    "paragraph": 11,
+    "list_item": 6,
+    "artifact": 1
+   },
+   "open_items": 5,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 1048,
+    "errors": 146,
+    "words": 193,
+    "exact": 163,
+    "missed": 26,
+    "accent_words": 20,
+    "accent_exact": 17
+   }
+  },
+  {
+   "id": "xfund-es_val_1",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 17.25,
+   "seconds_per_page": 17.25,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1382,
+   "ocr_seconds_per_page": 4.77,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 7,
+    "paragraph": 28,
+    "h2": 4,
+    "artifact": 1
+   },
+   "open_items": 8,
+   "blocks_low_confidence": 8,
+   "accuracy": {
+    "chars": 2064,
+    "errors": 53,
+    "words": 413,
+    "exact": 390,
+    "missed": 6,
+    "accent_words": 30,
+    "accent_exact": 30
+   }
+  },
+  {
+   "id": "xfund-es_val_2",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 16.11,
+   "seconds_per_page": 16.11,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1439,
+   "ocr_seconds_per_page": 2.73,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "list_item": 3,
+    "paragraph": 23,
+    "h1": 2,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 6,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 847,
+    "errors": 21,
+    "words": 150,
+    "exact": 146,
+    "missed": 2,
+    "accent_words": 10,
+    "accent_exact": 10
+   }
+  },
+  {
+   "id": "xfund-es_val_3",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 19.83,
+   "seconds_per_page": 19.83,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1394,
+   "ocr_seconds_per_page": 7.24,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "h2": 2,
+    "list_item": 15,
+    "paragraph": 35,
+    "artifact": 1
+   },
+   "open_items": 9,
+   "blocks_low_confidence": 9,
+   "accuracy": {
+    "chars": 1709,
+    "errors": 51,
+    "words": 326,
+    "exact": 285,
+    "missed": 24,
+    "accent_words": 31,
+    "accent_exact": 31
+   }
+  },
+  {
+   "id": "xfund-es_val_4",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 15.94,
+   "seconds_per_page": 15.94,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1394,
+   "ocr_seconds_per_page": 4.0,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 11,
+    "h1": 2,
+    "h2": 3,
+    "h3": 1,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 435,
+    "errors": 11,
+    "words": 74,
+    "exact": 68,
+    "missed": 0,
+    "accent_words": 8,
+    "accent_exact": 8
+   }
+  },
+  {
+   "id": "xfund-es_val_5",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 17.55,
+   "seconds_per_page": 17.55,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1400,
+   "ocr_seconds_per_page": 5.59,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "paragraph": 23,
+    "h2": 2,
+    "list_item": 2,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 791,
+    "errors": 15,
+    "words": 149,
+    "exact": 136,
+    "missed": 7,
+    "accent_words": 21,
+    "accent_exact": 20
+   }
+  },
+  {
+   "id": "xfund-es_val_6",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 23.29,
+   "seconds_per_page": 23.29,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1403,
+   "ocr_seconds_per_page": 11.53,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 31,
+    "list_item": 7,
+    "artifact": 1
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 2536,
+    "errors": 92,
+    "words": 510,
+    "exact": 480,
+    "missed": 23,
+    "accent_words": 45,
+    "accent_exact": 43
+   }
+  },
+  {
+   "id": "xfund-es_val_7",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 18.13,
+   "seconds_per_page": 18.13,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1377,
+   "ocr_seconds_per_page": 5.68,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 27,
+    "h1": 1,
+    "list_item": 3,
+    "h2": 2,
+    "artifact": 1
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 2782,
+    "errors": 65,
+    "words": 559,
+    "exact": 526,
+    "missed": 9,
+    "accent_words": 69,
+    "accent_exact": 59
+   }
+  },
+  {
+   "id": "xfund-es_val_8",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 18.56,
+   "seconds_per_page": 18.56,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1393,
+   "ocr_seconds_per_page": 5.88,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 33,
+    "h1": 12,
+    "h2": 2,
+    "list_item": 1,
+    "artifact": 1
+   },
+   "open_items": 12,
+   "blocks_low_confidence": 12,
+   "accuracy": {
+    "chars": 3218,
+    "errors": 270,
+    "words": 649,
+    "exact": 526,
+    "missed": 16,
+    "accent_words": 71,
+    "accent_exact": 44
+   }
+  },
+  {
+   "id": "xfund-es_val_9",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 21.04,
+   "seconds_per_page": 21.04,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1387,
+   "ocr_seconds_per_page": 8.57,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 43,
+    "h1": 6,
+    "h2": 13,
+    "h3": 15,
+    "h4": 1,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 1696,
+    "errors": 254,
+    "words": 328,
+    "exact": 250,
+    "missed": 68,
+    "accent_words": 11,
+    "accent_exact": 9
+   }
+  },
+  {
+   "id": "xfund-es_val_10",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 20.98,
+   "seconds_per_page": 20.98,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1510,
+   "ocr_seconds_per_page": 6.56,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 35,
+    "h2": 4,
+    "h3": 3,
+    "h4": 1,
+    "list_item": 1,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 1126,
+    "errors": 122,
+    "words": 192,
+    "exact": 168,
+    "missed": 15,
+    "accent_words": 10,
+    "accent_exact": 9
+   }
+  },
+  {
+   "id": "xfund-es_val_11",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 23.93,
+   "seconds_per_page": 23.93,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1516,
+   "ocr_seconds_per_page": 9.74,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 34,
+    "h1": 2,
+    "list_item": 5,
+    "h2": 2,
+    "h3": 1,
+    "artifact": 3,
+    "table": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 1748,
+    "errors": 39,
+    "words": 338,
+    "exact": 315,
+    "missed": 9,
+    "accent_words": 49,
+    "accent_exact": 43
+   }
+  },
+  {
+   "id": "xfund-es_val_12",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 24.67,
+   "seconds_per_page": 24.67,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1539,
+   "ocr_seconds_per_page": 8.27,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "h2": 1,
+    "paragraph": 32,
+    "h3": 6,
+    "artifact": 1
+   },
+   "open_items": 5,
+   "blocks_low_confidence": 5,
+   "accuracy": {
+    "chars": 1733,
+    "errors": 157,
+    "words": 277,
+    "exact": 223,
+    "missed": 40,
+    "accent_words": 34,
+    "accent_exact": 29
+   }
+  },
+  {
+   "id": "xfund-es_val_13",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 21.49,
+   "seconds_per_page": 21.49,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1511,
+   "ocr_seconds_per_page": 7.39,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 3,
+    "paragraph": 20,
+    "h4": 5,
+    "h3": 8,
+    "h2": 4,
+    "list_item": 1,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 1425,
+    "errors": 39,
+    "words": 246,
+    "exact": 223,
+    "missed": 11,
+    "accent_words": 27,
+    "accent_exact": 27
+   }
+  },
+  {
+   "id": "xfund-es_val_14",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 25.06,
+   "seconds_per_page": 25.06,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1398,
+   "ocr_seconds_per_page": 12.47,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 35,
+    "h1": 2,
+    "h2": 6,
+    "list_item": 2,
+    "artifact": 2
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 2543,
+    "errors": 155,
+    "words": 470,
+    "exact": 423,
+    "missed": 26,
+    "accent_words": 58,
+    "accent_exact": 54
+   }
+  },
+  {
+   "id": "xfund-es_val_15",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 19.03,
+   "seconds_per_page": 19.03,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1400,
+   "ocr_seconds_per_page": 6.49,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "h2": 2,
+    "paragraph": 48,
+    "h3": 2,
+    "artifact": 1
+   },
+   "open_items": 9,
+   "blocks_low_confidence": 9,
+   "accuracy": {
+    "chars": 1018,
+    "errors": 147,
+    "words": 159,
+    "exact": 118,
+    "missed": 13,
+    "accent_words": 12,
+    "accent_exact": 9
+   }
+  },
+  {
+   "id": "xfund-es_val_16",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 18.04,
+   "seconds_per_page": 18.04,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1399,
+   "ocr_seconds_per_page": 5.54,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "paragraph": 19,
+    "h2": 4,
+    "h3": 3,
+    "list_item": 2,
+    "artifact": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 800,
+    "errors": 92,
+    "words": 140,
+    "exact": 114,
+    "missed": 23,
+    "accent_words": 19,
+    "accent_exact": 18
+   }
+  },
+  {
+   "id": "xfund-es_val_17",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 18.61,
+   "seconds_per_page": 18.61,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1393,
+   "ocr_seconds_per_page": 6.44,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 22,
+    "h1": 1,
+    "list_item": 1,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 4,
+   "accuracy": {
+    "chars": 1055,
+    "errors": 33,
+    "words": 197,
+    "exact": 167,
+    "missed": 19,
+    "accent_words": 13,
+    "accent_exact": 12
+   }
+  },
+  {
+   "id": "xfund-es_val_18",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 17.26,
+   "seconds_per_page": 17.26,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1327,
+   "ocr_seconds_per_page": 4.4,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 6,
+    "paragraph": 20,
+    "h2": 5,
+    "h3": 11,
+    "list_item": 4,
+    "h4": 3,
+    "h5": 2,
+    "artifact": 1
+   },
+   "open_items": 14,
+   "blocks_low_confidence": 11,
+   "accuracy": {
+    "chars": 2179,
+    "errors": 80,
+    "words": 419,
+    "exact": 376,
+    "missed": 3,
+    "accent_words": 48,
+    "accent_exact": 43
+   }
+  },
+  {
+   "id": "xfund-es_val_19",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 22.89,
+   "seconds_per_page": 22.89,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1558,
+   "ocr_seconds_per_page": 8.46,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "paragraph": 27,
+    "h2": 2,
+    "table": 2,
+    "artifact": 1
+   },
+   "open_items": 5,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 943,
+    "errors": 39,
+    "words": 178,
+    "exact": 161,
+    "missed": 3,
+    "accent_words": 21,
+    "accent_exact": 18
+   }
+  },
+  {
+   "id": "xfund-es_val_20",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 19.66,
+   "seconds_per_page": 19.66,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1393,
+   "ocr_seconds_per_page": 6.83,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 26,
+    "h2": 4,
+    "h3": 1,
+    "list_item": 8,
+    "artifact": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 1056,
+    "errors": 17,
+    "words": 197,
+    "exact": 188,
+    "missed": 1,
+    "accent_words": 12,
+    "accent_exact": 12
+   }
+  },
+  {
+   "id": "xfund-es_val_21",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 24.2,
+   "seconds_per_page": 24.2,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1398,
+   "ocr_seconds_per_page": 11.86,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "h2": 14,
+    "h3": 19,
+    "h4": 4,
+    "paragraph": 12,
+    "artifact": 1
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 2503,
+    "errors": 9,
+    "words": 451,
+    "exact": 442,
+    "missed": 4,
+    "accent_words": 64,
+    "accent_exact": 61
+   }
+  },
+  {
+   "id": "xfund-es_val_22",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 22.87,
+   "seconds_per_page": 22.87,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1399,
+   "ocr_seconds_per_page": 10.18,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "artifact": 2,
+    "paragraph": 84,
+    "h1": 15,
+    "list_item": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 1931,
+    "errors": 46,
+    "words": 369,
+    "exact": 331,
+    "missed": 27,
+    "accent_words": 58,
+    "accent_exact": 57
+   }
+  },
+  {
+   "id": "xfund-es_val_23",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 19.33,
+   "seconds_per_page": 19.33,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1530,
+   "ocr_seconds_per_page": 4.6,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "h2": 2,
+    "list_item": 10,
+    "paragraph": 33,
+    "table": 2,
+    "artifact": 1
+   },
+   "open_items": 8,
+   "blocks_low_confidence": 6,
+   "accuracy": {
+    "chars": 1863,
+    "errors": 148,
+    "words": 345,
+    "exact": 281,
+    "missed": 25,
+    "accent_words": 44,
+    "accent_exact": 32
+   }
+  },
+  {
+   "id": "xfund-es_val_24",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 21.43,
+   "seconds_per_page": 21.43,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1397,
+   "ocr_seconds_per_page": 9.48,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "h2": 2,
+    "paragraph": 44,
+    "h3": 2,
+    "h4": 8,
+    "h5": 2,
+    "artifact": 1
+   },
+   "open_items": 8,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 1630,
+    "errors": 168,
+    "words": 286,
+    "exact": 233,
+    "missed": 37,
+    "accent_words": 36,
+    "accent_exact": 30
+   }
+  },
+  {
+   "id": "xfund-es_val_25",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 20.62,
+   "seconds_per_page": 20.62,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1457,
+   "ocr_seconds_per_page": 7.22,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 27,
+    "h2": 8,
+    "h3": 3,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 6,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 896,
+    "errors": 102,
+    "words": 161,
+    "exact": 135,
+    "missed": 15,
+    "accent_words": 12,
+    "accent_exact": 12
+   }
+  },
+  {
+   "id": "xfund-es_val_26",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 21.09,
+   "seconds_per_page": 21.09,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1401,
+   "ocr_seconds_per_page": 8.09,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 11,
+    "h2": 9,
+    "paragraph": 56,
+    "list_item": 17,
+    "h3": 9,
+    "artifact": 1
+   },
+   "open_items": 30,
+   "blocks_low_confidence": 29,
+   "accuracy": {
+    "chars": 4953,
+    "errors": 174,
+    "words": 874,
+    "exact": 800,
+    "missed": 7,
+    "accent_words": 85,
+    "accent_exact": 79
+   }
+  },
+  {
+   "id": "xfund-es_val_27",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 29.67,
+   "seconds_per_page": 29.67,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1514,
+   "ocr_seconds_per_page": 15.14,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 36,
+    "h1": 2,
+    "list_item": 1,
+    "table": 1,
+    "artifact": 1
+   },
+   "open_items": 2,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 3566,
+    "errors": 221,
+    "words": 711,
+    "exact": 628,
+    "missed": 37,
+    "accent_words": 91,
+    "accent_exact": 78
+   }
+  },
+  {
+   "id": "xfund-es_val_28",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 19.87,
+   "seconds_per_page": 19.87,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1395,
+   "ocr_seconds_per_page": 7.39,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "paragraph": 42,
+    "h2": 5,
+    "h3": 2,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1240,
+    "errors": 53,
+    "words": 248,
+    "exact": 235,
+    "missed": 12,
+    "accent_words": 0,
+    "accent_exact": 0
+   }
+  },
+  {
+   "id": "xfund-es_val_29",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 22.23,
+   "seconds_per_page": 22.23,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1393,
+   "ocr_seconds_per_page": 9.81,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 30,
+    "h1": 2,
+    "list_item": 5,
+    "h2": 1,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 1680,
+    "errors": 212,
+    "words": 328,
+    "exact": 272,
+    "missed": 40,
+    "accent_words": 20,
+    "accent_exact": 18
+   }
+  },
+  {
+   "id": "xfund-es_val_30",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 16.07,
+   "seconds_per_page": 16.07,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1375,
+   "ocr_seconds_per_page": 3.48,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 3,
+    "paragraph": 32,
+    "artifact": 1
+   },
+   "open_items": 8,
+   "blocks_low_confidence": 8,
+   "accuracy": {
+    "chars": 1248,
+    "errors": 63,
+    "words": 231,
+    "exact": 208,
+    "missed": 6,
+    "accent_words": 12,
+    "accent_exact": 11
+   }
+  },
+  {
+   "id": "xfund-es_val_31",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 20.46,
+   "seconds_per_page": 20.46,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1381,
+   "ocr_seconds_per_page": 7.81,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 45,
+    "h2": 5,
+    "h3": 8,
+    "h4": 2,
+    "list_item": 1,
+    "artifact": 1
+   },
+   "open_items": 7,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1194,
+    "errors": 20,
+    "words": 199,
+    "exact": 179,
+    "missed": 13,
+    "accent_words": 28,
+    "accent_exact": 26
+   }
+  },
+  {
+   "id": "xfund-es_val_32",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 16.94,
+   "seconds_per_page": 16.94,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1387,
+   "ocr_seconds_per_page": 4.38,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "h2": 2,
+    "paragraph": 49,
+    "h3": 3,
+    "h4": 1,
+    "artifact": 1
+   },
+   "open_items": 9,
+   "blocks_low_confidence": 9,
+   "accuracy": {
+    "chars": 1857,
+    "errors": 80,
+    "words": 313,
+    "exact": 281,
+    "missed": 6,
+    "accent_words": 41,
+    "accent_exact": 39
+   }
+  },
+  {
+   "id": "xfund-es_val_33",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 22.1,
+   "seconds_per_page": 22.1,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1397,
+   "ocr_seconds_per_page": 9.88,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 36,
+    "h1": 1,
+    "h3": 17,
+    "list_item": 5,
+    "h2": 6,
+    "artifact": 1
+   },
+   "open_items": 8,
+   "blocks_low_confidence": 7,
+   "accuracy": {
+    "chars": 1944,
+    "errors": 169,
+    "words": 330,
+    "exact": 280,
+    "missed": 35,
+    "accent_words": 62,
+    "accent_exact": 55
+   }
+  },
+  {
+   "id": "xfund-es_val_34",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 21.11,
+   "seconds_per_page": 21.11,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1547,
+   "ocr_seconds_per_page": 5.92,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 17,
+    "h2": 1,
+    "table": 3,
+    "artifact": 1
+   },
+   "open_items": 4,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 824,
+    "errors": 12,
+    "words": 151,
+    "exact": 145,
+    "missed": 3,
+    "accent_words": 19,
+    "accent_exact": 18
+   }
+  },
+  {
+   "id": "xfund-es_val_35",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 19.16,
+   "seconds_per_page": 19.16,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1526,
+   "ocr_seconds_per_page": 3.85,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 3,
+    "paragraph": 54,
+    "h2": 1,
+    "table": 2,
+    "artifact": 1
+   },
+   "open_items": 6,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 1649,
+    "errors": 82,
+    "words": 344,
+    "exact": 298,
+    "missed": 34,
+    "accent_words": 57,
+    "accent_exact": 56
+   }
+  },
+  {
+   "id": "xfund-es_val_36",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 15.57,
+   "seconds_per_page": 15.57,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1380,
+   "ocr_seconds_per_page": 3.0,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 4,
+    "paragraph": 39,
+    "h2": 2,
+    "list_item": 11,
+    "artifact": 1
+   },
+   "open_items": 8,
+   "blocks_low_confidence": 5,
+   "accuracy": {
+    "chars": 1219,
+    "errors": 15,
+    "words": 224,
+    "exact": 217,
+    "missed": 0,
+    "accent_words": 24,
+    "accent_exact": 22
+   }
+  },
+  {
+   "id": "xfund-es_val_37",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 19.42,
+   "seconds_per_page": 19.42,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1401,
+   "ocr_seconds_per_page": 7.09,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 2,
+    "paragraph": 12,
+    "h2": 4,
+    "h3": 4,
+    "list_item": 1,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1074,
+    "errors": 77,
+    "words": 182,
+    "exact": 163,
+    "missed": 12,
+    "accent_words": 29,
+    "accent_exact": 26
+   }
+  },
+  {
+   "id": "xfund-es_val_38",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 18.06,
+   "seconds_per_page": 18.06,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1523,
+   "ocr_seconds_per_page": 3.76,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 14,
+    "h2": 1,
+    "table": 2,
+    "artifact": 1
+   },
+   "open_items": 5,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 1441,
+    "errors": 25,
+    "words": 289,
+    "exact": 281,
+    "missed": 0,
+    "accent_words": 25,
+    "accent_exact": 24
+   }
+  },
+  {
+   "id": "xfund-es_val_39",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 78.41,
+   "seconds_per_page": 78.41,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 2080,
+   "ocr_seconds_per_page": 7.36,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "h2": 12,
+    "list_item": 5,
+    "paragraph": 35,
+    "h3": 5,
+    "table": 3,
+    "artifact": 1
+   },
+   "open_items": 6,
+   "blocks_low_confidence": 2,
+   "accuracy": {
+    "chars": 1504,
+    "errors": 61,
+    "words": 246,
+    "exact": 226,
+    "missed": 5,
+    "accent_words": 39,
+    "accent_exact": 37
+   }
+  },
+  {
+   "id": "xfund-es_val_40",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 28.35,
+   "seconds_per_page": 28.35,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1403,
+   "ocr_seconds_per_page": 15.65,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "list_item": 14,
+    "paragraph": 33,
+    "h1": 3,
+    "h2": 6,
+    "h3": 1,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 2939,
+    "errors": 133,
+    "words": 538,
+    "exact": 501,
+    "missed": 27,
+    "accent_words": 68,
+    "accent_exact": 62
+   }
+  },
+  {
+   "id": "xfund-es_val_41",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 44.76,
+   "seconds_per_page": 44.76,
+   "peak_rss_mb": 2658,
+   "verapdf_peak_mb": 2658,
+   "ocr_seconds_per_page": 3.04,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "h2": 3,
+    "h3": 5,
+    "paragraph": 34,
+    "h4": 1,
+    "table": 2,
+    "artifact": 1
+   },
+   "open_items": 10,
+   "blocks_low_confidence": 8,
+   "accuracy": {
+    "chars": 760,
+    "errors": 76,
+    "words": 144,
+    "exact": 124,
+    "missed": 11,
+    "accent_words": 11,
+    "accent_exact": 8
+   }
+  },
+  {
+   "id": "xfund-es_val_42",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 16.54,
+   "seconds_per_page": 16.54,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1383,
+   "ocr_seconds_per_page": 4.12,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 36,
+    "artifact": 1
+   },
+   "open_items": 5,
+   "blocks_low_confidence": 5,
+   "accuracy": {
+    "chars": 1937,
+    "errors": 25,
+    "words": 342,
+    "exact": 325,
+    "missed": 0,
+    "accent_words": 40,
+    "accent_exact": 40
+   }
+  },
+  {
+   "id": "xfund-es_val_43",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 16.85,
+   "seconds_per_page": 16.85,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1320,
+   "ocr_seconds_per_page": 4.35,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 47,
+    "list_item": 3,
+    "artifact": 1
+   },
+   "open_items": 7,
+   "blocks_low_confidence": 6,
+   "accuracy": {
+    "chars": 2040,
+    "errors": 41,
+    "words": 377,
+    "exact": 366,
+    "missed": 1,
+    "accent_words": 58,
+    "accent_exact": 57
+   }
+  },
+  {
+   "id": "xfund-es_val_44",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 18.17,
+   "seconds_per_page": 18.17,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1397,
+   "ocr_seconds_per_page": 5.81,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 30,
+    "h2": 2,
+    "h3": 2,
+    "artifact": 1
+   },
+   "open_items": 1,
+   "blocks_low_confidence": 1,
+   "accuracy": {
+    "chars": 719,
+    "errors": 57,
+    "words": 106,
+    "exact": 92,
+    "missed": 5,
+    "accent_words": 7,
+    "accent_exact": 4
+   }
+  },
+  {
+   "id": "xfund-es_val_45",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 18.44,
+   "seconds_per_page": 18.44,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1517,
+   "ocr_seconds_per_page": 3.69,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "list_item": 2,
+    "paragraph": 2,
+    "table": 2,
+    "artifact": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1562,
+    "errors": 12,
+    "words": 298,
+    "exact": 288,
+    "missed": 2,
+    "accent_words": 59,
+    "accent_exact": 55
+   }
+  },
+  {
+   "id": "xfund-es_val_46",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 20.84,
+   "seconds_per_page": 20.84,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1529,
+   "ocr_seconds_per_page": 6.87,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "h1": 1,
+    "paragraph": 17,
+    "list_item": 2,
+    "h2": 1,
+    "h3": 1,
+    "table": 2,
+    "artifact": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1078,
+    "errors": 14,
+    "words": 187,
+    "exact": 174,
+    "missed": 2,
+    "accent_words": 24,
+    "accent_exact": 21
+   }
+  },
+  {
+   "id": "xfund-es_val_47",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 22.05,
+   "seconds_per_page": 22.05,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1523,
+   "ocr_seconds_per_page": 3.33,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "table": 5,
+    "artifact": 1
+   },
+   "open_items": 6,
+   "blocks_low_confidence": 0,
+   "accuracy": {
+    "chars": 1443,
+    "errors": 92,
+    "words": 243,
+    "exact": 217,
+    "missed": 7,
+    "accent_words": 37,
+    "accent_exact": 32
+   }
+  },
+  {
+   "id": "xfund-es_val_48",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 15.56,
+   "seconds_per_page": 15.56,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1380,
+   "ocr_seconds_per_page": 3.23,
+   "engines": [
+    "tesseract"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 1,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (tesseract)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 44,
+    "h1": 3,
+    "artifact": 1
+   },
+   "open_items": 9,
+   "blocks_low_confidence": 8,
+   "accuracy": {
+    "chars": 1265,
+    "errors": 91,
+    "words": 224,
+    "exact": 199,
+    "missed": 11,
+    "accent_words": 23,
+    "accent_exact": 18
+   }
+  },
+  {
+   "id": "xfund-es_val_49",
+   "set": "real scans, Spanish forms (XFUND)",
+   "pages": 1,
+   "seconds": 22.35,
+   "seconds_per_page": 22.35,
+   "peak_rss_mb": 2246,
+   "verapdf_peak_mb": 1392,
+   "ocr_seconds_per_page": 9.57,
+   "engines": [
+    "paddleocr"
+   ],
+   "turned": [
+    0
+   ],
+   "uncertain_pages": [],
+   "not_read": {},
+   "picture_notes": 0,
+   "pages_read": 1,
+   "text_layer": "Read 1 of 1 scanned page(s) (paddleocr)",
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "status": "tagged",
+   "failed_after": [],
+   "clean": true,
+   "counts": {
+    "paragraph": 52,
+    "h1": 6,
+    "artifact": 1
+   },
+   "open_items": 3,
+   "blocks_low_confidence": 3,
+   "accuracy": {
+    "chars": 1657,
+    "errors": 31,
+    "words": 301,
+    "exact": 279,
+    "missed": 7,
+    "accent_words": 42,
+    "accent_exact": 39
+   }
+  }
+ ]
+}

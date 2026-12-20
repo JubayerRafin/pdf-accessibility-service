@@ -31,6 +31,11 @@ eval/datasets/real-world/*
 # The synthetic set is ours (made by eval/scripts/make_synthetic.py), small, and committed
 !eval/datasets/synthetic/
 !eval/datasets/tables/
+# Spanish documents for the OCR evaluation are ours too (eval/scripts/make_spanish_docs.py);
+# the scans made from them and the downloaded real scans are not committed
+!eval/datasets/scans/
+eval/datasets/scans/*
+!eval/datasets/scans/spanish/
 eval/.cache/
 
 # OS / editors

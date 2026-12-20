@@ -682,3 +682,22 @@ def test_a_sandbox_child_knows_its_room(tmp_path: Path) -> None:
     assert out.ok
     assert 500 < out.value["room"] < 900  # the limit minus what the child itself uses
     assert sandbox.memory_room_mb() is None  # outside a sandbox
+
+
+def test_layout_in_its_own_process_gets_the_ocr_report(
+    settings: Settings, untagged_pdf: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Inside a sandbox child the layout step runs in a process of its own; what OCR found on
+    scanned pages must reach it, or scans would be laid out without their reading."""
+    from a11y_engine.ocr.read import OcrReport
+    from a11y_engine.pipeline import JobContext
+    from a11y_engine.pipeline.stages import analyse_file
+
+    ctx = JobContext("j", "a.pdf", untagged_pdf, tmp_path, settings)
+    ctx.facts["ocr"] = OcrReport(scanned=[0], not_read={0: "test reason"})
+    direct, _ = analyse_file(ctx, untagged_pdf)  # in this process
+    monkeypatch.setenv(sandbox.BUDGET_ENV, "100000")  # as inside a sandbox child
+    nested, _ = analyse_file(ctx, untagged_pdf)
+    assert (tmp_path / "ocr-report.pickle").is_file()
+    assert nested.model_dump() == direct.model_dump()
+    assert nested.pages[0].reason == "scanned page not read (test reason)"
