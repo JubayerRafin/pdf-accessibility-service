@@ -158,6 +158,7 @@ export interface ReviewPayload {
 
 export interface QueueItem {
   id: string;
+  file_name?: string | null; // the client's name for the file (online orders)
   pages: number | null;
   created_at: string;
   tagged: boolean;

@@ -189,6 +189,7 @@ def run_one(args: tuple[str, str, dict[str, Any], str]) -> dict[str, Any]:
         ctx = JobContext("eval", entry["file"], src, work, settings)
         results = run_pipeline(ctx)
         rec["stages"] = {r.stage: r.status.value for r in results}
+        rec["validate"] = next((r.summary for r in results if r.stage == "validate"), "")
         out = ctx.facts.get("output_path")
         before = ctx.facts.get("baseline")
         after = ctx.facts.get("after")

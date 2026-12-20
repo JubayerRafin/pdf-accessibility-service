@@ -1,0 +1,78 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
+
+export const metadata = guideMetadata("check-pdf-accessibility");
+
+<GuideArticle
+  slug="check-pdf-accessibility"
+  related={["accessible-pdf-basics", "accessible-pdf-from-word", "pdf-alt-text"]}
+  toc={[
+    { id: "step-1-a-one-minute-look", label: "1. A one-minute look" },
+    { id: "step-2-run-an-automated-checker", label: "2. An automated checker" },
+    { id: "step-3-check-what-software-can-t", label: "3. What software can't check" },
+    { id: "step-4-listen-to-it", label: "4. Listen to it" },
+    { id: "step-5-fix-at-the-source", label: "5. Fix at the source" },
+    { id: "what-a-perfect-score-means", label: "What a perfect score means" },
+  ]}
+  sources={[
+    { title: "First Steps Toward Complying with the ADA Title II Web and Mobile Application Accessibility Rule", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/web-rule-first-steps/" },
+    { title: "Using the Acrobat Pro accessibility checker", publisher: "Adobe", url: "https://www.adobe.com/accessibility/products/acrobat/using-acrobat-pro-accessibility-checker.html" },
+    { title: "Download PAC", publisher: "PDF Accessibility Checker (axes4)", url: "https://pac.pdf-accessibility.org/en/download" },
+    { title: "veraPDF", publisher: "veraPDF consortium", url: "https://verapdf.org/home/" },
+    { title: "About NVDA", publisher: "NV Access", url: "https://www.nvaccess.org/about-nvda/" },
+    { title: "Climbing the Matterhorn: an introduction to the algorithm for PDF/UA conformance", publisher: "PDF Association", url: "https://pdfa.org/climbing-the-matterhorn-an-introduction-to-the-definitive-algorithm-for-pdfua-conformance/" },
+    { title: "PDF Techniques for WCAG", publisher: "W3C", url: "https://www.w3.org/TR/WCAG-TECHS/pdf.html" },
+  ]}
+>
+
+This is a check you can do on one document in about fifteen minutes with free tools. It won't replace a full audit by an accessibility specialist, but it finds most of the problems in everyday PDFs and tells you whether a file needs more work.
+
+## Step 1: a one-minute look
+
+Open the PDF in any reader and try three things.
+
+- **Select a sentence with your cursor.** If you can't, or the whole page highlights as one block, the page is a picture of text. Nothing else matters until that is fixed; see the [scanned PDFs guide](/guides/scanned-pdf-accessibility).
+- **Look at the window or tab title.** It should show a real title, such as "2027 Budget Summary", not a file name like "Doc1_final_v3.pdf".
+- **Search for a word you can see.** If search can't find it, the text may be broken, which is common with unusual fonts.
+
+## Step 2: run an automated checker
+
+An automated checker looks inside the file for missing structure. Any of these is a good start:
+
+- **Our free checker**, at the bottom of this page. It runs 25 checks in your browser, explains each problem in plain words, and never uploads your file.
+- **PAC**, the PDF Accessibility Checker. It is free, runs on Windows 10 and 11, and checks against PDF/UA and WCAG.
+- **Adobe Acrobat Pro's accessibility checker**, if you already have Acrobat Pro.
+- **veraPDF**, an open-source validator with machine checks for PDF/UA. It is aimed at technical users. Our checker agrees with veraPDF on 97.3% of results on a public test set of 352 PDFs.
+
+Fix every failure the tool reports, or note why it doesn't apply. The most common ones are: no tags, no document title, no language, pictures without descriptions, tables without header cells, and fonts that aren't embedded.
+
+## Step 3: check what software can't
+
+These questions need a person. Most take a minute each.
+
+1. **Reading order.** Does the content go in the order a reader would expect? Two-column layouts, sidebars, pull quotes and captions often come out in the wrong place. In Acrobat Pro, the Tags panel and the Reflow view show the order the content is read in.
+2. **Headings.** Are the real section titles tagged as headings, and are the levels sensible (a heading 3 under a heading 2, not under a heading 1)? Is any body text wrongly tagged as a heading because it was bold?
+3. **Picture descriptions.** Does each description say what the picture is there to show? "Image1.png" or "picture" is a failure even though a checker sees text. See the [alt text guide](/guides/pdf-alt-text).
+4. **Decoration.** Are lines, borders and background shapes hidden from screen readers, rather than read out as "graphic"?
+5. **Tables.** Are the right cells marked as headers? A checker can see header cells, but not whether they are the right ones.
+6. **Links.** Does each link make sense out of context: "Read the 2026 audit report", not "click here"?
+7. **Color and contrast.** Is text dark enough against its background, and is nothing shown by color alone?
+8. **Forms.** Can you move through every field with the Tab key, in order, and does each field have a clear name? See the [forms guide](/guides/accessible-pdf-forms).
+
+## Step 4: listen to it
+
+Five minutes with a screen reader teaches more than any report. **NVDA** is free for Windows; **VoiceOver** is built into Macs and iPhones. Open the PDF in a reader that supports tags, start reading from the top, and then try jumping by heading. You will hear quickly whether the order makes sense and whether pictures and tables are announced in a useful way.
+
+## Step 5: fix at the source
+
+If a problem comes from the original document, fix it there and make the PDF again. A heading style in Word or a table header row costs seconds; repairing the same thing in every PDF version costs much more. The [Word guide](/guides/accessible-pdf-from-word) covers the usual fixes. Keep a short note of what you checked and what you found: it helps the next person and shows the work was done.
+
+## What a perfect score means
+
+A score of 100 from any automated checker means the tool found none of the problems it can detect. It does not mean the document is accessible, and it is not a certificate of conformance.
+
+The U.S. Justice Department puts it plainly in its first-steps guide: "You won't be able to use automated testing tools alone, because those tools can't test for all aspects of accessibility." Adobe says its checker "can not automatically check all accessibility guidelines and criteria." The PDF Association's Matterhorn Protocol, the test method for PDF/UA, counts 47 of its 136 failure conditions as needing human judgment.
+
+Automated tools are fast and consistent, so use them on every file. Then spend the few minutes it takes to check the rest with your own eyes and ears.
+
+</GuideArticle>

@@ -1,4 +1,4 @@
-# 12. Fillable forms: names from the visible labels, one Form tag per widget, the form itself untouched
+# 14. Fillable forms: names from the visible labels, one Form tag per widget, the form itself untouched
 
 Date: 2026-12-20 · Status: accepted
 
@@ -58,17 +58,18 @@ Form elements holding several widgets or placeholder objects (6), and 40 of them
 - **XFA forms** keep their XFA; Acrobat may show the XFA form instead of the tagged one, so the reviewer is told
   to check every name before approving.
 
-**Results** (`eval/results/forms.json`, `make eval`; method in `eval/forms/README.md`). 46 public forms, 2,378
-fields, CPU only, no Claude:
-- Files with no PDF/UA form rule failing: 6 before, 38 after. What still fails: 5 files the engine can't tag
+**Results** (`eval/results/forms.json`, full evaluation in CI; method in `eval/forms/README.md`). 46 public
+forms, CPU only, no Claude:
+- Files with no PDF/UA form rule failing: 6 before, 37 after. What still fails: 5 files the engine can't tag
   (one scan, four pdf.js test files with no text), where fields get names but no Form elements, and comment
-  annotations (sticky notes, ink) on 2 files, which are not form fields.
+  annotations (sticky notes, ink) on 2 files, which are not form fields. One federal form (SF-52) fails the
+  engine's final check with Docling reading its tables, as it did before this change.
 - Names on 265 hand-checked fields from 15 forms: 167 right and sent out without review, 51 right and sent to a
   person, 32 wrong and sent to a person, 4 wrong without review, and of 11 fields with no visible label, 9 sent
   to a person. The 4 wrong ones come from text layers with words run together or a field reading a nearby form
   number.
 - Pages that changed: 0. Field dictionaries changed (other than the name and the tree link): 0. Fill results
-  that differ: 0. No veraPDF rule newly failing on any file.
+  that differ: 0. No veraPDF rule newly failing on any file that comes out.
 
 **Not done.** Files the engine can't tag (scans, pages with no text) get names but no Form elements. Comment
 annotations are not tagged. Required is only read from the page; a field marked required by script is not.

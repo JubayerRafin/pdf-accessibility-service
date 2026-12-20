@@ -1,0 +1,79 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
+
+export const metadata = guideMetadata("accessible-pdf-tables");
+
+<GuideArticle
+  slug="accessible-pdf-tables"
+  related={["accessible-pdf-from-word", "check-pdf-accessibility", "accessible-pdf-basics"]}
+  toc={[
+    { id: "why-tables-go-wrong", label: "Why tables go wrong" },
+    { id: "what-a-well-tagged-table-has", label: "A well-tagged table" },
+    { id: "design-tables-that-tag-well", label: "Design tables that tag well" },
+    { id: "fixing-a-table-in-an-existing-pdf", label: "Fixing an existing PDF" },
+    { id: "checking-a-table", label: "Checking a table" },
+  ]}
+  sources={[
+    { title: "PDF Techniques for WCAG (PDF6 and PDF20)", publisher: "W3C", url: "https://www.w3.org/TR/WCAG-TECHS/pdf.html" },
+    { title: "Web Content Accessibility Guidelines (WCAG) 2.2, success criterion 1.3.1", publisher: "W3C", url: "https://www.w3.org/TR/WCAG22/#info-and-relationships" },
+    { title: "Create accessible PDFs", publisher: "Microsoft Support", url: "https://support.microsoft.com/office/create-accessible-pdfs-064625e0-56ea-4e16-ad71-3aa33bb4b7ed" },
+    { title: "ISO 14289-2 (PDF/UA-2) has arrived", publisher: "PDF Association", url: "https://pdfa.org/iso-14289-2-pdf-ua-2-the-gold-standard-for-accessibility-in-pdf-2-0-has-arrived/" },
+  ]}
+>
+
+## Why tables go wrong
+
+A sighted reader understands a table at a glance: they look up to the column header and across to the row label. A screen reader reads one cell at a time. If the PDF doesn't say which cells are headers, a listener hears "42,000... 38,500... 12%" with no idea what each number means.
+
+Two things go wrong most often:
+
+- **The table isn't tagged as a table at all.** It is just text placed in a grid, so it is read as a run of numbers, often row by row and sometimes in a jumbled order.
+- **It is tagged, but with no header cells**, or with the wrong cells marked as headers, so numbers are read without their labels.
+
+WCAG success criterion 1.3.1 asks that relationships shown visually, such as which header belongs to which cell, are also available in the structure.
+
+## What a well-tagged table has
+
+The W3C technique for PDF tables (PDF6) describes the structure:
+
+- a **Table** tag around the whole table;
+- a **TR** tag for each row;
+- inside each row, **TH** tags for header cells and **TD** tags for data cells;
+- merged cells marked with **RowSpan** or **ColSpan**, so the grid still adds up;
+- empty cells kept as empty TD cells, rather than left out.
+
+For anything more than a simple grid, header cells also need to say which cells they label. PDF/UA asks for this through a **Scope** (row or column) on each header cell, or through explicit links between data cells and their headers.
+
+A short caption or a heading just before the table ("Table 2: Library visits by branch, 2024 to 2026") helps everyone know what it is before reading it.
+
+## Design tables that tag well
+
+The best way to get a clean table in the PDF is to keep it simple in the source document.
+
+- **One header row** across the top and, if needed, one header column down the left.
+- **No merged cells** if you can avoid them. Split a complex table into two simpler ones.
+- **No blank rows or columns** added for spacing; use cell padding instead.
+- **No tables for layout.** Don't use a table just to put text in two columns or line up a form. Screen readers will announce a table that isn't one.
+- **No tables inside tables.**
+- **Repeat the header row on each page** for long tables. In Word, select the first row, open Table Properties and tick "Repeat as header row at the top of each page"; this also marks the row as headers when you save a tagged PDF.
+- **Use a real table, not a picture of one.** A screenshot of a spreadsheet has no cells at all.
+
+If a table is very large or complex, such as a full budget, consider publishing the data as a spreadsheet or web page as well.
+
+## Fixing a table in an existing PDF
+
+If you can't go back to the source, Adobe Acrobat Pro has a Table Editor that lets you change cells between header and data, set the scope and fix spans. The W3C describes this in technique PDF20. It is slow work for large tables, which is another reason to get the source right.
+
+Automatic tagging tools, including Acrobat's, try to find tables and headers on their own. They do well on simple ruled grids and less well on tables without lines, with merged cells, or that run across pages. Always check what they produce.
+
+## Checking a table
+
+An automated checker can tell you a table has header cells, and whether its rows are regular. It can't tell you whether the cells marked as headers are the right ones, or whether the reading order of a complicated table makes sense. To check:
+
+1. Open the tags (in Acrobat Pro, the Tags panel) and confirm the first row and, if used, the first column are TH cells.
+2. Listen to a few cells with a screen reader such as NVDA or VoiceOver, moving across and down. Each number should be read with its header.
+3. Check that merged cells don't shift the columns that follow.
+
+The [checking guide](/guides/check-pdf-accessibility) covers the rest of the document.
+
+</GuideArticle>

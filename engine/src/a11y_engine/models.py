@@ -67,6 +67,7 @@ class DownloadResponse(BaseModel):
 
 class QueueItem(BaseModel):
     id: str
+    file_name: str | None = None
     pages: int | None
     created_at: datetime
     tagged: bool
@@ -88,3 +89,82 @@ class ReviewPayload(BaseModel):
     integrity: dict[str, Any] | None
     identifier: str | None
     stages: list[StageSummary]
+
+
+# Online flow for pilot clients ---------------------------------------------------------------
+
+
+class ClientLimits(BaseModel):
+    max_file_mb: int
+    max_zip_mb: int
+    max_pages: int
+    max_files_per_batch: int
+    retention_days: int
+
+
+class ClientMe(BaseModel):
+    name: str
+    accepting: bool
+    message: str = ""
+    limits: ClientLimits
+
+
+class ClientFile(BaseModel):
+    """One file as the client sees it: no stage internals, no page text."""
+
+    id: str
+    name: str
+    status: Literal["waiting", "fixing", "in_review", "ready", "not_released", "failed", "deleted"]
+    status_text: str
+    pages: int | None
+    queue_position: int | None = None
+    step: str | None = None
+    report: dict[str, Any] | None = None  # the plain-language report, once ready
+    created_at: datetime
+    updated_at: datetime
+
+
+class BatchSummary(BaseModel):
+    id: str
+    created_at: datetime
+    expires_at: datetime
+    deleted: bool
+    file_count: int
+    ready: int
+    in_progress: int
+
+
+class BatchDetail(BatchSummary):
+    files: list[ClientFile]
+
+
+class SlotRequest(BaseModel):
+    file_name: str = Field(min_length=1, max_length=255)
+    size_bytes: int = Field(ge=1)
+
+
+class SlotResponse(BaseModel):
+    upload_key: str
+    upload_url: str
+    expires_at: int
+    max_bytes: int
+
+
+class RegisterRequest(BaseModel):
+    upload_key: str = Field(max_length=128)
+    file_name: str = Field(min_length=1, max_length=255)
+
+
+class Skipped(BaseModel):
+    name: str
+    reason: str
+
+
+class RegisterResponse(BaseModel):
+    files: list[ClientFile]
+    skipped: list[Skipped]
+
+
+class LinkResponse(BaseModel):
+    url: str
+    expires_at: int

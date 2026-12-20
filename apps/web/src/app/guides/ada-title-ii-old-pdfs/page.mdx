@@ -1,0 +1,133 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
+
+export const metadata = guideMetadata("ada-title-ii-old-pdfs");
+
+<GuideArticle
+  slug="ada-title-ii-old-pdfs"
+  related={["ada-title-ii-pdf-rules", "scanned-pdf-accessibility", "check-pdf-accessibility"]}
+  toc={[
+    { id: "the-exceptions-that-matter-for-pdfs", label: "The exceptions for PDFs" },
+    { id: "examples-from-the-justice-department", label: "Examples" },
+    { id: "agendas-minutes-and-scanned-records", label: "Agendas, minutes and scans" },
+    { id: "exempt-does-not-mean-you-can-say-no", label: "Exempt is not \u201cno\u201d" },
+    { id: "a-plan-for-a-large-archive", label: "A plan for a large archive" },
+  ]}
+  sources={[
+    { title: "Accessibility of Web Content and Mobile Apps Provided by State and Local Government Entities: A Small Entity Compliance Guide", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/small-entity-compliance-guide/" },
+    { title: "First Steps Toward Complying with the ADA Title II Web and Mobile Application Accessibility Rule", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/web-rule-first-steps/" },
+    { title: "Appendix D to Part 35: Guidance to the 2024 web rule", publisher: "Electronic Code of Federal Regulations", url: "https://www.ecfr.gov/current/title-28/chapter-I/part-35/appendix-Appendix%20D%20to%20Part%2035" },
+    { title: "Extension of Compliance Dates (interim final rule, 20 April 2026)", publisher: "Federal Register", url: "https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web" },
+  ]}
+>
+
+Many councils, school boards and special districts have thousands of PDFs online: agendas, minutes, budgets, newsletters and reports going back years. The ADA Title II web rule does not ask you to fix all of them. It sets out exceptions, and two of them are about older documents. This guide explains them in the Justice Department's own words, with its examples. It is not legal advice; if a file is borderline, ask your attorney.
+
+## The exceptions that matter for PDFs
+
+The rule has five exceptions. Content that fits one does not have to meet WCAG 2.1 Level AA. The Justice Department's small entity guide describes them like this.
+
+### Archived web content
+
+Content is exempt if **all four** of these are true:
+
+- "The content was created before the date your government must comply with this rule"
+- "The content is kept only for reference, research, or recordkeeping"
+- "The content is kept in a special area for archived content"
+- "The content has not been changed since it was archived."
+
+### Preexisting conventional electronic documents
+
+PDFs, Word files, slide decks and spreadsheets are exempt if **all three** are true:
+
+- they are word processing, presentation, PDF or spreadsheet files;
+- they were available on your website or app before your compliance date;
+- they are "not currently being used to apply for, access, or participate in" your services.
+
+The first-steps guide adds: "The exception does not apply to new content posted after the compliance deadline."
+
+### Two more that can apply to PDFs
+
+- **Individualized, password-protected documents**: a file about one person, property or account, kept behind a login, such as a water bill.
+- **Content posted by third parties**: material members of the public post on your site. It does not cover content from your own contractors or vendors.
+
+The fifth exception covers social media posts made before your date.
+
+## Examples from the Justice Department
+
+<div className="table-wrap">
+  <table>
+    <caption>Examples from the small entity compliance guide</caption>
+    <thead>
+      <tr>
+        <th scope="col">Document</th>
+        <th scope="col">Exempt?</th>
+        <th scope="col">Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">A PDF flyer for a 2018 Thanksgiving Day parade</th>
+        <td>Yes</td>
+        <td>Posted before the deadline and no longer used to take part in anything.</td>
+      </tr>
+      <tr>
+        <th scope="row">A business license application PDF posted in 2020</th>
+        <td>No</td>
+        <td>People still use it to apply.</td>
+      </tr>
+      <tr>
+        <th scope="row">A PDF with current instructions for booking an event in a county park</th>
+        <td>No</td>
+        <td>It is used to take part in a service today.</td>
+      </tr>
+      <tr>
+        <th scope="row">Slides for an upcoming town council meeting</th>
+        <td>No</td>
+        <td>Posted after the compliance date.</td>
+      </tr>
+      <tr>
+        <th scope="row">A PDF water bill in a resident's online account</th>
+        <td>Yes</td>
+        <td>About one account and password protected.</td>
+      </tr>
+      <tr>
+        <th scope="row">A PDF announcing a rate increase for all customers</th>
+        <td>No</td>
+        <td>It is for everyone, not one account.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+The pattern is simple: **age alone is not enough**. What matters is whether people still use the document to get a service, and for the archive exception, where it is kept and whether it has changed.
+
+## Agendas, minutes and scanned records
+
+The guide does not give an example for meeting documents, so here is how the wording reads. Treat it as a starting point for a conversation with your attorney, not a conclusion.
+
+- **Agendas and packets for meetings after your compliance date** are new content, so they need to meet WCAG 2.1 AA.
+- **Minutes and packets from past meetings, created before your date**, kept only for the record, unchanged, and moved into a clearly labeled archive area, read like archived web content.
+- **An old document people still rely on**, such as a current ordinance list or fee schedule, is in use and so is not exempt. The first-steps guide expects current ordinance lists and applications for current programs to meet WCAG 2.1.
+- **Scans of old paper records**: the rule's guidance (Appendix D) says a scan that reproduces paper created before the compliance date can count as archived content, as long as it isn't substantially edited. Minor redactions are fine; updating or substantially rearranging it can take it out of the exception.
+
+Editing an archived file, even to correct a date, can mean it no longer meets the "not changed since it was archived" condition.
+
+## Exempt does not mean you can say no
+
+An exception changes what you must do in advance. It does not end the ADA's general duty to communicate effectively. The small entity guide says you "would likely still need to provide the content to a person with a disability who needs it", and gives examples such as a large-print version of a bill.
+
+So every archive needs a clear, accessible way to ask for a copy in another format: a named contact, an email address and a phone number, shown on the archive page itself, and a promise of how quickly you will answer.
+
+## A plan for a large archive
+
+1. **List every PDF.** Export the file list from your website's content system, or have someone crawl the site. Note the page each file is linked from and the date it was posted.
+2. **Find the ones in use.** Applications, forms, current fee schedules, current ordinances and policies, maps and instructions people need today. These are not exempt; fix them, or better, turn them into web pages.
+3. **Remove what nobody needs.** Out-of-date flyers and duplicates can often come down, subject to your records retention rules.
+4. **Move reference material into a labeled archive area.** Keep it unchanged. Make the archive page itself accessible and put the request contact on it.
+5. **Set the rule for everything new.** From now on, every agenda, packet and report is made accessible when it is created. This is where the long-term cost is, and it is cheapest at the source.
+6. **Check the result.** Run new files through an automated checker, then do the manual checks in the [checking guide](/guides/check-pdf-accessibility).
+
+Your compliance date is 26 April 2027 if your population is 50,000 or more, and 26 April 2028 if it is smaller or you are a special district. The [Title II guide](/guides/ada-title-ii-pdf-rules) explains how to tell.
+
+</GuideArticle>

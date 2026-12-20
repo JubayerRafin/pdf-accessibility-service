@@ -1,0 +1,143 @@
+# The whole service on one machine (a Hetzner CX33: 4 vCPU, 8 GB, CPU only).
+#   cp deploy/.env.example deploy/.env   # fill it in
+#   docker compose -f deploy/compose.yaml up -d --build
+# See docs/deploy-hetzner.md. Caddy serves the site and the API on one domain with HTTPS:
+# /v1/* and /healthz go to the API, everything else to the website.
+
+name: pdf-a11y
+
+x-engine: &engine
+  build: ../engine
+  image: pdf-a11y-engine
+  restart: unless-stopped
+  environment: &engine-env
+    A11Y_DATABASE_URL: postgresql+psycopg://a11y:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@postgres:5432/a11y
+    A11Y_REDIS_URL: redis://redis:6379/0
+    A11Y_SIGNING_SECRET: ${A11Y_SIGNING_SECRET:?set A11Y_SIGNING_SECRET in deploy/.env}
+    A11Y_REVIEWER_TOKEN: ${A11Y_REVIEWER_TOKEN:?set A11Y_REVIEWER_TOKEN in deploy/.env}
+    A11Y_PUBLIC_BASE_URL: ${PUBLIC_URL:?set PUBLIC_URL in deploy/.env}
+    A11Y_SITE_URL: ${PUBLIC_URL}
+    A11Y_SITE_ORIGINS: '["${PUBLIC_URL}"]'
+    A11Y_REVIEW_ORIGINS: '["${PUBLIC_URL}"]'
+    A11Y_OUTPUT_RETENTION_DAYS: ${RETENTION_DAYS:-7}
+    A11Y_ACCEPTING_ORDERS: ${ACCEPTING_ORDERS:-true}
+  volumes: ["data:/data"]
+  read_only: true
+  tmpfs: ["/tmp"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: a11y
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: a11y
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U a11y -d a11y"]
+      interval: 5s
+      retries: 20
+    mem_limit: 512m
+    networks: [internal]
+
+  redis:
+    # The queue. Append-only file on, so waiting jobs survive a restart.
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", ""]
+    volumes: ["redisdata:/data"]
+    read_only: true
+    mem_limit: 128m
+    networks: [internal]
+
+  api:
+    <<: *engine
+    # Caddy is the only way in from outside, so its forwarded client address can be trusted
+    # (rate limits count per address).
+    command:
+      - /app/.venv/bin/uvicorn
+      - a11y_engine.api:create_app
+      - --factory
+      - --host=0.0.0.0
+      - --port=8000
+      - --proxy-headers
+      - --forwarded-allow-ips=*
+    ports: ["127.0.0.1:8000:8000"]  # for the smoke test and the pilot command on the server
+    mem_limit: 768m
+    pids_limit: 128
+    networks: [internal, edge]
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 15s
+      retries: 5
+
+  worker:
+    <<: *engine
+    # One job at a time. The table models peak at 2 to 2.5 GB and veraPDF at about 1 GB; three
+    # cores go to the models and one stays for the API, the database and the website.
+    command: ["/app/.venv/bin/rq", "worker", "pdf", "--url", "redis://redis:6379/0"]
+    environment:
+      <<: *engine-env
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    mem_limit: 4g
+    cpus: 3
+    pids_limit: 256
+    # No internet: the models are inside the image. To use picture descriptions from the
+    # Claude API, see docs/deploy-hetzner.md (an egress proxy that allows only api.anthropic.com).
+    networks: [internal]
+
+  janitor:
+    <<: *engine
+    # Deletes every file past its date, hourly, and appends to /data/deletion-log.jsonl.
+    command: ["/app/.venv/bin/a11y-engine", "purge", "--every", "3600"]
+    mem_limit: 256m
+    pids_limit: 64
+    networks: [internal]
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_ENGINE_URL: ${PUBLIC_URL}
+    image: pdf-a11y-web
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp", "/app/apps/web/.next/cache"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    networks: [edge]
+    profiles: [site]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in deploy/.env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+    networks: [edge]
+    profiles: [site]
+
+volumes:
+  data:
+  pgdata:
+  redisdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:
+    internal: true
+  edge: {}

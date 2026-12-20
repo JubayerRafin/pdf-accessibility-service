@@ -1,0 +1,86 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
+
+export const metadata = guideMetadata("accessible-pdf-from-word");
+
+<GuideArticle
+  slug="accessible-pdf-from-word"
+  related={["check-pdf-accessibility", "pdf-alt-text", "accessible-pdf-tables"]}
+  toc={[
+    { id: "why-start-in-word", label: "Why start in Word" },
+    { id: "set-up-the-document", label: "Set up the document" },
+    { id: "run-word-s-accessibility-checker", label: "Run Word's checker" },
+    { id: "save-as-a-tagged-pdf", label: "Save as a tagged PDF" },
+    { id: "check-the-pdf", label: "Check the PDF" },
+  ]}
+  sources={[
+    { title: "Create accessible PDFs", publisher: "Microsoft Support", url: "https://support.microsoft.com/office/create-accessible-pdfs-064625e0-56ea-4e16-ad71-3aa33bb4b7ed" },
+    { title: "Creating accessible PDFs from Word", publisher: "University of Washington Accessible Technology", url: "https://www.washington.edu/accesstech/documents/word-pdfs" },
+    { title: "PDF Techniques for WCAG", publisher: "W3C", url: "https://www.w3.org/TR/WCAG-TECHS/pdf.html" },
+    { title: "Web Content Accessibility Guidelines (WCAG) 2.2", publisher: "W3C", url: "https://www.w3.org/TR/WCAG22/" },
+  ]}
+>
+
+## Why start in Word
+
+When Word saves a PDF with the right setting, it turns the structure of your document into PDF tags: heading styles become headings, bulleted lists become lists, table header rows become header cells, and alt text goes with each picture. If the Word file has that structure, the PDF gets most of it for free. If it doesn't, someone has to add it to the PDF by hand, and do it again every time the document changes.
+
+The steps below are for Microsoft 365 and recent desktop versions of Word. Menu names can differ slightly between versions.
+
+## Set up the document
+
+### Use heading styles, not big bold text
+
+Select each section title and choose **Heading 1**, **Heading 2** or **Heading 3** from the Styles gallery on the Home tab. Use Heading 1 for the main sections and go down one level at a time. Text that only looks like a heading (larger, bold) is tagged as an ordinary paragraph, so screen reader users can't jump to it.
+
+### Use real lists
+
+Use the **Bullets** and **Numbering** buttons, not typed dashes or numbers. Word then tags them as a list, and a screen reader announces how many items there are.
+
+### Add alt text to pictures
+
+Right-click a picture and choose **Edit Alt Text** (called View Alt Text in some versions). Write one or two sentences about what the picture is there to show. If it is purely decorative, tick **Mark as decorative** instead. The [alt text guide](/guides/pdf-alt-text) has examples, including charts.
+
+### Make tables simple and give them a header row
+
+Use **Insert > Table**, not tabs or spaces, to line up data. Click in the first row, open **Table Properties**, and on the Row tab tick **Repeat as header row at the top of each page**. That marks the row as headers. Avoid merged cells, blank rows used for spacing, and tables inside tables. Never use a table only to lay out a page. The [tables guide](/guides/accessible-pdf-tables) explains why.
+
+### Write links that make sense on their own
+
+Select meaningful words and insert the link on them: "Read the 2026 audit report", not "click here" or a long web address.
+
+### Set the title and language
+
+Go to **File > Info** and fill in the **Title** property. It becomes the PDF's document title. Check the language under **Review > Language** so the screen reader uses the right voice, and mark any passages in another language.
+
+### Mind color and contrast
+
+Use dark text on a light background with strong contrast, and don't use color alone to show meaning, such as red for overdue items. Add a word or symbol as well.
+
+## Run Word's accessibility checker
+
+Choose **Review > Check Accessibility**. Microsoft's own guidance says to run it and fix what it finds before you make the PDF. It finds missing alt text, missing table headers, skipped heading levels and low contrast. Like every checker, it can't judge whether your descriptions are good or your headings are in the right places.
+
+## Save as a tagged PDF
+
+This is the step that most often goes wrong.
+
+**Word for Windows**
+
+1. Choose **File > Save As** (or **Save a Copy**).
+2. Pick **PDF (\*.pdf)** as the file type.
+3. Select **More options...**, then **Options**.
+4. Make sure **Document structure tags for accessibility** is ticked. While you are there, choose to create bookmarks using headings.
+5. Select **OK**, then **Save**.
+
+**Word for Mac**
+
+Choose **File > Save As**, pick **PDF** as the format, and select **Best for electronic distribution and accessibility**.
+
+**Don't use Print to PDF.** The University of Washington's guidance is clear: printing to PDF "will not preserve the document structure and will result in a PDF document with no tag structure."
+
+## Check the PDF
+
+Open the new PDF and run it through an automated checker, such as the free one below. Then do the short manual checks in the [checking guide](/guides/check-pdf-accessibility): reading order, headings, descriptions and tables. If something is wrong, fix it in the Word file and save the PDF again, rather than patching the PDF.
+
+</GuideArticle>

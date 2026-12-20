@@ -6,7 +6,17 @@
       "url": [
         "http://localhost:3000/",
         "http://localhost:3000/guides",
-        "http://localhost:3000/guides/accessible-pdf-basics"
+        "http://localhost:3000/guides/accessible-pdf-basics",
+        "http://localhost:3000/guides/ada-title-ii-pdf-rules",
+        "http://localhost:3000/guides/ada-title-ii-old-pdfs",
+        "http://localhost:3000/guides/pdf-accessibility-standards",
+        "http://localhost:3000/guides/check-pdf-accessibility",
+        "http://localhost:3000/guides/accessible-pdf-from-word",
+        "http://localhost:3000/guides/pdf-alt-text",
+        "http://localhost:3000/guides/accessible-pdf-tables",
+        "http://localhost:3000/guides/scanned-pdf-accessibility",
+        "http://localhost:3000/guides/accessible-pdf-forms",
+        "http://localhost:3000/upload"
       ],
       "numberOfRuns": 3,
       "settings": { "chromeFlags": "--no-sandbox --headless=new" }

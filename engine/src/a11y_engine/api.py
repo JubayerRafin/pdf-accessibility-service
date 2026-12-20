@@ -1,4 +1,5 @@
-"""FastAPI app: quote, signed upload URL, job create, job status, review, download."""
+"""FastAPI app: quote, signed upload URL, job create, job status, review, download, and the online
+flow for pilot clients (`client_api`)."""
 
 from __future__ import annotations
 
@@ -6,8 +7,9 @@ import hmac
 import json
 import secrets
 import shutil
+import uuid
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +18,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from a11y_engine import __version__
+from a11y_engine.client_api import client_router
+from a11y_engine.clients import ClientAuth, TokenAuth
 from a11y_engine.config import Settings, get_settings
 from a11y_engine.forms import FormPlan
 from a11y_engine.jobs import Job, JobStore
@@ -33,6 +37,7 @@ from a11y_engine.models import (
     UploadResponse,
 )
 from a11y_engine.pricing import quote
+from a11y_engine.ratelimit import RateLimiter
 from a11y_engine.review import (
     EditError,
     FormEdits,
@@ -49,6 +54,7 @@ from a11y_engine.storage import LocalStorage, Storage
 from a11y_engine.structure.plan import StructurePlan
 from a11y_engine.structure.retag import RepairPlan
 from a11y_engine.structure.verify import render_png
+from a11y_engine.uploads import download_name
 from a11y_engine.worker import forms_key, plan_key, repair_key, report_key
 
 Enqueue = Callable[[str, str], None]
@@ -75,6 +81,8 @@ def create_app(
     store: JobStore | None = None,
     storage: Storage | None = None,
     enqueue: Enqueue | None = None,
+    auth: ClientAuth | None = None,
+    limiter: RateLimiter | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     settings.data_dir.mkdir(parents=True, exist_ok=True)
@@ -83,15 +91,25 @@ def create_app(
         settings.data_dir, settings.signing_secret, settings.public_base_url
     )
     enqueue = enqueue or _rq_enqueue(settings)
+    auth = auth or TokenAuth(store)
+    limiter = limiter or RateLimiter()
 
     app = FastAPI(title="PDF accessibility engine", version=__version__)
-    if settings.review_origins:
+    origins = sorted(set(settings.review_origins) | set(settings.site_origins))
+    if origins:
         app.add_middleware(
             CORSMiddleware,
-            allow_origins=settings.review_origins,
+            allow_origins=origins,
             allow_methods=["GET", "POST", "PUT"],
-            allow_headers=["Content-Type", "X-Reviewer-Token"],
+            allow_headers=["Content-Type", "X-Reviewer-Token", "Authorization"],
+            max_age=600,
         )
+    app.include_router(client_router(settings, store, storage, enqueue, auth, limiter))
+
+    def anonymous_jobs() -> None:
+        """The plain upload and job endpoints, for local use and tests only."""
+        if not settings.anonymous_jobs:
+            raise HTTPException(404, "Not found")
 
     def reviewer(x_reviewer_token: str = Header(default="")) -> None:
         """Only the reviewer may read plans, edit them or record a decision."""
@@ -144,6 +162,12 @@ def create_app(
             raise HTTPException(404, "Job not found")
         return job
 
+    def anonymous_job(job: Job = Depends(get_job)) -> Job:  # noqa: B008
+        """A client's files are reached only through /v1/client with its access link."""
+        if job.client_id is not None:
+            raise HTTPException(404, "Job not found")
+        return job
+
     def to_response(job: Job) -> JobResponse:
         return JobResponse(
             id=job.id,
@@ -164,7 +188,7 @@ def create_app(
     def post_quote(body: QuoteRequest) -> QuoteResponse:
         return QuoteResponse(pages=body.pages, price_usd=quote(body.pages, settings))
 
-    @app.post("/v1/uploads", response_model=UploadResponse)
+    @app.post("/v1/uploads", response_model=UploadResponse, dependencies=[Depends(anonymous_jobs)])
     def create_upload(body: UploadRequest) -> UploadResponse:
         if body.size_bytes > settings.max_upload_bytes:
             raise HTTPException(413, "File is too large")
@@ -185,6 +209,10 @@ def create_app(
             raise HTTPException(403, "Upload link is invalid or expired")
         if storage.exists(key):
             raise HTTPException(409, "Already uploaded")
+        ip = request.client.host if request.client else "unknown"
+        if not limiter.hit(f"put:{ip}", settings.rate_per_minute):
+            raise HTTPException(429, "Too many uploads. Please wait a minute.")
+        cap = settings.max_zip_bytes if key.endswith(".zip") else settings.max_upload_bytes
         size = 0
         dst = storage.path(key)
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -193,7 +221,7 @@ def create_app(
             with tmp.open("wb") as fh:
                 async for chunk in request.stream():
                     size += len(chunk)
-                    if size > settings.max_upload_bytes:
+                    if size > cap:
                         raise HTTPException(413, "File is too large")
                     fh.write(chunk)
             tmp.replace(dst)
@@ -201,7 +229,12 @@ def create_app(
             tmp.unlink(missing_ok=True)
         return Response(status_code=204)
 
-    @app.post("/v1/jobs", response_model=JobResponse, status_code=202)
+    @app.post(
+        "/v1/jobs",
+        response_model=JobResponse,
+        status_code=202,
+        dependencies=[Depends(anonymous_jobs)],
+    )
     def create_job(body: JobCreate) -> JobResponse:
         try:
             LocalStorage.check_key(body.upload_key)
@@ -209,14 +242,17 @@ def create_app(
             raise HTTPException(400, "Invalid upload key") from exc
         if not body.upload_key.startswith("uploads/") or not storage.exists(body.upload_key):
             raise HTTPException(404, "Upload not found")
-        job = store.create(body.upload_key)
+        job = store.create(
+            body.upload_key,
+            expires_at=datetime.now(UTC) + timedelta(days=settings.output_retention_days),
+        )
         enqueue(job.id, Path(body.file_name).name)
         fresh = store.get(job.id)
         assert fresh is not None
         return to_response(fresh)
 
     @app.get("/v1/jobs/{job_id}", response_model=JobResponse)
-    def job_status(job: Job = Depends(get_job)) -> JobResponse:  # noqa: B008
+    def job_status(job: Job = Depends(anonymous_job)) -> JobResponse:  # noqa: B008
         return to_response(job)
 
     @app.post(
@@ -252,6 +288,7 @@ def create_app(
             out.append(
                 QueueItem(
                     id=job.id,
+                    file_name=job.file_name,
                     pages=job.pages,
                     created_at=job.created_at,
                     tagged=plan is not None
@@ -432,23 +469,59 @@ def create_app(
         return payload(fresh)
 
     @app.get("/v1/jobs/{job_id}/download", response_model=DownloadResponse)
-    def download(job: Job = Depends(get_job)) -> DownloadResponse:  # noqa: B008
+    def download(job: Job = Depends(anonymous_job)) -> DownloadResponse:  # noqa: B008
         if job.status != "approved" or not job.output_key:
             raise HTTPException(409, "The file is available after a person approves it")
         url, expires = storage.signed_url(job.output_key, "GET", settings.download_url_ttl_s)
         return DownloadResponse(download_url=url, expires_at=expires)
+
+    def job_from_key(name: str) -> Job | None:
+        hexid = name.split(".")[0].split("-")[0]
+        try:
+            return store.get(str(uuid.UUID(hex=hexid)))
+        except ValueError:
+            return None
 
     @app.get("/v1/files/{prefix}/{name}")
     def get_file(
         prefix: str, name: str, expires: int = Query(), sig: str = Query()
     ) -> FileResponse:
         key = f"{prefix}/{name}"
-        if prefix != "outputs" or not storage.verify(key, "GET", expires, sig):
+        # Only what a client may take away: fixed PDFs, client reports and batch ZIPs.
+        # Plans and internal reports are never served through a link.
+        servable = (
+            (prefix == "outputs" and name.endswith(".pdf"))
+            or (prefix == "reports" and name.endswith("-summary.html"))
+            or (prefix == "bundles" and name.endswith(".zip"))
+        )
+        if not servable or not storage.verify(key, "GET", expires, sig):
             raise HTTPException(403, "Download link is invalid or expired")
         if not storage.exists(key):
             raise HTTPException(404, "File not found")
+        headers = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+        if prefix == "bundles":
+            return FileResponse(
+                storage.path(key),
+                media_type="application/zip",
+                filename="fixed-files.zip",
+                headers=headers,
+            )
+        job = job_from_key(name)
+        file_name = job.file_name if job else None
+        if prefix == "reports":
+            # served as a download, with a policy that lets the page run nothing
+            headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+            return FileResponse(
+                storage.path(key),
+                media_type="text/html; charset=utf-8",
+                filename=download_name(file_name, "-report.html"),
+                headers=headers,
+            )
         return FileResponse(
-            storage.path(key), media_type="application/pdf", filename="accessible.pdf"
+            storage.path(key),
+            media_type="application/pdf",
+            filename=download_name(file_name, "-accessible.pdf") if job else "accessible.pdf",
+            headers=headers,
         )
 
     return app

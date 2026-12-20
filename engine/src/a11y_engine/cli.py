@@ -1,4 +1,5 @@
-"""Command line: run the pipeline on a local file, purge expired files, fetch table models."""
+"""Command line: run the pipeline on a local file, purge expired files, manage pilot access links,
+fetch table models."""
 
 from __future__ import annotations
 
@@ -7,14 +8,17 @@ import json
 import shutil
 import sys
 import tempfile
+import time
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from a11y_engine.config import get_settings
+from a11y_engine.client_api import bundle_key, client_report_key
+from a11y_engine.clients import hash_token, new_token
+from a11y_engine.config import Settings, get_settings
 from a11y_engine.jobs import JobStore
 from a11y_engine.pipeline import JobContext, run_pipeline
-from a11y_engine.storage import LocalStorage
+from a11y_engine.storage import LocalStorage, Storage
 from a11y_engine.worker import plan_key, repair_key
 
 
@@ -37,26 +41,115 @@ def cmd_run(args: argparse.Namespace) -> int:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def cmd_purge(_: argparse.Namespace) -> int:
-    s = get_settings()
-    store = JobStore(s.database_url)
-    storage = LocalStorage(s.data_dir, s.signing_secret, s.public_base_url)
-    cutoff = datetime.now(UTC) - timedelta(days=s.output_retention_days)
-    n = 0
-    for job in store.older_than(cutoff, ("approved", "rejected", "awaiting_review", "failed")):
-        for key in (
+def purge_once(settings: Settings, store: JobStore, storage: Storage) -> dict[str, int]:
+    """Delete every file past its deletion date and say what was deleted (no file names)."""
+    now = datetime.now(UTC)
+    legacy_cutoff = now - timedelta(days=settings.output_retention_days)
+    waiting = ("queued", "approved", "rejected", "awaiting_review", "failed")
+    jobs = store.past_expiry(now, waiting) + store.older_than(
+        legacy_cutoff, ("approved", "rejected", "awaiting_review", "failed")
+    )
+    log_lines: list[str] = []
+    for job in jobs:
+        keys = (
             job.upload_key,
             job.output_key,
             job.report_key,
             plan_key(job.id),
             repair_key(job.id),
-        ):
-            if key:
+            client_report_key(job.id),
+        )
+        removed = 0
+        for key in keys:
+            if key and storage.exists(key):
                 storage.delete(key)
+                removed += 1
         store.update(job.id, status="expired")
-        n += 1
-    print(f"expired {n} job(s)")
-    return 0
+        log_lines.append(
+            json.dumps(
+                {
+                    "at": now.isoformat(),
+                    "what": "job",
+                    "job": job.id,
+                    "batch": job.batch_id,
+                    "client": job.client_id,
+                    "files_deleted": removed,
+                }
+            )
+        )
+    batches = store.expired_batches(now)
+    for batch in batches:
+        storage.delete(bundle_key(batch.id))
+        store.mark_batch_deleted(batch.id)
+        log_lines.append(
+            json.dumps(
+                {
+                    "at": now.isoformat(),
+                    "what": "batch",
+                    "batch": batch.id,
+                    "client": batch.client_id,
+                }
+            )
+        )
+    # upload links that were never finished: gone once the link has long expired
+    stale = store.stale_slots(now - timedelta(seconds=settings.upload_url_ttl_s + 3600))
+    for key in stale:
+        storage.delete(key)
+        store.drop_slot(key)
+    if stale:
+        log_lines.append(
+            json.dumps({"at": now.isoformat(), "what": "unfinished_uploads", "count": len(stale)})
+        )
+    if log_lines:
+        with (settings.data_dir / "deletion-log.jsonl").open("a") as fh:
+            fh.write("\n".join(log_lines) + "\n")
+    return {"jobs": len(jobs), "batches": len(batches), "unfinished_uploads": len(stale)}
+
+
+def cmd_purge(args: argparse.Namespace) -> int:
+    s = get_settings()
+    s.data_dir.mkdir(parents=True, exist_ok=True)
+    store = JobStore(s.database_url)
+    storage = LocalStorage(s.data_dir, s.signing_secret, s.public_base_url)
+    while True:
+        n = purge_once(s, store, storage)
+        print(
+            f"expired {n['jobs']} job(s), {n['batches']} batch(es), "
+            f"{n['unfinished_uploads']} unfinished upload(s)",
+            flush=True,
+        )
+        if not args.every:
+            return 0
+        time.sleep(args.every)
+
+
+def cmd_pilot(args: argparse.Namespace) -> int:
+    s = get_settings()
+    store = JobStore(s.database_url)
+    if args.action == "add":
+        token = new_token()
+        days = args.days if args.days is not None else s.access_link_days
+        expires = datetime.now(UTC) + timedelta(days=days) if days > 0 else None
+        client = store.create_client(args.name, hash_token(token), expires, args.files_per_day)
+        link = f"{s.site_url.rstrip('/')}/upload#access={token}"
+        print(f"Pilot client: {client.name} ({client.id})")
+        print(f"Access link (shown once, send it privately): {link}")
+        print(f"Access code: {token}")
+        print(f"Works until: {expires.date().isoformat() if expires else 'revoked'}")
+        return 0
+    if args.action == "list":
+        for c in store.clients():
+            state = "revoked" if c.revoked else "active"
+            until = c.expires_at.date().isoformat() if c.expires_at else "-"
+            print(f"{c.id}  {state:8}  until {until}  {c.name}")
+        return 0
+    if args.action == "revoke":
+        if not store.update_client(args.id, revoked=True):
+            print("No such client", file=sys.stderr)
+            return 1
+        print("Revoked. The access link stops working at once.")
+        return 0
+    return 2
 
 
 def cmd_fetch_table_models(args: argparse.Namespace) -> int:
@@ -78,7 +171,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     r.set_defaults(fn=cmd_run)
     pu = sub.add_parser("purge", help="delete files past the retention period")
+    pu.add_argument(
+        "--every", type=int, default=0, help="keep running and purge every this many seconds"
+    )
     pu.set_defaults(fn=cmd_purge)
+    pi = sub.add_parser("pilot", help="pilot clients: add (prints an access link), list, revoke")
+    pisub = pi.add_subparsers(dest="action", required=True)
+    pa = pisub.add_parser("add")
+    pa.add_argument("name")
+    pa.add_argument("--days", type=int, help="how long the link works (0: until revoked)")
+    pa.add_argument("--files-per-day", type=int, help="this client's daily file limit")
+    pisub.add_parser("list")
+    pr = pisub.add_parser("revoke")
+    pr.add_argument("id")
+    pi.set_defaults(fn=cmd_pilot)
     fm = sub.add_parser(
         "fetch-table-models",
         help="download Docling's table models into a folder (then set A11Y_TABLE_MODELS_DIR)",

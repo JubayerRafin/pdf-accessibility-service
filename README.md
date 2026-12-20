@@ -12,6 +12,9 @@ with a person reviewing every fixed file.
   maps, embeds free fonts with the same letter widths for fonts a file doesn't carry, proves that no page looks
   different, and validates every output with veraPDF. A review console
   walks a person through each file before it goes back.
+- **Online flow for pilots:** a client opens an access link, sends PDFs or a ZIP of PDFs, follows each file
+  through the queue and the review, and downloads the fixed files with a plain-language report. Files are
+  deleted by date (7 days by default). The whole service runs on one CPU server with Docker Compose.
 - **Measured:** **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
   rule after the engine, and **294 of 370 (79.5%)** already-tagged files (none did before; 143 before the engine
   embedded missing fonts), with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
@@ -126,7 +129,7 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 | Synthetic Word-style documents (agendas, minutes, policies, reports, notices, newsletters) | 24 | 24 | 24 | 24 / 24 | 0 |
 | Benchmark: papers with links | 66 | 66 | 45 | 45 / 51 | 0 |
 | Benchmark: papers with tables | 27 | 27 | 9 | 9 / 17 | 0 |
-| Prototype samples | 4 | 1 | 1 | 1 / 1 | 0 |
+| Prototype samples | 4 | 2 | 1 | 1 / 1 | 0 |
 | Benchmark: semantic tagging | 4 | 4 | 3 | 3 / 3 | 0 |
 | **Gate set (all of the above)** | | | | **82 / 96 (85.4%)** | **0** |
 
@@ -251,40 +254,41 @@ font whose letters look different is put back ([ADR 11](docs/decisions/0011-embe
   embedding, every viewer draws the same letters in the same places. The check compares with Chrome's PDF
   viewer (PDFium).
 
-### Fillable forms (46 public forms, 2,378 fields)
+### Fillable forms (46 public forms)
 
-Measured 2026-12-20 with `make eval` (`eval/scripts/forms_eval.py`, test set and answer key in
-[eval/forms](eval/forms/README.md)), veraPDF 1.30.4 PDF/UA-1, no Claude. Each field gets a name from the label a
+Measured 2026-12-20 by the full evaluation in CI with the shipped table reader (`eval/scripts/forms_eval.py`, test
+set and answer key in [eval/forms](eval/forms/README.md)), veraPDF 1.30.4 PDF/UA-1, no Claude. Each field gets a name from the label a
 sighted person reads next to it (or keeps a meaningful name the author gave), each widget its own Form tag read
 right after its label, and every page reads in structure order. The fields' values, flags, actions and
-appearances are never changed ([ADR 12](docs/decisions/0012-forms.md)).
+appearances are never changed ([ADR 14](docs/decisions/0014-forms.md)).
 
 | Set | Files | No form rule failing: before → after | Fields | Sent to a person |
 |---|---:|---:|---:|---:|
-| US federal forms (VA and OPM; 20 tagged, 6 also with an XFA form) | 24 | 6 → 23 | 1,982 | 109 |
+| US federal forms (VA and OPM; 20 tagged, 6 also with an XFA form) | 24 | 6 → 22 | 1,870 | 3 |
 | The same kind of forms with tags and names stripped | 5 | 0 → 4 | 143 | 55 |
 | pdf.js test forms | 11 | 0 → 5 | 171 | 96 |
 | pdf-lib test forms | 4 | 0 → 4 | 67 | 21 |
 | LibreOffice forms from the corpus | 2 | 0 → 2 | 15 | 3 |
-| **All** | **46** | **6 → 38** | **2,378** | **284** |
+| **All** | **46** | **6 → 37** | **2,266** | **178** |
 
 - **Names checked by hand on 265 fields from 15 forms:** 167 right and sent out without review, 51 right and
   sent to a person, 32 wrong and sent to a person, 4 wrong without review (words run together in a file's text
   layer, a field next to a form number), and 2 of 11 fields with no visible label named without review.
 - **The form still works exactly as before:** 0 pages changed (drawing and pixels), 0 field dictionaries
   changed other than the name and the tree link, and filling every field with pypdf gives the same result before
-  and after. No veraPDF rule newly fails on any file.
+  and after. No veraPDF rule newly fails on any file that comes out (SF-52, below, stops at the final check).
 - **What still fails:** 5 files the engine can't tag (one scan, four pdf.js test files with no text) get names
   but no Form tags; 2 have comment annotations (sticky notes, ink), which are not form fields; one pdf.js file
-  veraPDF can't read.
+  veraPDF can't read; and one federal form (SF-52) fails the engine's final check with Docling reading its
+  tables, as it already did before this change (with SLANet-plus it passes, form rules included).
 - **Required fields:** when the page explains that an asterisk means required, or the label says "required",
   the name ends in "(required)". The field's own Required flag is never set, because it changes how the form
   submits.
 - **Review:** unsure names (far or ambiguous labels, a label cut from a longer line, names guessed from the
   internal field name, no label at all) go to the review console's Form fields step, where a person can rename,
   confirm or mark a field required. A field with no name blocks approval.
-- **Speed:** a median of 8 s per form for the whole pipeline with three veraPDF runs; the forms step itself takes
-  a median of 0.1 s (longest 2.9 s).
+- **Speed:** a median of 16 s per form on a CI runner for the whole pipeline with Docling and three veraPDF
+  runs; the forms step itself takes a median of 0.1 s (longest 2.9 s).
 
 ### Engine settings fixes (352 files)
 
@@ -327,9 +331,25 @@ of 2.8 s, but the same Lighthouse settings in CI measured the phase 1 code at 0.
 (applied throttling). My best guess is a slower measuring machine, because simulated LCP grows with the CPU
 time Lighthouse observes; the 2.8 s could not be reproduced.
 
+### Online flow (one machine)
+
+| Measure | Result |
+|---|---|
+| Files sent, fixed, approved and downloaded with reports and batch ZIP | 18 of 18 (13 PDFs and a ZIP of 5) |
+| Worker time per file in the Docker image, tables read by Docling, CI runner (median / slowest) | 18.8 s / 20.0 s |
+| Worker time per file with SLANet-plus for tables, 3 CPU cores (median / slowest) | 5.5 s / 6.0 s |
+| Files left after the deletion date passed and the janitor ran | 0 |
+| Upload page: axe, Lighthouse accessibility, LCP, CLS | 0 violations, 100, 0.76 s, 0.003 |
+
+Measured on 2026-12-20 with `deploy/smoke_test.py`: in CI, the whole Docker stack (`deploy/compose.yaml`) on a
+GitHub runner, with Docling loading its table models for each file; and on a 4 vCPU machine with the worker
+held to 3 cores, Postgres, Redis, RQ and the real veraPDF, where tables used SLANet-plus because PyTorch couldn't
+be installed there. Without Docling, most of each file's time goes to veraPDF (before and after) and the
+page-by-page comparison that proves nothing looks different. CI runs the stack check on every pull request.
+
 ### Tests
 
-- Engine: 190 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: 211 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after).
 - Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
@@ -338,9 +358,39 @@ time Lighthouse observes; the 2.8 s could not be reproduced.
 - Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
   sideways scrolling, 44 px tap targets, and a full walk through the review console with axe on every step.
+- Online flow: 21 engine tests (access links, other clients' files, ZIP bombs and fake PDFs, limits, the pause
+  switch, deletion by date) and browser tests of the upload page with axe on every state. CI also runs the
+  whole Docker stack: 18 files through upload, queue, fix, review, download and deletion.
+- Guides: Vitest checks every guide (metadata, table of contents against its headings, sources over https,
+  links between guides, structured data, sitemap, no "compliant" or "guarantee"); Playwright checks each page's
+  section links, structured data and canonical link, and that the sitemap and robots.txt list the guides.
 - Evaluation in CI: the samples, six synthetic documents and the two tagged showcase reports run through the
   engine on every push; CI fails if any page changes, the clean rate drops below 80%, or a repair loses any of
   the author's structure or descriptions or makes a rule fail.
+
+## Guides
+
+Ten plain-language guides at `/guides`, written for the people most likely to need help: councils, school
+districts, libraries, special districts, nonprofits and small businesses. Each one links to the rule or standard
+it explains, shows the date its facts were checked, says what automated tools can't check, and ends with the free
+checker. None of them says a file is "compliant" or gives legal advice (a test enforces the wording).
+
+| Guide | For |
+|---|---|
+| [What makes a PDF accessible: a plain checklist](apps/web/src/app/guides/accessible-pdf-basics/page.mdx) | anyone who publishes PDFs |
+| [The ADA Title II web rule and your PDFs](apps/web/src/app/guides/ada-title-ii-pdf-rules/page.mdx) | state and local governments (deadlines 26 April 2027 and 26 April 2028) |
+| [Old PDFs and the ADA Title II exceptions](apps/web/src/app/guides/ada-title-ii-old-pdfs/page.mdx) | public bodies with large archives |
+| [WCAG, PDF/UA, Section 508 and the EAA](apps/web/src/app/guides/pdf-accessibility-standards/page.mdx) | anyone working out which rules apply |
+| [How to check a PDF for accessibility](apps/web/src/app/guides/check-pdf-accessibility/page.mdx) | staff who publish PDFs |
+| [How to make an accessible PDF from Word](apps/web/src/app/guides/accessible-pdf-from-word/page.mdx) | Word users |
+| [Alt text for pictures and charts in PDFs](apps/web/src/app/guides/pdf-alt-text/page.mdx) | writers and designers |
+| [Accessible tables in PDFs](apps/web/src/app/guides/accessible-pdf-tables/page.mdx) | anyone publishing budgets and data |
+| [Scanned PDFs and OCR](apps/web/src/app/guides/scanned-pdf-accessibility/page.mdx) | offices that scan |
+| [Accessible PDF forms](apps/web/src/app/guides/accessible-pdf-forms/page.mdx) | anyone publishing forms |
+
+How the topics were chosen and checked: [decision 13](docs/decisions/0013-guides.md). Every guide has its own
+title, description, canonical link and schema.org data, and is listed in `/sitemap.xml`. Set
+`NEXT_PUBLIC_SITE_URL` to the real domain before launch, so canonical links and the sitemap use it.
 
 ## Run it
 
@@ -362,14 +412,16 @@ reading order on pages where the layout and the file disagree. The review consol
 ## Layout
 
 ```
-apps/web     Next.js site: landing page, checker (Web Worker), guide template, review console
+apps/web     Next.js site: landing page, checker (Web Worker), ten guides, upload page, review console
 engine       FastAPI API, RQ worker, pipeline stages, structure engine, veraPDF and Claude wrappers
 eval         dataset scripts, results, thresholds checked in CI
-docs         architecture, decisions, learning guide, runbook, disclaimer
+deploy       one-server stack (Docker Compose, Caddy), smoke test
+docs         architecture, decisions, learning guide, runbook, server runbook, disclaimer
 reference    the first prototype, read-only
 ```
 
 - [Architecture](docs/architecture.md) and [decisions](docs/decisions/)
+- [Deploy on one Hetzner server](docs/deploy-hetzner.md)
 - [Learning guide](docs/LEARNING_GUIDE.md)
 
 ## Versions checked on 2026-12-20
@@ -386,9 +438,10 @@ plan for scans.
 ## Not done yet
 
 Turning heading-like styles that authors mapped to paragraphs into headings, OCR for scanned pages (and tables
-on them), table tags for files that already have tags but none for their tables, Form tags on files that can't be tagged (scans, pages with no text) and comment annotations, same-width fonts for Georgia and
-symbol fonts (and Arial's bullet), alt text quality measured by a person, Supabase Storage and Postgres wiring, and
-payments.
+on them), table tags for files that already have tags but none for their tables, Form tags on files that can't be
+tagged (scans, pages with no text) and comment annotations, same-width fonts for Georgia and
+symbol fonts (and Arial's bullet), alt text quality measured by a person, accounts and Supabase (the online flow
+uses access links and local storage behind interfaces Supabase can fill), a live server and domain, and payments.
 
 ## License
 

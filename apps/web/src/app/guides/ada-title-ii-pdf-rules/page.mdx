@@ -1,0 +1,108 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
+
+export const metadata = guideMetadata("ada-title-ii-pdf-rules");
+
+<GuideArticle
+  slug="ada-title-ii-pdf-rules"
+  related={["ada-title-ii-old-pdfs", "check-pdf-accessibility", "pdf-accessibility-standards"]}
+  toc={[
+    { id: "who-the-rule-covers", label: "Who the rule covers" },
+    { id: "what-it-asks-of-pdfs", label: "What it asks of PDFs" },
+    { id: "the-deadlines", label: "The deadlines" },
+    { id: "which-deadline-is-yours", label: "Which deadline is yours" },
+    { id: "what-the-rule-does-not-ask", label: "What the rule does not ask" },
+    { id: "where-to-start", label: "Where to start" },
+  ]}
+  sources={[
+    { title: "Extension of Compliance Dates (interim final rule, 91 FR, 20 April 2026)", publisher: "Federal Register", url: "https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web" },
+    { title: "Accessibility of Web Content and Mobile Apps Provided by State and Local Government Entities: A Small Entity Compliance Guide", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/small-entity-compliance-guide/" },
+    { title: "First Steps Toward Complying with the ADA Title II Web and Mobile Application Accessibility Rule", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/web-rule-first-steps/" },
+    { title: "ADA Title II Web and Mobile Application Accessibility Rule", publisher: "ADA.gov", url: "https://www.ada.gov/title-ii-web-rule/" },
+    { title: "Appendix D to Part 35: Guidance to the 2024 web rule", publisher: "Electronic Code of Federal Regulations", url: "https://www.ecfr.gov/current/title-28/chapter-I/part-35/appendix-Appendix%20D%20to%20Part%2035" },
+  ]}
+>
+
+<div className="note">
+  <strong>Short version.</strong> State and local governments in the U.S. must make the web content they
+  provide, PDFs included, meet WCAG 2.1 Level AA. Governments of 50,000 people or more have until{" "}
+  <strong>26 April 2027</strong>; smaller governments and special districts have until{" "}
+  <strong>26 April 2028</strong>. Most PDFs posted before your date can stay as they are, with conditions.
+</div>
+
+## Who the rule covers
+
+In April 2024 the U.S. Department of Justice added a section to its rules under Title II of the Americans with Disabilities Act (28 CFR part 35, subpart H). It applies to **state and local government entities**: states, counties, cities, towns, public school districts, public colleges and universities, public libraries, courts, transit agencies and special districts such as water, utility or mosquito control boards.
+
+It covers the web content and mobile apps they provide, including content that contractors and vendors provide for them. Private businesses and private nonprofits are not covered by this rule; the [standards guide](/guides/pdf-accessibility-standards) explains what applies to them.
+
+## What it asks of PDFs
+
+The rule's technical standard is **WCAG 2.1 Level AA**, the W3C's Web Content Accessibility Guidelines. The rule calls PDFs, Word files, slide decks and spreadsheets "conventional electronic documents", and the Justice Department's guidance treats them as web content that must meet WCAG 2.1 AA where its criteria can be applied.
+
+In practice that means the checklist in [what makes a PDF accessible](/guides/accessible-pdf-basics): real text, tags, reading order, headings, alt text, table headers, a title and language, and labeled form fields.
+
+## The deadlines
+
+The 2024 rule set compliance dates in 2026 and 2027. On 20 April 2026 the Department published an interim final rule that moved both by a year. It took effect the same day, and comments closed on 22 June 2026.
+
+<div className="table-wrap">
+  <table>
+    <caption>ADA Title II web rule compliance dates</caption>
+    <thead>
+      <tr>
+        <th scope="col">Who</th>
+        <th scope="col">Original date</th>
+        <th scope="col">Date now</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Total population of 50,000 or more</th>
+        <td>24 April 2026</td>
+        <td>26 April 2027</td>
+      </tr>
+      <tr>
+        <th scope="row">Total population under 50,000</th>
+        <td>26 April 2027</td>
+        <td>26 April 2028</td>
+      </tr>
+      <tr>
+        <th scope="row">Special district governments, any size</th>
+        <td>26 April 2027</td>
+        <td>26 April 2028</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+The extension changed the dates only. The interim rule says the amendments "do not alter any other provisions of the 2024 final rule." It also says the Department "plans to engage in future rulemaking processes related to the substantive requirements," so the details could change again. Check [ADA.gov](https://www.ada.gov/title-ii-web-rule/) before you plan around a date. The general ADA duty to communicate effectively with people with disabilities applies now, whatever the deadline.
+
+## Which deadline is yours
+
+The Justice Department's small entity guide explains how to find your population:
+
+- **Most governments** use their population in the 2020 U.S. Census data.
+- **A department or unit of a larger government**, such as a city library or police department, uses the population of the government it belongs to.
+- **School districts**: a city school district uses the city's population and a county school district the county's. An independent school district uses the estimate in the most recent Small Area Income and Poverty Estimates.
+- **Special district governments** have no Census population and all use the later date, 26 April 2028. The guide describes them as public entities, other than counties, cities, towns or independent school districts, that state law allows to provide one function or a few, such as utility districts, transit authorities and water and sewer boards.
+
+## What the rule does not ask
+
+- **It doesn't ask you to fix every old file.** Archived content and PDFs posted before your date are exempt if they meet certain conditions. The [old PDFs guide](/guides/ada-title-ii-old-pdfs) explains them.
+- **It doesn't ask for the impossible.** You don't have to take steps that would fundamentally change a service or be an undue burden, but the Justice Department says what counts "differs from entity to entity", so it is not a blanket excuse.
+- **It doesn't let you keep an inaccessible main version.** A separate accessible copy is allowed "only when there is a technical or legal limitation" that stops the main content being made accessible.
+
+## Where to start
+
+The Justice Department's first-steps guide suggests, among other things, making a list of your web content, working out which parts must meet WCAG 2.1 AA and which may fall under an exception, and starting with content people use most and need for key tasks. For PDFs that usually means:
+
+1. **Stop adding new inaccessible PDFs.** Make every new document accessible at the source, or publish it as a web page. The [Word guide](/guides/accessible-pdf-from-word) covers the most common case.
+2. **List your PDFs** and sort them into ones people use to get a service today (applications, forms, current fee schedules, ordinances), and ones kept for reference.
+3. **Fix or replace the first group.** These are not exempt.
+4. **Move the reference group into a clearly marked archive**, if it qualifies, and set up an easy way for people to ask for an accessible copy.
+5. **Check with people as well as tools.** The guide says: "You won't be able to use automated testing tools alone, because those tools can't test for all aspects of accessibility." The [checking guide](/guides/check-pdf-accessibility) shows how.
+
+If you have a question about the rule, the Justice Department runs the ADA Information Line on 800-514-0301 (TTY 1-833-610-1264).
+
+</GuideArticle>
