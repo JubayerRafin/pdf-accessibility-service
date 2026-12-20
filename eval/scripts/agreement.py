@@ -44,10 +44,14 @@ MAPPING: dict[str, tuple[list[str], bool]] = {
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--small", action="store_true")
+    ap.add_argument(
+        "--reader", choices=["auto", "pdf.js"], default="auto", help="pdf.js: score the backup reader alone"
+    )
     args = ap.parse_args()
     sfx = "-small" if args.small else ""
+    rsfx = "-pdfjs" if args.reader == "pdf.js" else ""
     base = json.loads((ROOT / f"eval/results/baseline{sfx}.json").read_text())
-    chk = {f["id"]: f for f in json.loads((ROOT / f"eval/results/checker{sfx}.json").read_text())["files"]}
+    chk = {f["id"]: f for f in json.loads((ROOT / f"eval/results/checker{rsfx}{sfx}.json").read_text())["files"]}
 
     rows = []
     totals = {"all": [0, 0], "test": [0, 0]}
@@ -101,7 +105,7 @@ def main() -> int:
         "target": 0.90,
     }
     out = {"generated_at": base["generated_at"], "dataset": base["dataset"], "summary": summary, "checks": rows}
-    (ROOT / f"eval/results/agreement{sfx}.json").write_text(json.dumps(out, indent=1))
+    (ROOT / f"eval/results/agreement{rsfx}{sfx}.json").write_text(json.dumps(out, indent=1))
 
     print(f"Overall agreement {summary['agreement']:.1%} on {summary['pairs']} file-rule pairs "
           f"(frozen test split {summary['test_agreement'] or 0:.1%} on {summary['test_pairs']}).\n")

@@ -7,7 +7,9 @@ for screen readers with a person reviewing every fixed file.
   visitor's device and never uploaded; the page's security policy blocks sending it anywhere.
 - **Engine:** FastAPI service with a fixed ten-stage pipeline. Phase 1 fixes document settings (title,
   language, display title, tab order) and validates every output with veraPDF.
-- **Measured:** the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs.
+- **Measured:** the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
+  reads the structure of every one of 1,518 files in a wider test set that a PDF reader can open, or gives a
+  clear message (password, too large, damaged).
 
 > Automated checks find common problems. They can't tell whether a file is accessible to every reader:
 > reading order, the quality of picture descriptions, colour contrast and meaning still need a person to check.
@@ -62,6 +64,26 @@ veraPDF rule 7.21.7-1 asks for a ToUnicode map on every font, so it flags fonts 
 Seven checks (title, text layer, headings, tables, table structure, suspects, bookmarks) have no single matching
 veraPDF rule and are not in this table.
 
+### Every file read, and an honest score (1,518-file wide test set)
+
+The wide test set ([docs/corpus.md](docs/corpus.md)) adds public files from veraPDF, qpdf, the US Government
+Publishing Office, pypdf and the PDF Association, Korean and English seed files, and encrypted, compressed,
+damaged and very large variants. When pdf-lib can't open a file, the structure is now read with pdf.js, which
+the checker loads anyway, so the backup adds no download. A check that couldn't run counts as not passed, and
+with too much unchecked there is no score ([decision 8](docs/decisions/0008-backup-reader-and-honest-score.md)).
+
+| | Before | After |
+|---|---:|---:|
+| Every check ran | 1,384 | 1,427 |
+| Structure unread, yet a score shown | 55 (16 of them 90 or more) | **0** |
+| Only tab order unchecked (score is a floor) | 0 | 12 |
+| Clear message instead of a score | 79 | 79 |
+| Crash or wrong result | 0 | 0 |
+
+- On the files that needed the backup, veraPDF agreement is 98.0% on 734 pairs (was 97.6% on 413).
+- The benchmark above is unchanged at 97.3%; reading all 352 files with the backup alone gives 96.2%.
+- Not checked by the backup: tab order (pdf.js doesn't expose it) and tags with no content on any page.
+
 ### Engine settings fixes (352 files)
 
 | Fix | Failing before | Passing after | Share |
@@ -97,7 +119,9 @@ veraPDF rule and are not in this table.
 ### Tests
 
 - Engine: 52 pytest tests (96% line coverage), ruff, mypy strict. One test runs the real veraPDF.
-- Checker: 13 Vitest tests on the prototype samples and the built-in samples.
+- Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
+  for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
+- Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
 - Browser: 30 Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
   sideways scrolling, 44 px tap targets.

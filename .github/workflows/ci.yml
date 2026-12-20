@@ -87,6 +87,39 @@ jobs:
       - run: eval/scripts/fetch_verapdf.sh
       - run: make eval-small VERAPDF=eval/.cache/verapdf/verapdf
 
+  corpus:
+    name: Wide test set (1,518 PDFs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cd engine && uv sync --frozen
+      # The public files are pinned by commit and checked by SHA-256, so a cache is safe and saves
+      # about three minutes. Generated variants are rebuilt every time (under a second).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            eval/datasets/corpus
+            !eval/datasets/corpus/generated
+          key: corpus-${{ hashFiles('eval/scripts/corpus.py') }}
+      - run: engine/.venv/bin/python eval/scripts/corpus.py all
+      - run: engine/.venv/bin/python eval/scripts/corpus.py verify
+      - name: Checker on every file (fails on any crash, hang or unexpected result)
+        run: pnpm --filter web check:corpus
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corpus-results
+          path: eval/results/corpus.json
+
   docker:
     name: Engine image builds
     runs-on: ubuntu-latest

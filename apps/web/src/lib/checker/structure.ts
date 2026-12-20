@@ -11,15 +11,15 @@ type Obj = any;
 
 // Standard structure types of PDF 1.7 (ISO 32000-1), which PDF/UA-1 builds on. PDF 2.0 types
 // such as Aside or Title are not standard there and must be role-mapped.
-const STD = new Set(
+export const STD = new Set(
   (
     "Document Part Art Sect Div BlockQuote Caption TOC TOCI Index NonStruct Private " +
     "P H H1 H2 H3 H4 H5 H6 L LI Lbl LBody Table TR TH TD THead TBody TFoot Span Quote Note Reference " +
     "BibEntry Code Link Annot Ruby RB RT RP Warichu WT WP Figure Formula Form"
   ).split(" "),
 );
-const NODE_LIMIT = 200_000;
-const FONT_LIMIT = 2_000;
+export const NODE_LIMIT = 200_000;
+export const FONT_LIMIT = 2_000;
 
 export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModule): Promise<StructureFacts> {
   const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFNumber, PDFStream } = PDFLib;
@@ -431,5 +431,7 @@ export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModul
     fontsNotEmbedded,
     fontNamesNotEmbedded: [...fontNamesNotEmbedded].slice(0, 6),
     pageCount: pages.length,
+    source: "pdf-lib",
+    unavailable: [],
   };
 }

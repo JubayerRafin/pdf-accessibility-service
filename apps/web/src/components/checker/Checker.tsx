@@ -70,7 +70,7 @@ export function Checker({ id = "check" }: { id?: string }) {
       setReport(r);
       setPhase("done");
       setStatus(
-        `Done. Score ${r.score} out of 100: ${r.grade}. ${r.counts.fail} problems, ${r.counts.warn} to check, ${r.counts.pass} passed.`,
+        `Done. ${r.score === null ? "No score" : `Score ${r.score} out of 100`}: ${r.grade}. ${r.counts.fail} problems, ${r.counts.warn} to check, ${r.counts.unknown} could not be checked, ${r.counts.pass} passed.`,
       );
       requestAnimationFrame(() => resultHeading.current?.focus({ preventScroll: false }));
     };
@@ -264,14 +264,36 @@ export function Checker({ id = "check" }: { id?: string }) {
               >
                 Result for <span className="break-all text-text">{fileName}</span>
               </h3>
-              <p className="mt-3 flex items-baseline gap-3">
-                <ScoreCounter value={report.score} />
-                <span className="text-muted">/ 100</span>
-                <span className="sr-only">
-                  Score {report.score} out of 100. {report.grade}.
-                </span>
-              </p>
+              {report.score === null ? (
+                <p className="mt-3 flex items-baseline gap-3">
+                  <span
+                    className="font-mono text-7xl leading-none font-semibold sm:text-8xl"
+                    aria-hidden="true"
+                  >
+                    –
+                  </span>
+                  <span className="sr-only">No score.</span>
+                </p>
+              ) : (
+                <p className="mt-3 flex items-baseline gap-3">
+                  <ScoreCounter value={report.score} />
+                  <span className="text-muted">/ 100</span>
+                  <span className="sr-only">
+                    Score {report.score} out of 100. {report.grade}.
+                  </span>
+                </p>
+              )}
               <p className="mt-2 text-lg">{report.grade}</p>
+              {report.counts.unknown > 0 && (
+                <p className="mt-2 max-w-prose text-sm text-muted">
+                  {report.counts.unknown} {report.counts.unknown === 1 ? "check" : "checks"} could not run on
+                  this file, so {report.coverage}% of what we look for was checked.{" "}
+                  {report.score === null
+                    ? "That is too little for an honest score."
+                    : "They count as not passed, so the score can only be lower than the real one, never higher."}{" "}
+                  They are listed under Worth checking.
+                </p>
+              )}
             </div>
             <ul className="grid grid-cols-2 gap-3 text-sm" aria-label="Summary">
               {(

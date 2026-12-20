@@ -362,24 +362,59 @@ export function buildChecks(s: StructureFacts | null, c: ContentFacts): CheckRes
         : `All ${plural(s.fonts, "font")} are embedded.`,
     );
 
+  // Checks the backup reader could not answer are never guessed.
+  if (s?.unavailable.length) {
+    const why = "This part of the file could not be read, so it was not checked.";
+    for (const c of out)
+      if (s.unavailable.includes(c.id) && c.status !== "na") {
+        c.status = "unknown";
+        c.detail = why;
+      }
+  }
+
   return out;
 }
 
-export function score(checks: CheckResult[]): { pct: number; grade: string } {
+/** Checks a reader must answer before any score is honest. */
+const CORE: CheckId[] = ["tagged", "text", "permissions"];
+/** Above this share of unchecked weight, no score is shown at all. */
+export const MAX_UNCHECKED_SHARE = 0.2;
+
+export interface Score {
+  /** null when too much could not be checked for a number to mean anything. */
+  pct: number | null;
+  grade: string;
+  /** Share of the scoring weight that was checked, 0 to 100. */
+  coverage: number;
+}
+
+/**
+ * A check that couldn't run counts as not passed: it stays in the total and earns nothing, so
+ * the score is a floor and never rises because something was skipped. With a core check
+ * unchecked, or more than a fifth of the weight unchecked, there is no score.
+ */
+export function score(checks: CheckResult[]): Score {
   let got = 0,
-    max = 0;
+    max = 0,
+    missing = 0;
   for (const ch of checks) {
-    if (ch.status === "na" || ch.status === "unknown") continue;
+    if (ch.status === "na") continue;
     max += ch.weight;
-    got += ch.status === "pass" ? ch.weight : ch.status === "warn" ? ch.weight / 2 : 0;
+    if (ch.status === "unknown") missing += ch.weight;
+    else got += ch.status === "pass" ? ch.weight : ch.status === "warn" ? ch.weight / 2 : 0;
   }
-  let pct = max ? Math.round((got / max) * 100) : 0;
+  const coverage = max ? Math.round(((max - missing) / max) * 100) : 0;
+  const coreMissing = checks.some((x) => CORE.includes(x.id) && x.status === "unknown");
+  if (!max || coreMissing || missing / max > MAX_UNCHECKED_SHARE)
+    return { pct: null, grade: "Not enough of this file could be checked to give a score", coverage };
+  let pct = Math.round((got / max) * 100);
   // A file a screen reader can't use at all never scores well.
   const hard = checks.find(
     (x) => (x.id === "tagged" || x.id === "text" || x.id === "permissions") && x.status === "fail",
   );
   if (hard) pct = Math.min(pct, 49);
-  const grade =
+  let grade =
     pct >= 90 ? "Few common problems found" : pct >= 60 ? "Some problems found" : "Serious problems found";
-  return { pct, grade };
+  if (missing) grade += ` in the ${coverage}% that could be checked`;
+  return { pct, grade, coverage };
 }
