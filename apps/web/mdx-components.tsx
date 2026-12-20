@@ -3,6 +3,7 @@ import { Children, type ReactNode } from "react";
 
 import { Checker } from "@/components/checker/Checker";
 import { Toc } from "@/components/guide/Toc";
+import { Fill, Planned } from "@/components/legal/LegalArticle";
 
 const text = (n: ReactNode): string =>
   Children.toArray(n)
@@ -18,6 +19,8 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     Checker,
     Toc,
+    Fill,
+    Planned,
     h2: ({ children }) => <h2 id={slug(children)}>{children}</h2>,
     h3: ({ children }) => <h3 id={slug(children)}>{children}</h3>,
     ...components,

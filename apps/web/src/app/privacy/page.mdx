@@ -1,0 +1,182 @@
+import { LegalArticle } from "@/components/legal/LegalArticle";
+
+export const metadata = {
+  title: "Privacy policy",
+  description:
+    "What the PDF accessibility checker and fix service collect, where it goes, how long it is kept and how to ask for it to be deleted.",
+};
+
+<LegalArticle
+  title="Privacy policy"
+  summary="The free checker reads your PDF inside your browser and never uploads it. This page explains that, and what will happen to files and personal information once the paid fix service opens."
+  updated="December 20, 2026 (draft)"
+  toc={[
+    { id: "the-short-version", label: "The short version" },
+    { id: "who-is-responsible", label: "Who is responsible" },
+    { id: "the-free-checker", label: "The free checker" },
+    { id: "the-fix-service", label: "The fix service" },
+    { id: "how-claude-is-used", label: "How Claude is used" },
+    { id: "why-we-use-your-information", label: "Why we use your information" },
+    { id: "how-long-we-keep-it", label: "How long we keep it" },
+    { id: "who-else-handles-it", label: "Who else handles it" },
+    { id: "transfers-outside-korea", label: "Transfers outside Korea" },
+    { id: "personal-information-inside-your-files", label: "Personal information in your files" },
+    { id: "your-rights", label: "Your rights" },
+    { id: "security", label: "Security" },
+    { id: "children", label: "Children" },
+    { id: "changes-to-this-policy", label: "Changes to this policy" },
+    { id: "contact", label: "Contact" },
+  ]}
+>
+
+## The short version
+
+- **The checker never uploads your file.** It runs in your browser, and the page is set up so it cannot send the file to any other site.
+- **There are no analytics, ads or tracking cookies** on this site. Your browser stores one setting: whether you turned on reduced motion.
+- **The fix service is not open yet.** When it opens, a file you send for fixing is stored only while it is being fixed and reviewed. The original is deleted once a person has reviewed the job, and the fixed file and report are deleted 7 days later.
+- **Only small parts of a file go to the Claude API**, and only for steps that need judgment, such as describing a picture. Anthropic does not train its models on this data.
+- **You can ask us to delete anything we hold about you**, using the contact details at the end of this page.
+
+## Who is responsible
+
+This site and service are run by MD Jubayer Hossain, trading as <Fill>business name, if any</Fill>. For this policy, that is &ldquo;we&rdquo; and &ldquo;us&rdquo;.
+
+- **Postal address:** <Fill>postal address</Fill>
+- **Email:** <Fill>contact email</Fill>
+- **Person in charge of personal information** (the privacy officer required by Korea's Personal Information Protection Act): <Fill>name, title and email</Fill>
+
+We decide why and how information about visitors and customers is used, so for that information we are the &ldquo;personal information controller&rdquo; under Korea's Personal Information Protection Act (PIPA) and the &ldquo;controller&rdquo; under the EU and UK General Data Protection Regulation (GDPR).
+
+## The free checker
+
+When you choose or drop a PDF on the checker, your browser reads it and runs the checks on your own device, in a background script called a Web Worker. The report is also made in your browser, and a downloaded report is saved straight to your device.
+
+- **We never receive your PDF**, its text, its file name or its results.
+- **The page cannot send it anywhere else either.** Its Content Security Policy only allows connections back to this site, and the checker makes none.
+- **The sample PDFs** on the checker are files that come with the site. Trying them sends nothing about you.
+
+### What your visit still shares
+
+Like any website, the server that delivers these pages receives basic technical details with each request: your IP address, browser type, the page you asked for and the time. Our hosting provider, <Fill>hosting provider</Fill>, keeps these in its access logs for <Fill>log retention period set by the host</Fill> to deliver the site and protect it from abuse. We do not combine these logs with anything else.
+
+### Cookies and similar technology
+
+The site sets no cookies. It saves one value in your browser's local storage, called `reduce-motion`, so the site remembers if you turned animations off. It is never sent to us. You can delete it by clearing this site's data in your browser.
+
+## The fix service <Planned />
+
+The fix service repairs PDFs so screen readers can use them, and a person reviews every fixed file before it is returned. It is not open yet. This section describes how it is designed to work, and we will update this page before it starts taking files.
+
+### What we will collect
+
+- **The PDF you send** and its file name.
+- **Facts about the job:** page count, status, how long each step took, and the reviewer's approve or reject decision with an optional note. These records hold no file contents and no text from your file.
+- **A before-and-after report** for each job, such as the title the engine set. It follows the same deletion rules as the fixed file.
+- **Your contact details** so we can send a quote and the finished file: <Fill>what an order form will ask for, such as name, email and organization</Fill>.
+- **Payment details** are not collected yet, and we are not taking payments. If that changes, card details will go to a payment provider and never to us.
+
+### How files are handled
+
+- You confirm you are allowed to share the file before it uploads.
+- Each upload uses a private link that expires after 15 minutes. Download links expire after 1 hour and only work after a person has approved the fixed file.
+- Files are stored in object storage that the provider encrypts at rest, and are opened only inside the engine's container.
+- Logs and the job database record file sizes, page counts and timings. They never store page text or images.
+
+## How Claude is used
+
+Some steps in the fix service need judgment, such as writing a description for a picture or checking reading order. For those steps, the engine sends the Claude API, run by Anthropic, only what that decision needs: short passages of text from the file and, once that step is built, images of the pages involved. Claude never decides on its own that a file passes, and every answer is checked by a person before the file is delivered.
+
+What Anthropic does with that data, according to its published terms and policies as of December 2026:
+
+- Its [Commercial Terms of Service](https://www.anthropic.com/legal/commercial-terms) say it may not train its models on the inputs and outputs of the API.
+- Its [data retention policy](https://privacy.claude.com/en/articles/7996866-data-retention) says it deletes API inputs and outputs within 30 days, unless it needs to keep them longer to enforce its usage policy or to meet a legal duty. Content its safety systems flag can be kept for up to 2 years.
+- Data sent through the API is handled under Anthropic's Data Processing Addendum, which is part of those terms.
+
+The free checker does not use Claude or any other outside service.
+
+## Why we use your information
+
+- **To run the website and keep it safe** (server logs): our legitimate interest in a working, secure site.
+- **To fix the files you send and deliver them** <Planned />: to carry out the order you placed with us.
+- **To answer your messages and requests**: to carry out your request, or our legitimate interest in replying.
+- **To keep records the law asks for**, such as order and tax records once payments start <Planned />: a legal obligation.
+
+We do not sell personal information, use it for advertising, or make decisions about you by automated means alone.
+
+## How long we keep it
+
+- **Original files** <Planned />: deleted as soon as a person records a review decision. If a job fails and there is nothing to deliver, the original is deleted straight away.
+- **Fixed files and reports** <Planned />: deleted 7 days after the job finishes, by a scheduled cleanup. A rejected fixed file is deleted at once.
+- **Job records** (no file contents) <Planned />: kept for <Fill>retention period for job and order records</Fill>.
+- **Emails and requests you send us**: kept for <Fill>retention period for support email</Fill>, then deleted.
+- **Hosting access logs**: kept by the host as described above.
+
+Database backups, where we have them, expire on the provider's own schedule of <Fill>backup retention period</Fill>.
+
+## Who else handles it
+
+We use these service providers to run the service. Each one handles information only on our behalf and under a contract with us.
+
+- **<Fill>hosting provider</Fill>**: hosts the website and keeps access logs.
+- **Supabase** <Planned />: database for job records and storage for files while they are being fixed. Region: <Fill>Supabase project region</Fill>.
+- **Anthropic** <Planned />: runs the Claude API for the judgment steps described above.
+- **<Fill>email provider</Fill>**: delivers our email.
+
+We will add a payment provider to this list before taking any payment. We share information with others only if the law requires it.
+
+## Transfers outside Korea
+
+Some of these providers are outside Korea, so information can be sent abroad. For each one, here is what goes, where, when and why.
+
+- **Anthropic, PBC** (United States) <Planned />: short text passages and page images from a file you send for fixing, sent over an encrypted connection while the job runs, to make judgment calls on the file. Anthropic deletes them within 30 days, as described above. Contact: <Fill>Anthropic privacy contact from its privacy policy</Fill>.
+- **Supabase, Inc.** (<Fill>country of the storage region</Fill>) <Planned />: your file, report and job records, sent over an encrypted connection when you upload, kept for the periods above.
+- **<Fill>hosting provider and country</Fill>**: access log details, collected when you visit.
+
+You can avoid transfers for your files by not using the fix service. The free checker sends nothing.
+
+Information sent from the EU or UK to Korea benefits from the European Commission's adequacy decision for Korea. For transfers to the United States we rely on <Fill>the safeguard used, such as the providers' Standard Contractual Clauses</Fill>.
+
+## Personal information inside your files
+
+The PDFs that towns, schools and companies send for fixing can hold personal information about other people, such as names in meeting minutes. For that information, you (or your organization) decide what is sent and why, so you are the controller and we act only on your instructions, as a processor or entrusted party. We use it only to fix the file, never for any other purpose.
+
+Organizations that need a data processing agreement can ask for one before sending files <Planned />.
+
+## Your rights
+
+Depending on where you live, you can ask us to:
+
+- tell you what personal information we hold about you and give you a copy
+- correct it
+- delete it
+- stop or limit using it, or object to how we use it
+- give it to you in a format you can reuse (GDPR)
+- withdraw any consent you gave, without affecting what happened before
+
+Send your request to <Fill>contact email</Fill>. We may ask you to confirm who you are. We will answer within 10 days under PIPA, or within one month under GDPR, and we will tell you if we need longer and why. If we delete files at your request, we can tell you what was deleted and when.
+
+If you are not happy with our answer, you can complain to Korea's Personal Information Protection Commission (privacy report center, phone 182) or, in the EU or UK, to your local data protection authority.
+
+## Security
+
+- The fix engine opens files only inside a separate container that runs without administrator rights, with limits on memory, time and page count.
+- In production, that container can reach only the Claude API and file storage <Planned />.
+- Upload and download links are signed and expire.
+- The review console is behind a login with two-step verification <Planned />, and each customer can see only their own orders <Planned />.
+- Secret keys are kept out of the source code.
+
+No system is perfectly secure. If a breach affects your information, we will tell you and the authorities as the law requires.
+
+## Children
+
+This site is meant for organizations and adults. We do not knowingly collect personal information from children under 14. If you think a child has sent us information, contact us and we will delete it.
+
+## Changes to this policy
+
+When we change this policy, we update the date at the top. If a change affects files you have already sent us, we will tell you before it applies.
+
+## Contact
+
+Questions and requests about privacy go to <Fill>contact email</Fill>. You can also write to <Fill>postal address</Fill>.
+
+</LegalArticle>

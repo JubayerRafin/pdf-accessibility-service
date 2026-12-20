@@ -6,7 +6,9 @@
       "url": [
         "http://localhost:3000/",
         "http://localhost:3000/guides",
-        "http://localhost:3000/guides/accessible-pdf-basics"
+        "http://localhost:3000/guides/accessible-pdf-basics",
+        "http://localhost:3000/privacy",
+        "http://localhost:3000/terms"
       ],
       "numberOfRuns": 1,
       "settings": { "chromeFlags": "--no-sandbox --headless=new" }

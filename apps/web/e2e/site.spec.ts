@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
 
 const SAMPLES = join(import.meta.dirname, "../../../reference/pdf-a11y-prototype/samples");
-const PAGES = ["/", "/guides", "/guides/accessible-pdf-basics"];
+const PAGES = ["/", "/guides", "/guides/accessible-pdf-basics", "/privacy", "/terms"];
 
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page })
