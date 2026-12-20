@@ -1,0 +1,446 @@
+{
+ "generated_at": "2026-12-20T12:02:27Z",
+ "files": [
+  {
+   "file": "Agenda-03-19-2024.pdf",
+   "source": {
+    "file": "Agenda-03-19-2024.pdf",
+    "kind": "Meeting agenda, 1 page",
+    "publisher": "Congressional Data Task Force",
+    "path": "resources/CDTF20240319/Agenda-03-19-2024.pdf",
+    "url": "https://usgpo.github.io/innovation/resources/CDTF20240319/Agenda-03-19-2024.pdf"
+   },
+   "stages": {
+    "intake": "done",
+    "baseline": "done",
+    "text_layer": "not_implemented",
+    "layout": "not_implemented",
+    "structure": "not_implemented",
+    "judgment": "not_implemented",
+    "settings": "done",
+    "validate": "done",
+    "review": "done",
+    "deliver": "done"
+   },
+   "settings_changes": [
+    {
+     "rule": "title",
+     "before": "Microsoft Word - CDTF-march 2024 -meeting agenda.docx",
+     "after": "Congressional Data Task Force",
+     "source": "first_line",
+     "needs_review": true
+    },
+    {
+     "rule": "lang",
+     "before": "",
+     "after": "en",
+     "source": "detected",
+     "needs_review": false
+    },
+    {
+     "rule": "display_doc_title",
+     "before": "false",
+     "after": "true",
+     "source": "set",
+     "needs_review": false
+    }
+   ],
+   "integrity": {
+    "pages_before": 1,
+    "pages_after": 1,
+    "pages_with_changed_content": [],
+    "text_identical": true,
+    "ok": true
+   },
+   "page_pixels_changed": [
+    0.0
+   ],
+   "verapdf": {
+    "before": {
+     "passed_rules": 100,
+     "failed_rules": 6,
+     "failed": [
+      "6.2-1",
+      "7.1-10",
+      "7.1-11",
+      "7.1-3",
+      "7.1-8",
+      "7.2-34"
+     ]
+    },
+    "after": {
+     "passed_rules": 102,
+     "failed_rules": 4,
+     "failed": [
+      "5-1",
+      "6.2-1",
+      "7.1-11",
+      "7.1-3"
+     ]
+    }
+   },
+   "checker": {
+    "before": {
+     "score": 41,
+     "grade": "Serious problems found",
+     "fail": [
+      "contentTagged",
+      "displayTitle",
+      "headings",
+      "lang",
+      "metadata",
+      "tagged"
+     ],
+     "warn": [
+      "title"
+     ],
+     "unknown": []
+    },
+    "after": {
+     "score": 49,
+     "grade": "Serious problems found",
+     "fail": [
+      "contentTagged",
+      "headings",
+      "tagged"
+     ],
+     "warn": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "file": "CDTF-agenda-December-3-2026.pdf",
+   "source": {
+    "file": "CDTF-agenda-December-3-2026.pdf",
+    "kind": "Meeting agenda, 1 page",
+    "publisher": "Congressional Data Task Force",
+    "path": "resources/CDTF20261203/CDTF-agenda-December-3-2026.pdf",
+    "url": "https://usgpo.github.io/innovation/resources/CDTF20261203/CDTF-agenda-December-3-2026.pdf"
+   },
+   "stages": {
+    "intake": "done",
+    "baseline": "done",
+    "text_layer": "not_implemented",
+    "layout": "not_implemented",
+    "structure": "not_implemented",
+    "judgment": "not_implemented",
+    "settings": "done",
+    "validate": "done",
+    "review": "done",
+    "deliver": "done"
+   },
+   "settings_changes": [
+    {
+     "rule": "title",
+     "before": "Microsoft Word - CDTF-agenda-December-3-2026.docx",
+     "after": "CONGRESSIONAL DATA TASK FORCE",
+     "source": "first_line",
+     "needs_review": true
+    },
+    {
+     "rule": "lang",
+     "before": "",
+     "after": "en",
+     "source": "detected",
+     "needs_review": false
+    },
+    {
+     "rule": "display_doc_title",
+     "before": "false",
+     "after": "true",
+     "source": "set",
+     "needs_review": false
+    }
+   ],
+   "integrity": {
+    "pages_before": 1,
+    "pages_after": 1,
+    "pages_with_changed_content": [],
+    "text_identical": true,
+    "ok": true
+   },
+   "page_pixels_changed": [
+    0.0
+   ],
+   "verapdf": {
+    "before": {
+     "passed_rules": 97,
+     "failed_rules": 9,
+     "failed": [
+      "5-1",
+      "6.2-1",
+      "7.1-10",
+      "7.1-11",
+      "7.1-3",
+      "7.2-33",
+      "7.2-34",
+      "7.21.4.2-2",
+      "7.21.7-1"
+     ]
+    },
+    "after": {
+     "passed_rules": 100,
+     "failed_rules": 6,
+     "failed": [
+      "5-1",
+      "6.2-1",
+      "7.1-11",
+      "7.1-3",
+      "7.21.4.2-2",
+      "7.21.7-1"
+     ]
+    }
+   },
+   "checker": {
+    "before": {
+     "score": 43,
+     "grade": "Serious problems found",
+     "fail": [
+      "contentTagged",
+      "displayTitle",
+      "headings",
+      "lang",
+      "tagged"
+     ],
+     "warn": [
+      "title"
+     ],
+     "unknown": []
+    },
+    "after": {
+     "score": 49,
+     "grade": "Serious problems found",
+     "fail": [
+      "contentTagged",
+      "headings",
+      "tagged"
+     ],
+     "warn": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "file": "Clerk-Initial-Unique-ID.pdf",
+   "source": {
+    "file": "Clerk-Initial-Unique-ID.pdf",
+    "kind": "Cover letter and report, 5 pages, already tagged",
+    "publisher": "Office of the Clerk, U.S. House of Representatives",
+    "path": "resources/reports/Clerk-Initial-Unique-ID.pdf",
+    "url": "https://usgpo.github.io/innovation/resources/reports/Clerk-Initial-Unique-ID.pdf"
+   },
+   "stages": {
+    "intake": "done",
+    "baseline": "done",
+    "text_layer": "not_implemented",
+    "layout": "not_implemented",
+    "structure": "not_implemented",
+    "judgment": "not_implemented",
+    "settings": "done",
+    "validate": "done",
+    "review": "done",
+    "deliver": "done"
+   },
+   "settings_changes": [
+    {
+     "rule": "title",
+     "before": "",
+     "after": "The Honorable Zoe Lofgren",
+     "source": "first_line",
+     "needs_review": true
+    },
+    {
+     "rule": "lang",
+     "before": "",
+     "after": "en",
+     "source": "detected",
+     "needs_review": false
+    },
+    {
+     "rule": "display_doc_title",
+     "before": "false",
+     "after": "true",
+     "source": "set",
+     "needs_review": false
+    }
+   ],
+   "integrity": {
+    "pages_before": 5,
+    "pages_after": 5,
+    "pages_with_changed_content": [],
+    "text_identical": true,
+    "ok": true
+   },
+   "page_pixels_changed": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verapdf": {
+    "before": {
+     "passed_rules": 95,
+     "failed_rules": 11,
+     "failed": [
+      "5-1",
+      "7.1-10",
+      "7.1-9",
+      "7.18.1-2",
+      "7.18.5-2",
+      "7.2-2",
+      "7.2-21",
+      "7.2-33",
+      "7.2-34",
+      "7.21.4.1-1",
+      "7.3-1"
+     ]
+    },
+    "after": {
+     "passed_rules": 101,
+     "failed_rules": 5,
+     "failed": [
+      "5-1",
+      "7.18.1-2",
+      "7.18.5-2",
+      "7.21.4.1-1",
+      "7.3-1"
+     ]
+    }
+   },
+   "checker": {
+    "before": {
+     "score": 66,
+     "grade": "Some problems found",
+     "fail": [
+      "alt",
+      "displayTitle",
+      "fonts",
+      "lang",
+      "linkText",
+      "metadata",
+      "title"
+     ],
+     "warn": [],
+     "unknown": []
+    },
+    "after": {
+     "score": 85,
+     "grade": "Some problems found",
+     "fail": [
+      "alt",
+      "fonts",
+      "linkText"
+     ],
+     "warn": [],
+     "unknown": []
+    }
+   }
+  },
+  {
+   "file": "Excerpt-DataGovernance.pdf",
+   "source": {
+    "file": "Excerpt-DataGovernance.pdf",
+    "kind": "Report excerpt, 2 pages, already tagged",
+    "publisher": "Congressional Data Task Force",
+    "path": "resources/CDTF20231219/Excerpt-DataGovernance.pdf",
+    "url": "https://usgpo.github.io/innovation/resources/CDTF20231219/Excerpt-DataGovernance.pdf"
+   },
+   "stages": {
+    "intake": "done",
+    "baseline": "done",
+    "text_layer": "not_implemented",
+    "layout": "not_implemented",
+    "structure": "not_implemented",
+    "judgment": "not_implemented",
+    "settings": "done",
+    "validate": "done",
+    "review": "done",
+    "deliver": "done"
+   },
+   "settings_changes": [
+    {
+     "rule": "lang",
+     "before": "",
+     "after": "en",
+     "source": "detected",
+     "needs_review": false
+    },
+    {
+     "rule": "tab_order",
+     "before": "",
+     "after": "S on 1 page(s)",
+     "source": "set",
+     "needs_review": false
+    }
+   ],
+   "integrity": {
+    "pages_before": 2,
+    "pages_after": 2,
+    "pages_with_changed_content": [],
+    "text_identical": true,
+    "ok": true
+   },
+   "page_pixels_changed": [
+    0.0,
+    0.0
+   ],
+   "verapdf": {
+    "before": {
+     "passed_rules": 97,
+     "failed_rules": 9,
+     "failed": [
+      "5-1",
+      "7.18.1-2",
+      "7.18.3-1",
+      "7.18.5-2",
+      "7.2-33",
+      "7.2-34",
+      "7.21.4.2-2",
+      "7.4.2-1",
+      "7.9-1"
+     ]
+    },
+    "after": {
+     "passed_rules": 100,
+     "failed_rules": 6,
+     "failed": [
+      "5-1",
+      "7.18.1-2",
+      "7.18.5-2",
+      "7.21.4.2-2",
+      "7.4.2-1",
+      "7.9-1"
+     ]
+    }
+   },
+   "checker": {
+    "before": {
+     "score": 86,
+     "grade": "Some problems found",
+     "fail": [
+      "lang",
+      "linkText",
+      "tabOrder"
+     ],
+     "warn": [
+      "headingOrder"
+     ],
+     "unknown": []
+    },
+    "after": {
+     "score": 97,
+     "grade": "Few common problems found",
+     "fail": [
+      "linkText"
+     ],
+     "warn": [
+      "headingOrder"
+     ],
+     "unknown": []
+    }
+   }
+  }
+ ]
+}

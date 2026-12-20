@@ -1,0 +1,36 @@
+{
+  "repository": "https://github.com/usgpo/innovation",
+  "commit": "f62ac265b1454ac954d076718a3212a67cc5daeb",
+  "downloaded": "2026-12-20",
+  "license": "Works of the U.S. Government (17 U.S.C. 105), public domain in the United States; the repository also dedicates its content to the public domain worldwide under CC0 1.0.",
+  "files": [
+    {
+      "file": "Agenda-03-19-2024.pdf",
+      "kind": "Meeting agenda, 1 page",
+      "publisher": "Congressional Data Task Force",
+      "path": "resources/CDTF20240319/Agenda-03-19-2024.pdf",
+      "url": "https://usgpo.github.io/innovation/resources/CDTF20240319/Agenda-03-19-2024.pdf"
+    },
+    {
+      "file": "CDTF-agenda-December-3-2026.pdf",
+      "kind": "Meeting agenda, 1 page",
+      "publisher": "Congressional Data Task Force",
+      "path": "resources/CDTF20261203/CDTF-agenda-December-3-2026.pdf",
+      "url": "https://usgpo.github.io/innovation/resources/CDTF20261203/CDTF-agenda-December-3-2026.pdf"
+    },
+    {
+      "file": "Excerpt-DataGovernance.pdf",
+      "kind": "Report excerpt, 2 pages, already tagged",
+      "publisher": "Congressional Data Task Force",
+      "path": "resources/CDTF20231219/Excerpt-DataGovernance.pdf",
+      "url": "https://usgpo.github.io/innovation/resources/CDTF20231219/Excerpt-DataGovernance.pdf"
+    },
+    {
+      "file": "Clerk-Initial-Unique-ID.pdf",
+      "kind": "Cover letter and report, 5 pages, already tagged",
+      "publisher": "Office of the Clerk, U.S. House of Representatives",
+      "path": "resources/reports/Clerk-Initial-Unique-ID.pdf",
+      "url": "https://usgpo.github.io/innovation/resources/reports/Clerk-Initial-Unique-ID.pdf"
+    }
+  ]
+}
