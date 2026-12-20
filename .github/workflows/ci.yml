@@ -198,7 +198,7 @@ jobs:
           assert r.detector.startswith('docling') and r.count() == 1 and not r.fallback
           "
           docker image ls a11y-engine
-          docker run --rm a11y-engine /app/.venv/bin/python -c "from a11y_engine.pdf.embed_fonts import available_fonts as f; n = len(f()); print(n, 'free fonts'); assert n == 20"
+          docker run --rm a11y-engine /app/.venv/bin/python -c "from a11y_engine.pdf.embed_fonts import available_fonts as f; n = len(f()); print(n, 'free fonts'); assert n == 36"
       - name: Website image builds
         run: docker build -f apps/web/Dockerfile -t pdf-a11y-web .
       # The single-server stack (deploy/compose.yaml) with Postgres, Redis, the API, one worker and
