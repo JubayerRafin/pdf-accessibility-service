@@ -4,9 +4,9 @@
       "startServerCommand": "pnpm start",
       "startServerReadyPattern": "Ready",
       "url": [
-        "http://localhost:3000/",
-        "http://localhost:3000/guides",
-        "http://localhost:3000/guides/accessible-pdf-basics"
+        "http://checker.test:3000/",
+        "http://checker.test:3000/guides",
+        "http://checker.test:3000/guides/accessible-pdf-basics"
       ],
       "numberOfRuns": 3,
       "settings": { "chromeFlags": "--no-sandbox --headless=new" }

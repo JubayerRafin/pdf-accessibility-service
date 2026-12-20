@@ -40,6 +40,7 @@ for (const entry of manifest) {
     performance: lhr.categories.performance.score * 100,
     accessibility: lhr.categories.accessibility.score * 100,
     lcpMs: lhr.audits["largest-contentful-paint"].numericValue,
+    observedLcpMs: lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint ?? 0,
     fcpMs: lhr.audits["first-contentful-paint"].numericValue,
     tbtMs: lhr.audits["total-blocking-time"].numericValue,
     cls: lhr.audits["cumulative-layout-shift"].numericValue,
@@ -68,6 +69,7 @@ const pages = [...byUrl].map(([path, runs]) => {
     accessibility: Math.min(...runs.map((r) => r.accessibility)),
     lcpMs: Math.round(pick("lcpMs")),
     fcpMs: Math.round(pick("fcpMs")),
+    observedLcpMs: Math.round(pick("observedLcpMs")),
     tbtMs: Math.round(pick("tbtMs")),
     cls: Math.max(...runs.map((r) => r.cls)),
     scriptKiB: pick("scriptKiB"),
@@ -94,6 +96,9 @@ const md = [
   "",
   "Sizes are bytes sent over the network (gzip from `next start`), in KiB.",
   "",
+  ...pages.map(
+    (p) => `- Unthrottled LCP on ${p.path} (as observed on the CI machine): ${p.observedLcpMs} ms`,
+  ),
   ...pages.map((p) => `- LCP element on ${p.path}: \`${p.lcpElement.replace(/`/g, "'").slice(0, 160)}\``),
   "",
 ].join("\n");
