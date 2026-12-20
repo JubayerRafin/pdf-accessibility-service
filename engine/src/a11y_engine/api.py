@@ -7,6 +7,7 @@ import hmac
 import json
 import secrets
 import shutil
+import tempfile
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -17,11 +18,12 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Res
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-from a11y_engine import __version__
+from a11y_engine import __version__, sandbox
 from a11y_engine.client_api import client_router
 from a11y_engine.clients import ClientAuth, TokenAuth
 from a11y_engine.config import Settings, get_settings
 from a11y_engine.forms import FormPlan
+from a11y_engine.jobqueue import rq_enqueue
 from a11y_engine.jobs import Job, JobStore
 from a11y_engine.models import (
     AttentionItem,
@@ -47,6 +49,7 @@ from a11y_engine.review import (
     apply_edits,
     apply_form_edits,
     apply_repair_edits,
+    results_in,
     rewrite,
     rewrite_forms,
     rewrite_repair,
@@ -59,22 +62,7 @@ from a11y_engine.uploads import download_name
 from a11y_engine.worker import forms_key, plan_key, repair_key, report_key
 
 Enqueue = Callable[[str, str], None]
-
-
-def _rq_enqueue(settings: Settings) -> Enqueue:
-    def enqueue(job_id: str, file_name: str) -> None:
-        from redis import Redis
-        from rq import Queue
-
-        q = Queue("pdf", connection=Redis.from_url(settings.redis_url))
-        q.enqueue(
-            "a11y_engine.worker.process_job",
-            job_id,
-            file_name,
-            job_timeout=settings.job_timeout_s,
-        )
-
-    return enqueue
+ANONYMOUS_SLOT = "anonymous"  # upload slots of the plain /v1/uploads route (local use only)
 
 
 def create_app(
@@ -86,12 +74,13 @@ def create_app(
     limiter: RateLimiter | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    settings.check_production()  # refuse to start with a laptop's secrets on a server
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     store = store or JobStore(settings.database_url)
     storage = storage or LocalStorage(
         settings.data_dir, settings.signing_secret, settings.public_base_url
     )
-    enqueue = enqueue or _rq_enqueue(settings)
+    enqueue = enqueue or rq_enqueue(settings)
     auth = auth or TokenAuth(store)
     limiter = limiter or RateLimiter()
 
@@ -182,6 +171,112 @@ def create_app(
             updated_at=job.updated_at,
         )
 
+    def child_settings() -> str:
+        return settings.model_dump_json(exclude={"signing_secret", "reviewer_token"})
+
+    def in_sandbox(target: str, args: dict[str, Any], wall_s: int, memory_mb: int) -> Any:
+        """Run a step on a client's file in a limited child; a stopped child is a 422 in plain
+        words, never a dead API process."""
+        box = Path(tempfile.mkdtemp(prefix="sandbox-", dir=settings.data_dir))
+        try:
+            outcome = sandbox.run(
+                target, args, sandbox.Limits(wall_s=wall_s, memory_mb=memory_mb), box
+            )
+        finally:
+            shutil.rmtree(box, ignore_errors=True)
+        if not outcome.ok:
+            raise HTTPException(422, outcome.failure_words)
+        return outcome.value
+
+    def forms_json(job: Job) -> str | None:
+        fp = load_forms(job)
+        return fp.model_dump_json() if fp else None
+
+    def do_rewrite(job: Job, plan: StructurePlan) -> tuple[list[Any], Path | None, Path]:
+        if not settings.sandbox:
+            return rewrite(
+                storage.path(job.upload_key), "document.pdf", plan, settings, load_forms(job)
+            )
+        v = in_sandbox(
+            "a11y_engine.review:rewrite_in_child",
+            {
+                "original": str(storage.path(job.upload_key)),
+                "original_name": "document.pdf",
+                "plan_json": plan.model_dump_json(),
+                "settings_json": child_settings(),
+                "forms_json": forms_json(job),
+            },
+            settings.review_timeout_s,
+            settings.review_memory_mb,
+        )
+        out = Path(v["output"]) if v["output"] else None
+        return results_in(v["results"]), out, Path(v["work"])
+
+    def do_rewrite_repair(
+        job: Job, rp: RepairPlan
+    ) -> tuple[list[Any], Path | None, Path, RepairPlan | None]:
+        if not settings.sandbox:
+            return rewrite_repair(
+                storage.path(job.upload_key), "document.pdf", rp, settings, load_forms(job)
+            )
+        v = in_sandbox(
+            "a11y_engine.review:rewrite_repair_in_child",
+            {
+                "original": str(storage.path(job.upload_key)),
+                "original_name": "document.pdf",
+                "plan_json": rp.model_dump_json(),
+                "settings_json": child_settings(),
+                "forms_json": forms_json(job),
+            },
+            settings.review_timeout_s,
+            settings.review_memory_mb,
+        )
+        out = Path(v["output"]) if v["output"] else None
+        written = RepairPlan.model_validate_json(v["written"]) if v["written"] else None
+        return results_in(v["results"]), out, Path(v["work"]), written
+
+    def do_rewrite_forms(job: Job, fp: FormPlan) -> tuple[list[Any], Path | None, Path]:
+        plan, rp = load_plan(job), load_repair(job)
+        if not settings.sandbox:
+            return rewrite_forms(
+                storage.path(job.upload_key), "document.pdf", fp, settings, plan=plan, repair=rp
+            )
+        v = in_sandbox(
+            "a11y_engine.review:rewrite_forms_in_child",
+            {
+                "original": str(storage.path(job.upload_key)),
+                "original_name": "document.pdf",
+                "forms_json": fp.model_dump_json(),
+                "settings_json": child_settings(),
+                "plan_json": plan.model_dump_json() if plan else None,
+                "repair_json": rp.model_dump_json() if rp else None,
+            },
+            settings.review_timeout_s,
+            settings.review_memory_mb,
+        )
+        out = Path(v["output"]) if v["output"] else None
+        return results_in(v["results"]), out, Path(v["work"])
+
+    def page_png(path: Path, page: int) -> bytes:
+        if not settings.sandbox:
+            return render_png(path, page - 1, scale=1.5)
+        box = Path(tempfile.mkdtemp(prefix="render-", dir=settings.data_dir))
+        try:
+            out = box / "page.png"
+            outcome = sandbox.run(
+                "a11y_engine.structure.verify:render_png_in_child",
+                {"path": str(path), "page_index": page - 1, "out": str(out), "scale": 1.5},
+                sandbox.Limits(
+                    wall_s=settings.render_timeout_s, memory_mb=settings.render_memory_mb
+                ),
+                box,
+            )
+            if not outcome.ok:
+                raise HTTPException(422, outcome.failure_words)
+            return out.read_bytes()
+        finally:
+            shutil.rmtree(box, ignore_errors=True)
+
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
@@ -197,6 +292,7 @@ def create_app(
         if not body.file_name.lower().endswith(".pdf"):
             raise HTTPException(415, "Only PDF files are accepted")
         key = f"uploads/{secrets.token_urlsafe(18)}.pdf"
+        store.add_slot(key, ANONYMOUS_SLOT)
         url, expires = storage.signed_url(key, "PUT", settings.upload_url_ttl_s)
         return UploadResponse(
             upload_key=key, upload_url=url, expires_at=expires, max_bytes=settings.max_upload_bytes
@@ -211,6 +307,10 @@ def create_app(
             raise HTTPException(403, "Upload link is invalid or expired")
         if storage.exists(key):
             raise HTTPException(409, "Already uploaded")
+        if not store.has_slot(key):
+            # a link stays valid for its whole lifetime; once its file is registered (or
+            # expanded from a ZIP and deleted), the same link must not bring a file back
+            raise HTTPException(409, "This upload link has already been used")
         ip = request.client.host if request.client else "unknown"
         if not limiter.hit(f"put:{ip}", settings.rate_per_minute):
             raise HTTPException(429, "Too many uploads. Please wait a minute.")
@@ -218,7 +318,7 @@ def create_app(
         size = 0
         dst = storage.path(key)
         dst.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dst.with_suffix(".part")
+        tmp = dst.with_name(f"{dst.name}.{secrets.token_hex(6)}.part")  # one per request
         try:
             with tmp.open("wb") as fh:
                 async for chunk in request.stream():
@@ -226,6 +326,8 @@ def create_app(
                     if size > cap:
                         raise HTTPException(413, "File is too large")
                     fh.write(chunk)
+            if storage.exists(key):  # a second request for the same link finished first
+                raise HTTPException(409, "Already uploaded")
             tmp.replace(dst)
         finally:
             tmp.unlink(missing_ok=True)
@@ -243,6 +345,8 @@ def create_app(
         except Exception as exc:
             raise HTTPException(400, "Invalid upload key") from exc
         if not body.upload_key.startswith("uploads/") or not storage.exists(body.upload_key):
+            raise HTTPException(404, "Upload not found")
+        if not store.take_slot(body.upload_key, ANONYMOUS_SLOT):
             raise HTTPException(404, "Upload not found")
         job = store.create(
             body.upload_key,
@@ -383,7 +487,7 @@ def create_app(
             raise HTTPException(404, "File not available")
         if not 1 <= page <= (job.pages or 0):
             raise HTTPException(404, "No such page")
-        png = render_png(storage.path(key), page - 1, scale=1.5)
+        png = page_png(storage.path(key), page)
         return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
 
     @app.put(
@@ -401,9 +505,7 @@ def create_app(
             new_plan = apply_edits(plan, edits)
         except EditError as exc:
             raise HTTPException(422, str(exc)) from exc
-        results, output, work = rewrite(
-            storage.path(job.upload_key), "document.pdf", new_plan, settings, load_forms(job)
-        )
+        results, output, work = do_rewrite(job, new_plan)
         try:
             if output is None:
                 failed = next(r for r in results if r.status.value == "failed")
@@ -440,9 +542,7 @@ def create_app(
             new_rp = apply_repair_edits(rp, edits)
         except EditError as exc:
             raise HTTPException(422, str(exc)) from exc
-        results, output, work, written = rewrite_repair(
-            storage.path(job.upload_key), "document.pdf", new_rp, settings, load_forms(job)
-        )
+        results, output, work, written = do_rewrite_repair(job, new_rp)
         try:
             if output is None or written is None:
                 failed = next((r for r in results if r.status.value == "failed"), None)
@@ -480,14 +580,7 @@ def create_app(
             new_fp = apply_form_edits(fp, edits)
         except EditError as exc:
             raise HTTPException(422, str(exc)) from exc
-        results, output, work = rewrite_forms(
-            storage.path(job.upload_key),
-            "document.pdf",
-            new_fp,
-            settings,
-            plan=load_plan(job),
-            repair=load_repair(job),
-        )
+        results, output, work = do_rewrite_forms(job, new_fp)
         try:
             if output is None:
                 failed = next((r for r in results if r.status.value == "failed"), None)

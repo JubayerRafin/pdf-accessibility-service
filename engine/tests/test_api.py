@@ -148,16 +148,24 @@ def test_rq_enqueue(settings, monkeypatch) -> None:
     import fakeredis
     import redis
 
-    from a11y_engine import api
+    from a11y_engine import jobqueue
 
     fake = fakeredis.FakeRedis()
     monkeypatch.setattr(redis.Redis, "from_url", staticmethod(lambda url: fake))
-    api._rq_enqueue(settings)("job-1", "a.pdf")
+    jobqueue.rq_enqueue(settings)("job-1", "a.pdf")
     from rq import Queue
 
     jobs = Queue("pdf", connection=fake).jobs
     assert jobs[0].func_name == "a11y_engine.worker.process_job"
     assert jobs[0].args == ("job-1", "a.pdf")
+    # the RQ job carries the engine job's id, and RQ's own limit sits behind the sandbox's
+    assert jobs[0].id == "job-1"
+    assert jobs[0].timeout == settings.job_timeout_s + 300
+    assert jobqueue.rq_waiting(settings)("job-1")
+    assert not jobqueue.rq_waiting(settings)("job-2")
+    # putting the same job in line again replaces the old RQ job instead of failing
+    jobqueue.rq_enqueue(settings)("job-1", "a.pdf")
+    assert Queue("pdf", connection=fake).job_ids == ["job-1"]
 
 
 def _job(client: TestClient, pdf: Path) -> str:

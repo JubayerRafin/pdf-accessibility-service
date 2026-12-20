@@ -22,6 +22,7 @@ from a11y_engine.pdf import integrity
 from a11y_engine.pdf.embed_fonts import EmbedReport, embed_fonts_checked
 from a11y_engine.pdf.fonts import fix_fonts
 from a11y_engine.pdf.intake import IntakeError, inspect
+from a11y_engine.pdf.safety import SafetyLimits
 from a11y_engine.pdf.settings_fix import apply_settings_fixes
 from a11y_engine.pdf.uaid import IDENTIFIER_RULE, add_pdfua_identifier
 from a11y_engine.pipeline.base import JobContext, StageResult, StageStatus
@@ -60,22 +61,48 @@ class IntakeStage:
     name = "intake"
 
     def run(self, ctx: JobContext) -> StageResult:
+        s = ctx.settings
+        repaired_path = ctx.work_dir / "intake-repaired.pdf"
         try:
-            info = inspect(ctx.input_path, ctx.settings.max_pages, ctx.settings.max_upload_bytes)
+            info = inspect(
+                ctx.input_path,
+                s.max_pages,
+                s.max_upload_bytes,
+                limits=SafetyLimits(
+                    max_page_side_pt=s.max_page_side_pt,
+                    max_content_mb_per_page=s.max_content_mb_per_page,
+                    max_content_mb_total=s.max_content_mb_total,
+                    max_image_mb=s.max_image_mb,
+                    max_objects=s.max_objects,
+                ),
+                repaired_out=repaired_path,
+            )
         except IntakeError as exc:
             return StageResult(self.name, StageStatus.FAILED, exc.message, {"code": exc.code})
         ctx.facts["intake"] = info
+        summary = (
+            f"{info.pages} page(s), PDF {info.pdf_version}, "
+            f"{'tagged' if info.tagged else 'not tagged'}"
+        )
+        if info.repaired and repaired_path.is_file():
+            # every later stage, and the proof that no page changed, start from the repaired copy
+            ctx.input_path = repaired_path
+            ctx.current_path = repaired_path
+            summary += "; damaged structure repaired first"
+        if info.safety.active_content:
+            summary += "; holds " + ", ".join(info.safety.active_content) + " (left as they are)"
         return StageResult(
             self.name,
             StageStatus.DONE,
-            f"{info.pages} page(s), PDF {info.pdf_version}, "
-            f"{'tagged' if info.tagged else 'not tagged'}",
+            summary,
             {
                 "pages": info.pages,
                 "tagged": info.tagged,
                 "has_struct_tree": info.has_struct_tree,
                 "encrypted": info.encrypted,
                 "has_forms": info.has_forms,
+                "repaired": info.repaired,
+                "safety": info.safety.as_dict(),
             },
         )
 

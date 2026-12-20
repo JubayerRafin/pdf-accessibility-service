@@ -435,3 +435,11 @@ def crop_png(
         return buf.getvalue()
     finally:
         doc.close()
+
+
+def render_png_in_child(path: str, page_index: int, out: str, scale: float = 1.5) -> dict[str, int]:
+    """`render_png` inside the sandbox; the picture goes to `out`. A page built to need gigabytes
+    at this scale stops the child, not the API."""
+    data = render_png(Path(path), page_index, scale)
+    Path(out).write_bytes(data)
+    return {"bytes": len(data)}

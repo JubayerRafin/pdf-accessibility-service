@@ -9,6 +9,7 @@ import shutil
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -16,6 +17,7 @@ from pathlib import Path
 from a11y_engine.client_api import bundle_key, client_report_key
 from a11y_engine.clients import hash_token, new_token
 from a11y_engine.config import Settings, get_settings
+from a11y_engine.jobqueue import rq_enqueue, rq_waiting
 from a11y_engine.jobs import JobStore
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage, Storage
@@ -107,21 +109,143 @@ def purge_once(settings: Settings, store: JobStore, storage: Storage) -> dict[st
     return {"jobs": len(jobs), "batches": len(batches), "unfinished_uploads": len(stale)}
 
 
+def recover_once(
+    settings: Settings,
+    store: JobStore,
+    storage: Storage,
+    enqueue: Callable[[str, str], None],
+    waiting: Callable[[str], bool],
+) -> dict[str, int]:
+    """Jobs a dead worker left behind, and jobs Redis forgot, go back in line (or fail plainly).
+
+    - running, untouched for longer than a job may take: the worker died (restart, power, the
+      container's own memory limit). Tried again up to `job_attempts` times, then failed.
+    - queued in the database for 10 minutes but unknown to Redis: put back in line.
+    """
+    now = datetime.now(UTC)
+    requeued = failed = relined = 0
+    stuck_cutoff = now - timedelta(seconds=settings.job_timeout_s + 300)
+    for job in store.untouched_since("running", stuck_cutoff):
+        if waiting(job.id):
+            continue  # RQ still has it started: the worker is alive, the job just slow
+        if (job.attempts or 1) < settings.job_attempts and storage.exists(job.upload_key):
+            if store.requeue(job.id):
+                enqueue(job.id, job.file_name or "document.pdf")
+                requeued += 1
+            continue
+        store.update(
+            job.id,
+            status="failed",
+            error_code="interrupted",
+            stages=[
+                *job.stages,
+                {
+                    "stage": "limits",
+                    "status": "failed",
+                    "summary": "The engine stopped on this file more than once.",
+                    "seconds": 0,
+                },
+            ],
+        )
+        storage.delete(job.upload_key)
+        failed += 1
+    for job in store.untouched_since("queued", now - timedelta(minutes=10)):
+        if storage.exists(job.upload_key) and not waiting(job.id):
+            enqueue(job.id, job.file_name or "document.pdf")
+            store.update(job.id)  # touch, so it isn't put in line again for 10 minutes
+            relined += 1
+    return {"requeued": requeued, "failed": failed, "relined": relined}
+
+
+_TEMP_PREFIXES = ("job-", "zip-", "report-", "bundle-", "review-", "sandbox-", "render-")
+
+
+def sweep_once(settings: Settings, store: JobStore, storage: Storage) -> dict[str, int]:
+    """Files nothing points at any more, and work folders a killed process left behind.
+
+    An object is removed only when no job, batch or upload slot names it and it is older than the
+    retention period plus a day, so nothing in use can be caught. Work folders go after a day.
+    """
+    now = time.time()
+    keep = store.all_keys()
+    job_hexes = {k.rsplit("/", 1)[-1].split(".")[0].split("-")[0] for k in keep}
+    old = now - (settings.output_retention_days + 1) * 86400
+    objects = 0
+    root = settings.data_dir / "objects"
+    if root.is_dir():
+        for path in root.rglob("*"):
+            if not path.is_file():
+                continue
+            key = path.relative_to(root).as_posix()
+            if key.startswith("bundles/") or key in keep:
+                continue  # bundles go with their batch (purge_once)
+            stem = path.name.split(".")[0].split("-")[0]
+            if key.startswith(("plans/", "reports/")) and stem in job_hexes:
+                continue
+            try:
+                if path.stat().st_mtime < old:
+                    path.unlink(missing_ok=True)
+                    objects += 1
+            except OSError:
+                continue
+    folders = 0
+    for path in settings.data_dir.iterdir() if settings.data_dir.is_dir() else []:
+        if path.is_dir() and path.name.startswith(_TEMP_PREFIXES):
+            try:
+                if path.stat().st_mtime < now - 86400:
+                    shutil.rmtree(path, ignore_errors=True)
+                    folders += 1
+            except OSError:
+                continue
+    if objects or folders:
+        with (settings.data_dir / "deletion-log.jsonl").open("a") as fh:
+            fh.write(
+                json.dumps(
+                    {
+                        "at": datetime.now(UTC).isoformat(),
+                        "what": "orphans",
+                        "files_deleted": objects,
+                        "work_folders": folders,
+                    }
+                )
+                + "\n"
+            )
+    return {"orphans": objects, "work_folders": folders}
+
+
 def cmd_purge(args: argparse.Namespace) -> int:
+    """Delete by date every `--every` seconds; check the queue for lost or stuck files every
+    `--recover-every` seconds in between (a dead worker shouldn't keep a client waiting an hour)."""
     s = get_settings()
     s.data_dir.mkdir(parents=True, exist_ok=True)
     store = JobStore(s.database_url)
     storage = LocalStorage(s.data_dir, s.signing_secret, s.public_base_url)
+    last_purge = 0.0
     while True:
-        n = purge_once(s, store, storage)
-        print(
-            f"expired {n['jobs']} job(s), {n['batches']} batch(es), "
-            f"{n['unfinished_uploads']} unfinished upload(s)",
-            flush=True,
-        )
+        if time.monotonic() - last_purge >= args.every or not last_purge:
+            n = purge_once(s, store, storage)
+            print(
+                f"expired {n['jobs']} job(s), {n['batches']} batch(es), "
+                f"{n['unfinished_uploads']} unfinished upload(s)",
+                flush=True,
+            )
+            w = sweep_once(s, store, storage)
+            if w["orphans"] or w["work_folders"]:
+                print(f"removed {w['orphans']} orphan file(s), {w['work_folders']} work folder(s)")
+            last_purge = time.monotonic()
+        try:
+            r = recover_once(s, store, storage, rq_enqueue(s), rq_waiting(s))
+            if any(r.values()):
+                print(
+                    f"put back in line {r['requeued'] + r['relined']} file(s), "
+                    f"stopped {r['failed']} the engine stopped on twice",
+                    flush=True,
+                )
+        except Exception as exc:
+            print(f"queue check skipped ({type(exc).__name__})", flush=True)
         if not args.every:
             return 0
-        time.sleep(args.every)
+        time.sleep(max(1, min(args.recover_every, args.every)))
 
 
 def cmd_pilot(args: argparse.Namespace) -> int:
@@ -174,6 +298,12 @@ def main(argv: list[str] | None = None) -> int:
     pu = sub.add_parser("purge", help="delete files past the retention period")
     pu.add_argument(
         "--every", type=int, default=0, help="keep running and purge every this many seconds"
+    )
+    pu.add_argument(
+        "--recover-every",
+        type=int,
+        default=60,
+        help="with --every: check for lost or stuck files this often (seconds)",
     )
     pu.set_defaults(fn=cmd_purge)
     pi = sub.add_parser("pilot", help="pilot clients: add (prints an access link), list, revoke")

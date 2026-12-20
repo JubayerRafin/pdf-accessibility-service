@@ -363,3 +363,101 @@ def rewrite_forms(
     results = run_pipeline(ctx, stages=stages)
     failed = any(r.status.value == "failed" for r in results)
     return results, None if failed else ctx.facts.get("output_path"), work
+
+
+def _results_out(results: list[StageResult]) -> list[dict[str, object]]:
+    return [
+        {
+            "stage": r.stage,
+            "status": r.status.value,
+            "summary": r.summary,
+            "data": r.data,
+            "seconds": r.seconds,
+        }
+        for r in results
+    ]
+
+
+def results_in(rows: list[dict[str, object]]) -> list[StageResult]:
+    """Stage results back from a sandbox child's JSON."""
+    from a11y_engine.pipeline.base import StageStatus
+
+    return [
+        StageResult(
+            str(r["stage"]),
+            StageStatus(str(r["status"])),
+            str(r["summary"]),
+            dict(r.get("data") or {}),  # type: ignore[call-overload]
+            float(r.get("seconds") or 0.0),  # type: ignore[arg-type]
+        )
+        for r in rows
+    ]
+
+
+def _forms(forms_json: str | None) -> FormPlan | None:
+    return FormPlan.model_validate_json(forms_json) if forms_json else None
+
+
+def rewrite_in_child(
+    original: str,
+    original_name: str,
+    plan_json: str,
+    settings_json: str,
+    forms_json: str | None = None,
+) -> dict[str, object]:
+    """`rewrite` inside the sandbox (review console edits run on a client's file)."""
+    settings = Settings.model_validate_json(settings_json)
+    plan = StructurePlan.model_validate_json(plan_json)
+    results, output, work = rewrite(
+        Path(original), original_name, plan, settings, _forms(forms_json)
+    )
+    return {
+        "results": _results_out(results),
+        "output": str(output) if output else None,
+        "work": str(work),
+    }
+
+
+def rewrite_repair_in_child(
+    original: str,
+    original_name: str,
+    plan_json: str,
+    settings_json: str,
+    forms_json: str | None = None,
+) -> dict[str, object]:
+    settings = Settings.model_validate_json(settings_json)
+    plan = RepairPlan.model_validate_json(plan_json)
+    results, output, work, written = rewrite_repair(
+        Path(original), original_name, plan, settings, _forms(forms_json)
+    )
+    return {
+        "results": _results_out(results),
+        "output": str(output) if output else None,
+        "work": str(work),
+        "written": written.model_dump_json() if written is not None else None,
+    }
+
+
+def rewrite_forms_in_child(
+    original: str,
+    original_name: str,
+    forms_json: str,
+    settings_json: str,
+    plan_json: str | None = None,
+    repair_json: str | None = None,
+) -> dict[str, object]:
+    """`rewrite_forms` inside the sandbox."""
+    settings = Settings.model_validate_json(settings_json)
+    results, output, work = rewrite_forms(
+        Path(original),
+        original_name,
+        FormPlan.model_validate_json(forms_json),
+        settings,
+        StructurePlan.model_validate_json(plan_json) if plan_json else None,
+        RepairPlan.model_validate_json(repair_json) if repair_json else None,
+    )
+    return {
+        "results": _results_out(results),
+        "output": str(output) if output else None,
+        "work": str(work),
+    }
