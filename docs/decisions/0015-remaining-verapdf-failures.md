@@ -61,6 +61,12 @@ engine embeds, every letter checked), text identical or better, no rule newly fa
   stray space), gets an MCID owned by the same element. A nested sequence with letters is left, because giving
   it its own MCID would move its words to the end of the element in reading order.
 - **Layer names**: named in the settings stage on every route, not only in repairs.
+- **Fonts of empty form fields** (`embed_fonts.py`). An empty text field's appearance selects a font and
+  shows an empty string, often with the font written straight into the appearance's resources; veraPDF still
+  asks for it to be embedded. Such fonts get an object of their own and the same-width free font with the plain
+  letters a field could show (or the space alone). A font that is also the form's default font (/DR), which
+  viewers use for what a person types, is copied first, so the default font and typing stay as they were. The
+  appearance streams' bytes don't change, and the forms evaluation checks that every field fills in the same.
 - **Explanations** (`pipeline/explain.py`): each rule that still fails gets one note in the review console:
   why the engine left it and what to do (for example, PDF 2.0 files: export as PDF 1.7 or check against
   PDF/UA-2; private glyph names: check what the symbols are and export with Unicode font maps).
@@ -75,7 +81,7 @@ engine embeds, every letter checked), text identical or better, no rule newly fa
 - *Times-Roman drawing ≤ at Adobe's Symbol width (549)*: no free Times has that width for ≤.
 
 **Consequences.** Measured by the full evaluation in CI on 2026-12-20: 347 of the 370 already-tagged files pass
-every machine-checkable veraPDF rule (294 before), and 108 of the 122 untagged files the engine tags (107 before),
+every machine-checkable veraPDF rule (294 before), and 109 of the 123 untagged files the engine tags (107 before),
 with no page that looks or draws differently and none of the author's structure or descriptions lost. The 23 + 14
 files that still fail are the "not done" cases above, each explained in the review console. The engine image grows by the
 URW fonts (about 10 MB) and Gelasio (430 KB). Passing veraPDF is still not a claim that a file is accessible:

@@ -31,49 +31,49 @@
     "NimbusMonoPS-Regular": 1
    },
    "fonts_left_alone": {
-    "a letter's width differs from the free font": 6
+    "a letter's width differs from the free font": 3
    },
    "fonts_put_back": {
-    "put back: the page looked different": 9
+    "put back: the page looked different": 12
    },
    "letters_checked": 84772,
    "pages_with_new_letter_outlines": 392,
    "pages_looking_different": 0,
    "pages_with_changed_content": 0,
-   "settings_seconds_median": 0.56,
-   "settings_seconds_p90": 2.19,
-   "settings_seconds_max": 75.28,
-   "file_seconds_median": 15.89
+   "settings_seconds_median": 0.65,
+   "settings_seconds_p90": 2.53,
+   "settings_seconds_max": 92.96,
+   "file_seconds_median": 18.34
   },
   {
    "set": "untagged files",
    "files": 377,
-   "files_with_results": 122,
+   "files_with_results": 123,
    "fonts_not_embedded_before": 26,
    "fonts_not_embedded_after": 0,
    "files_now_passing_the_font_rule": 26,
    "now_clean_of_those": 26,
    "clean_before": 82,
-   "clean_after": 108,
+   "clean_after": 109,
    "new_font_rule_failures": {},
-   "fonts_embedded": 29,
-   "files_with_a_font_embedded": 26,
+   "fonts_embedded": 31,
+   "files_with_a_font_embedded": 27,
    "embedded_as": {
     "LiberationSerif": 16,
-    "LiberationSans": 11,
+    "LiberationSans": 13,
     "NimbusSans-Italic": 1,
     "LiberationSans-Bold": 1
    },
    "fonts_left_alone": {},
    "fonts_put_back": {},
-   "letters_checked": 2420,
-   "pages_with_new_letter_outlines": 27,
+   "letters_checked": 3511,
+   "pages_with_new_letter_outlines": 52,
    "pages_looking_different": 0,
    "pages_with_changed_content": 0,
-   "settings_seconds_median": 0.33,
-   "settings_seconds_p90": 1.21,
-   "settings_seconds_max": 6.28,
-   "file_seconds_median": 17.41
+   "settings_seconds_median": 0.28,
+   "settings_seconds_p90": 1.16,
+   "settings_seconds_max": 6.52,
+   "file_seconds_median": 20.7
   }
  ]
 }

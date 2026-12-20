@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-20T20:38:14Z",
- "seconds": 273.0,
+ "generated_at": "2026-12-20T23:45:02Z",
+ "seconds": 232.7,
  "summary": {
   "files": 46,
   "errors": [
@@ -54,7 +54,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 11.6,
+   "validate": "0 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 10.9,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -121,7 +122,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 12.4,
+   "validate": "0 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 10.8,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -204,7 +206,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 20.5,
+   "validate": "10 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 17.5,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.3-1"
@@ -458,7 +461,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 14.3,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 12.6,
    "form_rules_before": [
     "7.18.3-1"
    ],
@@ -967,7 +971,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 17.0,
+   "validate": "2 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 15.5,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -1106,7 +1111,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 37.9,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 32.6,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -1271,7 +1277,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 10.8,
+   "validate": "1 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 8.6,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -1346,7 +1353,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 16.3,
+   "validate": "8 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 14.1,
    "form_rules_before": [
     "7.18.3-1"
    ],
@@ -1647,7 +1655,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 10.6,
+   "validate": "1 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 9.4,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -1810,7 +1819,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 31.4,
+   "validate": "5 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 26.8,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -1976,7 +1986,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 27.8,
+   "validate": "9 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 25.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -2111,7 +2122,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 13.9,
+   "validate": "2 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 11.8,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -2194,7 +2206,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 23.5,
+   "validate": "8 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 18.9,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.1-3",
@@ -2457,7 +2470,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 22.3,
+   "validate": "10 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 17.6,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.3-1"
@@ -3127,7 +3141,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 16.9,
+   "validate": "8 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 15.0,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.3-1"
@@ -3693,7 +3708,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 39.6,
+   "validate": "5 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 30.6,
    "form_rules_before": [
     "7.18.4-2"
    ],
@@ -3986,7 +4002,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 70.2,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 71.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -4296,7 +4313,8 @@
     "settings": "done",
     "validate": "failed"
    },
-   "seconds": 18.0,
+   "validate": "1 rule(s) newly failing",
+   "seconds": 18.4,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -4319,7 +4337,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 27.0,
+   "validate": "10 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 21.3,
    "form_rules_before": [
     "7.18.3-1",
     "7.18.4-1",
@@ -8006,7 +8025,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 16.5,
+   "validate": "11 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 12.6,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1",
@@ -8391,7 +8411,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 23.1,
+   "validate": "4 veraPDF rule(s) went from fail to pass; 7 still fail",
+   "seconds": 23.2,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -8853,7 +8874,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 44.0,
+   "validate": "8 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 37.1,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.4-2"
@@ -12515,7 +12537,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 21.8,
+   "validate": "5 veraPDF rule(s) went from fail to pass; 4 still fail",
+   "seconds": 15.7,
    "form_rules_before": [
     "7.18.4-1"
    ],
@@ -12824,7 +12847,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 29.9,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 25.5,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -13152,7 +13176,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 27.4,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 23.9,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -14079,7 +14104,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 39.7,
+   "validate": "10 veraPDF rule(s) went from fail to pass; 5 still fail",
+   "seconds": 36.2,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -14346,7 +14372,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 27.0,
+   "validate": "9 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 29.2,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -14557,7 +14584,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 47.4,
+   "validate": "6 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 23.9,
    "form_rules_before": [
     "7.18.4-1",
     "7.18.4-2"
@@ -16291,7 +16319,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 20.4,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 16.2,
    "form_rules_before": [
     "7.18.3-1"
    ],
@@ -17160,7 +17189,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 12.7,
+   "validate": "8 veraPDF rule(s) went from fail to pass; 4 still fail",
+   "seconds": 11.7,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -17337,7 +17367,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 10.0,
+   "validate": "3 veraPDF rule(s) went from fail to pass; 9 still fail",
+   "seconds": 8.5,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -17470,7 +17501,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 14.4,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 6 still fail",
+   "seconds": 13.3,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -17602,6 +17634,7 @@
     "review": "done",
     "deliver": "done"
    },
+   "validate": "8 veraPDF rule(s) went from fail to pass; 4 still fail",
    "seconds": 15.0,
    "form_rules_before": [
     "7.18.1-1",
@@ -17742,7 +17775,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 12.8,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 4 still fail",
+   "seconds": 11.3,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -17908,7 +17942,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 41.5,
+   "validate": "11 veraPDF rule(s) went from fail to pass; 5 still fail",
+   "seconds": 39.6,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18366,7 +18401,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 15.2,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 8 still fail",
+   "seconds": 13.3,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18487,7 +18523,8 @@
     "intake": "done",
     "baseline": "failed"
    },
-   "seconds": 3.6,
+   "validate": "",
+   "seconds": 3.0,
    "error": "no output"
   },
   {
@@ -18505,7 +18542,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 10.4,
+   "validate": "3 veraPDF rule(s) went from fail to pass; 9 still fail",
+   "seconds": 8.5,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18686,7 +18724,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 10.9,
+   "validate": "3 veraPDF rule(s) went from fail to pass; 6 still fail",
+   "seconds": 8.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18955,7 +18994,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 8.9,
+   "validate": "3 veraPDF rule(s) went from fail to pass; 7 still fail",
+   "seconds": 8.2,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19078,7 +19118,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 13.0,
+   "validate": "11 veraPDF rule(s) went from fail to pass; 2 still fail",
+   "seconds": 11.2,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19229,7 +19270,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 16.3,
+   "validate": "11 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 11.8,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19400,7 +19442,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 11.8,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 8 still fail",
+   "seconds": 8.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19525,7 +19568,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 14.6,
+   "validate": "14 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 13.1,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -19793,7 +19837,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 14.9,
+   "validate": "8 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 14.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19883,7 +19928,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "seconds": 13.4,
+   "validate": "8 veraPDF rule(s) went from fail to pass; 0 still fail",
+   "seconds": 12.3,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",

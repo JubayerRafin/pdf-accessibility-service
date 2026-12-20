@@ -127,18 +127,18 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 | Set | Untagged files | Tagged by the engine | Clean in veraPDF | Gate set clean | Pages that changed |
 |---|---:|---:|---:|---:|---:|
 | Synthetic Word-style documents (agendas, minutes, policies, reports, notices, newsletters) | 24 | 24 | 24 | 24 / 24 | 0 |
-| Benchmark: papers with links | 66 | 66 | 45 | 45 / 51 | 0 |
-| Benchmark: papers with tables | 27 | 27 | 9 | 9 / 17 | 0 |
-| Prototype samples | 4 | 2 | 1 | 1 / 1 | 0 |
-| Benchmark: semantic tagging | 4 | 4 | 3 | 3 / 3 | 0 |
-| **Gate set (all of the above)** | | | | **82 / 96 (85.4%)** | **0** |
+| Benchmark: papers with links | 66 | 66 | 60 | 45 / 51 | 0 |
+| Benchmark: papers with tables | 27 | 27 | 19 | 9 / 17 | 0 |
+| Prototype samples | 4 | 2 | 2 | 1 / 1 | 0 |
+| Benchmark: semantic tagging | 4 | 4 | 4 | 3 / 3 | 0 |
+| **All of the above** | 125 | 123 | 109 | **82 / 96 (85.4%)** | **0** |
 
 - **Zero visual change, proven per page:** drawing operators with the added tags taken out are byte-identical
   to the original, and PDFium renders are pixel-identical, on every page of every tagged file. Text is identical,
   or better where the engine added font text maps.
-- **Median failing veraPDF rules per file: 12 before, 0 after.** Of the 122 untagged files the engine tags, 108
+- **Median failing veraPDF rules per file: 12 before, 0 after.** Of the 123 untagged files the engine tags, 109
   pass every machine-checkable rule (107 before ADR 15; the last font that wasn't embedded, a Helvetica-Oblique,
-  now gets URW's Nimbus Sans Italic). What still fails, each with its reason in the review console: math fonts
+  now gets URW's Nimbus Sans Italic, and the font of an empty form field's appearance is embedded too). What still fails, each with its reason in the review console: math fonts
   whose glyph names have no standard Unicode meaning on 13 files, and the language of one file with no readable
   text; the PDF/UA identifier waits on those 14. No table rule fails on any file the engine tagged.
 - **Frozen test split** (never used for tuning): 12 of 15 gate files clean (80%). The number is small, and the
@@ -260,16 +260,16 @@ font whose letters look different is put back ([ADR 11](docs/decisions/0011-embe
 | Set | Fonts not embedded (files) | Clean files | Fonts embedded | Pages that look different | Pages with new letter outlines |
 |---|---:|---:|---:|---:|---:|
 | Already tagged (370) | 213 → 12 | 143 → 347 | 541 in 212 files | 0 | 392 |
-| Untagged, tagged by the engine (122) | 26 → 0 | 82 → 108 | 29 in 26 files | 0 | 27 |
+| Untagged, tagged by the engine (123) | 26 → 0 | 82 → 109 | 31 in 27 files | 0 | 52 |
 
 - **No new font rule failures** (TrueType encoding, widths, Unicode maps), no page with changed drawing
   operators, text identical.
 - **Second choices used:** 22 fonts went to URW's Nimbus fonts (Times-Roman files that draw µ, which is narrower
   than in Liberation Serif; Helvetica-Oblique, whose slanted letters Liberation draws in Arial's italic shapes)
   and 2 to Gelasio. They are CFF fonts and are embedded as such.
-- **Left as they were, with the reason in the review console:** Times-Roman in 6 files (µ is wider in Liberation
-  Serif, and with Nimbus Roman either ≤ has another width or the page changed), and 9 fonts put back by the letter
-  check: Arial in 3 files (Liberation's bullet is visibly smaller) and 6 Georgia fonts in 4 files (Gelasio's
+- **Left as they were, with the reason in the review console:** Times-Roman in 3 files (µ is wider in Liberation
+  Serif and ≤ has another width in Nimbus Roman), and 12 fonts put back by the letter check: Times-Roman in 3
+  files (with Nimbus Roman something outside the letters changed), Arial in 3 files (Liberation's bullet is visibly smaller) and 6 Georgia fonts in 4 files (Gelasio's
   italic is shaped differently from what the viewer drew, and one period).
 - **The letter check, tested against deliberately wrong swaps** (`eval/scripts/letter_check_eval.py`, 214 files):
   it catches 99.9% of bold-for-regular swaps, 99.7% of serif-for-sans swaps and of missing letters, 73.8% of
