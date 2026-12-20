@@ -1,0 +1,233 @@
+{
+  "generated": "2026-12-20T20:10:42+00:00",
+  "mode": "dry",
+  "model": "claude-opus-5-5",
+  "cap_per_file_usd": 1.0,
+  "note": "Dry: input tokens are measured from the real crops and context; output tokens are guesses, so costs are shown for three answer lengths.",
+  "sets": {
+    "benchmark": {
+      "files": 99,
+      "files_failed": 0,
+      "files_with_pictures_sent": 45,
+      "pictures_sent": 88,
+      "pictures_reused": 1,
+      "pictures_left_for_reviewer": 1,
+      "files_by_route": {
+        "rebuild": 14,
+        "repair": 31
+      },
+      "pictures_by_route": {
+        "rebuild": 43,
+        "repair": 45
+      },
+      "input_tokens_per_picture": {
+        "median": 1160,
+        "p90": 1613,
+        "max": 2175
+      },
+      "pictures_per_file": {
+        "median": 2,
+        "max": 12
+      },
+      "usd_if_800_output_tokens": {
+        "per_picture_median": 0.0206,
+        "per_file_median": 0.0396,
+        "per_file_max": 0.2468,
+        "files_over_cap": 0,
+        "total": 1.84
+      },
+      "usd_if_1500_output_tokens": {
+        "per_picture_median": 0.0346,
+        "per_file_median": 0.0676,
+        "per_file_max": 0.4148,
+        "files_over_cap": 0,
+        "total": 3.07
+      },
+      "usd_if_3000_output_tokens": {
+        "per_picture_median": 0.0646,
+        "per_file_median": 0.1276,
+        "per_file_max": 0.7748,
+        "files_over_cap": 0,
+        "total": 5.71
+      }
+    },
+    "seeds": {
+      "files": 10,
+      "files_failed": 0,
+      "files_with_pictures_sent": 2,
+      "pictures_sent": 4,
+      "pictures_reused": 0,
+      "pictures_left_for_reviewer": 0,
+      "files_by_route": {
+        "rebuild": 2
+      },
+      "pictures_by_route": {
+        "rebuild": 4
+      },
+      "input_tokens_per_picture": {
+        "median": 1039,
+        "p90": 1080,
+        "max": 1125
+      },
+      "pictures_per_file": {
+        "median": 2.0,
+        "max": 2
+      },
+      "usd_if_800_output_tokens": {
+        "per_picture_median": 0.0202,
+        "per_file_median": 0.0403,
+        "per_file_max": 0.0405,
+        "files_over_cap": 0,
+        "total": 0.08
+      },
+      "usd_if_1500_output_tokens": {
+        "per_picture_median": 0.0342,
+        "per_file_median": 0.0683,
+        "per_file_max": 0.0685,
+        "files_over_cap": 0,
+        "total": 0.14
+      },
+      "usd_if_3000_output_tokens": {
+        "per_picture_median": 0.0642,
+        "per_file_median": 0.1283,
+        "per_file_max": 0.1285,
+        "files_over_cap": 0,
+        "total": 0.26
+      }
+    },
+    "showcase": {
+      "files": 4,
+      "files_failed": 0,
+      "files_with_pictures_sent": 1,
+      "pictures_sent": 1,
+      "pictures_reused": 0,
+      "pictures_left_for_reviewer": 0,
+      "files_by_route": {
+        "repair": 1
+      },
+      "pictures_by_route": {
+        "repair": 1
+      },
+      "input_tokens_per_picture": {
+        "median": 907,
+        "p90": 907,
+        "max": 907
+      },
+      "pictures_per_file": {
+        "median": 1,
+        "max": 1
+      },
+      "usd_if_800_output_tokens": {
+        "per_picture_median": 0.0196,
+        "per_file_median": 0.0196,
+        "per_file_max": 0.0196,
+        "files_over_cap": 0,
+        "total": 0.02
+      },
+      "usd_if_1500_output_tokens": {
+        "per_picture_median": 0.0336,
+        "per_file_median": 0.0336,
+        "per_file_max": 0.0336,
+        "files_over_cap": 0,
+        "total": 0.03
+      },
+      "usd_if_3000_output_tokens": {
+        "per_picture_median": 0.0636,
+        "per_file_median": 0.0636,
+        "per_file_max": 0.0636,
+        "files_over_cap": 0,
+        "total": 0.06
+      }
+    },
+    "synthetic": {
+      "files": 24,
+      "files_failed": 0,
+      "files_with_pictures_sent": 12,
+      "pictures_sent": 12,
+      "pictures_reused": 0,
+      "pictures_left_for_reviewer": 0,
+      "files_by_route": {
+        "rebuild": 12
+      },
+      "pictures_by_route": {
+        "rebuild": 12
+      },
+      "input_tokens_per_picture": {
+        "median": 1308,
+        "p90": 1318,
+        "max": 1320
+      },
+      "pictures_per_file": {
+        "median": 1.0,
+        "max": 1
+      },
+      "usd_if_800_output_tokens": {
+        "per_picture_median": 0.0212,
+        "per_file_median": 0.0212,
+        "per_file_max": 0.0213,
+        "files_over_cap": 0,
+        "total": 0.25
+      },
+      "usd_if_1500_output_tokens": {
+        "per_picture_median": 0.0352,
+        "per_file_median": 0.0352,
+        "per_file_max": 0.0353,
+        "files_over_cap": 0,
+        "total": 0.42
+      },
+      "usd_if_3000_output_tokens": {
+        "per_picture_median": 0.0652,
+        "per_file_median": 0.0652,
+        "per_file_max": 0.0653,
+        "files_over_cap": 0,
+        "total": 0.78
+      }
+    }
+  },
+  "all": {
+    "files": 137,
+    "files_failed": 0,
+    "files_with_pictures_sent": 60,
+    "pictures_sent": 105,
+    "pictures_reused": 1,
+    "pictures_left_for_reviewer": 1,
+    "files_by_route": {
+      "rebuild": 28,
+      "repair": 32
+    },
+    "pictures_by_route": {
+      "rebuild": 59,
+      "repair": 46
+    },
+    "input_tokens_per_picture": {
+      "median": 1173,
+      "p90": 1577,
+      "max": 2175
+    },
+    "pictures_per_file": {
+      "median": 1.0,
+      "max": 12
+    },
+    "usd_if_800_output_tokens": {
+      "per_picture_median": 0.0207,
+      "per_file_median": 0.0229,
+      "per_file_max": 0.2468,
+      "files_over_cap": 0,
+      "total": 2.19
+    },
+    "usd_if_1500_output_tokens": {
+      "per_picture_median": 0.0347,
+      "per_file_median": 0.0369,
+      "per_file_max": 0.4148,
+      "files_over_cap": 0,
+      "total": 3.66
+    },
+    "usd_if_3000_output_tokens": {
+      "per_picture_median": 0.0647,
+      "per_file_median": 0.0669,
+      "per_file_max": 0.7748,
+      "files_over_cap": 0,
+      "total": 6.81
+    }
+  }
+}

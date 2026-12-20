@@ -175,6 +175,21 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 - **140 figures** across the tagged files are waiting for alt text from a person, or from Claude when a key is
   set. Alt text quality is not measured yet: it needs a person to rate the drafts.
 
+### Picture descriptions with Claude (cost, measured without a key)
+
+With `ANTHROPIC_API_KEY` set, Claude drafts a description for each picture, in untagged and already-tagged files
+alike, following W3C alt text practice: decorative pictures become artifacts, charts, diagrams and maps get a
+long description, pictures of text get their words. Every draft is marked in the review console and must be
+checked by a person before a file can be approved. Each call is priced before it is sent against a per-file cap
+($1) and a per-day cap for the server ($20); when a cap is reached, the rest of the pictures wait for the
+reviewer ([ADR 12](docs/decisions/0012-alt-text-drafts.md)).
+
+Measured 2026-12-20 with `eval/scripts/alt_text_eval.py` in dry mode (the real code path with a stand-in for the
+API) on 137 local files: 105 pictures in 60 files would be sent, 46 of them in tagged files that got no draft
+before. With `claude-opus-5-5`, a picture costs about $0.02 to $0.07 depending on answer length (median input
+1,173 tokens), a file with pictures a median of $0.04, the dearest $0.41 to $0.77, and no file reached the $1
+cap. Draft quality needs a person to grade a live run (`--live --max-usd 2`).
+
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
 
 ### Engine repair of files that already have tags (370 files)
@@ -319,8 +334,9 @@ make fix PDF=my.pdf # tag or repair one file: writes my-fixed.pdf and my-plan.js
 
 Full evaluation: `eval/scripts/fetch_benchmark.sh` (1.4 GB) then `make eval`. Settings and Docker are in
 [docs/runbook.md](docs/runbook.md). No API key is needed: without one, files are still tagged and the reviewer
-writes the alt text. With `ANTHROPIC_API_KEY` in the worker's environment, Claude drafts alt text and checks
-reading order on pages where the layout and the file disagree. The review console is at `/review` and needs
+writes the alt text. With `ANTHROPIC_API_KEY` in the worker's environment, Claude drafts alt text (within the
+spending caps `A11Y_CLAUDE_MAX_USD_PER_FILE` and `A11Y_CLAUDE_MAX_USD_PER_DAY`) and checks reading order on pages
+where the layout and the file disagree. The review console is at `/review` and needs
 `A11Y_REVIEWER_TOKEN`.
 
 ## Layout

@@ -62,6 +62,16 @@ class Settings(BaseSettings):
     # reviewer writes the alt text.
     claude_enabled: bool | None = None
     claude_max_figures: int = 40  # per file, to cap cost on picture-heavy files
+    # Spending caps in US dollars (ADR 12). Each call is priced before it is sent; a call
+    # that would pass a cap is not sent and the picture keeps its placeholder for the
+    # reviewer. Per file covers every Claude call for one file (one job). Per day is shared
+    # by all workers through a small ledger in data_dir; 0 turns that cap off.
+    claude_max_usd_per_file: float = 1.00
+    claude_max_usd_per_day: float = 20.00
+    claude_estimate_output_tokens: int = 3000  # thinking + answer, for the price before a call
+    claude_timeout_s: float = 120.0  # per request; the SDK retries timeouts and 429/5xx
+    claude_max_retries: int = 3
+    claude_min_figure_pt: float = 6.0  # smaller pictures (spacers, dots) are not sent
     claude_order_check_below: float = 0.9  # run the reading-order check under this agreement
     claude_default_model: str = "claude-opus-5-5"
     claude_step_models: dict[str, str] = Field(default_factory=dict)
@@ -73,6 +83,10 @@ class Settings(BaseSettings):
             "claude-opus-5-5": ModelPrice(input=4.0, output=20.0),
             "claude-sonnet-5-5": ModelPrice(input=2.0, output=10.0),
             "claude-haiku-5-5": ModelPrice(input=0.10, output=0.50),
+            # models a refusal fallback may answer from
+            "claude-opus-5": ModelPrice(input=5.0, output=25.0),
+            "claude-opus-4-8": ModelPrice(input=5.0, output=25.0),
+            "claude-sonnet-5": ModelPrice(input=2.0, output=10.0),
         }
     )
 

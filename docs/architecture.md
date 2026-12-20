@@ -68,7 +68,10 @@ flowchart LR
   outputs and reports expire after 7 days (`a11y-engine purge`).
 - `llm/client.py` wraps the Claude API: model per step from settings (default `claude-opus-5-5`), PDF text
   wrapped as data, JSON schema output validated again with Pydantic, and one log line per call with model,
-  tokens, cost and time per page. Claude never decides that a file passes.
+  tokens, cost and time per page. Claude never decides that a file passes. Each call is priced first and
+  checked against a per-file and a per-day cap (`llm/budget.py`); API failures leave the placeholder.
+  `structure/judgment.py` drafts picture descriptions for untagged and tagged files; every draft is an open
+  review item ([ADR 12](decisions/0012-alt-text-drafts.md)).
 
 ## Targets and how they are measured
 
