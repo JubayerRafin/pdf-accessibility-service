@@ -114,7 +114,7 @@ The page says the file never leaves the device. That is backed by the Content Se
   states, so no letter can move. Then `letter_check` in `structure/verify.py` renders each changed page before
   and after and compares every letter at its own size (ink, shape, lean); a font whose letters look different
   is put back. Try it: `eval/scripts/letter_check_eval.py real` shows what the engine embeds and gives up on.
-- **Scanned pages** (`ocr/`, ADR 14): a page with almost no real text and a picture over half of it is a
+- **Scanned pages** (`ocr/`, ADR 15): a page with almost no real text and a picture over half of it is a
   scan. It is rendered at 300 dpi and read by Tesseract; if Tesseract's confidence is low (noisy faxes, forms),
   PaddleOCR reads it again. The words go in as an invisible text layer: text render mode 3, a one-glyph font
   that encloses no area, drawn after the page's own content. The validate step takes exactly those operators
@@ -162,7 +162,7 @@ person decide whether a file is done."
   schema, and the model can't change the flow or approve a file.
 - *Why not a layout model like PP-DocLayoutV3?* For born-digital files the PDF already says where every
   character is and in which font; a model would re-guess that from pixels with about 1 GB of dependencies.
-  Scans get their text from OCR first (ADR 14), and then the same layout code works on the OCR text.
+  Scans get their text from OCR first (ADR 15), and then the same layout code works on the OCR text.
 - *Why two OCR engines?* Tesseract is the most accurate and lightest on typed pages but falls apart on noisy
   faxes; PaddleOCR v5 is twice as good there but sometimes misses a line on clean pages. Tesseract's own
   confidence decides when PaddleOCR reads a page again, so typed scans pay for one engine only.

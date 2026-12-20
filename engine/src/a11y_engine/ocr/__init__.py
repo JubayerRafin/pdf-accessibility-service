@@ -1,4 +1,4 @@
-"""Read scanned pages on CPU and give them an invisible text layer (ADR 14).
+"""Read scanned pages on CPU and give them an invisible text layer (ADR 15).
 
 `detect` finds the pages that are pictures of text, `engines` reads them (Tesseract first,
 PaddleOCR where Tesseract is unsure), `layer` writes what was read as invisible text that

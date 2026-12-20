@@ -46,7 +46,7 @@ flowchart LR
 - Code decides the flow; every stage has the same interface (`Stage.run(ctx) -> StageResult`).
 - Stages: **intake**, **baseline** (veraPDF), **text layer** (OCR on CPU for pages that are pictures of text:
   Tesseract first, PaddleOCR where Tesseract is unsure, written as an invisible text layer that changes no
-  drawing operator or pixel; [ADR 14](decisions/0014-ocr-on-cpu.md)), **layout** (blocks, roles,
+  drawing operator or pixel; [ADR 15](decisions/0015-ocr-on-cpu.md)), **layout** (blocks, roles,
   reading order from the PDF's own text; [ADR 8](decisions/0008-layout-from-the-pdf-text.md); tables found and read on
   CPU by Docling, each grid checked against SLANet-plus, and filled with the page's own text,
   [ADR 11](decisions/0011-tables-on-cpu.md)), **judgment**

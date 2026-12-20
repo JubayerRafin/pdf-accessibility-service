@@ -36,7 +36,7 @@ dependencies = [
   "torch>=2.6; python_version < '3.15'",
   "torchvision>=0.21; python_version < '3.15'",
   "fonttools>=4.60",
-  # OCR for scanned pages (ADR 14): Tesseract 5 through tesserocr, whose wheels carry the
+  # OCR for scanned pages (ADR 15): Tesseract 5 through tesserocr, whose wheels carry the
   # library itself (Apache-2.0, MIT), and PaddleOCR models run by RapidOCR's ONNX runner
   # (Apache-2.0). Model files come from `a11y-engine fetch-ocr-models`.
   "tesserocr>=2.8; python_version < '3.15'",
