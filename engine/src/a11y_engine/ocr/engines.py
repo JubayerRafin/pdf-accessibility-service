@@ -226,6 +226,14 @@ class TesseractEngine:
                 lines.append(line)
         return EngineResult(lines, self.name)
 
+    def close(self) -> None:
+        """Free Tesseract's memory now rather than whenever the object is collected."""
+        with self._lock:
+            for api in (self._api, self._osd):
+                if api is not None:
+                    api.End()
+            self._osd = None
+
     def orientation(self, image: np.ndarray) -> tuple[int, float]:
         """Degrees to turn the image clockwise so the text stands upright, and the certainty."""
         from PIL import Image
@@ -242,11 +250,6 @@ class TesseractEngine:
         if not got:
             return 0, 0.0
         return int(got.get("orient_deg", 0)) % 360, float(got.get("orient_conf", 0.0))
-
-    def close(self) -> None:
-        self._api.End()
-        if self._osd is not None:
-            self._osd.End()
 
 
 class PaddleEngine:

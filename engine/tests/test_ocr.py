@@ -315,3 +315,36 @@ def test_a_noisy_scan_goes_to_paddleocr(tmp_path: Path) -> None:
     assert tess_conf is not None
     if tess_conf < 0.94:
         assert result.engine == "paddleocr"
+
+
+def test_a_scanned_form_gets_its_language_from_the_ocr_languages(
+    scan: Path, tmp_path: Path
+) -> None:
+    from a11y_engine.pdf.settings_fix import apply_settings_fixes
+
+    labels = "Nombre Apellidos Fecha Dirección Teléfono Código postal Firma Ciudad Provincia"
+    pt = PageText(
+        0,
+        2.0,
+        [
+            OcrLine(
+                [
+                    word(
+                        t,
+                        100 + 90 * (i % 5),
+                        100 + 40 * (i // 5),
+                        180 + 90 * (i % 5),
+                        130 + 40 * (i // 5),
+                    )
+                    for i, t in enumerate(labels.split())
+                ]
+            )
+        ],
+    )
+    layered = tmp_path / "layer.pdf"
+    add_text_layer(scan, layered, [pt])
+    plain = apply_settings_fixes(layered, tmp_path / "a.pdf", "form.pdf")
+    assert "lang" in {s["rule"] for s in plain.skipped}  # too few common words to guess
+    report = apply_settings_fixes(layered, tmp_path / "b.pdf", "form.pdf", choose_from=("en", "es"))
+    change = {c.rule: c for c in report.changes}["lang"]
+    assert change.after == "es" and change.source == "ocr_languages" and change.needs_review

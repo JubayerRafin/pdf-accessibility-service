@@ -64,10 +64,18 @@ OUT = ROOT / "eval" / "results" / "ocr.json"
 PROFILES = ("office300", "fax200", "low150")
 REAL_SOURCES = {
     # (dataset, pinned revision of its Parquet export, file, id prefix to keep)
-    "funsd": ("nielsr/funsd", "13d1972de9123f44c7c39ce6f406f7b4a25c9836",
-              "default/test/0000.parquet", ""),
-    "xfund": ("nnul/xfund-multilingual", "56afb62fd1c8af3827751b6984bbb000c94628b7",
-              "default/val/0000.parquet", "es_"),
+    "funsd": (
+        "nielsr/funsd",
+        "13d1972de9123f44c7c39ce6f406f7b4a25c9836",
+        "default/test/0000.parquet",
+        "",
+    ),
+    "xfund": (
+        "nnul/xfund-multilingual",
+        "56afb62fd1c8af3827751b6984bbb000c94628b7",
+        "default/val/0000.parquet",
+        "es_",
+    ),
 }
 
 
@@ -90,10 +98,17 @@ def _words_of(path: Path) -> list[tuple[float, float, list[dict]]]:
                 for c in [*node, None]:
                     if c is None or not isinstance(c, LTChar) or not c.get_text().strip():
                         if cur:
-                            words.append({
-                                "text": "".join(x.get_text() for x in cur),
-                                "box": [min(x.x0 for x in cur), h - max(x.y1 for x in cur),
-                                        max(x.x1 for x in cur), h - min(x.y0 for x in cur)]})
+                            words.append(
+                                {
+                                    "text": "".join(x.get_text() for x in cur),
+                                    "box": [
+                                        min(x.x0 for x in cur),
+                                        h - max(x.y1 for x in cur),
+                                        max(x.x1 for x in cur),
+                                        h - min(x.y0 for x in cur),
+                                    ],
+                                }
+                            )
                         cur = []
                     else:
                         cur.append(c)
@@ -115,7 +130,9 @@ def _turn_box(b: list[float], angle: float, cx: float, cy: float) -> list[float]
     pts = []
     for x, y in ((b[0], b[1]), (b[2], b[1]), (b[0], b[3]), (b[2], b[3])):
         dx, dy = x - cx, y - cy
-        pts.append((cx + dx * math.cos(a) + dy * math.sin(a), cy - dx * math.sin(a) + dy * math.cos(a)))
+        pts.append(
+            (cx + dx * math.cos(a) + dy * math.sin(a), cy - dx * math.sin(a) + dy * math.cos(a))
+        )
     xs, ys = zip(*pts, strict=True)
     return [min(xs), min(ys), max(xs), max(ys)]
 
@@ -151,9 +168,11 @@ def make_document_scans() -> list[dict]:
     import pypdfium2 as pdfium
 
     GEN.mkdir(parents=True, exist_ok=True)
-    sources = ([("synthetic", p, "en") for p in sorted(SYNTH.glob("*.pdf"))]
-               + [("showcase", p, "en") for p in sorted(SHOWCASE.glob("*.pdf"))]
-               + [("spanish", p, "es") for p in sorted(SPANISH.glob("*.pdf"))])
+    sources = (
+        [("synthetic", p, "en") for p in sorted(SYNTH.glob("*.pdf"))]
+        + [("showcase", p, "en") for p in sorted(SHOWCASE.glob("*.pdf"))]
+        + [("spanish", p, "es") for p in sorted(SPANISH.glob("*.pdf"))]
+    )
     items = []
     for n, (origin, src, lang) in enumerate(sources):
         profile = PROFILES[n % 3]
@@ -168,17 +187,33 @@ def make_document_scans() -> list[dict]:
                 img = doc[i].render(scale=dpi / 72, grayscale=True).to_pil().convert("L")
                 img, angle = _degrade(img, profile, rnd)
                 images.append(img)
-                pages.append({"size": [w, h], "angle": round(angle, 3),
-                              "words": [x["text"] for x in words],
-                              "boxes": [_turn_box(x["box"], angle, w / 2, h / 2) for x in words]})
+                pages.append(
+                    {
+                        "size": [w, h],
+                        "angle": round(angle, 3),
+                        "words": [x["text"] for x in words],
+                        "boxes": [_turn_box(x["box"], angle, w / 2, h / 2) for x in words],
+                    }
+                )
             buf = io.BytesIO()
             images[0].save(buf, "PDF", resolution=dpi, save_all=True, append_images=images[1:])
             out.write_bytes(buf.getvalue())
-            key.write_text(json.dumps({"lang": lang, "profile": profile, "source": origin,
-                                       "pages": pages}, ensure_ascii=False))
-        items.append({"id": src.stem, "path": str(out), "key": str(key),
-                      "set": f"document scans, {'Spanish' if lang == 'es' else 'English'}",
-                      "origin": origin, "profile": profile})
+            key.write_text(
+                json.dumps(
+                    {"lang": lang, "profile": profile, "source": origin, "pages": pages},
+                    ensure_ascii=False,
+                )
+            )
+        items.append(
+            {
+                "id": src.stem,
+                "path": str(out),
+                "key": str(key),
+                "set": f"document scans, {'Spanish' if lang == 'es' else 'English'}",
+                "origin": origin,
+                "profile": profile,
+            }
+        )
     return items
 
 
@@ -187,7 +222,8 @@ def make_turned_scans(docs: list[dict]) -> list[dict]:
     import pypdfium2 as pdfium
 
     picks = [d for d in docs if d["origin"] == "synthetic"][:4] + [
-        d for d in docs if d["origin"] == "spanish"][:2]
+        d for d in docs if d["origin"] == "spanish"
+    ][:2]
     items = []
     for n, d in enumerate(picks):
         deg = (90, 180, 270)[n % 3]
@@ -196,8 +232,16 @@ def make_turned_scans(docs: list[dict]) -> list[dict]:
             page = pdfium.PdfDocument(d["path"])[0]
             img = page.render(scale=200 / 72, grayscale=True).to_pil().convert("L")
             img.rotate(deg, expand=True).save(out, "PDF", resolution=200)
-        items.append({"id": out.stem, "path": str(out), "key": d["key"], "set": "turned pages",
-                      "turn": deg, "origin": d["origin"]})
+        items.append(
+            {
+                "id": out.stem,
+                "path": str(out),
+                "key": d["key"],
+                "set": "turned pages",
+                "turn": deg,
+                "origin": d["origin"],
+            }
+        )
     return items
 
 
@@ -226,17 +270,36 @@ def make_real_scans(limit: int) -> list[dict]:
                 k = 72 / dpi
                 boxes = r["bboxes"]
                 if name == "funsd":  # FUNSD boxes are given on a 0-1000 grid
-                    boxes = [[b[0] * w / 1000, b[1] * h / 1000, b[2] * w / 1000, b[3] * h / 1000]
-                             for b in boxes]
+                    boxes = [
+                        [b[0] * w / 1000, b[1] * h / 1000, b[2] * w / 1000, b[3] * h / 1000]
+                        for b in boxes
+                    ]
                 img.save(out, "PDF", resolution=dpi)
-                key.write_text(json.dumps({
-                    "lang": "es" if name == "xfund" else "en", "profile": "real",
-                    "pages": [{"size": [w * k, h * k], "words": r["words"],
-                               "boxes": [[v * k for v in b] for b in boxes]}]},
-                    ensure_ascii=False))
-            items.append({"id": stem, "path": str(out), "key": str(key),
-                          "set": f"real scans, {'Spanish' if name == 'xfund' else 'English'} forms "
-                                 f"({'XFUND' if name == 'xfund' else 'FUNSD'})"})
+                key.write_text(
+                    json.dumps(
+                        {
+                            "lang": "es" if name == "xfund" else "en",
+                            "profile": "real",
+                            "pages": [
+                                {
+                                    "size": [w * k, h * k],
+                                    "words": r["words"],
+                                    "boxes": [[v * k for v in b] for b in boxes],
+                                }
+                            ],
+                        },
+                        ensure_ascii=False,
+                    )
+                )
+            items.append(
+                {
+                    "id": stem,
+                    "path": str(out),
+                    "key": str(key),
+                    "set": f"real scans, {'Spanish' if name == 'xfund' else 'English'} forms "
+                    f"({'XFUND' if name == 'xfund' else 'FUNSD'})",
+                }
+            )
     return items
 
 
@@ -273,9 +336,17 @@ def layer_words(path: Path) -> list[list[list]]:
         for c in [*chars, None]:
             if c is None or not c.get_text().strip():
                 if cur:
-                    words.append(["".join(x.get_text() for x in cur),
-                                  [min(x.x0 for x in cur), h - max(x.y1 for x in cur),
-                                   max(x.x1 for x in cur), h - min(x.y0 for x in cur)]])
+                    words.append(
+                        [
+                            "".join(x.get_text() for x in cur),
+                            [
+                                min(x.x0 for x in cur),
+                                h - max(x.y1 for x in cur),
+                                max(x.x1 for x in cur),
+                                h - min(x.y0 for x in cur),
+                            ],
+                        ]
+                    )
                 cur = []
             else:
                 cur.append(c)
@@ -312,8 +383,15 @@ def score_page(truth_words: list[str], truth_boxes: list[list[float]], got: list
     keep = [i for i, w in enumerate(truth_words) if w.strip() and "(cid:" not in w]
     boxes = [truth_boxes[i] for i in keep]
     truth = [_nfc(truth_words[i]).replace(" ", "") for i in keep]
-    grown = [(b[0] - 0.1 * (b[3] - b[1]), b[1] - 0.25 * (b[3] - b[1]),
-              b[2] + 0.1 * (b[3] - b[1]), b[3] + 0.25 * (b[3] - b[1])) for b in boxes]
+    grown = [
+        (
+            b[0] - 0.1 * (b[3] - b[1]),
+            b[1] - 0.25 * (b[3] - b[1]),
+            b[2] + 0.1 * (b[3] - b[1]),
+            b[3] + 0.25 * (b[3] - b[1]),
+        )
+        for b in boxes
+    ]
     assigned: dict[int, list[tuple[float, str]]] = defaultdict(list)
     inserted = 0
     for text, b in got:
@@ -333,8 +411,15 @@ def score_page(truth_words: list[str], truth_boxes: list[list[float]], got: list
                 inserted += 1
             else:
                 assigned[best[1]].append((x, ch))
-    s = {"chars": 0, "errors": inserted, "words": len(truth), "exact": 0, "missed": 0,
-         "accent_words": 0, "accent_exact": 0}
+    s = {
+        "chars": 0,
+        "errors": inserted,
+        "words": len(truth),
+        "exact": 0,
+        "missed": 0,
+        "accent_words": 0,
+        "accent_exact": 0,
+    }
     for i, t in enumerate(truth):
         p = "".join(ch for _, ch in sorted(assigned.get(i, [])))
         e = Levenshtein.distance(t, p)
@@ -384,13 +469,27 @@ def evaluate(item: dict, verapdf: str) -> dict:
     try:
         settings = Settings(verapdf_cmd=verapdf, claude_enabled=False, data_dir=work)
         ctx = JobContext("eval", src.name, src, work, settings)
-        stages = [IntakeStage(), BaselineStage(), TextLayerStage(), LayoutStage(), JudgmentStage(),
-                  StructureStage(), SettingsStage(), ValidateStage(), DeliverStage()]
+        stages = [
+            IntakeStage(),
+            BaselineStage(),
+            TextLayerStage(),
+            LayoutStage(),
+            JudgmentStage(),
+            StructureStage(),
+            SettingsStage(),
+            ValidateStage(),
+            DeliverStage(),
+        ]
         t0 = time.perf_counter()
         results = {r.stage: r for r in run_pipeline(ctx, stages=stages)}
         row["seconds"] = round(time.perf_counter() - t0, 2)
         row["seconds_per_page"] = round(row["seconds"] / row["pages"], 2)
+        # one file per worker process (max_tasks_per_child=1), like the job queue's
+        # process per job, so this is one job's peak; veraPDF's Java runs as a child
         row["peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
+        row["verapdf_peak_mb"] = round(
+            resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024
+        )
         tl = results.get("text_layer")
         ocr = ctx.facts.get("ocr")
         if ocr is not None:
@@ -412,6 +511,8 @@ def evaluate(item: dict, verapdf: str) -> dict:
             row["pages_rendering_differently"] = integ.get("pages_rendering_differently", [])
         if v is None or v.status.value != "done":
             row.setdefault("status", "validate failed: " + (v.summary if v else "?"))
+            if v is not None:
+                row["rules_newly_failing"] = v.data.get("rules_newly_failing", [])
             return row
         after = v.data["after"]
         row.setdefault("status", "tagged")
@@ -422,7 +523,8 @@ def evaluate(item: dict, verapdf: str) -> dict:
             row["counts"] = plan.counts()
             row["open_items"] = len(plan.open_items())
             row["blocks_low_confidence"] = sum(
-                1 for b in plan.blocks() if "ocr_low_confidence" in b.flags)
+                1 for b in plan.blocks() if "ocr_low_confidence" in b.flags
+            )
             if item.get("origin") == "synthetic" and item["set"] != "turned pages":
                 from structure_eval import _structure_scores
 
@@ -471,46 +573,68 @@ def summarise(rows: list[dict]) -> dict:
             "tagged": len(tagged),
             "verapdf_clean": sum(1 for r in tagged if r.get("clean")),
             "pages_changed": sum(len(r.get("pages_changed", [])) for r in rs),
-            "pages_rendering_differently": sum(len(r.get("pages_rendering_differently", []))
-                                               for r in rs),
+            "pages_rendering_differently": sum(
+                len(r.get("pages_rendering_differently", [])) for r in rs
+            ),
             "not_tagged": [f"{r['id']}: {r['status']}" for r in rs if r.get("status") != "tagged"],
-            "rules_still_failing": dict(sorted(
-                {rule: sum(rule in r.get("failed_after", []) for r in tagged)
-                 for r in tagged for rule in r.get("failed_after", [])}.items())),
+            "rules_still_failing": dict(
+                sorted(
+                    {
+                        rule: sum(rule in r.get("failed_after", []) for r in tagged)
+                        for r in tagged
+                        for rule in r.get("failed_after", [])
+                    }.items()
+                )
+            ),
             "seconds_per_page": round(sum(r.get("seconds", 0) for r in rs) / max(pages, 1), 2),
-            "ocr_seconds_per_page": round(statistics.mean(
-                [r["ocr_seconds_per_page"] for r in rs if "ocr_seconds_per_page" in r] or [0]), 2),
+            "ocr_seconds_per_page": round(
+                statistics.mean(
+                    [r["ocr_seconds_per_page"] for r in rs if "ocr_seconds_per_page" in r] or [0]
+                ),
+                2,
+            ),
             "pages_read_by_paddleocr": sum(r.get("engines", []).count("paddleocr") for r in rs),
             "pages_uncertain": sum(len(r.get("uncertain_pages", [])) for r in rs),
             "peak_rss_mb": max((r.get("peak_rss_mb", 0) for r in rs), default=0),
+            "verapdf_peak_mb": max((r.get("verapdf_peak_mb", 0) for r in rs), default=0),
         }
         if acc.get("chars"):
-            s.update({
-                "cer": round(acc["errors"] / acc["chars"], 4),
-                "word_accuracy": round(acc["exact"] / acc["words"], 4),
-                "words_missed": round(acc["missed"] / acc["words"], 4),
-                "accent_word_accuracy": round(acc["accent_exact"] / acc["accent_words"], 4)
-                if acc["accent_words"] else None,
-            })
+            s.update(
+                {
+                    "cer": round(acc["errors"] / acc["chars"], 4),
+                    "word_accuracy": round(acc["exact"] / acc["words"], 4),
+                    "words_missed": round(acc["missed"] / acc["words"], 4),
+                    "accent_word_accuracy": round(acc["accent_exact"] / acc["accent_words"], 4)
+                    if acc["accent_words"]
+                    else None,
+                }
+            )
         if any("word_recall" in r for r in rs):
-            s["word_recall"] = round(statistics.mean(r["word_recall"] for r in rs
-                                                      if "word_recall" in r), 4)
+            s["word_recall"] = round(
+                statistics.mean(r["word_recall"] for r in rs if "word_recall" in r), 4
+            )
             # the image was turned `turn` degrees counter-clockwise; reading it upright takes
             # the rest of the circle
             s["turned_back"] = sum(
-                1 for r in rs if r.get("turned") and (r["turned"][0] + r["turn"]) % 360 == 0)
+                1 for r in rs if r.get("turned") and (r["turned"][0] + r["turn"]) % 360 == 0
+            )
         structure = [r["structure"] for r in rs if "structure" in r]
         if structure:
             s["heading_f1"] = round(statistics.mean(x["heading_f1"] for x in structure), 3)
-            s["heading_level_acc"] = round(statistics.mean(x["heading_level_acc"] for x in structure), 3)
+            s["heading_level_acc"] = round(
+                statistics.mean(x["heading_level_acc"] for x in structure), 3
+            )
             s["order_tau"] = round(statistics.mean(x["order_tau"] for x in structure), 3)
         out[name] = s
     return out
 
 
 def markdown(summary: dict) -> str:
-    lines = ["| Set | Files (pages) | CER | Words exact | Missed | Accents | veraPDF clean | "
-             "Pages changed | s/page |", "|---|---|---|---|---|---|---|---|---|"]
+    lines = [
+        "| Set | Files (pages) | CER | Words exact | Missed | Accents | veraPDF clean | "
+        "Pages changed | s/page |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
     for name, s in summary.items():
         if name.startswith("profile"):
             continue
@@ -518,10 +642,12 @@ def markdown(summary: dict) -> str:
         def pct(key: str) -> str:
             return f"{s[key]:.1%}" if s.get(key) is not None else "-"
 
-        lines.append(f"| {name} | {s['files']} ({s['pages']}) | {pct('cer')} | {pct('word_accuracy')} | "
-                     f"{pct('words_missed')} | {pct('accent_word_accuracy')} | "
-                     f"{s['verapdf_clean']}/{s['tagged']} | {s['pages_changed']} | "
-                     f"{s['seconds_per_page']} |")
+        lines.append(
+            f"| {name} | {s['files']} ({s['pages']}) | {pct('cer')} | {pct('word_accuracy')} | "
+            f"{pct('words_missed')} | {pct('accent_word_accuracy')} | "
+            f"{s['verapdf_clean']}/{s['tagged']} | {s['pages_changed']} | "
+            f"{s['seconds_per_page']} |"
+        )
     return "\n".join(lines)
 
 
@@ -546,14 +672,22 @@ def main() -> int:
     t0 = time.perf_counter()
     # fresh worker processes (spawn), so memory is the engine's own, not this script's
     ctx = multiprocessing.get_context("spawn")
-    with ProcessPoolExecutor(max_workers=args.workers, mp_context=ctx) as pool:
+    with ProcessPoolExecutor(
+        max_workers=args.workers, mp_context=ctx, max_tasks_per_child=1
+    ) as pool:
         rows = list(pool.map(evaluate, items, [args.verapdf] * len(items)))
     for r in rows:
-        print(f"{r['id'][:40]:40} {r.get('status', '?')[:40]:40} {r.get('seconds_per_page', '-')} s/p",
-              flush=True)
+        print(
+            f"{r['id'][:40]:40} {r.get('status', '?')[:40]:40} {r.get('seconds_per_page', '-')} s/p",
+            flush=True,
+        )
     summary = summarise(rows)
-    result = {"generated": datetime.now(UTC).isoformat(timespec="seconds"),
-              "minutes": round((time.perf_counter() - t0) / 60, 1), "summary": summary, "files": rows}
+    result = {
+        "generated": datetime.now(UTC).isoformat(timespec="seconds"),
+        "minutes": round((time.perf_counter() - t0) / 60, 1),
+        "summary": summary,
+        "files": rows,
+    }
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(result, indent=1, ensure_ascii=False))
     print(markdown(summary))

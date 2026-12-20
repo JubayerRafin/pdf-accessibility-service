@@ -110,6 +110,19 @@ def _engine(kind: str, languages: str, threads: int) -> Any:
         return _engines[key]
 
 
+def release_engines() -> None:
+    """Drop the loaded OCR models, so the table models that load next have the memory."""
+    import gc
+
+    with _lock:
+        for eng in _engines.values():
+            close = getattr(eng, "close", None)
+            if close is not None:
+                close()
+        _engines.clear()
+    gc.collect()
+
+
 def _render(path: Path, index: int) -> tuple[np.ndarray, float]:
     doc = pdfium.PdfDocument(str(path))
     try:
@@ -275,6 +288,7 @@ def picture_regions(
 
 
 _LANG_MODELS = {"en": "eng", "es": "spa", "fr": "fra", "de": "deu", "it": "ita", "pt": "por"}
+OCR_LANG_CODES = {model: code for code, model in _LANG_MODELS.items()}
 
 
 def _pick_language(image: np.ndarray, languages: str, threads: int) -> str:
@@ -282,11 +296,12 @@ def _pick_language(image: np.ndarray, languages: str, threads: int) -> str:
 
     Returns "" when the page has too little text to tell; the next page tries again.
     """
-    from a11y_engine.pdf.language import guess_language
+    from a11y_engine.pdf.language import guess_between, guess_language
 
     first = _engine("tesseract", languages, threads).read(image)
     text = " ".join(w.text for ln in first.lines for w in ln.words)
-    guess = guess_language(text)
+    codes = [OCR_LANG_CODES[m] for m in languages.split("+") if m in OCR_LANG_CODES]
+    guess = guess_language(text) or guess_between(text, codes)
     if guess is None:
         return ""
     model = _LANG_MODELS.get(guess.code, "")
@@ -392,6 +407,7 @@ def add_ocr_layer(
                 )
             texts.append(pt)
             report.read.append(page)
+    release_engines()
     written = add_text_layer(src, dst, texts) if texts else {}
     report.read = [p for p in report.read if p.index in written]
     for p in report.read:

@@ -482,7 +482,15 @@ class SettingsStage:
         plan = ctx.facts.get("plan")
         title = plan.title if isinstance(plan, StructurePlan) else ""
         lang = plan.lang if isinstance(plan, StructurePlan) else ""
-        report = apply_settings_fixes(ctx.current_path, out, ctx.original_name, title, lang)
+        choose_from: tuple[str, ...] = ()
+        if ctx.facts.get("ocr_pages"):  # text we read from scans is in an OCR language
+            from a11y_engine.ocr.read import OCR_LANG_CODES
+
+            models = ctx.settings.ocr_languages.split("+")
+            choose_from = tuple(OCR_LANG_CODES[m] for m in models if m in OCR_LANG_CODES)
+        report = apply_settings_fixes(
+            ctx.current_path, out, ctx.original_name, title, lang, choose_from
+        )
         ctx.facts["settings"] = report
         fonts_out = ctx.next_path("fonts")
         fonts = fix_fonts(out, fonts_out)

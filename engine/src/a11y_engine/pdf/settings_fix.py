@@ -15,7 +15,7 @@ from typing import Any
 
 import pikepdf
 
-from a11y_engine.pdf.language import guess_language
+from a11y_engine.pdf.language import guess_between, guess_language
 from a11y_engine.pdf.text import extract_text
 
 _FILE_LIKE = re.compile(r"\.(pdf|docx?|pptx?|xlsx?|indd|tmp)$", re.I)
@@ -33,7 +33,8 @@ class Change:
     rule: str
     before: str
     after: str
-    source: str  # existing | xmp | info | first_line | file_name | detected | set | reviewer
+    # existing | xmp | info | first_line | file_name | detected | ocr_languages | set | reviewer
+    source: str
     needs_review: bool = False
 
 
@@ -93,9 +94,18 @@ def _current_title(pdf: pikepdf.Pdf) -> tuple[str, str]:
 
 
 def apply_settings_fixes(
-    src: Path, dst: Path, original_name: str, title: str = "", lang: str = ""
+    src: Path,
+    dst: Path,
+    original_name: str,
+    title: str = "",
+    lang: str = "",
+    choose_from: tuple[str, ...] = (),
 ) -> SettingsReport:
-    """Fix document settings. `title` and `lang`, when given, come from the reviewer."""
+    """Fix document settings. `title` and `lang`, when given, come from the reviewer.
+
+    `choose_from` lists the languages the text can only be in (the OCR languages of a
+    scan); when the text is too short to guess, the language is picked from those.
+    """
     report = SettingsReport()
     title_arg, lang_arg = title, lang
     # pikepdf warns when an Info field (for example CreationDate) can't be mirrored into XMP.
@@ -125,7 +135,10 @@ def apply_settings_fixes(
         elif lang:
             pass
         else:
-            guess = guess_language("\n".join(text_pages))
+            text = "\n".join(text_pages)
+            guess = guess_language(text)
+            if guess is None and choose_from:
+                guess = guess_between(text, list(choose_from))
             if guess is None:
                 report.skipped.append(
                     {"rule": "lang", "reason": "Not enough readable text to tell the language."}
@@ -133,7 +146,13 @@ def apply_settings_fixes(
             else:
                 root.Lang = pikepdf.String(guess.code)
                 report.changes.append(
-                    Change("lang", "", guess.code, "detected", needs_review=guess.confidence < 0.5)
+                    Change(
+                        "lang",
+                        "",
+                        guess.code,
+                        "detected" if guess.method != "form words" else "ocr_languages",
+                        needs_review=guess.confidence < 0.5,
+                    )
                 )
 
         # Written after the language: an XMP title is a language alternative, and with no
