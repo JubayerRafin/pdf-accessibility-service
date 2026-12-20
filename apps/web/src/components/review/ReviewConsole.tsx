@@ -13,6 +13,9 @@ import {
 } from "@/lib/review/geometry";
 import type {
   Block,
+  FormEdits,
+  FormField,
+  FormPlan,
   PagePlan,
   PlanEdits,
   QueueItem,
@@ -25,7 +28,16 @@ import type {
 
 // The steps follow PAVE 2.0's guided order: regions, reading order, heading levels, document
 // settings, then lists and figures, so each screen asks one kind of question.
-const STEPS = ["Regions", "Reading order", "Headings", "Document", "Figures", "Check and approve"] as const;
+// Form fields come last, just before approval, and only for files that have them.
+const STEPS = [
+  "Regions",
+  "Reading order",
+  "Headings",
+  "Document",
+  "Figures",
+  "Form fields",
+  "Check and approve",
+] as const;
 type Step = (typeof STEPS)[number];
 
 const ROLE_COLOR: Record<Role, string> = {
@@ -198,6 +210,19 @@ function FileReview(props: {
     }
   };
 
+  const saveForms = async (edits: FormEdits, message: string) => {
+    setBusy(true);
+    try {
+      props.onChange(await reviewApi.editForms(token, data.job.id, edits), message);
+    } catch (e) {
+      props.onError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const forms = data.forms?.fields.length ? data.forms : null;
+  const steps = STEPS.filter((s) => s !== "Form fields" || forms);
+
   if (!plan && data.repair) {
     const saveRepair = async (edits: RepairEdits, message: string) => {
       setBusy(true);
@@ -215,6 +240,7 @@ function FileReview(props: {
           File {data.job.id.slice(0, 8)}: existing tags repaired
         </h2>
         <RepairSummary repair={data.repair} busy={busy} save={saveRepair} />
+        {forms && <FormFields forms={forms} busy={busy} save={saveForms} />}
         <Decision
           {...props}
           openItems={data.open_items}
@@ -226,9 +252,10 @@ function FileReview(props: {
 
   if (!plan) {
     return (
-      <section className="mt-8">
-        <p>This file was not tagged (it has form fields or is a scan).</p>
-        <Decision {...props} openItems={[]} />
+      <section className="mt-8 space-y-6">
+        {!data.repair && <p>This file was not tagged here (it may be a scan, or its tags were kept).</p>}
+        {forms && <FormFields forms={forms} busy={busy} save={saveForms} />}
+        <Decision {...props} openItems={data.open_items} />
       </section>
     );
   }
@@ -245,7 +272,7 @@ function FileReview(props: {
       </div>
       <nav aria-label="Review steps" className="mt-4">
         <ol className="flex flex-wrap gap-2">
-          {STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <li key={s}>
               <button
                 type="button"
@@ -261,25 +288,28 @@ function FileReview(props: {
           ))}
         </ol>
       </nav>
-      {plan.pages.length > 1 && step !== "Document" && step !== "Check and approve" && (
-        <label className="mt-4 flex items-center gap-2 text-sm">
-          Page
-          <select
-            value={pageIndex}
-            onChange={(e) => setPageIndex(Number(e.target.value))}
-            className="rounded-md border border-line bg-surface px-2 py-1"
-          >
-            {plan.pages.map((p) => (
-              <option key={p.index} value={p.index}>
-                {p.index + 1}
-                {p.flags.length ? " (check)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      {plan.pages.length > 1 &&
+        step !== "Document" &&
+        step !== "Form fields" &&
+        step !== "Check and approve" && (
+          <label className="mt-4 flex items-center gap-2 text-sm">
+            Page
+            <select
+              value={pageIndex}
+              onChange={(e) => setPageIndex(Number(e.target.value))}
+              className="rounded-md border border-line bg-surface px-2 py-1"
+            >
+              {plan.pages.map((p) => (
+                <option key={p.index} value={p.index}>
+                  {p.index + 1}
+                  {p.flags.length ? " (check)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       <h3 ref={heading} tabIndex={-1} className="mt-6 text-lg font-semibold outline-none">
-        Step {STEPS.indexOf(step) + 1}: {step}
+        Step {steps.indexOf(step) + 1}: {step}
       </h3>
       <div className="mt-3" aria-busy={busy}>
         {step === "Regions" && page && <Regions token={token} id={data.job.id} page={page} save={save} />}
@@ -289,6 +319,7 @@ function FileReview(props: {
         {step === "Headings" && <Headings pages={plan.pages} save={save} />}
         {step === "Document" && <DocumentStep title={plan.title} lang={plan.lang} save={save} />}
         {step === "Figures" && page && <Figures token={token} id={data.job.id} page={page} save={save} />}
+        {step === "Form fields" && forms && <FormFields forms={forms} busy={busy} save={saveForms} />}
         {step === "Check and approve" && <Decision {...props} openItems={data.open_items} save={save} />}
       </div>
     </section>
@@ -800,6 +831,141 @@ function RepairFigure(props: {
         >
           Save alt text
         </button>
+      </form>
+    </li>
+  );
+}
+
+const FORM_KIND: Record<FormField["kind"], string> = {
+  text: "Text box",
+  check: "Check box",
+  radio: "Choice group",
+  choice: "Drop-down list",
+  list: "List box",
+  push: "Button",
+  signature: "Signature box",
+};
+
+const FORM_SOURCE: Record<FormField["source"], string> = {
+  author: "the file's own name",
+  left: "the label to its left",
+  above: "the label above it",
+  inside: "the text inside the box",
+  right: "the label to its right",
+  below: "the text below it",
+  name: "the field's internal name (a guess)",
+  reviewer: "a reviewer",
+  none: "nothing found",
+};
+
+function FormFields(props: {
+  forms: FormPlan;
+  busy: boolean;
+  save: (edits: FormEdits, message: string) => Promise<void>;
+}) {
+  const fields = props.forms.fields;
+  const toCheck = fields.filter((f) => f.needs_review && !f.confirmed);
+  const [showAll, setShowAll] = useState(toCheck.length === 0);
+  const shown = showAll ? fields : toCheck;
+  return (
+    <div className="max-w-2xl space-y-4">
+      <p className="font-semibold">Form fields</p>
+      <p className="text-sm">
+        {fields.length} fillable field(s). A screen reader says each name below when the field is reached.
+        {toCheck.length > 0
+          ? ` ${toCheck.length} name(s) need a person to check them.`
+          : " Every name came from a clear label."}
+        {props.forms.xfa &&
+          " This file also carries an older XFA form that some readers show instead, so check every name before approving."}
+      </p>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+        Show every field, not only the ones to check
+      </label>
+      <ul className="space-y-3">
+        {shown.map((f) => (
+          <FormFieldEditor key={`${f.id}-${f.label}-${f.required}`} field={f} {...props} />
+        ))}
+      </ul>
+      {toCheck.length > 0 && (
+        <button
+          type="button"
+          disabled={props.busy}
+          onClick={() => void props.save({ confirm_all: true }, "Every form field name marked as checked.")}
+          className="rounded-md border border-line px-3 py-1.5 text-sm disabled:opacity-40"
+        >
+          I checked every name; mark them all as right
+        </button>
+      )}
+    </div>
+  );
+}
+
+function FormFieldEditor(props: {
+  field: FormField;
+  busy: boolean;
+  save: (edits: FormEdits, message: string) => Promise<void>;
+}) {
+  const f = props.field;
+  const [name, setName] = useState(f.label);
+  const [required, setRequired] = useState(f.required);
+  const page = f.widgets[0] ? `, page ${f.widgets[0].page + 1}` : "";
+  const options = f.widgets.map((w) => w.option).filter(Boolean);
+  const inputId = `form-name-${f.id}`;
+  return (
+    <li className="rounded-md border border-line p-3">
+      <p className="text-sm font-semibold">
+        {FORM_KIND[f.kind]}
+        {page}
+        {f.needs_review && !f.confirmed && " (check)"}
+      </p>
+      <p className="mt-1 text-xs text-muted">
+        Name from {FORM_SOURCE[f.source]}. Internal name: {f.name}
+        {options.length > 1 && `. Choices: ${options.join(", ")}`}
+      </p>
+      {f.flags.length > 0 && !f.confirmed && <p className="mt-1 text-xs text-warn">{f.flags.join("; ")}</p>}
+      <form
+        className="mt-2 flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void props.save({ names: { [f.id]: name }, required: { [f.id]: required } }, "Field name saved.");
+        }}
+      >
+        <label htmlFor={inputId} className="text-sm">
+          Name a screen reader says
+        </label>
+        <input
+          id={inputId}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={300}
+          className="rounded-md border border-line bg-surface px-3 py-2"
+        />
+        {!f.required_flag && (
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />
+            The form shows this field is required
+          </label>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            disabled={props.busy || !name.trim()}
+            className="rounded-md bg-button px-3 py-1.5 font-semibold text-white disabled:opacity-40"
+          >
+            Save name
+          </button>
+          {f.needs_review && !f.confirmed && name === f.label && required === f.required && (
+            <button
+              type="button"
+              disabled={props.busy || !f.label}
+              onClick={() => void props.save({ confirmed: { [f.id]: true } }, "Field name marked as right.")}
+              className="rounded-md border border-line px-3 py-1.5 text-sm disabled:opacity-40"
+            >
+              The name is right
+            </button>
+          )}
+        </div>
       </form>
     </li>
   );
