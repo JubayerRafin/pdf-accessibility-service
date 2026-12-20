@@ -1,6 +1,6 @@
 # Form test set
 
-46 public fillable forms used to measure the forms step ([ADR 14](../../docs/decisions/0014-forms.md)).
+46 public fillable forms used to measure the forms step ([ADR 15](../../docs/decisions/0015-forms.md)).
 `manifest.json` lists each file with its source, pinned commit, SHA-256 and license; the files themselves are not
 committed. `eval/scripts/forms_set.py fetch` downloads them into `eval/datasets/forms/` (about 16 MB) and checks
 every hash.

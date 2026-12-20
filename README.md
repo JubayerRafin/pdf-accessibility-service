@@ -275,7 +275,7 @@ Measured 2026-12-20 by the full evaluation in CI with the shipped table reader (
 set and answer key in [eval/forms](eval/forms/README.md)), veraPDF 1.30.4 PDF/UA-1, no Claude. Each field gets a name from the label a
 sighted person reads next to it (or keeps a meaningful name the author gave), each widget its own Form tag read
 right after its label, and every page reads in structure order. The fields' values, flags, actions and
-appearances are never changed ([ADR 14](docs/decisions/0014-forms.md)).
+appearances are never changed ([ADR 15](docs/decisions/0015-forms.md)).
 
 | Set | Files | No form rule failing: before → after | Fields | Sent to a person |
 |---|---:|---:|---:|---:|
@@ -364,7 +364,7 @@ page-by-page comparison that proves nothing looks different. CI runs the stack c
 
 ### Tests
 
-- Engine: 211 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: 242 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after).
 - Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files

@@ -1,4 +1,4 @@
-# 14. Fillable forms: names from the visible labels, one Form tag per widget, the form itself untouched
+# 15. Fillable forms: names from the visible labels, one Form tag per widget, the form itself untouched
 
 Date: 2026-12-20 · Status: accepted
 
