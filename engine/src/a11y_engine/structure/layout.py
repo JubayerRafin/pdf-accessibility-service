@@ -425,11 +425,7 @@ def _vector_figures(page: PageContent, pp: PagePlan, body: float) -> None:
             and (
                 _inside(b.bbox, box)
                 or (b.ops and set(b.ops) <= opset)
-                or (
-                    _inside(b.bbox, near)
-                    and len(b.text) <= 40
-                    and 0 < b.font_size <= body * 0.9
-                )
+                or (_inside(b.bbox, near) and len(b.text) <= 40 and 0 < b.font_size <= body * 0.9)
             )
         ]
         if inner:
