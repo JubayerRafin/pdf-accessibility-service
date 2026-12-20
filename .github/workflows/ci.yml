@@ -68,6 +68,21 @@ jobs:
         if: always()
         working-directory: apps/web
         run: node scripts/lighthouse-summary.mjs
+      # Simulated throttling estimates from a fast CI machine. This run applies a real slow 4G
+      # network and a 4x slower CPU in Chrome, which is closer to a mid-range phone.
+      - name: Lighthouse with applied slow 4G (landing page)
+        if: always()
+        working-directory: apps/web
+        run: |
+          pnpm start > /tmp/next.log 2>&1 &
+          npx --yes wait-on@8.0.5 -t 60000 http://checker.test:3000/
+          mkdir -p .lighthouse-devtools
+          for i in 1 2 3; do
+            npx --yes lighthouse@13.9.0 http://checker.test:3000/ --throttling-method=devtools \
+              --chrome-flags="--headless=new --no-sandbox" --only-categories=performance,accessibility \
+              --output=json --output-path=".lighthouse-devtools/run-$i.json" --quiet
+          done
+          node scripts/lighthouse-summary.mjs --dir .lighthouse-devtools
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -76,6 +91,7 @@ jobs:
           path: |
             apps/web/test-results
             apps/web/.lighthouseci
+            apps/web/.lighthouse-devtools
 
   eval-small:
     name: Evaluation subset

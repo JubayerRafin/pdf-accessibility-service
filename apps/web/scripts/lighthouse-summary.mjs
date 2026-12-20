@@ -3,7 +3,7 @@
 // is one, and saves it as JSON so a run can be compared with an earlier one.
 //
 //   node scripts/lighthouse-summary.mjs [--dir .lighthouseci] [--out .lighthouseci/summary.json]
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const args = process.argv.slice(2);
@@ -21,7 +21,12 @@ const median = (xs) => {
 };
 const kib = (bytes) => Math.round((bytes / 1024) * 10) / 10;
 
-const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+// lhci writes a manifest; plain `lighthouse --output=json` runs are read from the folder.
+const manifest = existsSync(join(dir, "manifest.json"))
+  ? JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"))
+  : readdirSync(dir)
+      .filter((f) => f.endsWith(".json") && f !== "summary.json")
+      .map((f) => ({ jsonPath: join(dir, f) }));
 const byUrl = new Map();
 let settings = "";
 for (const entry of manifest) {
