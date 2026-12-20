@@ -111,9 +111,9 @@ with too much unchecked there is no score ([decision 8](docs/decisions/0008-back
 | Lighthouse best practices | 100 | ≥ 90 |
 | Lighthouse performance (mobile, simulated) | 100 | |
 | Largest contentful paint, simulated slow 4G (Lighthouse's default) | 0.76 s | < 2.5 s |
-| Largest contentful paint, applied slow 4G and 4x slower CPU, landing page | 1.46 s (was 1.49 s) | < 2.5 s |
+| Largest contentful paint, applied slow 4G and 4x slower CPU, landing page | 1.46-1.48 s (was 1.49 s) | < 2.5 s |
 | Cumulative layout shift | 0 | < 0.1 |
-| Total blocking time | 80-90 ms | INP < 200 ms |
+| Total blocking time | 50-110 ms | INP < 200 ms |
 | Landing JavaScript sent before any interaction, gzipped | 145 KiB (was 163 KiB) | ≤ 150 KiB |
 | Landing fonts | 51 KiB (was 139 KiB) | |
 | Checker time per file in Node (median / 90th percentile) | 52 ms / 139 ms | |
