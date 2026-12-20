@@ -90,7 +90,7 @@ describe("built-in samples", () => {
   it("good sample scores high, bad sample scores low", async () => {
     const g = await check(await good(PDFLib));
     const b = await check(await bad(PDFLib));
-    expect(g.score).toBeGreaterThan(b.score);
+    expect(g.score!).toBeGreaterThan(b.score!);
     expect(b.score).toBeLessThan(50);
   });
 });

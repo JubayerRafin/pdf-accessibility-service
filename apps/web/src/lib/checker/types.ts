@@ -91,7 +91,13 @@ export interface StructureFacts {
   fontsNotEmbedded: number;
   fontNamesNotEmbedded: string[];
   pageCount: number;
+  /** Which reader produced these facts. pdf.js is the backup for files pdf-lib can't open. */
+  source: StructureSource;
+  /** Checks the reader could not answer for this file. They are reported as "Could not check". */
+  unavailable: CheckId[];
 }
+
+export type StructureSource = "pdf-lib" | "pdf.js" | "pdf-lib+pdf.js";
 
 /** Facts read from the page content (pdf.js). */
 export interface ContentFacts {
@@ -123,9 +129,14 @@ export interface Report {
   producer: string;
   encrypted: boolean;
   structError: string;
+  /** Which reader read the file structure, or "none" when no reader could. */
+  structSource: StructureSource | "none";
   checks: CheckResult[];
-  score: number;
+  /** 0 to 100, or null when too much of the file could not be checked to give an honest score. */
+  score: number | null;
   grade: string;
+  /** Share of the scoring weight that was actually checked, 0 to 100. */
+  coverage: number;
   counts: Record<Status, number>;
   ms: number;
 }

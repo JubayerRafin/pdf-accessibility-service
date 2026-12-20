@@ -1,0 +1,12 @@
+{
+ "libreoffice-writer-tagged-en.pdf": "LibreOffice Writer from a .docx, tagged, en-US",
+ "libreoffice-writer-untagged-en.pdf": "LibreOffice Writer from a .docx, untagged, en-US",
+ "scan-en.pdf": "Image-only pages (no text layer), en-US",
+ "libreoffice-writer-tagged-ko.pdf": "LibreOffice Writer from a .docx, tagged, ko-KR",
+ "libreoffice-writer-untagged-ko.pdf": "LibreOffice Writer from a .docx, untagged, ko-KR",
+ "scan-ko.pdf": "Image-only pages (no text layer), ko-KR",
+ "libreoffice-impress-tagged-en.pdf": "LibreOffice Impress from a .pptx, tagged",
+ "libreoffice-calc-untagged-ko.pdf": "LibreOffice Calc from a .csv, untagged, Korean",
+ "reportlab-form-en.pdf": "ReportLab AcroForm, one field without a description",
+ "reportlab-korean-font-not-embedded.pdf": "ReportLab Korean text in a CID font that is not embedded"
+}

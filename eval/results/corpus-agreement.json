@@ -1,0 +1,136 @@
+{
+ "files": 104,
+ "verapdf_validated": 83,
+ "before": {
+  "pairs": 413,
+  "agreement": 0.9758,
+  "by_check": {
+   "tagged": {
+    "pairs": 58,
+    "agreement": 1.0
+   },
+   "displayTitle": {
+    "pairs": 44,
+    "agreement": 1.0
+   },
+   "metadata": {
+    "pairs": 44,
+    "agreement": 1.0
+   },
+   "lang": {
+    "pairs": 44,
+    "agreement": 0.8409
+   },
+   "contentTagged": {
+    "pairs": 44,
+    "agreement": 1.0
+   },
+   "permissions": {
+    "pairs": 44,
+    "agreement": 0.9545
+   },
+   "unicode": {
+    "pairs": 60,
+    "agreement": 1.0
+   },
+   "fonts": {
+    "pairs": 37,
+    "agreement": 1.0
+   },
+   "tabOrder": {
+    "pairs": 4,
+    "agreement": 1.0
+   },
+   "formFields": {
+    "pairs": 4,
+    "agreement": 0.75
+   },
+   "roles": {
+    "pairs": 9,
+    "agreement": 1.0
+   },
+   "lists": {
+    "pairs": 9,
+    "agreement": 1.0
+   },
+   "alt": {
+    "pairs": 6,
+    "agreement": 1.0
+   },
+   "headingOrder": {
+    "pairs": 6,
+    "agreement": 1.0
+   }
+  }
+ },
+ "after": {
+  "pairs": 734,
+  "agreement": 0.9796,
+  "by_check": {
+   "tagged": {
+    "pairs": 83,
+    "agreement": 1.0
+   },
+   "displayTitle": {
+    "pairs": 83,
+    "agreement": 1.0
+   },
+   "metadata": {
+    "pairs": 83,
+    "agreement": 1.0
+   },
+   "lang": {
+    "pairs": 83,
+    "agreement": 0.8554
+   },
+   "contentTagged": {
+    "pairs": 83,
+    "agreement": 1.0
+   },
+   "fonts": {
+    "pairs": 71,
+    "agreement": 1.0
+   },
+   "permissions": {
+    "pairs": 83,
+    "agreement": 0.9759
+   },
+   "roles": {
+    "pairs": 23,
+    "agreement": 1.0
+   },
+   "unicode": {
+    "pairs": 60,
+    "agreement": 1.0
+   },
+   "tabOrder": {
+    "pairs": 4,
+    "agreement": 1.0
+   },
+   "formFields": {
+    "pairs": 6,
+    "agreement": 0.8333
+   },
+   "alt": {
+    "pairs": 17,
+    "agreement": 1.0
+   },
+   "headingOrder": {
+    "pairs": 17,
+    "agreement": 1.0
+   },
+   "lists": {
+    "pairs": 22,
+    "agreement": 1.0
+   },
+   "linkTags": {
+    "pairs": 8,
+    "agreement": 1.0
+   },
+   "linkText": {
+    "pairs": 8,
+    "agreement": 1.0
+   }
+  }
+ }
+}

@@ -28,6 +28,8 @@ for (const arg of process.argv.slice(2).filter((a) => a !== "--")) {
       file: basename(arg),
       score: r.score,
       grade: r.grade,
+      coverage: r.coverage,
+      source: r.structSource,
       pages: r.pages,
       checks: Object.fromEntries(r.checks.map((c) => [c.id, c.status])),
     });

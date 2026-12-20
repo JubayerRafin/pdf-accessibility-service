@@ -30,6 +30,9 @@ flowchart LR
 
 - `src/lib/checker/structure.ts` reads the file structure with pdf-lib: tags, role map, headings, tables, lists,
   annotations, form fields, fonts, security settings.
+- `src/lib/checker/structure-pdfjs.ts` is the backup when pdf-lib can't open a file (encryption it can't
+  decrypt, damaged cross-reference data): the same facts through pdf.js's public API, with tab order reported
+  as not checked. For encrypted files pdf-lib can open, text strings come from pdf.js, which decrypts them.
 - `src/lib/checker/content.ts` reads the page content with pdf.js: text, pictures, and which drawing operations
   sit outside tagged or artifact marked content.
 - `src/lib/checker/checks.ts` turns those facts into 25 checks with a status (pass, warn, fail, not applicable,

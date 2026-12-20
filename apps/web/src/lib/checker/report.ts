@@ -45,8 +45,9 @@ li.fail{border-color:#b91c1c}li.warn{border-color:#a16207}li.pass{border-color:#
 <main>
 <h1>PDF accessibility report</h1>
 <p>File: ${esc(fileName)}. Checked ${esc(checkedAt.toISOString().slice(0, 16).replace("T", " "))} UTC on this device; the file was not uploaded.</p>
-<p><span class="score">${r.score}</span> out of 100: ${esc(r.grade)}.</p>
-<p>${r.counts.fail} problem(s), ${r.counts.warn} item(s) to check, ${r.counts.pass} passed, ${r.counts.na} not applicable. ${r.pages} page(s).</p>
+${r.score === null ? `<p><span class="score">No score</span>: ${esc(r.grade)}.</p>` : `<p><span class="score">${r.score}</span> out of 100: ${esc(r.grade)}.</p>`}
+<p>${r.counts.fail} problem(s), ${r.counts.warn} item(s) to check, ${r.counts.unknown} could not be checked, ${r.counts.pass} passed, ${r.counts.na} not applicable. ${r.pages} page(s).</p>
+${r.counts.unknown ? `<p>${r.coverage}% of what the checker looks for could be checked in this file. Checks that could not run count as not passed, so a score is a floor, never a guess upward.</p>` : ""}
 <p class="disclaimer">${esc(DISCLAIMER)}</p>
 <h2>Results</h2>
 <ul>

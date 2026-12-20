@@ -1,7 +1,8 @@
 /**
  * Run the browser checker (same code, in Node) on every evaluation file listed in
  * eval/results/baseline.json and write eval/results/checker.json.
- * Usage: pnpm eval:checker [--small]
+ * Usage: pnpm eval:checker [--small] [--reader pdf.js]
+ * --reader pdf.js measures the backup structure reader alone and writes checker-pdfjs.json.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -14,6 +15,7 @@ import { analyzePdf, isError } from "../src/lib/checker";
 const ROOT = resolve(import.meta.dirname, "../../..");
 const PDFJS = resolve(import.meta.dirname, "../node_modules/pdfjs-dist");
 const small = process.argv.includes("--small"); // pnpm passes "--" through, which is fine
+const pdfjsOnly = process.argv.includes("pdf.js");
 const baselinePath = join(ROOT, "eval/results", small ? "baseline-small.json" : "baseline.json");
 const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as {
   files: { id: string; path: string; split: string; source: string }[];
@@ -33,6 +35,7 @@ for (const f of baseline.files) {
       cMapUrl: join(PDFJS, "cmaps") + "/",
       standardFontDataUrl: join(PDFJS, "standard_fonts") + "/",
       wasmUrl: join(PDFJS, "wasm") + "/",
+      structureReader: pdfjsOnly ? "pdf.js" : "auto",
     });
   } catch (e) {
     r = { error: "crash", message: String(e).slice(0, 200) };
@@ -43,6 +46,8 @@ for (const f of baseline.files) {
     out.push({
       id: f.id,
       score: r.score,
+      coverage: r.coverage,
+      source: r.structSource,
       pages: r.pages,
       ms,
       checks: Object.fromEntries(r.checks.map((c) => [c.id, c.status])),
@@ -51,7 +56,7 @@ for (const f of baseline.files) {
 }
 const total = Math.round(performance.now() - t0);
 writeFileSync(
-  join(ROOT, "eval/results", small ? "checker-small.json" : "checker.json"),
+  join(ROOT, "eval/results", `checker${pdfjsOnly ? "-pdfjs" : ""}${small ? "-small" : ""}.json`),
   JSON.stringify(
     { generated_at: new Date().toISOString().slice(0, 19) + "Z", total_ms: total, files: out },
     null,
