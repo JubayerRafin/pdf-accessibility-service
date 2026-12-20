@@ -20,6 +20,13 @@ dependencies = [
   "pdfminer.six>=20251230",
   "pypdfium2>=5",
   "pillow>=12",
+  "numpy>=2; python_version < '3.15'",
+  "onnxruntime>=1.20; python_version < '3.15'",
+  # tables: ONNX Runtime has no Python 3.15 wheels yet, so tables are skipped there
+  # model files only (PaddleOCR SLANet-plus table model and PP-Layout CDLA layout model,
+  # Apache-2.0); the packages' own code and dependencies are not used, see [tool.uv] below
+  "rapid-table==0.3.0; python_version < '3.15'",
+  "rapid-layout==1.2.1; python_version < '3.15'",
 ]
 
 [project.optional-dependencies]
@@ -37,6 +44,16 @@ dev = [
 
 [project.scripts]
 a11y-engine = "a11y_engine.cli:main"
+
+[tool.uv]
+# rapid-table and rapid-layout are installed only for the ONNX model files they ship. Their own
+# dependencies (OpenCV with GUI libraries, YAML, logging and download helpers) are not needed.
+override-dependencies = [
+  "opencv-python; sys_platform == 'never'",
+  "omegaconf; sys_platform == 'never'",
+  "colorlog; sys_platform == 'never'",
+  "tqdm; sys_platform == 'never'",
+]
 
 [build-system]
 requires = ["hatchling"]
