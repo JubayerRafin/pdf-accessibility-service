@@ -125,6 +125,15 @@ def build(
             f"Added text maps for {_count(n, ('font', 'fonts'))}, so the words can be read "
             "aloud, searched and copied"
         )
+    forms = settings.get("forms") or {}
+    if forms.get("fields"):
+        named = int(forms["fields"]) - int((forms.get("changes") or {}).get("placeholder names", 0))
+        changes.append(
+            f"Named {_count(named, ('form field', 'form fields'))} after the labels next to them"
+            + (", and put each in the reading order" if forms.get("tagged") else "")
+            + "; the form fills in exactly as before"
+        )
+        still.append("Fill in the form once with a screen reader to check the field names.")
     if validate.get("identifier", "").startswith("added"):
         changes.append("Marked the file as PDF/UA, because every machine check passed")
 

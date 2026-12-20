@@ -19,7 +19,7 @@ from a11y_engine.config import Settings, get_settings
 from a11y_engine.jobs import JobStore
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage, Storage
-from a11y_engine.worker import plan_key, repair_key
+from a11y_engine.worker import forms_key, plan_key, repair_key
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -57,6 +57,7 @@ def purge_once(settings: Settings, store: JobStore, storage: Storage) -> dict[st
             job.report_key,
             plan_key(job.id),
             repair_key(job.id),
+            forms_key(job.id),
             client_report_key(job.id),
         )
         removed = 0
