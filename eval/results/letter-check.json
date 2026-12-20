@@ -27,13 +27,13 @@
    "reasons": {
     "the letters are heavier or lighter": 31,
     "the letters have another shape": 2,
-    "letter": 1
+    "letter 'x' lost or gained ink": 1
    },
    "pages_changed_outside_letters": 0,
    "seconds_per_file": {
-    "median": 0.4,
-    "p90": 1.78,
-    "max": 18.66
+    "median": 0.49,
+    "p90": 1.77,
+    "max": 21.05
    },
    "letters_measured": 84078,
    "files_with_a_group_flagged": [
@@ -61,7 +61,7 @@
     "share": 0.999
    },
    "reasons": {
-    "letter": 452,
+    "letter 'x' lost or gained ink": 452,
     "the letters are heavier or lighter": 306,
     "something outside the letters changed": 3
    },
@@ -83,7 +83,7 @@
    "reasons": {
     "the letters have another shape": 295,
     "the letters lean differently (italic or upright)": 166,
-    "letter": 59,
+    "letter 'x' lost or gained ink": 59,
     "the letters are heavier or lighter": 33,
     "something outside the letters changed": 9
    },
@@ -103,7 +103,7 @@
     "share": 0.997
    },
    "reasons": {
-    "letter": 409,
+    "letter 'x' lost or gained ink": 409,
     "the letters are heavier or lighter": 343,
     "the letters have another shape": 6,
     "something outside the letters changed": 3
@@ -124,7 +124,8 @@
     "share": 0.997
    },
    "reasons": {
-    "letter": 669
+    "letter 'x' lost or gained ink": 667,
+    "letter 'x' has another shape": 2
    },
    "pages_changed_outside_letters": 27
   },
@@ -142,7 +143,7 @@
     "share": 0.038
    },
    "reasons": {
-    "letter": 4
+    "letter 'x' lost or gained ink": 4
    },
    "pages_changed_outside_letters": 0
   }
