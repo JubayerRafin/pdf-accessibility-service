@@ -1,13 +1,16 @@
 # PDF accessibility service
 
-A free PDF accessibility checker that runs in the browser, and the first part of a fix engine that repairs PDFs
-for screen readers with a person reviewing every fixed file.
+A free PDF accessibility checker that runs in the browser, and a fix engine that tags PDFs for screen readers
+with a person reviewing every fixed file.
 
 - **Checker:** 25 automated checks, each explained in plain words with how to fix it. The file is read on the
   visitor's device and never uploaded; the page's security policy blocks sending it anywhere.
-- **Engine:** FastAPI service with a fixed ten-stage pipeline. Phase 1 fixes document settings (title,
-  language, display title, tab order) and validates every output with veraPDF.
-- **Measured:** the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
+- **Engine:** FastAPI service with a fixed ten-stage pipeline. It tags untagged born-digital PDFs (headings,
+  paragraphs, lists, figures, links, bookmarks, headers and footers as decoration), fixes document settings and
+  font text maps, proves that no page looks different, and validates every output with veraPDF. A review console
+  walks a person through each file before it goes back.
+- **Measured:** **78 of 92 (84.8%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
+  rule after the engine, with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
   reads the structure of every one of 1,518 files in a wider test set that a PDF reader can open, or gives a
   clear message (password, too large, damaged).
 
@@ -84,6 +87,48 @@ with too much unchecked there is no score ([decision 8](docs/decisions/0008-back
 - The benchmark above is unchanged at 97.3%; reading all 352 files with the backup alone gives 96.2%.
 - Not checked by the backup: tab order (pdf.js doesn't expose it) and tags with no content on any page.
 
+### Engine tagging (phase 2 gate: 80% clean, zero visual change)
+
+![What the engine found on a Word-style report and a two-column paper: roles as coloured boxes, reading order as numbers](docs/media/structure-demo.png)
+
+Measured 2026-12-20 with `make eval` (`eval/scripts/structure_eval.py`), veraPDF 1.30.4 PDF/UA-1, no Claude
+(every figure gets the placeholder "Description needed", which the review console requires a person to replace
+before approval). Of the 352 benchmark files, 252 already have tags; redoing existing tags is a later phase, so
+they are not in this table. "Simple born-digital" means untagged, no form fields, text on every page and every
+font embedded: the engine never embeds a font, because a substitute font could change the look.
+
+| Set | Untagged files | Tagged by the engine | Clean in veraPDF | Gate set clean | Pages that changed |
+|---|---:|---:|---:|---:|---:|
+| Synthetic Word-style documents (agendas, minutes, policies, reports, notices, newsletters) | 24 | 24 | 24 | 24 / 24 | 0 |
+| Benchmark: papers with links | 66 | 66 | 45 | 45 / 51 | 0 |
+| Benchmark: papers with tables | 27 | 26 | 8 | 8 / 16 | 0 |
+| Prototype samples | 4 | 1 | 1 | 1 / 1 | 0 |
+| Benchmark: semantic tagging | 4 | 0 | 0 | none | 0 |
+| **Gate set (all of the above)** | | | | **78 / 92 (84.8%)** | **0** |
+
+- **Zero visual change, proven per page:** drawing operators with the added tags taken out are byte-identical
+  to the original, and PDFium renders are pixel-identical, on every page of every tagged file. Text is identical,
+  or better where the engine added font text maps.
+- **Median failing veraPDF rules per file: 12 before, 0 after.** What still fails: the PDF/UA identifier on 39
+  files (it is only added when nothing else fails), fonts that are not embedded on 25, math fonts whose glyph
+  names have no standard Unicode meaning on 13, and the language of one file with no readable text.
+- **Frozen test split** (never used for tuning): 10 of 13 gate files clean (77%). The number is small, and the
+  misses are the same font problems.
+- **Structure on the synthetic set**, whose source is known: heading detection F1 1.0, heading levels 100%
+  right, reading order Kendall tau 1.0 (targets 0.85 and 0.90). These are simple one-column documents; the
+  benchmark has no labels for headings or order, so those numbers are not measured on papers yet.
+- **Not tagged and said so:** 3 files already partly tagged, 3 with form fields, 1 scan, 1 password-protected.
+- **Tables** are tagged as paragraphs for now (table tags are phase 3); pages that look like tables are
+  flagged "possible table" for the reviewer. Charts drawn with lines become one figure with their axis labels
+  inside.
+- **Speed:** the engine's own work (layout, tags, fonts, settings) takes a median of 0.09 s per page on the
+  Word-style set and 0.56 s on papers, on one CPU core. With three veraPDF runs per file (before, after, and the
+  identifier check), a file takes 8 to 15 s per page here; veraPDF's Java start-up is most of that.
+- **116 figures** across the tagged files are waiting for alt text from a person, or from Claude when a key is
+  set. Alt text quality is not measured yet: it needs a person to rate the drafts.
+
+Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
+
 ### Engine settings fixes (352 files)
 
 | Fix | Failing before | Passing after | Share |
@@ -127,13 +172,16 @@ time Lighthouse observes; the 2.8 s could not be reproduced.
 
 ### Tests
 
-- Engine: 52 pytest tests (96% line coverage), ruff, mypy strict. One test runs the real veraPDF.
+- Engine: 80 pytest tests (92% line coverage), ruff, mypy strict. Two tests run the real veraPDF, one of them
+  the whole pipeline on an untagged sample (clean output, identifier added).
 - Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
-- Browser: 30 Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
+- Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
-  sideways scrolling, 44 px tap targets.
+  sideways scrolling, 44 px tap targets, and a full walk through the review console with axe on every step.
+- Evaluation in CI: the samples and six synthetic documents run through the engine on every push; CI fails if
+  any page changes or the clean rate drops below 80%.
 
 ## Run it
 
@@ -143,17 +191,20 @@ make dev            # website on http://localhost:3000, engine API on http://loc
 make test           # engine, checker and browser tests
 make verapdf        # veraPDF CLI from Maven Central (Java 17+, Maven)
 make eval-small     # the CI evaluation subset
+make fix PDF=my.pdf # tag one file: writes my-fixed.pdf and my-plan.json
 ```
 
 Full evaluation: `eval/scripts/fetch_benchmark.sh` (1.4 GB) then `make eval`. Settings and Docker are in
-[docs/runbook.md](docs/runbook.md). No API keys are needed for phase 1; the Claude API key only matters once
-judgment steps are switched on, and goes in the worker's environment (`ANTHROPIC_API_KEY`).
+[docs/runbook.md](docs/runbook.md). No API key is needed: without one, files are still tagged and the reviewer
+writes the alt text. With `ANTHROPIC_API_KEY` in the worker's environment, Claude drafts alt text and checks
+reading order on pages where the layout and the file disagree. The review console is at `/review` and needs
+`A11Y_REVIEWER_TOKEN`.
 
 ## Layout
 
 ```
-apps/web     Next.js site: landing page, checker (Web Worker), guide template
-engine       FastAPI API, RQ worker, pipeline stages, veraPDF wrapper, Claude wrapper
+apps/web     Next.js site: landing page, checker (Web Worker), guide template, review console
+engine       FastAPI API, RQ worker, pipeline stages, structure engine, veraPDF and Claude wrappers
 eval         dataset scripts, results, thresholds checked in CI
 docs         architecture, decisions, learning guide, runbook, disclaimer
 reference    the first prototype, read-only
@@ -166,13 +217,16 @@ reference    the first prototype, read-only
 
 Next.js 16.5, React 19.3, Tailwind 4.3, Radix (switch 1.4, accordion 1.3), Lenis 1.3, GSAP 3.15, Motion 15,
 pdf.js 6.5 (the prototype used 3.11), pdf-lib 1.17, FastAPI 0.168, RQ 3.1, pikepdf 10.18, pypdf 7.4,
-anthropic 2.23, veraPDF 1.30.4. TypeScript stays on 5.9 because the Next.js toolchain doesn't support the
-TypeScript 7 native compiler yet. PaddleOCR layout detection is planned for phase 2 and isn't installed yet.
+anthropic 2.23, pdfminer.six 20260107, pypdfium2 5.15, Pillow 13, veraPDF 1.30.4. TypeScript stays on 5.9
+because the Next.js toolchain doesn't support the TypeScript 7 native compiler yet. Layout comes from the PDF's
+own text instead of PaddleOCR for born-digital files ([ADR 8](docs/decisions/0008-layout-from-the-pdf-text.md));
+a layout model is still the plan for scans and tables.
 
-## Not done yet (phase 2)
+## Not done yet
 
-OCR for scanned pages, layout detection, building the tag tree, Claude-drafted alt text and reading-order
-checks, the guided review screen, a rendered visual diff, Supabase Storage and Postgres wiring, and payments.
+Redoing files that already have tags, table tags, OCR for scanned pages, form fields, embedding missing fonts
+without changing the look, alt text quality measured by a person, Supabase Storage and Postgres wiring, and
+payments.
 
 ## License
 

@@ -17,8 +17,15 @@ The important ones:
 | `A11Y_DATABASE_URL` | `sqlite:///./var/jobs.db` locally; a Supabase Postgres URL in production (`uv sync --extra postgres`) |
 | `A11Y_REDIS_URL` | Redis for the RQ queue |
 | `A11Y_VERAPDF_CMD` | the veraPDF command, for example `eval/.cache/verapdf/verapdf` |
-| `ANTHROPIC_API_KEY` | only needed once judgment steps are switched on (phase 2). Keep it in the worker's environment or a secret store, never in the repo |
-| `A11Y_CLAUDE_DEFAULT_MODEL`, `A11Y_CLAUDE_STEP_MODELS` | model per judgment step, for example `{"alt_text": "claude-opus-5-5"}` |
+| `ANTHROPIC_API_KEY` | turns on the judgment steps (alt text drafts, reading-order check). Without it files are still tagged and the reviewer writes the alt text. Keep it in the worker's environment or a secret store, never in the repo |
+| `A11Y_CLAUDE_ENABLED` | force the judgment steps on or off; unset means "on when the key is set" |
+| `A11Y_CLAUDE_DEFAULT_MODEL`, `A11Y_CLAUDE_STEP_MODELS` | model per judgment step, for example `{"alt_text": "claude-opus-5-5", "reading_order": "claude-sonnet-5-5"}` |
+| `A11Y_CLAUDE_MAX_FIGURES` | alt text drafts per file (40), to cap cost on picture-heavy files |
+| `A11Y_REVIEWER_TOKEN` | long random token for the review console and review API. Empty turns review off (503) |
+| `A11Y_REVIEW_ORIGINS` | where the review console is served from, for CORS, for example `["https://example.org"]` |
+
+The website reads `NEXT_PUBLIC_ENGINE_URL` (default `http://localhost:8000`) so that only the `/review` page may
+connect to the engine.
 
 ## Run the stack in Docker
 
@@ -34,9 +41,31 @@ egress proxy that allows only object storage and `api.anthropic.com`.
 ## Process a file from the command line
 
 ```bash
-cd engine
-A11Y_VERAPDF_CMD=../eval/.cache/verapdf/verapdf uv run a11y-engine run my.pdf --out my-fixed.pdf
+make verapdf                    # once
+make fix PDF=path/to/my.pdf     # writes path/to/my-fixed.pdf and path/to/my-plan.json
 ```
+
+or directly:
+
+```bash
+cd engine
+A11Y_VERAPDF_CMD=../eval/.cache/verapdf/verapdf uv run a11y-engine run my.pdf \
+  --out my-fixed.pdf --plan-out my-plan.json
+```
+
+The command prints every stage as JSON: what the layout step found, the tags written, the font maps added,
+veraPDF before and after, and the zero-change evidence (`pages_with_changed_content` and
+`pages_rendering_differently` must both be empty). The plan lists each block with its role, reading order and
+any item a person still has to check; figures carry "Description needed" until someone writes the alt text.
+Files that already have tags, have form fields or are scans get the settings fixes only, and the layout stage
+says why.
+
+## Review a file
+
+Set `A11Y_REVIEWER_TOKEN`, start the API and the website, open `http://localhost:3000/review`, enter the token.
+The console walks each waiting file through regions, reading order, headings, title and language, figures, and
+a final check. Every saved step writes the file again from the untouched original and validates it. Approval is
+refused while a picture has no description or a flagged item is unchecked.
 
 ## Retention
 
@@ -48,7 +77,11 @@ recorded.
 
 ```bash
 eval/scripts/fetch_benchmark.sh   # 1.4 GB, CC0
-make eval                         # veraPDF baseline, checker run, agreement, settings fixes
+make eval                         # veraPDF baseline, checker run, agreement, settings fixes, structure
 ```
 
 Results land in `eval/results/`. Update the README table with the date and dataset version after each run.
+
+The synthetic Word-style set in `eval/datasets/synthetic/` is committed. To make it again (needs LibreOffice):
+`engine/.venv/bin/python eval/scripts/make_synthetic.py`. The README picture of what the engine finds comes from
+`engine/.venv/bin/python eval/scripts/render_structure_demo.py` (run from `engine/` with `uv run python`).

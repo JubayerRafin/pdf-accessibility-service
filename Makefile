@@ -1,7 +1,7 @@
 # Common tasks. Run `make help` for the list.
 VERAPDF ?= $(shell [ -x eval/.cache/verapdf/verapdf ] && echo eval/.cache/verapdf/verapdf || echo verapdf)
 
-.PHONY: help install dev test lint eval eval-small verapdf
+.PHONY: help install dev test lint eval eval-small verapdf fix
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -31,10 +31,16 @@ eval: ## full evaluation on the benchmark (needs eval/scripts/fetch_benchmark.sh
 	pnpm --filter web eval:checker
 	python3 eval/scripts/agreement.py
 	engine/.venv/bin/python eval/scripts/settings_fix_eval.py --verapdf "$(VERAPDF)"
+	engine/.venv/bin/python eval/scripts/structure_eval.py --verapdf "$(VERAPDF)"
+
+fix: ## tag one PDF: make fix PDF=my.pdf (writes my-fixed.pdf and my-plan.json)
+	cd engine && A11Y_VERAPDF_CMD="$(if $(wildcard $(VERAPDF)),$(abspath $(VERAPDF)),$(VERAPDF))" uv run a11y-engine run "$(abspath $(PDF))" \
+		--out "$(abspath $(basename $(PDF)))-fixed.pdf" --plan-out "$(abspath $(basename $(PDF)))-plan.json"
 
 eval-small: ## CI subset: the six prototype samples
 	engine/.venv/bin/python eval/scripts/verapdf_baseline.py --small --verapdf "$(VERAPDF)" --out eval/results/baseline-small.json
 	pnpm --filter web eval:checker --small
 	python3 eval/scripts/agreement.py --small
 	engine/.venv/bin/python eval/scripts/settings_fix_eval.py --small --verapdf "$(VERAPDF)"
+	engine/.venv/bin/python eval/scripts/structure_eval.py --small --verapdf "$(VERAPDF)"
 	python3 eval/scripts/check_thresholds.py --small

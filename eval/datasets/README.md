@@ -7,6 +7,10 @@ Datasets are downloaded, never committed.
 - `real-world/`: public PDFs you add by hand (for example council minutes or school notices). Only add files
   that are published on a public website, and note the source URL in `real-world/README.md`.
 - The six prototype samples in `reference/pdf-a11y-prototype/samples/` are always included.
+- `synthetic/`: 24 Word-style documents (agendas, minutes, policies, reports, notices, newsletters) that we
+  generate with `eval/scripts/make_synthetic.py` and LibreOffice, exported without tags. Their headings, levels
+  and reading order are known from the source (`labels.json`). They are our own work, so they are committed
+  (about 0.8 MB) and CI does not need LibreOffice.
 
 Files are de-duplicated by SHA-256. One in five files (by hash) belongs to the frozen test split, which is
 never used to tune the checker or the engine.
