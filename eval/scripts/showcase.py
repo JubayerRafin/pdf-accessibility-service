@@ -1,7 +1,8 @@
 """Measure the showcase PDFs before and after the fix engine and write docs/showcase/results.json.
 
 For every file in docs/showcase/before it:
-  1. runs the engine pipeline and saves the output to docs/showcase/after,
+  1. runs the engine pipeline and saves the output, and the structure plan for untagged files, to
+     docs/showcase/after,
   2. runs veraPDF (PDF/UA-1) on both versions,
   3. runs the browser checker (same code, in Node) on both versions,
   4. renders every page of both versions and counts pixels that differ, so a fix that moves or hides
@@ -87,7 +88,15 @@ def engine(src: Path, dst: Path, verapdf_cmd: str) -> list[dict]:
     env = {**os.environ, "A11Y_VERAPDF_CMD": verapdf_cmd}
     exe = ROOT / "engine" / ".venv" / "bin" / "a11y-engine"
     out = subprocess.run(
-        [str(exe), "run", str(src), "--out", str(dst)],
+        [
+            str(exe),
+            "run",
+            str(src),
+            "--out",
+            str(dst),
+            "--plan-out",
+            str(dst.with_suffix(".plan.json")),
+        ],
         capture_output=True,
         env=env,
         timeout=900,

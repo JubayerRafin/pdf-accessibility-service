@@ -30,6 +30,23 @@ Full-quality recordings: [desktop (MP4)](docs/media/demo-desktop.mp4) · [phone 
 The reduced-motion capture shows the scroll scene as a still picture: with the system setting or the
 "Reduce motion" switch on, there is no smooth scrolling, no scroll animation and nothing waits for a scroll.
 
+## Real public PDFs, before and after
+
+Four public-domain documents from the U.S. Congress, run through the engine with no Claude API key, before the
+review by a person that every file gets. Every page looks exactly the same after the fix (0 pixels changed).
+
+| Document | Checker score | veraPDF rules failing | What a person still checks |
+|---|---:|---:|---|
+| Meeting agenda, March 2024, untagged | 41 → 97 | 6 → 0 | make the title and "Agenda" headings, nest the sub-items |
+| Meeting agenda, December 2026, untagged | 43 → 100 | 9 → 2 | words with a broken "ti" ("Legisla ve"), two section headings, the title |
+| Clerk of the House report, already tagged | 66 → 85 | 11 → 5 | picture and link descriptions, the title, 4 fonts not embedded |
+| Data governance excerpt, already tagged | 86 → 97 | 9 → 5 | link descriptions, heading levels, footnote IDs |
+
+The engine doesn't redo existing tags yet, so the two tagged files only got settings fixes. No file here got a
+picture description from the engine: without a Claude API key a tagged picture gets the placeholder
+"Description needed", which a person must replace before approval. The files, the full list of what a person
+still has to check, and how to run it again are in [docs/showcase](docs/showcase/).
+
 ## Results
 
 Measured 2026-12-20 on the CC0 [PDF-Accessibility-Benchmark](https://github.com/Anukriti12/PDF-Accessibility-Benchmark)
