@@ -50,14 +50,15 @@ flowchart LR
   [ADR 11](decisions/0011-tables-on-cpu.md)), **judgment**
   (Claude alt text drafts and reading-order check, only when a key is set), **structure** (the tag writer;
   [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (title, language, DisplayDocTitle,
-  MarkInfo, tab order, font Unicode maps, same-width free fonts for fonts the file doesn't carry;
-  [ADR 11](decisions/0011-embed-free-fonts.md)), **validate** (drawing operators unchanged, pixels unchanged
+  MarkInfo, tab order, layer names, font Unicode maps, empty glyphs for letters a subset font lacks, same-width
+  free fonts for fonts the file doesn't carry; [ADR 11](decisions/0011-embed-free-fonts.md),
+  [ADR 13](decisions/0013-remaining-verapdf-failures.md)), **validate** (drawing operators unchanged, pixels unchanged
   except letter outlines of embedded fonts, checked letter by letter, text unchanged or improved by font maps,
   veraPDF again, no newly failing rules, PDF/UA identifier only when nothing else
   fails), **review** and **deliver**.
 - Files that already have tags are **repaired**: the author's tree is kept and what is missing is added
   (content outside the tree, links, standard meanings for custom types, description placeholders, heading
-  levels, note IDs), or **rebuilt** from scratch when the tree holds under half of the text and has no tables,
+  levels, note IDs, table rows that don't line up, cells and list bodies PDF/UA asks for; ADR 13), or **rebuilt** from scratch when the tree holds under half of the text and has no tables,
   forms or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). If a repair would make a check fail, the
   file goes out with settings fixes only and says why.
 - Untagged files with form fields, and scans, skip layout, judgment and structure with a stated reason and
