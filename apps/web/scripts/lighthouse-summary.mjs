@@ -44,6 +44,7 @@ for (const entry of manifest) {
   const run = {
     performance: lhr.categories.performance.score * 100,
     accessibility: lhr.categories.accessibility.score * 100,
+    bestPractices: (lhr.categories["best-practices"]?.score ?? NaN) * 100,
     lcpMs: lhr.audits["largest-contentful-paint"].numericValue,
     observedLcpMs: lhr.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint ?? 0,
     fcpMs: lhr.audits["first-contentful-paint"].numericValue,
@@ -72,6 +73,7 @@ const pages = [...byUrl].map(([path, runs]) => {
     runs: runs.length,
     performance: pick("performance"),
     accessibility: Math.min(...runs.map((r) => r.accessibility)),
+    bestPractices: Math.min(...runs.map((r) => r.bestPractices)),
     lcpMs: Math.round(pick("lcpMs")),
     fcpMs: Math.round(pick("fcpMs")),
     observedLcpMs: Math.round(pick("observedLcpMs")),
@@ -87,7 +89,7 @@ const pages = [...byUrl].map(([path, runs]) => {
 
 const rows = pages.map(
   (p) =>
-    `| ${p.path} | ${p.runs} | ${p.performance} | ${p.accessibility} | ${(p.lcpMs / 1000).toFixed(2)} s | ` +
+    `| ${p.path} | ${p.runs} | ${p.performance} | ${p.accessibility} | ${Number.isNaN(p.bestPractices) ? "-" : p.bestPractices} | ${(p.lcpMs / 1000).toFixed(2)} s | ` +
     `${(p.fcpMs / 1000).toFixed(2)} s | ${p.tbtMs} ms | ${p.cls.toFixed(3)} | ${p.scriptKiB} | ${p.fontKiB} | ${p.totalKiB} |`,
 );
 const md = [
@@ -95,8 +97,8 @@ const md = [
   "",
   settings,
   "",
-  "| Page | Runs | Perf | A11y (lowest) | LCP | FCP | TBT | CLS (highest) | JS KiB | Fonts KiB | Total KiB |",
-  "|---|---|---|---|---|---|---|---|---|---|---|",
+  "| Page | Runs | Perf | A11y (lowest) | Best practices (lowest) | LCP | FCP | TBT | CLS (highest) | JS KiB | Fonts KiB | Total KiB |",
+  "|---|---|---|---|---|---|---|---|---|---|---|---|",
   ...rows,
   "",
   "Sizes are bytes sent over the network (gzip from `next start`), in KiB.",
