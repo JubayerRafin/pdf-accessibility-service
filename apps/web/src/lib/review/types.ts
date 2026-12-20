@@ -10,7 +10,7 @@ export interface Block {
   text: string;
   artifact_kind: string | null;
   alt: string;
-  alt_source: "" | "claude" | "reviewer" | "placeholder";
+  alt_source: "" | "claude" | "reviewer" | "placeholder" | "author";
   caption: string;
   flags: string[];
   needs_review: boolean;
@@ -42,9 +42,43 @@ export interface StageSummary {
   seconds: number;
 }
 
+export interface RepairItem {
+  id: string;
+  kind:
+    | "figure_alt"
+    | "new_paragraph"
+    | "new_figure"
+    | "role_guess"
+    | "heading_level"
+    | "drawing"
+    | "unreadable_page";
+  page: number | null;
+  text: string;
+  alt: string;
+  alt_source: "" | "author" | "reviewer" | "placeholder";
+  confirmed: boolean;
+}
+
+// A file that already had tags: what the engine repaired (engine/src/a11y_engine/structure/retag.py).
+export interface Repair {
+  route: "repair" | "rebuild";
+  reason: string;
+  coverage: number | null;
+  changes: Record<string, number>;
+  kept: Record<string, number>;
+  items: RepairItem[];
+  reviewed_alts: Record<string, string>;
+}
+
+export interface RepairEdits {
+  alts?: Record<string, string>;
+  confirm_all?: boolean;
+}
+
 export interface ReviewPayload {
   job: { id: string; status: string; pages: number | null; stages: StageSummary[] };
   plan: Plan | null;
+  repair?: Repair | null;
   open_items: string[];
   verapdf_before: { failed_rules: number; passed_rules: number } | null;
   verapdf_after: { failed_rules: number; passed_rules: number } | null;

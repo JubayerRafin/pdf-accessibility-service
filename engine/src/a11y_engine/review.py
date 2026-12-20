@@ -24,12 +24,14 @@ from a11y_engine.pipeline.stages import (
     BaselineStage,
     DeliverStage,
     IntakeStage,
+    LayoutStage,
     ReviewStage,
     SettingsStage,
     StructureStage,
     ValidateStage,
 )
 from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, PagePlan, Role, StructurePlan
+from a11y_engine.structure.retag import RepairPlan
 
 _LANG = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
 
@@ -182,3 +184,57 @@ def rewrite(
     results = run_pipeline(ctx, stages=stages)
     failed = any(r.status.value == "failed" for r in results)
     return results, None if failed else ctx.facts.get("output_path"), work
+
+
+class RepairEdits(BaseModel):
+    """Reviewer edits for a file whose existing tags were repaired."""
+
+    alts: dict[str, str] = Field(default_factory=dict, max_length=2000)  # item id -> text
+    confirm_all: bool = False  # the reviewer checked every remaining item on screen
+
+
+def apply_repair_edits(plan: RepairPlan, edits: RepairEdits) -> RepairPlan:
+    plan = plan.model_copy(deep=True)
+    items = {i.id: i for i in plan.items}
+    for item_id, text in edits.alts.items():
+        item = items.get(item_id)
+        if item is None or item.kind not in ("figure_alt", "new_figure"):
+            raise EditError(f"{item_id}: only figures have alt text")
+        if len(text) > 1000:
+            raise EditError(f"{item_id}: alt text is too long")
+        text = " ".join(text.split())
+        if text:
+            plan.reviewed_alts[item_id] = text
+        else:
+            plan.reviewed_alts.pop(item_id, None)
+    if edits.confirm_all:
+        for i in plan.items:
+            i.confirmed = True
+    return plan
+
+
+def rewrite_repair(
+    original: Path, original_name: str, plan: RepairPlan, settings: Settings
+) -> tuple[list[StageResult], Path | None, Path, RepairPlan | None]:
+    """Repair the untouched original again with the reviewer's descriptions and checks."""
+    work = Path(tempfile.mkdtemp(prefix="review-", dir=settings.data_dir))
+    src = work / "input.pdf"
+    shutil.copyfile(original, src)
+    ctx = JobContext("review", original_name, src, work, settings)
+    ctx.facts["repair_plan"] = plan
+    stages: list[Stage] = [
+        IntakeStage(),
+        BaselineStage(),
+        LayoutStage(),
+        StructureStage(),
+        SettingsStage(),
+        ValidateStage(),
+        ReviewStage(),
+        DeliverStage(),
+    ]
+    results = run_pipeline(ctx, stages=stages)
+    failed = any(r.status.value == "failed" for r in results)
+    new = ctx.facts.get("repair_plan")
+    if failed or not isinstance(new, RepairPlan):
+        return results, None, work, None
+    return results, ctx.facts.get("output_path"), work, new

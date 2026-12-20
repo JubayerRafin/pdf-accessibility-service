@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-20T13:52:11Z",
+ "generated_at": "2026-12-20T15:47:04Z",
  "files": [
   {
    "file": "Agenda-03-19-2024.pdf",
@@ -223,9 +223,9 @@
     "intake": "done",
     "baseline": "done",
     "text_layer": "not_implemented",
-    "layout": "skipped",
+    "layout": "done",
     "judgment": "skipped",
-    "structure": "skipped",
+    "structure": "done",
     "settings": "done",
     "validate": "done",
     "review": "done",
@@ -289,14 +289,11 @@
      ]
     },
     "after": {
-     "passed_rules": 101,
-     "failed_rules": 5,
+     "passed_rules": 104,
+     "failed_rules": 2,
      "failed": [
       "5-1",
-      "7.18.1-2",
-      "7.18.5-2",
-      "7.21.4.1-1",
-      "7.3-1"
+      "7.21.4.1-1"
      ]
     }
    },
@@ -317,12 +314,11 @@
      "unknown": []
     },
     "after": {
-     "score": 85,
+     "score": 87,
      "grade": "Some problems found",
      "fail": [
       "alt",
-      "fonts",
-      "linkText"
+      "fonts"
      ],
      "warn": [],
      "unknown": []
@@ -342,9 +338,9 @@
     "intake": "done",
     "baseline": "done",
     "text_layer": "not_implemented",
-    "layout": "skipped",
+    "layout": "done",
     "judgment": "skipped",
-    "structure": "skipped",
+    "structure": "done",
     "settings": "done",
     "validate": "done",
     "review": "done",
@@ -396,15 +392,9 @@
      ]
     },
     "after": {
-     "passed_rules": 101,
-     "failed_rules": 5,
-     "failed": [
-      "5-1",
-      "7.18.1-2",
-      "7.18.5-2",
-      "7.4.2-1",
-      "7.9-1"
-     ]
+     "passed_rules": 106,
+     "failed_rules": 0,
+     "failed": []
     }
    },
    "checker": {
@@ -422,14 +412,10 @@
      "unknown": []
     },
     "after": {
-     "score": 97,
+     "score": 100,
      "grade": "Few common problems found",
-     "fail": [
-      "linkText"
-     ],
-     "warn": [
-      "headingOrder"
-     ],
+     "fail": [],
+     "warn": [],
      "unknown": []
     }
    }

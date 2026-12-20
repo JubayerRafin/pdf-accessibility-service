@@ -33,6 +33,20 @@ def main() -> int:
         synth = st["sets"].get("synthetic (Word-style)", {})
         if synth.get("heading_f1", 1.0) < 0.85 or synth.get("order_tau", 1.0) < 0.90:
             problems.append("heading F1 or reading order on the synthetic set is below target")
+    retag_file = ROOT / f"eval/results/retag{sfx}.json"
+    if retag_file.exists():
+        rt = json.loads(retag_file.read_text())["summary"]
+        if rt["visual_changes"]:
+            problems.append(f"repairing existing tags changed {rt['visual_changes']} page(s)")
+        if rt["files_losing_structure"]:
+            problems.append(f"{rt['files_losing_structure']} file(s) lost author structure")
+        lost = sum(s["descriptions_lost"] for s in rt["sets"].values())
+        if lost:
+            problems.append(f"{lost} author description(s) lost")
+        if rt["rules_new_after"]:
+            problems.append(f"repair made new rules fail: {sorted(rt['rules_new_after'])}")
+        if rt["clean_after"] < rt["clean_before"]:
+            problems.append("fewer already-tagged files are clean after the engine than before")
     for p in problems:
         print("FAIL:", p)
     if not problems:
@@ -40,6 +54,10 @@ def main() -> int:
         if structure_file.exists():
             g = json.loads(structure_file.read_text())["summary"]["gate"]
             print(f"OK: structure {g['clean']}/{g['files']} simple files clean, no page changed")
+        if retag_file.exists():
+            rt = json.loads(retag_file.read_text())["summary"]
+            print(f"OK: existing tags {rt['clean_after']}/{rt['files']} files clean "
+                  f"(was {rt['clean_before']}), no page changed, no author structure lost")
     return 1 if problems else 0
 
 

@@ -1,9 +1,10 @@
 """The ten pipeline stages.
 
-Phase 2 adds layout, judgment and structure for born-digital files. The text layer for
-scanned pages is still a stub (phase 3). A file that the structure stages can't handle
-(already tagged, forms, scans) still gets the settings fixes and goes to review with the
-reason, so nothing is silently skipped.
+Phase 2 adds layout, judgment and structure for born-digital files. A file that already has
+tags is repaired in place, or rebuilt when its tags hold too little (structure/retag.py).
+The text layer for scanned pages is still a stub (phase 3). A file that the structure
+stages can't handle (untagged forms, scans) still gets the settings fixes and goes to
+review with the reason, so nothing is silently skipped.
 """
 
 from __future__ import annotations
@@ -22,10 +23,19 @@ from a11y_engine.structure.content import read_pages
 from a11y_engine.structure.judgment import run_judgment
 from a11y_engine.structure.layout import analyse
 from a11y_engine.structure.plan import StructurePlan
+from a11y_engine.structure.retag import (
+    RepairPlan,
+    assess,
+    carry_alts,
+    has_tag_marks,
+    repair,
+    strip_tags,
+)
 from a11y_engine.structure.writer import WriteError, write_tagged
 from a11y_engine.verapdf import VeraPdfError, VeraReport, run_verapdf
 
 UNMASKED_BY_METADATA = frozenset({"5-1", "7.2-33"})
+UNMASKED_BY_LANGUAGE = frozenset({"7.2-21", "7.2-22", "7.2-24", "7.2-30"})
 
 
 class IntakeStage:
@@ -84,6 +94,13 @@ class TextLayerStage(_Stub):
     plan = "Phase 2: OCR scanned pages (OCRmyPDF) and add an invisible text layer."
 
 
+def save_repair(ctx: JobContext, plan: RepairPlan) -> None:
+    path = ctx.work_dir / "repair.json"
+    path.write_text(plan.model_dump_json(indent=1))
+    ctx.facts["repair_plan"] = plan
+    ctx.facts["repair_path"] = path
+
+
 def save_plan(ctx: JobContext, plan: StructurePlan) -> None:
     path = ctx.work_dir / "plan.json"
     path.write_text(plan.model_dump_json(indent=1))
@@ -101,13 +118,15 @@ class LayoutStage:
                 self.name, StageStatus.DONE, "Using the reviewed plan", plan.counts()
             )
         info = ctx.facts.get("intake")
-        if info is not None and info.has_struct_tree:
+        if isinstance(ctx.facts.get("repair_plan"), RepairPlan):
+            a = assess(ctx.current_path)
+            a.route = "repair"
+            ctx.facts["assessment"] = a
             return StageResult(
-                self.name,
-                StageStatus.SKIPPED,
-                "The file already has tags; checking and redoing existing tags is a later phase.",
-                {"code": "already_tagged"},
+                self.name, StageStatus.DONE, "Using the reviewed repair", {"route": "repair"}
             )
+        if (info is not None and info.has_struct_tree) or has_tag_marks(ctx.current_path):
+            return self._already_tagged(ctx, has_forms=bool(info and info.has_forms))
         if info is not None and info.has_forms:
             return StageResult(
                 self.name,
@@ -132,6 +151,41 @@ class LayoutStage:
             StageStatus.DONE,
             f"Found {summary}" + (f"; pages to check: {flagged[:10]}" if flagged else ""),
             {"counts": counts, "pages_flagged": flagged},
+        )
+
+    def _already_tagged(self, ctx: JobContext, has_forms: bool) -> StageResult:
+        """Keep the author's tags and repair them, or rebuild when there is too little to keep."""
+        a = assess(ctx.current_path)
+        data: dict[str, object] = {
+            "route": a.route,
+            "reason": a.reason,
+            "coverage": round(a.coverage, 3) if a.coverage is not None else None,
+            "tables": a.tables,
+        }
+        if a.route == "rebuild" and not has_forms:
+            stripped = ctx.next_path("strip")
+            removed = strip_tags(ctx.current_path, stripped)
+            plan = analyse(read_pages(stripped))
+            if plan.supported:
+                kept = carry_alts(plan, a)
+                ctx.current_path = stripped
+                save_plan(ctx, plan)
+                data.update(
+                    {"marks_removed": removed, "descriptions_kept": kept, "counts": plan.counts()}
+                )
+                return StageResult(
+                    self.name,
+                    StageStatus.DONE,
+                    f"Old tags rebuilt ({a.reason}); {kept} author description(s) kept",
+                    data,
+                )
+            data["route"] = "repair"
+            data["reason"] = f"{a.reason}; rebuilding was not possible ({plan.reason})"
+            a.route = "repair"
+            a.reason = str(data["reason"])
+        ctx.facts["assessment"] = a
+        return StageResult(
+            self.name, StageStatus.DONE, f"Existing tags will be repaired: {a.reason}", data
         )
 
 
@@ -180,6 +234,8 @@ class StructureStage:
     def run(self, ctx: JobContext) -> StageResult:
         plan = ctx.facts.get("plan")
         if not isinstance(plan, StructurePlan):
+            if "assessment" in ctx.facts:
+                return self._repair(ctx)
             return StageResult(self.name, StageStatus.SKIPPED, "No structure plan; tags not added.")
         out = ctx.next_path(self.name)
         try:
@@ -194,6 +250,36 @@ class StructureStage:
             f"Tagged {report.pages} page(s): {sum(report.elements.values())} tags, "
             f"{report.links_tagged} link(s), {report.bookmarks} bookmark(s)",
             report.as_dict(),
+        )
+
+    def _repair(self, ctx: JobContext) -> StageResult:
+        out = ctx.next_path(self.name)
+        reviewed = ctx.facts.get("repair_plan")
+        ctx.facts["pre_repair_path"] = ctx.current_path
+        try:
+            rp = repair(
+                ctx.current_path,
+                out,
+                ctx.facts["assessment"],
+                reviewed if isinstance(reviewed, RepairPlan) else None,
+            )
+        except Exception as exc:  # a file the repair can't read: keep it as it was
+            return StageResult(
+                self.name, StageStatus.SKIPPED, f"Tags not repaired ({type(exc).__name__})"
+            )
+        if isinstance(reviewed, RepairPlan):
+            # the reviewer's confirmations carry over (items are rebuilt in the same order)
+            done = {i.id for i in reviewed.items if i.confirmed}
+            for item in rp.items:
+                item.confirmed = item.confirmed or item.id in done
+        ctx.current_path = out
+        save_repair(ctx, rp)
+        n = sum(rp.changes.values())
+        return StageResult(
+            self.name,
+            StageStatus.DONE,
+            f"Repaired existing tags: {n} change(s), {len(rp.open_items())} item(s) to check",
+            rp.model_dump(exclude={"items"}) | {"items": len(rp.items)},
         )
 
 
@@ -224,6 +310,23 @@ class ValidateStage:
     name = "validate"
 
     def run(self, ctx: JobContext) -> StageResult:
+        res = self._check(ctx)
+        pre = ctx.facts.get("pre_repair_path")
+        if res.status is not StageStatus.FAILED or pre is None:
+            return res
+        # The repair of existing tags made something worse: deliver the file with settings
+        # fixes only, as before the repair existed, and say why.
+        ctx.current_path = pre
+        ctx.facts.pop("repair_plan", None)
+        ctx.facts.pop("repair_path", None)
+        ctx.facts.pop("pre_repair_path", None)
+        SettingsStage().run(ctx)
+        again = self._check(ctx)
+        again.data["repair_undone"] = res.summary
+        again.summary = f"Repair undone ({res.summary}); settings fixes only. {again.summary}"
+        return again
+
+    def _check(self, ctx: JobContext) -> StageResult:
         fonts = ctx.facts.get("fonts")
         check = integrity.compare(
             ctx.input_path,
@@ -252,6 +355,14 @@ class ValidateStage:
             # language of the metadata, which fails only when no language could be set.
             # Those are "unmasked", not regressions.
             unmasked = UNMASKED_BY_METADATA & new_all if "7.1-8" in before.failed_ids else set()
+            if "repair_plan" in ctx.facts:
+                # veraPDF checks font data and the language of descriptions only for content
+                # in the tree. Repairing puts more content in the tree, so it can expose a
+                # font problem that was always there (the engine never changes fonts here),
+                # or a description whose language is unknown because the document's is.
+                unmasked |= {r for r in new_all if r.startswith("7.21.")}
+                if "7.2-34" in after.failed_ids:
+                    unmasked |= UNMASKED_BY_LANGUAGE & new_all
             new = sorted(new_all - unmasked)
             data["rules_unmasked"] = sorted(unmasked)
             data.update({"rules_fixed": fixed, "rules_newly_failing": new})
@@ -259,7 +370,9 @@ class ValidateStage:
                 return StageResult(
                     self.name, StageStatus.FAILED, f"{len(new)} rule(s) newly failing", data
                 )
-            if after.failed_ids == {IDENTIFIER_RULE} and "structure" in ctx.facts:
+            if after.failed_ids == {IDENTIFIER_RULE} and (
+                "structure" in ctx.facts or "repair_plan" in ctx.facts
+            ):
                 after = self._with_identifier(ctx, data) or after
                 fixed = sorted(before.failed_ids - after.failed_ids)
                 data.update({"rules_fixed": fixed})
@@ -296,6 +409,9 @@ class ReviewStage:
         # Every fixed file waits for a person. The API's review endpoint records the decision.
         plan = ctx.facts.get("plan")
         items = plan.open_items() if isinstance(plan, StructurePlan) else []
+        rp = ctx.facts.get("repair_plan")
+        if isinstance(rp, RepairPlan):
+            items += rp.open_items()
         summary = "Waiting for a person to review the changes."
         if items:
             summary += f" {len(items)} item(s) to check before approval."
@@ -313,6 +429,9 @@ class DeliverStage:
         if isinstance(plan, StructurePlan):
             (ctx.work_dir / "plan.json").write_text(json.dumps(plan.model_dump(), indent=1))
             ctx.facts["plan_path"] = ctx.work_dir / "plan.json"
+        rp = ctx.facts.get("repair_plan")
+        if isinstance(rp, RepairPlan):
+            save_repair(ctx, rp)
         return StageResult(
             self.name,
             StageStatus.DONE,

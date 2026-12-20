@@ -1,0 +1,176 @@
+{
+ "generated_at": "2026-12-20T15:47:12Z",
+ "engine": "repair or rebuild of existing tags, no Claude (descriptions left to the reviewer)",
+ "seconds": 7.3,
+ "skipped_over_max_pages": 0,
+ "summary": {
+  "sets": {
+   "showcase": {
+    "files": 2,
+    "processed": 2,
+    "clean_before": 0,
+    "clean_after": 1,
+    "fonts_embedded": 1,
+    "fonts_embedded_clean_after": 1,
+    "median_rules_failing_before": 10.0,
+    "median_rules_failing_after": 1.0,
+    "routes": {
+     "repair": 2
+    },
+    "not_processed": {},
+    "pages_changed": 0,
+    "pages_rendering_differently": 0,
+    "files_losing_structure": 0,
+    "descriptions_before": 0,
+    "descriptions_lost": 0,
+    "files_with_tables": 0,
+    "open_review_items_median": 1.5
+   }
+  },
+  "files": 2,
+  "clean_before": 0,
+  "clean_after": 1,
+  "visual_changes": 0,
+  "files_losing_structure": 0,
+  "rules": {
+   "5-1": {
+    "before": 2,
+    "after": 1
+   },
+   "7.18.1-2": {
+    "before": 2,
+    "after": 0
+   },
+   "7.18.5-2": {
+    "before": 2,
+    "after": 0
+   },
+   "7.2-33": {
+    "before": 2,
+    "after": 0
+   },
+   "7.2-34": {
+    "before": 2,
+    "after": 0
+   },
+   "7.1-10": {
+    "before": 1,
+    "after": 0
+   },
+   "7.1-9": {
+    "before": 1,
+    "after": 0
+   },
+   "7.2-2": {
+    "before": 1,
+    "after": 0
+   },
+   "7.2-21": {
+    "before": 1,
+    "after": 0
+   },
+   "7.21.4.1-1": {
+    "before": 1,
+    "after": 1
+   },
+   "7.3-1": {
+    "before": 1,
+    "after": 0
+   },
+   "7.18.3-1": {
+    "before": 1,
+    "after": 0
+   },
+   "7.21.4.2-2": {
+    "before": 1,
+    "after": 0
+   },
+   "7.4.2-1": {
+    "before": 1,
+    "after": 0
+   },
+   "7.9-1": {
+    "before": 1,
+    "after": 0
+   }
+  },
+  "rules_new_after": {},
+  "rules_unmasked": {},
+  "repairs_undone": 0
+ },
+ "files": [
+  {
+   "id": "Clerk-Initial-Unique-ID.pdf",
+   "set": "showcase",
+   "split": "dev",
+   "path": "docs/showcase/before/Clerk-Initial-Unique-ID.pdf",
+   "pages": 5,
+   "seconds": 6.43,
+   "failed_before": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.18.1-2",
+    "7.18.5-2",
+    "7.2-2",
+    "7.2-21",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1",
+    "7.3-1"
+   ],
+   "route": "repair",
+   "layout": "Existing tags will be repaired: the tags hold 100% of the text",
+   "structure": "Repaired existing tags: 3 change(s), 1 item(s) to check",
+   "status": "done",
+   "failed_after": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "unmasked": [],
+   "clean": false,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "open_items": 1,
+   "structure_lost": {},
+   "alts_before": 0,
+   "alts_lost": 0,
+   "tables_before": 0
+  },
+  {
+   "id": "Excerpt-DataGovernance.pdf",
+   "set": "showcase",
+   "split": "dev",
+   "path": "docs/showcase/before/Excerpt-DataGovernance.pdf",
+   "pages": 2,
+   "seconds": 7.06,
+   "failed_before": [
+    "5-1",
+    "7.18.1-2",
+    "7.18.3-1",
+    "7.18.5-2",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.2-2",
+    "7.4.2-1",
+    "7.9-1"
+   ],
+   "route": "repair",
+   "layout": "Existing tags will be repaired: the tags hold 100% of the text",
+   "structure": "Repaired existing tags: 14 change(s), 2 item(s) to check",
+   "status": "done",
+   "failed_after": [],
+   "unmasked": [],
+   "clean": true,
+   "pages_changed": [],
+   "pages_rendering_differently": [],
+   "text": "identical",
+   "open_items": 2,
+   "structure_lost": {},
+   "alts_before": 0,
+   "alts_lost": 0,
+   "tables_before": 0
+  }
+ ]
+}

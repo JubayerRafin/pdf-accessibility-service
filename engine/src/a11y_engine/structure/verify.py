@@ -30,14 +30,52 @@ def _drawing_ops(page: pikepdf.Page) -> list[bytes]:
     return out
 
 
+def _form_ops(
+    resources: Any, depth: int = 0, seen: set[tuple[int, int]] | None = None
+) -> list[Any]:
+    """Drawing operators of the form XObjects a page uses, by name, nested forms included.
+
+    The repair of existing tags may add marked content inside a form, so forms get the same
+    check as the page itself.
+    """
+    out: list[Any] = []
+    if depth > 8 or not isinstance(resources, pikepdf.Dictionary):
+        return out
+    seen = set() if seen is None else seen
+    xobjects = resources.get("/XObject")
+    if not isinstance(xobjects, pikepdf.Dictionary):
+        return out
+    for name in sorted(xobjects.keys()):
+        xo = xobjects[name]
+        if not isinstance(xo, pikepdf.Stream) or str(xo.get("/Subtype", "")) != "/Form":
+            continue
+        if xo.is_indirect:
+            if xo.objgen in seen:
+                continue
+            seen.add(xo.objgen)
+        try:
+            ops = [
+                pikepdf.unparse_content_stream([item])
+                for item in pikepdf.parse_content_stream(xo)
+                if isinstance(item, pikepdf.ContentStreamInlineImage)
+                or str(item.operator) not in _MARKED
+            ]
+        except Exception:
+            ops = [xo.read_raw_bytes()]
+        out.append((name, ops, _form_ops(xo.get("/Resources"), depth + 1, seen)))
+    return out
+
+
 def drawing_equivalent(before: Path, after: Path) -> list[int]:
-    """1-based page numbers whose drawing operators differ."""
+    """1-based page numbers whose drawing operators (page or forms it uses) differ."""
     changed: list[int] = []
     with pikepdf.open(before) as a, pikepdf.open(after) as b:
         if len(a.pages) != len(b.pages):
             return list(range(1, max(len(a.pages), len(b.pages)) + 1))
         for i, (pa, pb) in enumerate(zip(a.pages, b.pages, strict=True)):
-            if _drawing_ops(pa) != _drawing_ops(pb):
+            if _drawing_ops(pa) != _drawing_ops(pb) or _form_ops(
+                pa.obj.get("/Resources")
+            ) != _form_ops(pb.obj.get("/Resources")):
                 changed.append(i + 1)
     return changed
 

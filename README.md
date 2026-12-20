@@ -6,11 +6,13 @@ with a person reviewing every fixed file.
 - **Checker:** 25 automated checks, each explained in plain words with how to fix it. The file is read on the
   visitor's device and never uploaded; the page's security policy blocks sending it anywhere.
 - **Engine:** FastAPI service with a fixed ten-stage pipeline. It tags untagged born-digital PDFs (headings,
-  paragraphs, lists, figures, links, bookmarks, headers and footers as decoration), fixes document settings and
-  font text maps, proves that no page looks different, and validates every output with veraPDF. A review console
+  paragraphs, lists, figures, links, bookmarks, headers and footers as decoration), repairs files that already
+  have tags while keeping the author's tables, lists and descriptions, fixes document settings and font text
+  maps, proves that no page looks different, and validates every output with veraPDF. A review console
   walks a person through each file before it goes back.
 - **Measured:** **78 of 92 (84.8%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
-  rule after the engine, with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
+  rule after the engine, and **138 of 157 (87.9%)** already-tagged files with embedded fonts (none did before),
+  with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
   reads the structure of every one of 1,518 files in a wider test set that a PDF reader can open, or gives a
   clear message (password, too large, damaged).
 
@@ -39,11 +41,12 @@ review by a person that every file gets. Every page looks exactly the same after
 |---|---:|---:|---|
 | Meeting agenda, March 2024, untagged | 41 → 97 | 6 → 0 | make the title and "Agenda" headings, nest the sub-items |
 | Meeting agenda, December 2026, untagged | 43 → 100 | 9 → 2 | words with a broken "ti" ("Legisla ve"), two section headings, the title |
-| Clerk of the House report, already tagged | 66 → 85 | 11 → 5 | picture and link descriptions, the title, 4 fonts not embedded |
-| Data governance excerpt, already tagged | 86 → 97 | 9 → 5 | link descriptions, heading levels, footnote IDs |
+| Clerk of the House report, already tagged | 66 → 87 | 11 → 2 | a picture description, the title, 4 fonts not embedded |
+| Data governance excerpt, already tagged | 86 → 100 | 9 → 0 | the two heading levels the engine changed |
 
-The engine doesn't redo existing tags yet, so the two tagged files only got settings fixes. No file here got a
-picture description from the engine: without a Claude API key a tagged picture gets the placeholder
+The two tagged files kept the author's tags; the engine repaired them (link descriptions, footnote IDs, heading
+levels, a placeholder for the picture with no description). No file here got a picture description from the
+engine: without a Claude API key a tagged picture gets the placeholder
 "Description needed", which a person must replace before approval. The files, the full list of what a person
 still has to check, and how to run it again are in [docs/showcase](docs/showcase/).
 
@@ -110,8 +113,7 @@ with too much unchecked there is no score ([decision 8](docs/decisions/0008-back
 
 Measured 2026-12-20 with `make eval` (`eval/scripts/structure_eval.py`), veraPDF 1.30.4 PDF/UA-1, no Claude
 (every figure gets the placeholder "Description needed", which the review console requires a person to replace
-before approval). Of the 352 benchmark files, 252 already have tags; redoing existing tags is a later phase, so
-they are not in this table. "Simple born-digital" means untagged, no form fields, text on every page and every
+before approval). Of the 352 benchmark files, 252 already have tags; they are measured in the next section. "Simple born-digital" means untagged, no form fields, text on every page and every
 font embedded: the engine never embeds a font, because a substitute font could change the look.
 
 | Set | Untagged files | Tagged by the engine | Clean in veraPDF | Gate set clean | Pages that changed |
@@ -134,7 +136,8 @@ font embedded: the engine never embeds a font, because a substitute font could c
 - **Structure on the synthetic set**, whose source is known: heading detection F1 1.0, heading levels 100%
   right, reading order Kendall tau 1.0 (targets 0.85 and 0.90). These are simple one-column documents; the
   benchmark has no labels for headings or order, so those numbers are not measured on papers yet.
-- **Not tagged and said so:** 3 files already partly tagged, 3 with form fields, 1 scan, 1 password-protected.
+- **Not tagged here and said so:** 3 files with tag marks but no tree (rebuilt by the repair route, next
+  section), 3 with form fields, 1 scan, 1 password-protected.
 - **Tables** are tagged as paragraphs for now (table tags are phase 3); pages that look like tables are
   flagged "possible table" for the reviewer. Charts drawn with lines become one figure with their axis labels
   inside; shaded rows and boxes behind text stay background, and sentences over a chart stay text. Any figure
@@ -146,6 +149,45 @@ font embedded: the engine never embeds a font, because a substitute font could c
   set. Alt text quality is not measured yet: it needs a person to rate the drafts.
 
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
+
+### Engine repair of files that already have tags (370 files)
+
+Measured 2026-12-20 with `make eval` (`eval/scripts/retag_eval.py`), veraPDF 1.30.4 PDF/UA-1, no Claude, on every
+already-tagged file of up to 60 pages: 257 from the benchmark and the prototype samples, and 113 public US
+government documents from the wide test set (Word and InDesign exports, 4 longer ones left out for time). Most
+exported tags hold 99% of a document's text and are wrong at the edges, so the engine **keeps the author's tree
+and repairs it**, and rebuilds only when the tree holds under half of the text and has no tables, forms or notes
+([ADR 10](docs/decisions/0010-repair-existing-tags.md)). "Before" is the file as it came in; with settings fixes
+only, as the engine did until now, 1 of the 370 files was clean.
+
+| Set | Files | Clean before | Clean after | Fonts embedded: clean after | Median failing rules | Pages changed | Author structure lost |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Benchmark (papers, mostly InDesign and Word) | 255 | 0 | 102 | 102 / 111 | 9 → 2 | 0 | 0 |
+| Public government documents (wide test set) | 113 | 0 | 34 | 34 / 44 | 5 → 2 | 0 | 0 |
+| Prototype samples | 2 | 1 | 2 | 2 / 2 | 0.5 → 0 | 0 | 0 |
+| **All** | **370** | **1** | **138** | **138 / 157 (87.9%)** | | **0** | **0** |
+
+- **Nothing of the author's lost:** tables (73 files), headings, lists, figures, notes and links are all still
+  there after the repair, and all 248 picture descriptions the authors wrote are kept. 364 files were repaired
+  and 6 rebuilt.
+- **Zero visual change, proven per page**, now including the form XObjects a page draws: drawing operators with
+  the added marks taken out are byte-identical, PDFium renders are pixel-identical, and text is identical or
+  better. If a repair ever made a veraPDF rule fail, the file would go out with settings fixes only; it didn't
+  happen on these files.
+- **Rules fixed** (files failing before → after): content outside the tree 227 → 11, link and annotation
+  descriptions 181 → 0, links outside the tree 72 → 1, figures without a description 164 → 0 (placeholder, which
+  blocks approval until a person writes one), custom tags with no standard meaning 89 → 0, skipped heading levels
+  55 → 0, notes without an ID 30 → 0, plus the settings rules (title, language, display title, tab order).
+- **What still fails:** fonts that are not embedded (213 files, never touched because a substitute could change
+  the look), the PDF/UA identifier (only added when nothing else fails), table header rules on 25 files (tables
+  are phase 3, and the repair keeps table tags exactly as the author made them), and content outside the tree on
+  11 files. veraPDF only checks fonts and description languages for content in the tree, so repairing exposed a
+  font problem in 1 file and an unknown language in 3 that were always there; these are recorded as exposed, not
+  as regressions.
+- **Frozen test split:** 28 of 32 test files with embedded fonts clean (87.5%).
+- **For the reviewer:** a median of 1 item per file (every new paragraph, guessed tag meaning, changed heading
+  level and picture without a description). InDesign heading styles that the author mapped to paragraphs stay
+  paragraphs: the engine flags its own guesses but doesn't turn them into headings yet.
 
 ### Engine settings fixes (352 files)
 
@@ -190,16 +232,17 @@ time Lighthouse observes; the 2.8 s could not be reproduced.
 
 ### Tests
 
-- Engine: 80 pytest tests (92% line coverage), ruff, mypy strict. Two tests run the real veraPDF, one of them
-  the whole pipeline on an untagged sample (clean output, identifier added).
+- Engine: 115 pytest tests, ruff, mypy strict. Four tests run the real veraPDF: the whole pipeline on an
+  untagged sample (clean output, identifier added) and on both tagged showcase reports.
 - Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
 - Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
   sideways scrolling, 44 px tap targets, and a full walk through the review console with axe on every step.
-- Evaluation in CI: the samples and six synthetic documents run through the engine on every push; CI fails if
-  any page changes or the clean rate drops below 80%.
+- Evaluation in CI: the samples, six synthetic documents and the two tagged showcase reports run through the
+  engine on every push; CI fails if any page changes, the clean rate drops below 80%, or a repair loses any of
+  the author's structure or descriptions or makes a rule fail.
 
 ## Run it
 
@@ -209,7 +252,7 @@ make dev            # website on http://localhost:3000, engine API on http://loc
 make test           # engine, checker and browser tests
 make verapdf        # veraPDF CLI from Maven Central (Java 17+, Maven)
 make eval-small     # the CI evaluation subset
-make fix PDF=my.pdf # tag one file: writes my-fixed.pdf and my-plan.json
+make fix PDF=my.pdf # tag or repair one file: writes my-fixed.pdf and my-plan.json
 ```
 
 Full evaluation: `eval/scripts/fetch_benchmark.sh` (1.4 GB) then `make eval`. Settings and Docker are in
@@ -242,7 +285,8 @@ a layout model is still the plan for scans and tables.
 
 ## Not done yet
 
-Redoing files that already have tags, table tags, OCR for scanned pages, form fields, embedding missing fonts
+Table tags (and table header fixes in tagged files), turning heading-like styles that authors mapped to
+paragraphs into headings, OCR for scanned pages, form fields, embedding missing fonts
 without changing the look, alt text quality measured by a person, Supabase Storage and Postgres wiring, and
 payments.
 

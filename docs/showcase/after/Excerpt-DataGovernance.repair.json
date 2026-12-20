@@ -1,0 +1,42 @@
+{
+ "version": 1,
+ "route": "repair",
+ "reason": "the tags hold 100% of the text",
+ "coverage": 1.0,
+ "changes": {
+  "annotation descriptions added": 6,
+  "heading levels closed up": 2,
+  "note IDs added": 3,
+  "standard types no longer remapped": 3
+ },
+ "kept": {
+  "H3": 0,
+  "L": 4,
+  "LI": 8,
+  "Link": 6,
+  "Note": 3
+ },
+ "items": [
+  {
+   "id": "r1",
+   "kind": "heading_level",
+   "page": 0,
+   "text": "H3 to H1: C. Support improvements related to data modernization and data exchange",
+   "bbox": null,
+   "alt": "",
+   "alt_source": "",
+   "confirmed": false
+  },
+  {
+   "id": "r2",
+   "kind": "heading_level",
+   "page": 0,
+   "text": "H3 to H2: (a heading with no text)",
+   "bbox": null,
+   "alt": "",
+   "alt_source": "",
+   "confirmed": false
+  }
+ ],
+ "reviewed_alts": {}
+}

@@ -110,9 +110,12 @@ class PageContent:
 # ---------------------------------------------------------------- pikepdf side
 
 
-def read_ops(page: pikepdf.Page) -> tuple[list[Any], list[ContentOp]]:
-    """Parse the page's operators and describe every counted one."""
-    raw = list(pikepdf.parse_content_stream(page))
+def read_ops(page: Any) -> tuple[list[Any], list[ContentOp]]:
+    """Parse the page's operators and describe every counted one.
+
+    `page` may also be any object with an `.obj` content stream, such as a form XObject.
+    """
+    raw = list(pikepdf.parse_content_stream(page if isinstance(page, pikepdf.Page) else page.obj))
     out: list[ContentOp] = []
     in_bt = False
     marked: list[str] = []  # "artifact" | "tagged" | "other"

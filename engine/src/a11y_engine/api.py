@@ -32,11 +32,20 @@ from a11y_engine.models import (
     UploadResponse,
 )
 from a11y_engine.pricing import quote
-from a11y_engine.review import EditError, PlanEdits, apply_edits, rewrite
+from a11y_engine.review import (
+    EditError,
+    PlanEdits,
+    RepairEdits,
+    apply_edits,
+    apply_repair_edits,
+    rewrite,
+    rewrite_repair,
+)
 from a11y_engine.storage import LocalStorage, Storage
 from a11y_engine.structure.plan import StructurePlan
+from a11y_engine.structure.retag import RepairPlan
 from a11y_engine.structure.verify import render_png
-from a11y_engine.worker import plan_key, report_key
+from a11y_engine.worker import plan_key, repair_key, report_key
 
 Enqueue = Callable[[str, str], None]
 
@@ -92,6 +101,17 @@ def create_app(
         if not storage.exists(key):
             return None
         return StructurePlan.model_validate_json(storage.path(key).read_text())
+
+    def load_repair(job: Job) -> RepairPlan | None:
+        key = repair_key(job.id)
+        if not storage.exists(key):
+            return None
+        return RepairPlan.model_validate_json(storage.path(key).read_text())
+
+    def open_items(job: Job) -> list[str]:
+        plan = load_plan(job)
+        rp = load_repair(job)
+        return (plan.open_items() if plan else []) + (rp.open_items() if rp else [])
 
     def load_report(job: Job) -> dict[str, object]:
         if not job.report_key or not storage.exists(job.report_key):
@@ -186,10 +206,10 @@ def create_app(
     def review(body: ReviewRequest, job: Job = Depends(get_job)) -> JobResponse:  # noqa: B008
         if job.status != "awaiting_review":
             raise HTTPException(409, f"Job is {job.status}, not awaiting review")
-        plan = load_plan(job)
-        if body.approved and plan is not None and plan.open_items():
+        items = open_items(job)
+        if body.approved and items:
             raise HTTPException(
-                409, {"message": "Some items still need a check", "open_items": plan.open_items()}
+                409, {"message": "Some items still need a check", "open_items": items}
             )
         decision = {
             "decision": "approved" if body.approved else "rejected",
@@ -215,8 +235,8 @@ def create_app(
                     id=job.id,
                     pages=job.pages,
                     created_at=job.created_at,
-                    tagged=plan is not None,
-                    open_items=len(plan.open_items()) if plan else 0,
+                    tagged=plan is not None or storage.exists(repair_key(job.id)),
+                    open_items=len(open_items(job)),
                 )
             )
         return out
@@ -228,10 +248,12 @@ def create_app(
         stages = {s["stage"]: s for s in raw_stages}
         validate = stages.get("validate", {}).get("data", {})
         baseline = stages.get("baseline", {}).get("data", {})
+        rp = load_repair(job)
         return ReviewPayload(
             job=to_response(job),
             plan=plan.model_dump() if plan else None,
-            open_items=plan.open_items() if plan else [],
+            repair=rp.model_dump() if rp else None,
+            open_items=open_items(job),
             verapdf_before=baseline or None,
             verapdf_after=validate.get("after"),
             integrity=validate.get("integrity"),
@@ -295,6 +317,45 @@ def create_app(
             assert job.output_key
             storage.put_file(job.output_key, output)
             storage.put_file(plan_key(job.id), plan_file)
+            storage.put_file(job.report_key or report_key(job.id), report_file)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        fresh = store.get(job.id)
+        assert fresh is not None
+        return payload(fresh)
+
+    @app.put(
+        "/v1/review/jobs/{job_id}/repair",
+        response_model=ReviewPayload,
+        dependencies=[Depends(reviewer)],
+    )
+    def edit_repair(edits: RepairEdits, job: Job = Depends(get_job)) -> ReviewPayload:  # noqa: B008
+        if job.status != "awaiting_review":
+            raise HTTPException(409, f"Job is {job.status}, not awaiting review")
+        rp = load_repair(job)
+        if rp is None:
+            raise HTTPException(409, "This file had no tags to repair")
+        try:
+            new_rp = apply_repair_edits(rp, edits)
+        except EditError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        results, output, work, written = rewrite_repair(
+            storage.path(job.upload_key), "document.pdf", new_rp, settings
+        )
+        try:
+            if output is None or written is None:
+                failed = next((r for r in results if r.status.value == "failed"), None)
+                why = failed.summary if failed else "the repair could not be written again"
+                raise HTTPException(422, f"The edited file did not pass: {why}")
+            repair_file = work / "repair-reviewed.json"
+            repair_file.write_text(written.model_dump_json(indent=1))
+            report_file = work / "report.json"
+            report_file.write_text(
+                json.dumps({"job_id": job.id, "stages": [r.__dict__ for r in results]}, default=str)
+            )
+            assert job.output_key
+            storage.put_file(job.output_key, output)
+            storage.put_file(repair_key(job.id), repair_file)
             storage.put_file(job.report_key or report_key(job.id), report_file)
         finally:
             shutil.rmtree(work, ignore_errors=True)

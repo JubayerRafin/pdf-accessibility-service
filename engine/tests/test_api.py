@@ -223,3 +223,28 @@ def test_reordering_and_roles(env, untagged_pdf: Path) -> None:
     assert para["id"] not in r.json()["plan"]["pages"][0]["order"]
     r = client.put(url, json={"blocks": [{"id": para["id"], "role": "paragraph"}]}, headers=H)
     assert para["id"] in r.json()["plan"]["pages"][0]["order"]
+
+
+def test_review_a_repaired_tagged_file(env, samples: Path) -> None:
+    """An already-tagged file: its repair is reviewed, and a description unblocks it."""
+    client, *_ = env
+    jid = _job(client, samples / "2-tagged-picture-missing-description.pdf")
+    queue = client.get("/v1/review/queue", headers=H).json()
+    assert queue[0]["tagged"] and queue[0]["open_items"]
+    data = client.get(f"/v1/review/jobs/{jid}", headers=H).json()
+    assert data["plan"] is None and data["repair"]["route"] == "repair"
+    fig = next(i for i in data["repair"]["items"] if i["kind"] == "figure_alt")
+    assert any("has no description" in i for i in data["open_items"])
+    review = {"approved": True, "reviewer": "J"}
+    assert client.post(f"/v1/jobs/{jid}/review", json=review, headers=H).status_code == 409
+    url = f"/v1/review/jobs/{jid}/repair"
+    assert client.put(url, json={"alts": {"zz": "x"}}, headers=H).status_code == 422
+    r = client.put(
+        url, json={"alts": {fig["id"]: "Chart of sales"}, "confirm_all": True}, headers=H
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["open_items"] == []
+    assert r.json()["repair"]["reviewed_alts"] == {fig["id"]: "Chart of sales"}
+    assert client.post(f"/v1/jobs/{jid}/review", json=review, headers=H).json()["status"] == (
+        "approved"
+    )

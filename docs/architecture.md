@@ -51,8 +51,13 @@ flowchart LR
   MarkInfo, tab order, font Unicode maps), **validate** (drawing operators and pixels unchanged, text unchanged
   or improved by font maps, veraPDF again, no newly failing rules, PDF/UA identifier only when nothing else
   fails), **review** and **deliver**.
-- Files that already have tags, have form fields or are scans skip layout, judgment and structure with a
-  stated reason and still get the settings fixes.
+- Files that already have tags are **repaired**: the author's tree is kept and what is missing is added
+  (content outside the tree, links, standard meanings for custom types, description placeholders, heading
+  levels, note IDs), or **rebuilt** from scratch when the tree holds under half of the text and has no tables,
+  forms or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). If a repair would make a check fail, the
+  file goes out with settings fixes only and says why.
+- Untagged files with form fields, and scans, skip layout, judgment and structure with a stated reason and
+  still get the settings fixes.
 - The job table stores status, counts and stage summaries only. Before/after values (such as a derived title)
   live in a per-job report object that follows the file retention rules.
 - Downloads unlock only after a person approves the job. Originals are deleted when the review is recorded;
@@ -70,6 +75,7 @@ flowchart LR
 | Settings fixes never change page content or text | drawing-operator diff, pixel diff and text diff per file | see README |
 | Tagging: 80% clean veraPDF rate on simple born-digital files | `eval/scripts/structure_eval.py` (gate set) | 84.8% (78 of 92) |
 | Tagging: zero visual change | operator diff and PDFium pixel diff on every page | 0 pages changed |
+| Repair of existing tags: zero visual change, no author structure or description lost, no new failing rule | `eval/scripts/retag_eval.py` | see README |
 | Heading F1 ≥ 0.85, reading order tau ≥ 0.90 | synthetic Word-style set with known structure | 1.0 and 1.0 |
 | Lighthouse accessibility 100, axe 0 violations on every page | `lighthouserc.json`, `e2e/site.spec.ts` | see README |
 | LCP < 2.5 s, CLS < 0.1, landing JS ≤ 150 KiB gzipped | Lighthouse in CI (mobile, simulated and applied slow 4G), `scripts/landing-weight.mjs` | see README |

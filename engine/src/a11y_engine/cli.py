@@ -15,7 +15,7 @@ from a11y_engine.config import get_settings
 from a11y_engine.jobs import JobStore
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage
-from a11y_engine.worker import plan_key
+from a11y_engine.worker import plan_key, repair_key
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -29,6 +29,8 @@ def cmd_run(args: argparse.Namespace) -> int:
             shutil.copyfile(ctx.facts["output_path"], args.out)
         if args.plan_out and "plan_path" in ctx.facts:
             shutil.copyfile(ctx.facts["plan_path"], args.plan_out)
+        elif args.plan_out and "repair_path" in ctx.facts:
+            shutil.copyfile(ctx.facts["repair_path"], args.plan_out)
         print(json.dumps([asdict(r) for r in results], default=str, indent=2))
         return 1 if any(r.status.value == "failed" for r in results) else 0
     finally:
@@ -42,7 +44,13 @@ def cmd_purge(_: argparse.Namespace) -> int:
     cutoff = datetime.now(UTC) - timedelta(days=s.output_retention_days)
     n = 0
     for job in store.older_than(cutoff, ("approved", "rejected", "awaiting_review", "failed")):
-        for key in (job.upload_key, job.output_key, job.report_key, plan_key(job.id)):
+        for key in (
+            job.upload_key,
+            job.output_key,
+            job.report_key,
+            plan_key(job.id),
+            repair_key(job.id),
+        ):
             if key:
                 storage.delete(key)
         store.update(job.id, status="expired")
@@ -57,7 +65,10 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("run", help="run the pipeline on one PDF")
     r.add_argument("pdf")
     r.add_argument("--out", help="where to write the fixed PDF")
-    r.add_argument("--plan-out", help="where to write the structure plan (JSON) for review")
+    r.add_argument(
+        "--plan-out",
+        help="where to write the structure plan, or the repair report for a tagged file (JSON)",
+    )
     r.set_defaults(fn=cmd_run)
     pu = sub.add_parser("purge", help="delete files past the retention period")
     pu.set_defaults(fn=cmd_purge)
