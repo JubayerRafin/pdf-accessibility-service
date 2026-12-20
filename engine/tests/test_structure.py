@@ -1,0 +1,182 @@
+import itertools
+from pathlib import Path
+
+import pikepdf
+import pytest
+
+from a11y_engine.structure.content import read_pages
+from a11y_engine.structure.layout import analyse
+from a11y_engine.structure.order import kendall_tau, xy_cut
+from a11y_engine.structure.plan import PLACEHOLDER_ALT, StructurePlan
+from a11y_engine.structure.verify import drawing_equivalent, visual_diff
+from a11y_engine.structure.writer import WriteError, write_tagged
+
+
+def roles(plan: StructurePlan, page: int = 0) -> list[tuple[str, int | None, str]]:
+    pp = plan.pages[page]
+    by = {b.id: b for b in pp.blocks}
+    return [(by[i].role, by[i].level, by[i].text) for i in pp.order]
+
+
+def test_two_readings_line_up(samples: Path) -> None:
+    pages = read_pages(samples / "3-untagged-report.pdf")
+    assert len(pages) == 1 and pages[0].supported, pages[0].reason
+    page = pages[0]
+    assert {o.kind for o in page.ops} >= {"text", "path", "xobject"}
+    assert all(0 <= c.op < len(page.ops) for c in page.chars)
+    assert page.visuals and page.visuals[0].kind == "image"
+
+
+def test_tagged_page_is_not_supported(samples: Path) -> None:
+    page = read_pages(samples / "1-tagged-report.pdf")[0]
+    assert not page.supported and "tagged" in page.reason
+
+
+def test_roles_and_order(report_pdf: Path) -> None:
+    plan = analyse(read_pages(report_pdf))
+    assert plan.supported
+    first = roles(plan)
+    assert first[0] == ("heading", 1, "Annual Water Quality Report")
+    assert [r for r in first if r[0] == "heading"][1:] == [
+        ("heading", 2, "Testing"),
+        ("heading", 2, "What you can do"),
+    ]
+    items = [r[2] for r in first if r[0] == "list_item"]
+    assert len(items) == 2 and items[0].endswith("morning")
+    assert any(r[0] == "caption" for r in first)
+    figure = next(b for b in plan.pages[0].blocks if b.role == "figure")
+    assert figure.alt == PLACEHOLDER_ALT and figure.alt_source == "placeholder"
+    assert figure.caption.startswith("Figure 1")
+    arts = {b.text: b.artifact_kind for b in plan.blocks() if b.role == "artifact" and b.text}
+    assert arts["Riverside Water Board"] == "footer"
+    assert arts["1"] == "page_number"
+    # page 2 starts with a heading that follows the page 1 levels
+    assert roles(plan, 1)[0] == ("heading", 2, "Results")
+
+
+def test_writer_adds_tags_without_changing_the_page(report_pdf: Path, tmp_path: Path) -> None:
+    plan = analyse(read_pages(report_pdf))
+    out = tmp_path / "tagged.pdf"
+    rep = write_tagged(report_pdf, out, plan)
+    assert drawing_equivalent(report_pdf, out) == []
+    assert visual_diff(report_pdf, out) == []
+    assert rep.elements["H1"] == 1 and rep.elements["H2"] == 3
+    assert rep.elements["L"] == 1 and rep.elements["LI"] == 2 and rep.elements["Figure"] == 1
+    assert rep.links_tagged == 1 and rep.bookmarks == 4
+    with pikepdf.open(out) as pdf:
+        root = pdf.Root.StructTreeRoot
+        doc = root.K[0]
+        assert pikepdf.Name.Document == doc.S
+        assert bool(pdf.Root.MarkInfo.Marked)
+        nums = list(root.ParentTree.Nums)
+        assert int(root.ParentTreeNextKey) == len(nums) // 2
+        for i, page in enumerate(pdf.pages):
+            assert int(page.obj.StructParents) in [int(n) for n in nums[0::2]]
+        link = pdf.pages[1].obj.Annots[0]
+        assert "/StructParent" in link and str(link.Contents) == "Link to example.org"
+        fig = next(k for k in doc.K if pikepdf.Name.Figure == k.S)
+        assert str(fig.Alt) == PLACEHOLDER_ALT and pikepdf.Name.Layout == fig.A.O
+        text = pikepdf.unparse_content_stream(pikepdf.parse_content_stream(pdf.pages[0]))
+        assert b"/Artifact" in text and b"/MCID" in text
+
+
+def test_decorative_figure_becomes_artifact(report_pdf: Path, tmp_path: Path) -> None:
+    plan = analyse(read_pages(report_pdf))
+    fig = next(b for b in plan.blocks() if b.role == "figure")
+    fig.flags.append("decorative")
+    rep = write_tagged(report_pdf, tmp_path / "t.pdf", plan)
+    assert "Figure" not in rep.elements
+
+
+def test_writer_refuses_tagged_or_unsupported(samples: Path, tmp_path: Path) -> None:
+    plan = analyse(read_pages(samples / "1-tagged-report.pdf"))
+    assert not plan.supported
+    with pytest.raises(WriteError):
+        write_tagged(samples / "1-tagged-report.pdf", tmp_path / "x.pdf", plan)
+    scan = analyse(read_pages(samples / "4-scanned-report.pdf"))
+    assert not scan.supported
+
+
+def test_heading_levels_never_skip(tmp_path: Path) -> None:
+    from tests.conftest import make_text_pdf
+
+    pdf = make_text_pdf(
+        tmp_path / "h.pdf",
+        [
+            [
+                (72, 720, 12, "Small first heading", True),
+                (72, 700, 11, "Body text that is long enough to be the body of the page."),
+                (72, 670, 24, "Very big heading later", True),
+                (72, 650, 11, "More body text that is long enough to count as body text."),
+                (72, 620, 12, "Small heading again", True),
+                (72, 600, 11, "Even more body text so the body size is clearly eleven."),
+            ]
+        ],
+    )
+    plan = analyse(read_pages(pdf))
+    levels = [r[1] for r in roles(plan) if r[0] == "heading"]
+    assert levels[0] == 1
+    assert all(b <= a + 1 for a, b in itertools.pairwise(levels))
+
+
+def test_xy_cut_reads_columns_after_a_wide_title() -> None:
+    boxes = {
+        "title": (72, 700, 540, 720),
+        "l1": (72, 500, 290, 680),
+        "l2": (72, 300, 290, 480),
+        "r1": (320, 500, 540, 680),
+        "r2": (320, 300, 540, 480),
+        "foot": (72, 100, 540, 140),
+    }
+    assert xy_cut(boxes, 612) == ["title", "l1", "l2", "r1", "r2", "foot"]
+
+
+def test_xy_cut_keeps_small_tables_in_rows() -> None:
+    boxes = {
+        "h": (90, 359, 169, 372),
+        "c1": (90, 317, 170, 354),
+        "c2": (306, 317, 371, 354),
+        "next": (90, 290, 166, 303),
+        "li": (90, 246, 235, 287),
+    }
+    assert xy_cut(boxes, 612) == ["h", "c1", "c2", "next", "li"]
+
+
+def test_kendall_tau() -> None:
+    assert kendall_tau(["a", "b", "c"], ["a", "b", "c"]) == 1.0
+    assert kendall_tau(["a", "b", "c"], ["c", "b", "a"]) == -1.0
+    assert kendall_tau(["a"], ["a"]) == 1.0
+
+
+def test_open_items_block_approval(report_pdf: Path) -> None:
+    plan = analyse(read_pages(report_pdf))
+    items = plan.open_items()
+    assert any("no description" in i for i in items)
+    fig = next(b for b in plan.blocks() if b.role == "figure")
+    fig.alt, fig.alt_source = "Bar chart of 40 sites tested each month", "reviewer"
+    for b in plan.blocks():
+        b.confirmed = True
+    assert plan.open_items() == []
+
+
+@pytest.mark.verapdf
+def test_real_verapdf_full_pipeline(samples: Path, tmp_path: Path, settings) -> None:
+    import os
+
+    from a11y_engine.pipeline import JobContext, run_pipeline
+
+    cmd = os.environ.get("A11Y_VERAPDF_CMD")
+    if not cmd:
+        pytest.skip("A11Y_VERAPDF_CMD not set")
+    settings.verapdf_cmd = cmd
+    work = tmp_path / "w"
+    work.mkdir()
+    src = samples / "3-untagged-report.pdf"
+    ctx = JobContext("j", src.name, src, work, settings)
+    by = {r.stage: r for r in run_pipeline(ctx)}
+    v = by["validate"]
+    assert v.status.value == "done", v.summary
+    assert v.data["after"]["failed_rules"] == 0
+    assert v.data["identifier"].startswith("added")
+    with pikepdf.open(ctx.facts["output_path"]) as pdf, pdf.open_metadata() as meta:
+        assert meta.get("pdfuaid:part") == "1"

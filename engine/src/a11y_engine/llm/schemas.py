@@ -1,4 +1,4 @@
-"""JSON schemas for judgment steps. Phase 2 will use these; tests use them now."""
+"""JSON schemas for the judgment steps. Answers are drafts; a person checks every one."""
 
 from __future__ import annotations
 
