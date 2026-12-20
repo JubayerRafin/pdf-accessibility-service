@@ -78,6 +78,7 @@ class ReviewPayload(BaseModel):
 
     job: JobResponse
     plan: dict[str, Any] | None
+    repair: dict[str, Any] | None = None  # a file that already had tags: what was repaired
     open_items: list[str]
     verapdf_before: dict[str, Any] | None
     verapdf_after: dict[str, Any] | None

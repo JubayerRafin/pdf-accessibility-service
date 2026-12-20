@@ -1,4 +1,4 @@
-import type { PlanEdits, QueueItem, ReviewPayload } from "./types";
+import type { PlanEdits, QueueItem, RepairEdits, ReviewPayload } from "./types";
 
 export const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000";
 
@@ -41,6 +41,11 @@ export const reviewApi = {
   job: (token: string, id: string) => call<ReviewPayload>(token, `/v1/review/jobs/${id}`),
   edit: (token: string, id: string, edits: PlanEdits) =>
     call<ReviewPayload>(token, `/v1/review/jobs/${id}/plan`, {
+      method: "PUT",
+      body: JSON.stringify(edits),
+    }),
+  editRepair: (token: string, id: string, edits: RepairEdits) =>
+    call<ReviewPayload>(token, `/v1/review/jobs/${id}/repair`, {
       method: "PUT",
       body: JSON.stringify(edits),
     }),

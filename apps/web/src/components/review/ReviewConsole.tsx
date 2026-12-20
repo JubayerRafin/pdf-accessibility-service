@@ -11,7 +11,17 @@ import {
   move,
   overlayBox,
 } from "@/lib/review/geometry";
-import type { Block, PagePlan, PlanEdits, QueueItem, ReviewPayload, Role } from "@/lib/review/types";
+import type {
+  Block,
+  PagePlan,
+  PlanEdits,
+  QueueItem,
+  Repair,
+  RepairEdits,
+  RepairItem,
+  ReviewPayload,
+  Role,
+} from "@/lib/review/types";
 
 // The steps follow PAVE 2.0's guided order: regions, reading order, heading levels, document
 // settings, then lists and figures, so each screen asks one kind of question.
@@ -187,10 +197,36 @@ function FileReview(props: {
     }
   };
 
+  if (!plan && data.repair) {
+    const saveRepair = async (edits: RepairEdits, message: string) => {
+      setBusy(true);
+      try {
+        props.onChange(await reviewApi.editRepair(token, data.job.id, edits), message);
+      } catch (e) {
+        props.onError(e);
+      } finally {
+        setBusy(false);
+      }
+    };
+    return (
+      <section aria-labelledby="file-h" className="mt-8 space-y-6">
+        <h2 id="file-h" ref={heading} tabIndex={-1} className="text-xl font-semibold">
+          File {data.job.id.slice(0, 8)}: existing tags repaired
+        </h2>
+        <RepairSummary repair={data.repair} busy={busy} save={saveRepair} />
+        <Decision
+          {...props}
+          openItems={data.open_items}
+          save={(edits, message) => saveRepair({ confirm_all: edits.confirm_all }, message)}
+        />
+      </section>
+    );
+  }
+
   if (!plan) {
     return (
       <section className="mt-8">
-        <p>This file was not tagged (it already had tags, has form fields or is a scan).</p>
+        <p>This file was not tagged (it has form fields or is a scan).</p>
         <Decision {...props} openItems={[]} />
       </section>
     );
@@ -602,6 +638,114 @@ function FigureEditor(props: { block: Block; page: PagePlan; n: number; save: Sa
             </button>
           )}
         </div>
+      </form>
+    </li>
+  );
+}
+
+const ITEM_LABEL: Record<RepairItem["kind"], string> = {
+  figure_alt: "Picture without a description",
+  new_figure: "Picture that had no tag",
+  new_paragraph: "Text that had no tag, now a paragraph",
+  role_guess: "Custom tag type given a meaning",
+  heading_level: "Heading level changed",
+  drawing: "Large drawing marked as decoration",
+  unreadable_page: "Page read only in part",
+};
+
+function RepairSummary(props: {
+  repair: Repair;
+  busy: boolean;
+  save: (edits: RepairEdits, message: string) => Promise<void>;
+}) {
+  const r = props.repair;
+  const figures = r.items.filter((i) => i.kind === "figure_alt" || i.kind === "new_figure");
+  const others = r.items.filter((i) => !figures.includes(i));
+  const kept = Object.entries(r.kept).filter(([, n]) => n > 0);
+  return (
+    <div className="max-w-2xl space-y-5">
+      <p>
+        The author&apos;s tags were kept and repaired: {r.reason}.
+        {kept.length > 0 && ` Kept: ${kept.map(([k, n]) => `${n} ${k}`).join(", ")}.`}
+      </p>
+      {Object.keys(r.changes).length > 0 && (
+        <div>
+          <p className="font-semibold">What changed</p>
+          <ul className="mt-1 list-disc pl-5 text-sm">
+            {Object.entries(r.changes).map(([k, n]) => (
+              <li key={k}>
+                {n} {k}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {figures.length > 0 && (
+        <div>
+          <p className="font-semibold">Pictures</p>
+          <ul className="mt-2 space-y-3">
+            {figures.map((i) => (
+              <RepairFigure key={i.id} item={i} saved={r.reviewed_alts[i.id] ?? ""} {...props} />
+            ))}
+          </ul>
+        </div>
+      )}
+      {others.length > 0 && (
+        <div>
+          <p className="font-semibold">Changes to look at in the file</p>
+          <ul className="mt-1 list-disc pl-5 text-sm">
+            {others.map((i) => (
+              <li key={i.id}>
+                {ITEM_LABEL[i.kind]}
+                {i.page !== null && `, page ${i.page + 1}`}: {i.text}
+                {i.confirmed && " (checked)"}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RepairFigure(props: {
+  item: RepairItem;
+  saved: string;
+  busy: boolean;
+  save: (edits: RepairEdits, message: string) => Promise<void>;
+}) {
+  const i = props.item;
+  const [alt, setAlt] = useState(props.saved || (i.alt_source === "placeholder" ? "" : i.alt));
+  return (
+    <li className="rounded-md border border-line p-3">
+      <p className="text-sm font-semibold">
+        {ITEM_LABEL[i.kind]}
+        {i.page !== null && `, page ${i.page + 1}`}
+      </p>
+      <form
+        className="mt-2 flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void props.save({ alts: { [i.id]: alt } }, "Alt text saved.");
+        }}
+      >
+        <label className="flex flex-col gap-1 text-sm">
+          Alt text (what the picture shows and why it is there)
+          <textarea
+            value={alt}
+            onChange={(e) => setAlt(e.target.value)}
+            rows={3}
+            maxLength={1000}
+            className="rounded-md border border-line bg-surface px-3 py-2"
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={props.busy || !alt.trim()}
+          className="self-start rounded-md bg-button px-3 py-1.5 font-semibold text-white disabled:opacity-40"
+        >
+          Save alt text
+        </button>
       </form>
     </li>
   );

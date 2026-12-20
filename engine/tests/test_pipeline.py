@@ -39,12 +39,15 @@ def test_untagged_run(untagged_pdf: Path, settings, tmp_path: Path) -> None:
     assert all(r.seconds >= 0 for r in results)
 
 
-def test_already_tagged_file_skips_structure(samples: Path, settings, tmp_path: Path) -> None:
+def test_already_tagged_file_is_repaired_not_rebuilt(
+    samples: Path, settings, tmp_path: Path
+) -> None:
     results = run_pipeline(ctx_for(samples / "1-tagged-report.pdf", settings, tmp_path))
     by = {r.stage: r for r in results}
-    assert by["layout"].status is StageStatus.SKIPPED
-    assert by["layout"].data["code"] == "already_tagged"
-    assert by["structure"].status is StageStatus.SKIPPED
+    assert by["layout"].status is StageStatus.DONE
+    assert by["layout"].data["route"] == "repair"
+    assert by["structure"].status is StageStatus.DONE, by["structure"].summary
+    assert by["validate"].status is StageStatus.DONE, by["validate"].summary
 
 
 def test_stops_after_intake_failure(samples: Path, settings, tmp_path: Path) -> None:

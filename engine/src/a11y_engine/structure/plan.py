@@ -20,7 +20,7 @@ Role = Literal["heading", "paragraph", "list_item", "caption", "figure", "artifa
 ArtifactKind = Literal[
     "header", "footer", "page_number", "decorative", "background", "layout", "empty"
 ]
-AltSource = Literal["", "claude", "reviewer", "placeholder"]
+AltSource = Literal["", "claude", "reviewer", "placeholder", "author"]
 
 PLACEHOLDER_ALT = "Description needed"
 PLAN_VERSION = 1
