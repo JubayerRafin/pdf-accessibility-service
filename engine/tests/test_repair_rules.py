@@ -1,5 +1,5 @@
 """Rules the author's tags break, fixed in the tree (structure/repair_rules.py), and the other
-fixes for the failures left after the engine (docs/decisions/0012)."""
+fixes for the failures left after the engine (docs/decisions/0013)."""
 
 from __future__ import annotations
 
