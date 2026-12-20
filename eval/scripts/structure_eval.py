@@ -145,6 +145,10 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
         if layout.status.value != "done":
             row["status"] = "not tagged: " + layout.summary
             return row
+        if layout.data.get("route") in ("repair", "rebuild") and "plan" not in ctx.facts:
+            # tag marks without a structure tree: the repair route, measured by retag_eval.py
+            row["status"] = "not tagged: repair route: " + layout.summary
+            return row
         v = results.get("validate")
         if v is None or v.status.value != "done":
             row["status"] = "validate failed: " + (v.summary if v else "?")

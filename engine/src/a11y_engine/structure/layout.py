@@ -7,14 +7,20 @@ Every decision here is a draft: anything uncertain is flagged for the reviewer.
 
 from __future__ import annotations
 
+import dataclasses
 import re
 import statistics
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from a11y_engine.structure.content import Char, PageContent, Visual
 from a11y_engine.structure.order import kendall_tau, xy_cut
 from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, PagePlan, StructurePlan
+from a11y_engine.structure.tables import build_table, link_continuations
+
+if TYPE_CHECKING:
+    from a11y_engine.tables.find import FoundTables
 
 BULLETS = "•●○◦▪▫■□‣⁃∙·–—-*\uf0b7\uf0a7\uf076\uf0d8\uf0fc\uf0a8"
 _ENUM = re.compile(r"^\(?(\d{1,2}|[a-zA-Z]|[ivxlIVXL]{1,4})[.)]\s+\S")
@@ -511,22 +517,57 @@ def _assign_ops(blocks: list[tuple[str, RawBlock]]) -> dict[int, str]:
     return {op: v.most_common(1)[0][0] for op, v in votes.items() if v}
 
 
-def analyse(pages: list[PageContent]) -> StructurePlan:
+def _page_tables(page: PageContent, chars: list[Char], found: FoundTables | None) -> list[Block]:
+    """Table blocks for the regions the detector found on this page (see structure/tables)."""
+    if found is None or page.index not in found.pages or not page.supported:
+        return []
+    out: list[Block] = []
+    taken: set[int] = set()
+    for det in found.pages[page.index].tables:
+        blk = build_table(page, det, chars, taken, len(out) + 1)
+        if blk is not None:
+            out.append(blk)
+            taken.update(blk.ops)
+    return out
+
+
+def _without_tables(page: PageContent, tables: list[Block]) -> PageContent:
+    """The page as the figure finders should see it: no table pictures or table lines."""
+    if not tables:
+        return page
+    ops = {op for t in tables for op in t.ops}
+    boxes = [t.bbox for t in tables]
+
+    def in_table(b: tuple[float, float, float, float]) -> bool:
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        return any(t[0] - 3 <= cx <= t[2] + 3 and t[1] - 3 <= cy <= t[3] + 3 for t in boxes)
+
+    return dataclasses.replace(
+        page,
+        visuals=[v for v in page.visuals if v.op not in ops],
+        paths=[p for p in page.paths if not in_table(p.bbox)],
+    )
+
+
+def analyse(pages: list[PageContent], tables: FoundTables | None = None) -> StructurePlan:
     plan = StructurePlan()
     usable_chars: list[list[Char]] = []
+    table_blocks: dict[int, list[Block]] = {}
     for page in pages:
         skip = {o.index for o in page.ops if o.in_artifact or o.invisible}
-        usable_chars.append(
-            [
-                c
-                for c in page.chars
-                if c.op not in skip
-                and c.x1 >= -1
-                and c.x0 <= page.width + 1
-                and c.y1 >= -1
-                and c.y0 <= page.height + 1
-            ]
-        )
+        chars = [
+            c
+            for c in page.chars
+            if c.op not in skip
+            and c.x1 >= -1
+            and c.x0 <= page.width + 1
+            and c.y1 >= -1
+            and c.y0 <= page.height + 1
+        ]
+        found = _page_tables(page, chars, tables)
+        table_blocks[page.index] = found
+        in_tables = {op for t in found for op in t.ops}
+        usable_chars.append([c for c in chars if c.op not in in_tables])
     lines_per_page = [build_lines(chars) for chars in usable_chars]
     body = body_font_size(lines_per_page)
     plan.body_font_size = body
@@ -603,8 +644,10 @@ def analyse(pages: list[PageContent]) -> StructurePlan:
             if not ops:
                 continue
             pp.blocks.append(blk)
-        pp.blocks.extend(_figures(page, repeated_images))
-        _vector_figures(page, pp, body)
+        pp.blocks.extend(table_blocks.get(page.index, []))
+        seen = _without_tables(page, table_blocks.get(page.index, []))
+        pp.blocks.extend(_figures(seen, repeated_images))
+        _vector_figures(seen, pp, body)
         figure_safety(pp)
         _link_captions(pp)
         _page_flags(page, pp, lines_per_page[page.index])
@@ -620,6 +663,7 @@ def analyse(pages: list[PageContent]) -> StructurePlan:
     for page, pp in zip(pages, plan.pages, strict=True):
         if pp.supported:
             _order(page, pp)
+    link_continuations(plan)
     _normalise_levels(plan)
     unsupported = [p for p in plan.pages if not p.supported]
     if unsupported:

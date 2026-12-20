@@ -23,6 +23,11 @@ The important ones:
 | `A11Y_CLAUDE_MAX_FIGURES` | alt text drafts per file (40), to cap cost on picture-heavy files |
 | `A11Y_REVIEWER_TOKEN` | long random token for the review console and review API. Empty turns review off (503) |
 | `A11Y_REVIEW_ORIGINS` | where the review console is served from, for CORS, for example `["https://example.org"]` |
+| `A11Y_TABLES_ENABLED` | tag tables (default on); off leaves table text as paragraphs |
+| `A11Y_TABLE_DETECTOR` | `docling` (default: Docling fast mode, SLANet-plus for what it can't take) or `slanet-plus` (the light reader alone) |
+| `A11Y_TABLE_MODELS_DIR` | folder with Docling's table models; the image sets `/app/models` and fills it at build time. Locally: `uv run a11y-engine fetch-table-models ~/.cache/a11y-table-models` once (about 500 MB from Hugging Face), then set this to that folder |
+| `A11Y_TABLE_THREADS` | CPU threads for the table models (3) |
+| `A11Y_TABLE_DOCLING_MIN_FREE_MB`, `A11Y_TABLE_DOCLING_BUDGET_S` | below this much free memory (1500), or past this many seconds on one file (240), pages go to SLANet-plus |
 
 The website reads `NEXT_PUBLIC_ENGINE_URL` (default `http://localhost:8000`) so that only the `/review` page may
 connect to the engine.
@@ -36,7 +41,13 @@ A11Y_SIGNING_SECRET=$(openssl rand -hex 32) docker compose up --build
 
 The compose file sets memory, CPU and PID limits, a read-only root file system, no Linux capabilities and a
 non-root user. Docker can't limit outgoing traffic by host name, so in production the worker runs behind an
-egress proxy that allows only object storage and `api.anthropic.com`.
+egress proxy that allows only object storage and `api.anthropic.com`. The table models are inside the image,
+so the worker needs no access to Hugging Face at run time.
+
+Sizing: one worker runs one job at a time and is limited to 3 CPUs and 4 GB, which fits a 4 vCPU, 8 GB server
+with the API and Redis. The table models peak at 2 to 2.5 GB and veraPDF at about 1 GB. Each job loads the table
+models first (about 6 s). The image is about 6 GB on disk (1.7 GB compressed), most of it PyTorch, the models
+and Java.
 
 ## Process a file from the command line
 

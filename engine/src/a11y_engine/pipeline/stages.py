@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from pathlib import Path
 
 from a11y_engine.llm.client import JudgmentClient
 from a11y_engine.pdf import integrity
@@ -32,6 +33,7 @@ from a11y_engine.structure.retag import (
     strip_tags,
 )
 from a11y_engine.structure.writer import WriteError, write_tagged
+from a11y_engine.tables import find_tables
 from a11y_engine.verapdf import VeraPdfError, VeraReport, run_verapdf
 
 UNMASKED_BY_METADATA = frozenset({"5-1", "7.2-33"})
@@ -108,6 +110,34 @@ def save_plan(ctx: JobContext, plan: StructurePlan) -> None:
     ctx.facts["plan_path"] = path
 
 
+def analyse_file(ctx: JobContext, path: Path) -> tuple[StructurePlan, dict[str, object]]:
+    """Layout analysis with the tables the detector finds (when tables are switched on)."""
+    pages = read_pages(path)
+    found = None
+    info: dict[str, object] = {}
+    if ctx.settings.tables_enabled:
+        found = find_tables(
+            path,
+            pages,
+            name=ctx.settings.table_detector,
+            threads=ctx.settings.table_threads,
+            budget_s=ctx.settings.table_docling_budget_s,
+            min_free_mb=ctx.settings.table_docling_min_free_mb,
+        )
+        info = {
+            "detector": found.detector,
+            "regions": found.count(),
+            "seconds": round(sum(p.seconds for p in found.pages.values()), 2),
+        }
+        if found.unavailable:
+            info["unavailable"] = found.unavailable
+        if found.fallback:
+            info["fallback"] = found.fallback
+    plan = analyse(pages, found)
+    info["tables"] = sum(1 for b in plan.blocks() if b.role == "table")
+    return plan, info
+
+
 class LayoutStage:
     name = "layout"
 
@@ -134,7 +164,7 @@ class LayoutStage:
                 "The file has form fields; forms are quoted and fixed by hand.",
                 {"code": "forms"},
             )
-        plan = analyse(read_pages(ctx.current_path))
+        plan, tables = analyse_file(ctx, ctx.current_path)
         if not plan.supported:
             return StageResult(
                 self.name,
@@ -150,7 +180,7 @@ class LayoutStage:
             self.name,
             StageStatus.DONE,
             f"Found {summary}" + (f"; pages to check: {flagged[:10]}" if flagged else ""),
-            {"counts": counts, "pages_flagged": flagged},
+            {"counts": counts, "pages_flagged": flagged, "tables": tables},
         )
 
     def _already_tagged(self, ctx: JobContext, has_forms: bool) -> StageResult:
@@ -165,13 +195,18 @@ class LayoutStage:
         if a.route == "rebuild" and not has_forms:
             stripped = ctx.next_path("strip")
             removed = strip_tags(ctx.current_path, stripped)
-            plan = analyse(read_pages(stripped))
+            plan, tables = analyse_file(ctx, stripped)
             if plan.supported:
                 kept = carry_alts(plan, a)
                 ctx.current_path = stripped
                 save_plan(ctx, plan)
                 data.update(
-                    {"marks_removed": removed, "descriptions_kept": kept, "counts": plan.counts()}
+                    {
+                        "marks_removed": removed,
+                        "descriptions_kept": kept,
+                        "counts": plan.counts(),
+                        "tables": tables,
+                    }
                 )
                 return StageResult(
                     self.name,

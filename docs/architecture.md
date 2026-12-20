@@ -45,7 +45,9 @@ flowchart LR
 
 - Code decides the flow; every stage has the same interface (`Stage.run(ctx) -> StageResult`).
 - Stages: **intake**, **baseline** (veraPDF), **text layer** (stub until phase 3), **layout** (blocks, roles,
-  reading order from the PDF's own text; [ADR 8](decisions/0008-layout-from-the-pdf-text.md)), **judgment**
+  reading order from the PDF's own text; [ADR 8](decisions/0008-layout-from-the-pdf-text.md); tables found and read on
+  CPU by Docling, each grid checked against SLANet-plus, and filled with the page's own text,
+  [ADR 11](decisions/0011-tables-on-cpu.md)), **judgment**
   (Claude alt text drafts and reading-order check, only when a key is set), **structure** (the tag writer;
   [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (title, language, DisplayDocTitle,
   MarkInfo, tab order, font Unicode maps), **validate** (drawing operators and pixels unchanged, text unchanged

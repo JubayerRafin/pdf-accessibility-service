@@ -47,6 +47,8 @@ class BlockEdit(BaseModel):
     alt: str | None = Field(default=None, max_length=1000)
     decorative: bool | None = None
     confirmed: bool | None = None
+    header_rows: int | None = Field(default=None, ge=0, le=5)  # tables: leading header rows
+    row_headers: bool | None = None  # tables: the first column holds row headers
 
 
 class PlanEdits(BaseModel):
@@ -64,7 +66,12 @@ def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
         if e.id not in index:
             raise EditError(f"unknown block {e.id}")
         page, b = index[e.id]
-        if e.role is not None and e.role != b.role:
+        if e.role is not None and e.role != b.role and (b.table is not None or e.role == "table"):
+            # A table can be read as one paragraph instead, and back; nothing else becomes one.
+            if b.table is None or e.role not in ("table", "paragraph"):
+                raise EditError(f"{e.id}: a table can be a table or text")
+            b.role = e.role
+        elif e.role is not None and e.role != b.role:
             # A figure the engine built from drawn shapes may hold real text. The reviewer
             # can turn it back into text so the words are read, not hidden behind alt text.
             drawn = "vector_figure" in b.flags
@@ -107,6 +114,10 @@ def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
                 b.alt, b.alt_source = "", "reviewer"
             if not e.decorative and "decorative" in b.flags:
                 b.flags.remove("decorative")
+        if e.header_rows is not None or e.row_headers is not None:
+            if b.table is None:
+                raise EditError(f"{e.id}: only tables have header rows")
+            _set_headers(b, e.header_rows, e.row_headers)
         if e.confirmed is not None:
             b.confirmed = e.confirmed
     for page_index, ids in edits.order.items():
@@ -130,6 +141,31 @@ def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
             b.confirmed = True
     _relevel(plan)
     return plan
+
+
+def _set_headers(b: Block, rows: int | None, first_col: bool | None) -> None:
+    """The reviewer's answer to which rows and column are headers replaces the engine's."""
+    spec = b.table
+    assert spec is not None
+    if rows is not None:
+        if rows >= spec.rows:
+            raise EditError(f"{b.id}: a table needs at least one row that is not a header")
+        spec.header_rows = rows
+    if first_col is not None:
+        spec.row_headers = first_col
+    for c in spec.cells:
+        filled = bool(c.text.strip() or c.figure_ops)
+        section = c.col == 0 and c.colspan == spec.cols and c.row >= spec.header_rows
+        if not filled:
+            c.header = ""
+        elif c.row < spec.header_rows:
+            c.header = "column"
+        elif section or (spec.row_headers and c.col == 0):
+            c.header = "row"
+        else:
+            c.header = ""
+    spec.header_source = "reviewer"
+    b.flags = [f for f in b.flags if f not in ("table_header_guess", "table_no_headers")]
 
 
 def _insert_by_position(

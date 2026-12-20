@@ -113,6 +113,7 @@ def write_tagged(src: Path, dst: Path, plan: StructurePlan, title: str = "") -> 
         nums = Array()
         parent_key = 0
         headings: list[tuple[str, int, int]] = []  # text, level, page index
+        tables: dict[str, tuple[Any, Any]] = {}  # table block id -> (Table, TBody) elements
         for page, pp in zip(pdf.pages, plan.pages, strict=True):
             report.pages += 1
             raw, ops = read_ops(page)
@@ -120,6 +121,9 @@ def write_tagged(src: Path, dst: Path, plan: StructurePlan, title: str = "") -> 
             # who owns each counted operator: ("tag", block id) / ("label", block id) / artifact
             owner: dict[int, tuple[str, str]] = {}
             for b in pp.blocks:
+                if b.role == "table" and b.table is not None:
+                    owner.update(_table_owner(b))
+                    continue
                 for op in b.ops:
                     if b.role == "artifact" or (b.role == "figure" and _decorative(b)):
                         owner[op] = ("artifact", b.artifact_kind or "decorative")
@@ -129,6 +133,7 @@ def write_tagged(src: Path, dst: Path, plan: StructurePlan, title: str = "") -> 
             # struct elements in reading order
             targets: dict[tuple[str, str], Any] = {}  # (kind, block id) -> element for MCIDs
             page_elems: dict[str, Any] = {}
+            cell_elems: list[tuple[tuple[float, float, float, float], Any]] = []
             current_list: Any = None
             list_kind = ""
             for bid in pp.order:
@@ -153,6 +158,9 @@ def write_tagged(src: Path, dst: Path, plan: StructurePlan, title: str = "") -> 
                     page_elems[bid] = body
                     continue
                 current_list = None
+                if b.role == "table" and b.table is not None:
+                    cell_elems.extend(_write_table(tree, b, page.obj, targets, tables, pp.origin))
+                    continue
                 if b.role == "figure" and _decorative(b):
                     continue
                 if b.role == "heading":
@@ -182,7 +190,9 @@ def write_tagged(src: Path, dst: Path, plan: StructurePlan, title: str = "") -> 
             parent_key += 1
             report.mcids += len(mcid_owner)
 
-            parent_key = _tag_annotations(pdf, tree, page, pp, page_elems, nums, parent_key, report)
+            parent_key = _tag_annotations(
+                pdf, tree, page, pp, page_elems, nums, parent_key, report, cell_elems
+            )
 
         tree.root.ParentTree = pdf.make_indirect(Dictionary(Nums=nums))
         tree.root.ParentTreeNextKey = parent_key
@@ -197,6 +207,96 @@ def write_tagged(src: Path, dst: Path, plan: StructurePlan, title: str = "") -> 
         report.bookmarks = _bookmarks(pdf, headings)
         pdf.save(dst)
     return report
+
+
+def _cell_key(b: Block, row: int, col: int, part: str = "") -> tuple[str, str]:
+    return ("tag", f"{b.id}:{row}:{col}{part}")
+
+
+def _table_owner(b: Block) -> dict[int, tuple[str, str]]:
+    """Each operator of a table goes to its cell (or the cell's picture); a header row that
+    is repeated at the top of a continued page is drawn as a page artifact, read once."""
+    assert b.table is not None
+    out: dict[int, tuple[str, str]] = {}
+    repeated = set(b.table.repeated_header_ops)
+    for c in b.table.cells:
+        for op in c.ops:
+            out[op] = ("artifact", "header") if op in repeated else _cell_key(b, c.row, c.col)
+        for op in c.figure_ops:
+            if op in repeated:
+                out[op] = ("artifact", "header")
+            else:
+                out[op] = _cell_key(b, c.row, c.col, ":fig")
+    return out
+
+
+def _write_table(
+    tree: _Tree,
+    b: Block,
+    page: Any,
+    targets: dict[tuple[str, str], Any],
+    tables: dict[str, tuple[Any, Any]],
+    origin: tuple[float, float],
+) -> list[tuple[tuple[float, float, float, float], Any]]:
+    """Table > (THead, TBody) > TR > TH / TD. A table continued from an earlier page adds
+    its rows to that table's body. TH cells carry Scope; merged cells carry RowSpan and
+    ColSpan, so screen readers can tell which headers belong to each cell."""
+    spec = b.table
+    assert spec is not None
+    cont = tables.get(spec.continues or "")
+    repeated = bool(spec.repeated_header_ops)
+    if cont is not None:
+        table, body = cont
+        head = body
+    else:
+        table = tree.elem(Name.Table, tree.doc, page)
+        tree.doc.K.append(table)
+        if spec.header_rows:
+            head = tree.elem(Name.THead, table, page)
+            body = tree.elem(Name.TBody, table, page)
+            table.K.append(head)
+            table.K.append(body)
+        else:
+            head = body = table
+    tables[b.id] = (table, body)
+    out: list[tuple[tuple[float, float, float, float], Any]] = []
+    for r in range(spec.rows):
+        if repeated and r < spec.header_rows:
+            continue
+        cells = sorted((c for c in spec.cells if c.row == r), key=lambda c: c.col)
+        if not cells:
+            continue  # a row fully covered by cells spanning from above
+        group = head if r < spec.header_rows and cont is None else body
+        tr = tree.elem(Name.TR, group, page)
+        group.K.append(tr)
+        for c in cells:
+            attrs = Dictionary(O=Name.Table)
+            if c.header:
+                attrs.Scope = Name.Column if c.header == "column" else Name.Row
+            if c.rowspan > 1:
+                attrs.RowSpan = c.rowspan
+            if c.colspan > 1:
+                attrs.ColSpan = c.colspan
+            role = Name.TH if c.header else Name.TD
+            extra: dict[str, Any] = {}
+            if len(attrs) > 1:
+                extra["A"] = attrs
+            el = tree.elem(role, tr, page, **extra)
+            tr.K.append(el)
+            targets[_cell_key(b, c.row, c.col)] = el
+            out.append((c.bbox, el))
+            if c.figure_ops:
+                fig = tree.elem(Name.Figure, el, page, Alt=String(PLACEHOLDER_ALT))
+                x0, y0, x1, y1 = c.bbox
+                ox, oy = origin
+                fig.A = Dictionary(
+                    O=Name.Layout,
+                    Placement=Name.Block,
+                    BBox=Array([x0 + ox, y0 + oy, x1 + ox, y1 + oy]),
+                )
+                el.K.append(fig)
+                targets[_cell_key(b, c.row, c.col, ":fig")] = fig
+    return out
 
 
 def _decorative(b: Block) -> bool:
@@ -322,6 +422,7 @@ def _tag_annotations(
     nums: Array,
     key: int,
     report: WriteReport,
+    cell_elems: list[tuple[tuple[float, float, float, float], Any]] | None = None,
 ) -> int:
     annots = page.obj.get("/Annots")
     if annots is None:
@@ -345,12 +446,21 @@ def _tag_annotations(
         if rect[2] - rect[0] <= 0 or rect[3] - rect[1] <= 0:
             continue
         best = None
+        parent = tree.doc
         if not pp.rotate:
             scored = [(_rect_overlap(rect, blocks[bid].bbox), bid) for bid in page_elems]
             scored = [s for s in scored if s[0] > 0]
             if scored:
                 best = max(scored)[1]
-        parent = page_elems[best] if best else tree.doc
+                parent = page_elems[best]
+            # a link inside a table belongs to its cell (a Table may only hold rows)
+            in_cells = [
+                (_rect_overlap(rect, box), i) for i, (box, _) in enumerate(cell_elems or [])
+            ]
+            in_cells = [c for c in in_cells if c[0] > 0]
+            if in_cells and (not scored or max(in_cells)[0] >= max(scored)[0]):
+                parent = (cell_elems or [])[max(in_cells)[1]][1]
+                best = None
         role = Name.Link if sub == "/Link" else Name.Annot
         el = tree.elem(role, parent, page.obj)
         el.K.append(Dictionary(Type=Name.OBJR, Obj=annot, Pg=page.obj))

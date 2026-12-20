@@ -28,12 +28,14 @@ export const ROLE_LABEL: Record<Role, string> = {
   list_item: "List item",
   caption: "Caption",
   figure: "Figure",
+  table: "Table",
   artifact: "Decoration (not read)",
 };
 
 /** Roles a block may switch to: pictures stay pictures, text stays text.
  * A figure the engine built from drawn shapes may hold real text, so it can go back to text. */
 export function allowedRoles(block: Block): Role[] {
+  if (block.table) return ["table", "paragraph"];
   if (block.flags.includes("vector_figure")) return ["figure", "paragraph", "artifact"];
   const picture = block.role === "figure" || block.flags.includes("picture");
   return picture ? ["figure", "artifact"] : ["heading", "paragraph", "list_item", "caption", "artifact"];

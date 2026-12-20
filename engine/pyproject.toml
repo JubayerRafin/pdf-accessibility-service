@@ -20,6 +20,21 @@ dependencies = [
   "pdfminer.six>=20251230",
   "pypdfium2>=5",
   "pillow>=12",
+  "numpy>=2; python_version < '3.15'",
+  "onnxruntime>=1.20; python_version < '3.15'",
+  # tables: ONNX Runtime has no Python 3.15 wheels yet, so tables are skipped there
+  # model files only (PaddleOCR SLANet-plus table model and PP-Layout CDLA layout model,
+  # Apache-2.0); the packages' own code and dependencies are not used, see [tool.uv] below
+  "rapid-table==0.3.0; python_version < '3.15'",
+  "rapid-layout==1.2.1; python_version < '3.15'",
+  # tables, the default reader: Docling (MIT) with its layout and TableFormer models (MIT
+  # and Apache-2.0), on CPU. Only the PDF reader and local models parts are installed.
+  "docling-slim[convert-core,format-pdf,models-local]==2.159.1; python_version < '3.15'",
+  # TableFormer imports OpenCV; the headless build, without GUI libraries
+  "opencv-python-headless>=4.10; python_version < '3.15'",
+  # PyTorch from its CPU-only index (see [tool.uv.sources]): no GPU libraries in the image
+  "torch>=2.6; python_version < '3.15'",
+  "torchvision>=0.21; python_version < '3.15'",
 ]
 
 [project.optional-dependencies]
@@ -37,6 +52,25 @@ dev = [
 
 [project.scripts]
 a11y-engine = "a11y_engine.cli:main"
+
+[tool.uv]
+# rapid-table and rapid-layout are installed only for the ONNX model files they ship. Their own
+# dependencies (OpenCV with GUI libraries, YAML config and logging helpers) are not needed; Docling
+# brings the headless OpenCV.
+override-dependencies = [
+  "opencv-python; sys_platform == 'never'",
+  "omegaconf; sys_platform == 'never'",
+  "colorlog; sys_platform == 'never'",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["hatchling"]

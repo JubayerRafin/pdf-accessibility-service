@@ -1,0 +1,4878 @@
+[
+ {
+  "file": "s01-ruled-and-borderless.pdf",
+  "style": "grid",
+  "rows": [
+   [
+    {
+     "text": "Service",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Requests",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Resolved",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Median days",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Waste collection",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "381",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "194",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "8.5",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Street lighting",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "99",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "114",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "16.6",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Parks",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "146",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "414",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "12.1",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Planning advice",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "569",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "259",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "1.7",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Housing repairs",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "494",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "468",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2.3",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ]
+  ]
+ },
+ {
+  "file": "s01-ruled-and-borderless.pdf",
+  "style": "none",
+  "rows": [
+   [
+    {
+     "text": "Ward",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "2023",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "2024",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "2025",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Change",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "North",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "1,743",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "5,514",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "4,477",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "+156.9%",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "South",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "1,484",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "7,773",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "5,632",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "+279.5%",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "East",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2,014",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "8,761",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2,828",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "+40.4%",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "West",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "6,166",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "6,139",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "5,775",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "-6.3%",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Central",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "8,763",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "1,506",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "5,727",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "-34.6%",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Riverside",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "5,796",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "4,249",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "1,406",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "-75.7%",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Hillcrest",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "8,997",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2,811",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "1,381",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "-84.7%",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ]
+  ]
+ },
+ {
+  "file": "s02-merged-ruled.pdf",
+  "style": "grid",
+  "rows": [
+   [
+    {
+     "text": "Region",
+     "rs": 2,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "District",
+     "rs": 2,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Budget",
+     "rs": 1,
+     "cs": 2,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Spent",
+     "rs": 1,
+     "cs": 2,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "2024",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "2025",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "2024",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "2025",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Coastal",
+     "rs": 3,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Bayview",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$81,979",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$27,396",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$63,247",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$79,220",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Harbor",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$83,415",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$81,935",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$97,285",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$23,695",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Dunes",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$83,754",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$34,481",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$22,660",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$18,677",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Inland",
+     "rs": 2,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Mill Creek",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$17,733",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$36,608",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$97,644",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$64,895",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Oakridge",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$50,576",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$84,564",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$56,406",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$41,913",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Mountain",
+     "rs": 3,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Summit",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$33,815",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$41,183",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$83,407",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$77,606",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Pine Hollow",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$53,846",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$67,394",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$87,174",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$25,624",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Granite",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$63,268",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$53,255",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$72,531",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$15,784",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ]
+  ]
+ },
+ {
+  "file": "s03-merged-borderless.pdf",
+  "style": "rules",
+  "rows": [
+   [
+    {
+     "text": "Region",
+     "rs": 2,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "District",
+     "rs": 2,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Budget",
+     "rs": 1,
+     "cs": 2,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Spent",
+     "rs": 1,
+     "cs": 2,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "2024",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "2025",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "2024",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "2025",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Coastal",
+     "rs": 3,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Bayview",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$19,882",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$81,686",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$50,448",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$98,458",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Harbor",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$86,608",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$84,916",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$68,170",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$21,376",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Dunes",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$70,813",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$95,166",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$17,848",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$99,417",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Inland",
+     "rs": 2,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Mill Creek",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$92,691",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$97,941",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$67,391",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$59,784",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Oakridge",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$54,123",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$69,463",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$31,725",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$24,605",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Mountain",
+     "rs": 3,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Summit",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$17,323",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$46,232",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$41,507",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$60,992",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Pine Hollow",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$73,182",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$31,559",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$61,662",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$45,240",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Granite",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "$65,984",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$80,385",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$63,467",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$97,489",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ]
+  ]
+ },
+ {
+  "file": "s04-pictures-ruled.pdf",
+  "style": "grid",
+  "rows": [
+   [
+    {
+     "text": "Photo",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Item",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Price",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "In stock",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Red kettle",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$128.19",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Yes",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Blue lamp",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$100.19",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Yes",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Green chair",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$129.01",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "No",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Grey desk",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$103.33",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "No",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Gold clock",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$12.18",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "No",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ]
+  ]
+ },
+ {
+  "file": "s05-pictures-borderless.pdf",
+  "style": "none",
+  "rows": [
+   [
+    {
+     "text": "Photo",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Item",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Price",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "In stock",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Red kettle",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$283.47",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Low",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Blue lamp",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$299.40",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Yes",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Green chair",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$273.79",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Low",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Grey desk",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$37.58",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Low",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": true
+    },
+    {
+     "text": "Gold clock",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$296.50",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "No",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ]
+  ]
+ },
+ {
+  "file": "s06-multipage.pdf",
+  "style": "grid",
+  "rows": [
+   [
+    {
+     "text": "Permit",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Address",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Type",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Issued",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Fee",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24000",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "409 Park Pl",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-08-21",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$460",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24001",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "64 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-04-15",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$216",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24002",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "113 Hill Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-01-04",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$50",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24003",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "581 Cedar Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-02-12",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$678",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24004",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "27 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-10-13",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$202",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24005",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "650 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-10-12",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$535",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24006",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "126 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-08-16",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$545",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24007",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "320 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-02-24",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$400",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24008",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "759 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-12-06",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$578",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24009",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "24 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-06-05",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$756",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24010",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "557 Elm St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-05-21",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$143",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24011",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "713 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-06-06",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$414",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24012",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "791 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-09-25",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$564",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24013",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "338 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-04-26",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$295",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24014",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "838 Park Pl",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-04-17",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$554",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24015",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "365 Elm St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-05-16",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$315",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24016",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "199 Hill Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-12-12",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$423",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24017",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "83 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-04-16",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$251",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24018",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "346 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-10-20",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$51",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24019",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "491 Hill Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-11-04",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$447",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24020",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "802 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-03-14",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$858",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24021",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "652 Hill Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-12-13",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$524",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24022",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "412 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-03-05",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$78",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24023",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "155 Main St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-10-27",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$660",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24024",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "486 Hill Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-09-18",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$184",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24025",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "22 Elm St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-09-24",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$192",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24026",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "445 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-01-09",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$267",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24027",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "300 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-06-09",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$607",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24028",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "430 Cedar Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-12-12",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$519",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24029",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "679 Park Pl",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-03-18",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$205",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24030",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "537 Elm St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-03-20",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$54",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24031",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "795 Cedar Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-03-16",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$683",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24032",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "743 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-01-11",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$748",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24033",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "531 Main St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-09-02",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$304",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24034",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "196 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-02-17",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$513",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24035",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "576 Elm St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-08-11",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$677",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24036",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "997 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-08-17",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$596",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24037",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "827 Main St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-04-23",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$585",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24038",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "898 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-04-27",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$508",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24039",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "141 Park Pl",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-07-15",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$373",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24040",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "75 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-02-07",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$735",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24041",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "311 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-12-21",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$726",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24042",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "375 Cedar Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-03-15",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$274",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24043",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "765 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-08-06",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$733",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24044",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "853 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-12-14",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$577",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24045",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "414 Hill Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-04-12",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$376",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24046",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "95 Hill Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-06-18",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$519",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24047",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "452 Elm St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-06-17",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$688",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24048",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "303 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-04-04",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$136",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24049",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "272 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-03-09",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$823",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24050",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "133 Park Pl",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-07-05",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$599",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24051",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "942 Main St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-02-09",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$108",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24052",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "819 Cedar Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-02-09",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$67",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24053",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "650 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-02-20",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$277",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24054",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "69 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-08-01",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$397",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24055",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "567 Park Pl",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-10-05",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$94",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24056",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "540 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-03-09",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$101",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24057",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "186 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-11-10",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$593",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24058",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "778 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-08-17",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$738",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24059",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "183 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-01-09",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$87",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24060",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "16 Elm St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-09-07",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$576",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24061",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "487 Birch Ln",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-02-22",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$888",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24062",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "666 Park Pl",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-09-27",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$452",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24063",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "994 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-04-11",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$253",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24064",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "853 Cedar Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Garage",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-06-02",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$182",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24065",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "15 Maple Ave",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Roof",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-07-06",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$106",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24066",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "87 Park Pl",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-11-10",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$663",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24067",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "249 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-08-06",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$211",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24068",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "276 Main St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-05-12",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$386",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24069",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "996 Hill Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-01-10",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$273",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24070",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "366 Cedar Rd",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-06-13",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$135",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24071",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "487 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-11-07",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$304",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24072",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "517 Elm St",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Fence",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-05-27",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$141",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24073",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "148 Park Pl",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Solar panels",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-01-13",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$73",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "P-24074",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "307 Lake Dr",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Deck",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "2025-02-19",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "$591",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ]
+  ]
+ },
+ {
+  "file": "s07-row-headers-zebra.pdf",
+  "style": "zebra",
+  "rows": [
+   [
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Basic",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Standard",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Premium",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Monthly price",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "3",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "48",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "84",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Users",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "6",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "41",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "69",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Storage",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "5",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "49",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "69",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Phone support",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "1",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "42",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "87",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Training sessions",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "9",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "18",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "93",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "Reports",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "9",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "46",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "61",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ]
+  ]
+ },
+ {
+  "file": "s09-wrapped-and-empty.pdf",
+  "style": "grid",
+  "rows": [
+   [
+    {
+     "text": "Date",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Decision",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Owner",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    },
+    {
+     "text": "Follow-up",
+     "rs": 1,
+     "cs": 1,
+     "th": true,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "2025-01-10",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Approve the revised playground layout after consultation with residents and the parks team ",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "A. Patel",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Report back in March",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "2025-02-11",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Approve the revised playground layout after consultation with residents and the parks team Approve the revised playground layout after consultation with residents and the parks team ",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "J. Smith",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Report back in March",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "2025-03-12",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Approve the revised playground layout after consultation with residents and the parks team ",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "A. Patel",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Publish on website",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "2025-04-13",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Approve the revised playground layout after consultation with residents and the parks team Approve the revised playground layout after consultation with residents and the parks team ",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "M. Garcia",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Report back in March",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "2025-05-14",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Approve the revised playground layout after consultation with residents and the parks team ",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ],
+   [
+    {
+     "text": "2025-06-15",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Approve the revised playground layout after consultation with residents and the parks team Approve the revised playground layout after consultation with residents and the parks team ",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "J. Smith",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    },
+    {
+     "text": "Publish on website",
+     "rs": 1,
+     "cs": 1,
+     "th": false,
+     "img": false
+    }
+   ]
+  ]
+ }
+]
