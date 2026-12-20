@@ -6,12 +6,13 @@ with a person reviewing every fixed file.
 - **Checker:** 25 automated checks, each explained in plain words with how to fix it. The file is read on the
   visitor's device and never uploaded; the page's security policy blocks sending it anywhere.
 - **Engine:** FastAPI service with a fixed ten-stage pipeline. It tags untagged born-digital PDFs (headings,
-  paragraphs, lists, figures, links, bookmarks, headers and footers as decoration), repairs files that already
+  paragraphs, lists, figures, links, tables with header cells and merged cells, bookmarks, headers and footers
+  as decoration), repairs files that already
   have tags while keeping the author's tables, lists and descriptions, fixes document settings and font text
   maps, proves that no page looks different, and validates every output with veraPDF. A review console
   walks a person through each file before it goes back.
-- **Measured:** **78 of 92 (84.8%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
-  rule after the engine, and **138 of 157 (87.9%)** already-tagged files with embedded fonts (none did before),
+- **Measured:** **80 of 94 (85.1%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
+  rule after the engine, and **141 of 157 (89.8%)** already-tagged files with embedded fonts (none did before),
   with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
   reads the structure of every one of 1,518 files in a wider test set that a PDF reader can open, or gives a
   clear message (password, too large, damaged).
@@ -120,32 +121,51 @@ font embedded: the engine never embeds a font, because a substitute font could c
 |---|---:|---:|---:|---:|---:|
 | Synthetic Word-style documents (agendas, minutes, policies, reports, notices, newsletters) | 24 | 24 | 24 | 24 / 24 | 0 |
 | Benchmark: papers with links | 66 | 66 | 45 | 45 / 51 | 0 |
-| Benchmark: papers with tables | 27 | 26 | 8 | 8 / 16 | 0 |
+| Benchmark: papers with tables | 27 | 27 | 9 | 9 / 17 | 0 |
 | Prototype samples | 4 | 1 | 1 | 1 / 1 | 0 |
-| Benchmark: semantic tagging | 4 | 0 | 0 | none | 0 |
-| **Gate set (all of the above)** | | | | **78 / 92 (84.8%)** | **0** |
+| Benchmark: semantic tagging | 4 | 2 | 1 | 1 / 1 | 0 |
+| **Gate set (all of the above)** | | | | **80 / 94 (85.1%)** | **0** |
 
 - **Zero visual change, proven per page:** drawing operators with the added tags taken out are byte-identical
   to the original, and PDFium renders are pixel-identical, on every page of every tagged file. Text is identical,
   or better where the engine added font text maps.
-- **Median failing veraPDF rules per file: 12 before, 0 after.** What still fails: the PDF/UA identifier on 39
-  files (it is only added when nothing else fails), fonts that are not embedded on 25, math fonts whose glyph
-  names have no standard Unicode meaning on 13, and the language of one file with no readable text.
-- **Frozen test split** (never used for tuning): 10 of 13 gate files clean (77%). The number is small, and the
+- **Median failing veraPDF rules per file: 12 before, 0 after.** What still fails: the PDF/UA identifier on 40
+  files (it is only added when nothing else fails), fonts that are not embedded on 26, math fonts whose glyph
+  names have no standard Unicode meaning on 13, and the language of one file with no readable text. No table
+  rule fails on any file the engine tagged.
+- **Frozen test split** (never used for tuning): 12 of 15 gate files clean (80%). The number is small, and the
   misses are the same font problems.
 - **Structure on the synthetic set**, whose source is known: heading detection F1 1.0, heading levels 100%
   right, reading order Kendall tau 1.0 (targets 0.85 and 0.90). These are simple one-column documents; the
   benchmark has no labels for headings or order, so those numbers are not measured on papers yet.
-- **Not tagged here and said so:** 3 files with tag marks but no tree (rebuilt by the repair route, next
-  section), 3 with form fields, 1 scan, 1 password-protected.
-- **Tables** are tagged as paragraphs for now (table tags are phase 3); pages that look like tables are
-  flagged "possible table" for the reviewer. Charts drawn with lines become one figure with their axis labels
-  inside; shaded rows and boxes behind text stay background, and sentences over a chart stay text. Any figure
-  that covers over 40% of a page or holds more than 40 letters is flagged for a person to check.
-- **Speed:** the engine's own work (layout, tags, fonts, settings) takes a median of 0.09 s per page on the
-  Word-style set and 0.56 s on papers, on one CPU core. With three veraPDF runs per file (before, after, and the
-  identifier check), a file takes 8 to 15 s per page here; veraPDF's Java start-up is most of that.
-- **138 figures** across the tagged files are waiting for alt text from a person, or from Claude when a key is
+- **Not tagged here and said so:** 2 files with tag marks but no tree and with form fields (they take the
+  repair route, next section), 1 with form fields, 1 scan, 1 password-protected.
+- **Tables** ([ADR 11](docs/decisions/0011-tables-on-cpu.md)) are found and read on CPU by Docling's fast mode,
+  each grid checked against SLANet-plus's reading of the same region, and every cell filled with the PDF's own
+  text, so nothing on the page changes. Header rows and row headers come from rules on the text (bold, rules,
+  words over numbers, Docling's header cells); every header cell gets a Scope, merged cells get RowSpan and
+  ColSpan, pictures in cells become figures inside the cell, and a table over several pages is one table.
+  Uncertain headers, text drawn across cells and pictures in cells go to the reviewer, who can change the header
+  rows or read the table as text. Measured on 18 hand-checked tables (`eval/scripts/table_eval.py`, 9 from the
+  benchmark's papers, 9 made with known structure, plus pages with no table):
+
+  | Reader | Tables found | Structure (adjacency F1) | Exact rows and columns | Column headers F1 | Row headers F1 | Merged cells right | False tables |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | **Docling fast, grid checked by SLANet-plus (default)** | **18 / 18** | **0.95** | **16** | 0.85 | 0.80 | **0.88** | **0** |
+  | SLANet-plus alone (fallback) | 17 / 18 | 0.85 | 12 | 0.85 | 0.76 | 0.71 | 0 |
+
+  9 of the 18 tables go to the reviewer (an unsure header or text across cells). Reading tables takes about
+  2 s per page on 3 cores and 1.9 GB at its peak; SLANet-plus alone takes 0.6 s and 0.4 GB, and stands in when
+  Docling is missing, short of memory, failing, or past its time budget on a long file. Charts drawn with lines
+  become one figure with their axis labels inside; shaded rows and boxes behind text stay background, and
+  sentences over a chart stay text. Any figure that covers over 40% of a page or holds more than 40 letters is
+  flagged for a person to check.
+- **Speed:** the engine's own work (layout and tables, tags, fonts, settings) takes a median of 2.5 s per page
+  on the Word-style set and 3.3 to 3.6 s on papers, on one CPU core per file with four files at a time; reading
+  tables is most of it (0.09 and 0.56 s per page without tables). With three veraPDF runs per file (before,
+  after, and the identifier check), a file takes 8 to 15 s per page here; veraPDF's Java start-up is a large part
+  of that.
+- **132 figures** across the tagged files are waiting for alt text from a person, or from Claude when a key is
   set. Alt text quality is not measured yet: it needs a person to rate the drafts.
 
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
@@ -163,9 +183,9 @@ only, as the engine did until now, 1 of the 370 files was clean.
 | Set | Files | Clean before | Clean after | Fonts embedded: clean after | Median failing rules | Pages changed | Author structure lost |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Benchmark (papers, mostly InDesign and Word) | 255 | 0 | 102 | 102 / 111 | 9 → 2 | 0 | 0 |
-| Public government documents (wide test set) | 113 | 0 | 34 | 34 / 44 | 5 → 2 | 0 | 0 |
+| Public government documents (wide test set) | 113 | 0 | 37 | 37 / 44 | 5 → 2 | 0 | 0 |
 | Prototype samples | 2 | 1 | 2 | 2 / 2 | 0.5 → 0 | 0 | 0 |
-| **All** | **370** | **1** | **138** | **138 / 157 (87.9%)** | | **0** | **0** |
+| **All** | **370** | **1** | **141** | **141 / 157 (89.8%)** | | **0** | **0** |
 
 - **Nothing of the author's lost:** tables (73 files), headings, lists, figures, notes and links are all still
   there after the repair, and all 248 picture descriptions the authors wrote are kept. 364 files were repaired
@@ -177,14 +197,15 @@ only, as the engine did until now, 1 of the 370 files was clean.
 - **Rules fixed** (files failing before → after): content outside the tree 227 → 11, link and annotation
   descriptions 181 → 0, links outside the tree 72 → 1, figures without a description 164 → 0 (placeholder, which
   blocks approval until a person writes one), custom tags with no standard meaning 89 → 0, skipped heading levels
-  55 → 0, notes without an ID 30 → 0, plus the settings rules (title, language, display title, tab order).
+  55 → 0, notes without an ID 30 → 0, table header cells without a Scope 25 → 0 (only the attribute is added;
+  the author's rows and cells stay as they are), plus the settings rules (title, language, display title, tab
+  order).
 - **What still fails:** fonts that are not embedded (213 files, never touched because a substitute could change
-  the look), the PDF/UA identifier (only added when nothing else fails), table header rules on 25 files (tables
-  are phase 3, and the repair keeps table tags exactly as the author made them), and content outside the tree on
-  11 files. veraPDF only checks fonts and description languages for content in the tree, so repairing exposed a
+  the look), the PDF/UA identifier (only added when nothing else fails), and content outside the tree on 11
+  files. veraPDF only checks fonts and description languages for content in the tree, so repairing exposed a
   font problem in 1 file and an unknown language in 3 that were always there; these are recorded as exposed, not
   as regressions.
-- **Frozen test split:** 28 of 32 test files with embedded fonts clean (87.5%).
+- **Frozen test split:** 29 of 32 test files with embedded fonts clean (90.6%).
 - **For the reviewer:** a median of 1 item per file (every new paragraph, guessed tag meaning, changed heading
   level and picture without a description). InDesign heading styles that the author mapped to paragraphs stay
   paragraphs: the engine flags its own guesses but doesn't turn them into headings yet.
@@ -278,15 +299,17 @@ reference    the first prototype, read-only
 
 Next.js 16.5, React 19.3, Tailwind 4.3, Radix (switch 1.4, accordion 1.3), Lenis 1.3, GSAP 3.15, Motion 15,
 pdf.js 6.5 (the prototype used 3.11), pdf-lib 1.17, FastAPI 0.168, RQ 3.1, pikepdf 10.18, pypdf 7.4,
-anthropic 2.23, pdfminer.six 20260107, pypdfium2 5.15, Pillow 13, veraPDF 1.30.4. TypeScript stays on 5.9
+anthropic 2.23, pdfminer.six 20260107, pypdfium2 5.15, Pillow 13, veraPDF 1.30.4, Docling 2.159 with
+docling-ibm-models 4.0, PyTorch 2.16 (CPU build), ONNX Runtime 1.32. TypeScript stays on 5.9
 because the Next.js toolchain doesn't support the TypeScript 7 native compiler yet. Layout comes from the PDF's
 own text instead of PaddleOCR for born-digital files ([ADR 8](docs/decisions/0008-layout-from-the-pdf-text.md));
-a layout model is still the plan for scans and tables.
+tables use Docling and SLANet-plus ([ADR 11](docs/decisions/0011-tables-on-cpu.md)); a layout model is still the
+plan for scans.
 
 ## Not done yet
 
-Table tags (and table header fixes in tagged files), turning heading-like styles that authors mapped to
-paragraphs into headings, OCR for scanned pages, form fields, embedding missing fonts
+Turning heading-like styles that authors mapped to paragraphs into headings, OCR for scanned pages (and tables
+on them), table tags for files that already have tags but none for their tables, form fields, embedding missing fonts
 without changing the look, alt text quality measured by a person, Supabase Storage and Postgres wiring, and
 payments.
 

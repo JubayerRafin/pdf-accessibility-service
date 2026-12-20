@@ -1,0 +1,331 @@
+{
+ "summary": {
+  "made files": {
+   "key_tables": 9,
+   "found": 9,
+   "tables_made": 12,
+   "false_tables": 0,
+   "structure_f1": 0.967,
+   "exact_shape": 8,
+   "column_header_f1": 0.952,
+   "row_header_f1": 0.619,
+   "extra_row_headers": 3,
+   "merged_cells": 1.0,
+   "sent_to_review": 3,
+   "pages": 12,
+   "seconds_per_page": 2.285
+  },
+  "research papers": {
+   "key_tables": 9,
+   "found": 9,
+   "tables_made": 9,
+   "false_tables": 0,
+   "structure_f1": 0.927,
+   "exact_shape": 8,
+   "column_header_f1": 0.746,
+   "row_header_f1": 0.862,
+   "extra_row_headers": 0,
+   "merged_cells": 0.833,
+   "sent_to_review": 6,
+   "pages": 12,
+   "seconds_per_page": 1.735
+  },
+  "all": {
+   "key_tables": 18,
+   "found": 18,
+   "tables_made": 21,
+   "false_tables": 0,
+   "structure_f1": 0.947,
+   "exact_shape": 16,
+   "column_header_f1": 0.849,
+   "row_header_f1": 0.795,
+   "extra_row_headers": 3,
+   "merged_cells": 0.881,
+   "sent_to_review": 9,
+   "pages": 24,
+   "seconds_per_page": 2.01
+  },
+  "detector": [
+   "docling-fast"
+  ],
+  "peak_memory_mb": 1939
+ },
+ "tables": [
+  {
+   "set": "made files",
+   "file": "eval/datasets/tables/made/s01-ruled-and-borderless.pdf",
+   "key_rows": 6,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 1.0,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": null,
+   "extra_row_headers": true,
+   "merged_cells": null,
+   "flags": []
+  },
+  {
+   "set": "made files",
+   "file": "eval/datasets/tables/made/s01-ruled-and-borderless.pdf",
+   "key_rows": 8,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 1.0,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": null,
+   "extra_row_headers": true,
+   "merged_cells": null,
+   "flags": []
+  },
+  {
+   "set": "made files",
+   "file": "eval/datasets/tables/made/s02-merged-ruled.pdf",
+   "key_rows": 10,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 1.0,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": 0.42857142857142855,
+   "extra_row_headers": false,
+   "merged_cells": 1.0,
+   "flags": []
+  },
+  {
+   "set": "made files",
+   "file": "eval/datasets/tables/made/s03-merged-borderless.pdf",
+   "key_rows": 10,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 1.0,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": 0.42857142857142855,
+   "extra_row_headers": false,
+   "merged_cells": 1.0,
+   "flags": [
+    "table_header_guess",
+    "table_low_confidence"
+   ]
+  },
+  {
+   "set": "made files",
+   "file": "eval/datasets/tables/made/s04-pictures-ruled.pdf",
+   "key_rows": 6,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 1.0,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": null,
+   "extra_row_headers": false,
+   "merged_cells": null,
+   "flags": [
+    "table_pictures"
+   ]
+  },
+  {
+   "set": "made files",
+   "file": "eval/datasets/tables/made/s05-pictures-borderless.pdf",
+   "key_rows": 6,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 0.9056603773584906,
+   "exact_shape": false,
+   "column_header_f1": 0.5714285714285715,
+   "row_header_f1": null,
+   "extra_row_headers": true,
+   "merged_cells": null,
+   "flags": [
+    "table_low_confidence",
+    "table_pictures"
+   ]
+  },
+  {
+   "set": "made files",
+   "file": "eval/datasets/tables/made/s06-multipage.pdf",
+   "key_rows": 76,
+   "found": true,
+   "pieces": 4,
+   "structure_f1": 1.0,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": null,
+   "extra_row_headers": false,
+   "merged_cells": null,
+   "flags": [
+    "table_continued"
+   ]
+  },
+  {
+   "set": "made files",
+   "file": "eval/datasets/tables/made/s07-row-headers-zebra.pdf",
+   "key_rows": 7,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 1.0,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": 1.0,
+   "extra_row_headers": false,
+   "merged_cells": null,
+   "flags": []
+  },
+  {
+   "set": "made files",
+   "file": "eval/datasets/tables/made/s09-wrapped-and-empty.pdf",
+   "key_rows": 7,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 0.7941176470588235,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": null,
+   "extra_row_headers": false,
+   "merged_cells": null,
+   "flags": []
+  },
+  {
+   "set": "research papers",
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W1974692547/W1974692547_1.pdf",
+   "key_rows": 8,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 0.9302325581395349,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": 0.0,
+   "extra_row_headers": false,
+   "merged_cells": null,
+   "flags": [
+    "table_header_guess",
+    "table_low_confidence",
+    "table_pictures"
+   ]
+  },
+  {
+   "set": "research papers",
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2296421107/W2296421107_3.pdf",
+   "key_rows": 7,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 0.8399999999999999,
+   "exact_shape": true,
+   "column_header_f1": 0.5,
+   "row_header_f1": null,
+   "extra_row_headers": false,
+   "merged_cells": null,
+   "flags": [
+    "table_text_across_cells"
+   ]
+  },
+  {
+   "set": "research papers",
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_2.pdf",
+   "key_rows": 26,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 0.96,
+   "exact_shape": true,
+   "column_header_f1": 0.25,
+   "row_header_f1": 1.0,
+   "extra_row_headers": false,
+   "merged_cells": 1.0,
+   "flags": [
+    "table_text_across_cells"
+   ]
+  },
+  {
+   "set": "research papers",
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_2.pdf",
+   "key_rows": 4,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 0.7142857142857143,
+   "exact_shape": true,
+   "column_header_f1": 0.16666666666666666,
+   "row_header_f1": 1.0,
+   "extra_row_headers": false,
+   "merged_cells": null,
+   "flags": [
+    "table_text_across_cells"
+   ]
+  },
+  {
+   "set": "research papers",
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_3.pdf",
+   "key_rows": 23,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 0.9802631578947368,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": 0.9545454545454546,
+   "extra_row_headers": false,
+   "merged_cells": 1.0,
+   "flags": []
+  },
+  {
+   "set": "research papers",
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_3.pdf",
+   "key_rows": 17,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 0.926829268292683,
+   "exact_shape": true,
+   "column_header_f1": 0.8000000000000002,
+   "row_header_f1": 0.9375,
+   "extra_row_headers": false,
+   "merged_cells": 1.0,
+   "flags": []
+  },
+  {
+   "set": "research papers",
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_4.pdf",
+   "key_rows": 9,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 1.0,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": 1.0,
+   "extra_row_headers": false,
+   "merged_cells": 0.5,
+   "flags": [
+    "table_text_across_cells"
+   ]
+  },
+  {
+   "set": "research papers",
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_4.pdf",
+   "key_rows": 13,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 1.0,
+   "exact_shape": true,
+   "column_header_f1": 1.0,
+   "row_header_f1": 1.0,
+   "extra_row_headers": false,
+   "merged_cells": null,
+   "flags": [
+    "table_text_across_cells"
+   ]
+  },
+  {
+   "set": "research papers",
+   "file": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2922538610/W2922538610_2.pdf",
+   "key_rows": 21,
+   "found": true,
+   "pieces": 1,
+   "structure_f1": 0.9928571428571429,
+   "exact_shape": false,
+   "column_header_f1": 1.0,
+   "row_header_f1": 1.0,
+   "extra_row_headers": false,
+   "merged_cells": 0.6666666666666666,
+   "flags": []
+  }
+ ]
+}
