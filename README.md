@@ -403,12 +403,12 @@ page-by-page comparison that proves nothing looks different. CI runs the stack c
 
 ### Tests
 
-- Engine: TESTCOUNT pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: 274 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
-  (no form rule failing after). 22 tests are for scans: what counts as a scan, the text layer changing no pixel
+  (no form rule failing after). 23 tests are for scans: what counts as a scan, the text layer changing no pixel
   and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
-  tags and review notes on scanned pages, a reviewed plan put back without reading again, and real OCR on a
-  scanned sample, a sideways page and a noisy fax.
+  tags and review notes on scanned pages, another tool's text layer kept, a reviewed plan put back without
+  reading again, and real OCR on a scanned sample, a sideways page and a noisy fax.
 - Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
