@@ -117,6 +117,18 @@ class JobStore:
         with self.engine.begin() as conn:
             conn.execute(update(jobs_table).where(jobs_table.c.id == job_id).values(**values))
 
+    def with_status(self, status: str, limit: int = 100) -> list[Job]:
+        with self.engine.connect() as conn:
+            ids = list(
+                conn.execute(
+                    select(jobs_table.c.id)
+                    .where(jobs_table.c.status == status)
+                    .order_by(jobs_table.c.created_at)
+                    .limit(limit)
+                ).scalars()
+            )
+        return [j for j in (self.get(i) for i in ids) if j is not None]
+
     def older_than(self, cutoff: datetime, statuses: tuple[str, ...]) -> list[Job]:
         with self.engine.connect() as conn:
             ids = conn.execute(

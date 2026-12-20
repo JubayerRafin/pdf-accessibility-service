@@ -64,6 +64,7 @@ class Settings(BaseSettings):
 
     # Review console: requests must carry this token. Empty turns the review endpoints off.
     reviewer_token: str = ""
+    review_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
     @property
     def claude_on(self) -> bool:

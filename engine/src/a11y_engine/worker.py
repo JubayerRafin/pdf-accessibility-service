@@ -17,6 +17,15 @@ from a11y_engine.storage import LocalStorage, Storage
 log = logging.getLogger("a11y_engine.worker")
 
 
+def plan_key(job_id: str) -> str:
+    """The structure plan lives next to the report and expires with it."""
+    return f"plans/{job_id.replace('-', '')}.json"
+
+
+def report_key(job_id: str) -> str:
+    return f"reports/{job_id.replace('-', '')}.json"
+
+
 def _summary(res: StageResult) -> dict[str, object]:
     # Only status, wording and timing go to the database; details go to the report object.
     return {
@@ -57,27 +66,27 @@ def process_job(
 
         results = run_pipeline(ctx, on_stage=on_stage)
         report = {"job_id": job_id, "stages": [asdict(r) for r in results]}
-        report_key = f"reports/{job_id.replace('-', '')}.json"
+        rkey = report_key(job_id)
         report_file = work / "report.json"
         report_file.write_text(json.dumps(report, default=str, indent=2))
-        storage.put_file(report_key, report_file)
+        storage.put_file(rkey, report_file)
 
         failed = next((r for r in results if r.status is StageStatus.FAILED), None)
         pages = ctx.facts["intake"].pages if "intake" in ctx.facts else None
         if failed is not None:
             code = str(failed.data.get("code", f"{failed.stage}_failed"))
-            store.update(
-                job_id, status="failed", error_code=code, report_key=report_key, pages=pages
-            )
+            store.update(job_id, status="failed", error_code=code, report_key=rkey, pages=pages)
             storage.delete(job.upload_key)  # nothing to deliver: drop the original now
             return "failed"
         output_key = f"outputs/{job_id.replace('-', '')}.pdf"
         storage.put_file(output_key, ctx.facts["output_path"])
+        if "plan_path" in ctx.facts:
+            storage.put_file(plan_key(job_id), ctx.facts["plan_path"])
         store.update(
             job_id,
             status="awaiting_review",
             output_key=output_key,
-            report_key=report_key,
+            report_key=rkey,
             pages=pages,
         )
         return "awaiting_review"

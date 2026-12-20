@@ -66,6 +66,8 @@ class StructurePlan(BaseModel):
     version: int = PLAN_VERSION
     supported: bool = True
     reason: str = ""
+    title: str = ""  # set by the reviewer; otherwise the settings step decides
+    lang: str = ""  # BCP 47 tag set by the reviewer
     body_font_size: float = 0.0
     pages: list[PagePlan] = Field(default_factory=list)
     flags: list[str] = Field(default_factory=list)

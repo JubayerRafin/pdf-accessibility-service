@@ -27,7 +27,7 @@ class Change:
     rule: str
     before: str
     after: str
-    source: str  # existing | xmp | info | first_line | file_name | detected | set
+    source: str  # existing | xmp | info | first_line | file_name | detected | set | reviewer
     needs_review: bool = False
 
 
@@ -75,8 +75,12 @@ def _current_title(pdf: pikepdf.Pdf) -> tuple[str, str]:
     return info, "info" if info else ""
 
 
-def apply_settings_fixes(src: Path, dst: Path, original_name: str) -> SettingsReport:
+def apply_settings_fixes(
+    src: Path, dst: Path, original_name: str, title: str = "", lang: str = ""
+) -> SettingsReport:
+    """Fix document settings. `title` and `lang`, when given, come from the reviewer."""
     report = SettingsReport()
+    title_arg, lang_arg = title, lang
     # pikepdf warns when an Info field (for example CreationDate) can't be mirrored into XMP.
     warnings.filterwarnings("ignore", message="The metadata field", category=UserWarning)
     text_pages = extract_text(src, max_pages=3)
@@ -85,7 +89,9 @@ def apply_settings_fixes(src: Path, dst: Path, original_name: str) -> SettingsRe
 
         # 1. Title (Info dictionary and XMP dc:title must both hold it for PDF/UA)
         title, where = _current_title(pdf)
-        if title and not looks_like_file_name(title):
+        if title_override := title_arg.strip():
+            new_title, source, review = title_override, "reviewer", False
+        elif title and not looks_like_file_name(title):
             new_title, source, review = title, where, False
         else:
             derived = title_from_text(text_pages)
@@ -105,7 +111,10 @@ def apply_settings_fixes(src: Path, dst: Path, original_name: str) -> SettingsRe
 
         # 2. Language
         lang = str(root.get("/Lang", "")).strip()
-        if lang:
+        if lang_arg.strip() and lang_arg.strip() != lang:
+            root.Lang = pikepdf.String(lang_arg.strip())
+            report.changes.append(Change("lang", lang, lang_arg.strip(), "reviewer"))
+        elif lang:
             pass
         else:
             guess = guess_language("\n".join(text_pages))
