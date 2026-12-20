@@ -1,4 +1,4 @@
-import type { FormEdits, PlanEdits, QueueItem, RepairEdits, ReviewPayload } from "./types";
+import type { AttentionItem, FormEdits, PlanEdits, QueueItem, RepairEdits, ReviewPayload } from "./types";
 
 export const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000";
 
@@ -38,6 +38,7 @@ async function call<T>(token: string, path: string, init: RequestInit = {}): Pro
 
 export const reviewApi = {
   queue: (token: string) => call<QueueItem[]>(token, "/v1/review/queue"),
+  attention: (token: string) => call<AttentionItem[]>(token, "/v1/review/attention"),
   job: (token: string, id: string) => call<ReviewPayload>(token, `/v1/review/jobs/${id}`),
   edit: (token: string, id: string, edits: PlanEdits) =>
     call<ReviewPayload>(token, `/v1/review/jobs/${id}/plan`, {

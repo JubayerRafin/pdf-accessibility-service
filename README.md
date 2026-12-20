@@ -451,6 +451,16 @@ own text instead of PaddleOCR for born-digital files ([ADR 8](docs/decisions/000
 tables use Docling and SLANet-plus ([ADR 11](docs/decisions/0011-tables-on-cpu.md)); a layout model is still the
 plan for scans.
 
+### Pilot review (fresh town documents)
+
+[docs/pilot-review.md](docs/pilot-review.md) walks the whole service as a town clerk would: 17 fresh council and
+planning files from two cities (ordinances, agendas, staff reports, a form, scans and two web pages saved as
+`.pdf`), through upload, queue, fix, review, reports and download, with every gap ranked by what it would cost a
+pilot. Fixed from it: failed files now reach the reviewer ("Clients waiting to hear from you"), image-only scans
+no longer fail the run, the client report lists title and language fixes and explains what still fails in plain
+words, Word ordinances keep their list labels, hanging lines and centred capital titles, and titles that Word
+wrote by itself are replaced. The ranked backlog and what to build next are at the end of that page.
+
 ## Not done yet
 
 Turning heading-like styles that authors mapped to paragraphs into headings, OCR for scanned pages (and tables

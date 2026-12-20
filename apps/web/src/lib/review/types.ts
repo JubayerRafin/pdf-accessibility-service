@@ -143,7 +143,13 @@ export interface FormEdits {
 }
 
 export interface ReviewPayload {
-  job: { id: string; status: string; pages: number | null; stages: StageSummary[] };
+  job: {
+    id: string;
+    status: string;
+    file_name?: string | null;
+    pages: number | null;
+    stages: StageSummary[];
+  };
   plan: Plan | null;
   repair?: Repair | null;
   forms?: FormPlan | null;
@@ -170,6 +176,18 @@ export interface QueueItem {
   created_at: string;
   tagged: boolean;
   open_items: number;
+}
+
+/** A file the client was told someone would look at: a failed run or a file not released. */
+export interface AttentionItem {
+  id: string;
+  file_name?: string | null;
+  client?: string | null;
+  pages: number | null;
+  status: "failed" | "rejected";
+  reason: string;
+  updated_at: string;
+  expires_at?: string | null;
 }
 
 export interface BlockEdit {
