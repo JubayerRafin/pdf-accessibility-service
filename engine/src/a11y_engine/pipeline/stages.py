@@ -117,7 +117,12 @@ def analyse_file(ctx: JobContext, path: Path) -> tuple[StructurePlan, dict[str, 
     info: dict[str, object] = {}
     if ctx.settings.tables_enabled:
         found = find_tables(
-            path, pages, name=ctx.settings.table_detector, threads=ctx.settings.table_threads
+            path,
+            pages,
+            name=ctx.settings.table_detector,
+            threads=ctx.settings.table_threads,
+            budget_s=ctx.settings.table_docling_budget_s,
+            min_free_mb=ctx.settings.table_docling_min_free_mb,
         )
         info = {
             "detector": found.detector,
@@ -126,6 +131,8 @@ def analyse_file(ctx: JobContext, path: Path) -> tuple[StructurePlan, dict[str, 
         }
         if found.unavailable:
             info["unavailable"] = found.unavailable
+        if found.fallback:
+            info["fallback"] = found.fallback
     plan = analyse(pages, found)
     info["tables"] = sum(1 for b in plan.blocks() if b.role == "table")
     return plan, info

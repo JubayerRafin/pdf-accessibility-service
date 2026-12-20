@@ -15,9 +15,11 @@ from a11y_engine.structure.retag import assess, repair
 from a11y_engine.structure.tree import read_from
 from a11y_engine.structure.verify import drawing_equivalent, visual_diff
 from a11y_engine.structure.writer import write_tagged
+from a11y_engine.tables import find as find_mod
 from a11y_engine.tables import find_tables
-from a11y_engine.tables.base import Box, DetectedTable
-from a11y_engine.tables.find import _dedupe, _merge
+from a11y_engine.tables.base import Box, DetectedCell, DetectedTable
+from a11y_engine.tables.combine import combine, misplaced
+from a11y_engine.tables.find import _dedupe, _merge, get_reader
 from a11y_engine.tables.slanet import grid_from_tokens
 
 pytest.importorskip("onnxruntime")
@@ -25,10 +27,27 @@ pytest.importorskip("onnxruntime")
 FIX = Path(__file__).parent / "fixtures" / "tables"
 
 
-def plan_for(path: Path) -> StructurePlan:
+def _docling_ready() -> str:
+    try:
+        get_reader(2)
+    except Exception as exc:
+        return f"Docling or its models are not available here: {type(exc).__name__}"
+    return ""
+
+
+@pytest.fixture(params=["docling", "slanet-plus"])
+def reader(request: pytest.FixtureRequest) -> str:
+    if request.param == "docling" and (why := _docling_ready()):
+        pytest.skip(why)
+    return str(request.param)
+
+
+def plan_for(path: Path, reader: str = "docling") -> StructurePlan:
     pages = read_pages(path)
-    found = find_tables(path, pages)
+    found = find_tables(path, pages, name=reader, threads=2)
     assert not found.unavailable, found.unavailable
+    assert not found.fallback, found.fallback
+    assert found.detector.startswith(reader)
     return analyse(pages, found)
 
 
@@ -64,8 +83,8 @@ def test_regions_side_by_side_and_split_in_two() -> None:
     assert _merge([(0.8, head), (0.9, body)]) == [(0.9, (0.0, 20.0, 200.0, 240.0))]
 
 
-def test_merged_cells_and_two_header_rows() -> None:
-    plan = plan_for(FIX / "merged-ruled.pdf")
+def test_merged_cells_and_two_header_rows(reader: str) -> None:
+    plan = plan_for(FIX / "merged-ruled.pdf", reader)
     (t,) = tables(plan)
     spec = t.table
     assert spec is not None and (spec.rows, spec.cols) == (10, 6)
@@ -87,20 +106,20 @@ def test_merged_cells_and_two_header_rows() -> None:
     assert "Bayview" not in words and "Coastal" not in words
 
 
-def test_borderless_table_with_rules_only() -> None:
-    (t,) = tables(plan_for(FIX / "merged-borderless.pdf"))
+def test_borderless_table_with_rules_only(reader: str) -> None:
+    (t,) = tables(plan_for(FIX / "merged-borderless.pdf", reader))
     assert t.table is not None and (t.table.rows, t.table.cols) == (10, 6)
     assert t.table.header_rows == 2
 
 
-def test_no_table_on_a_page_of_text() -> None:
-    assert tables(plan_for(FIX / "no-table.pdf")) == []
+def test_no_table_on_a_page_of_text(reader: str) -> None:
+    assert tables(plan_for(FIX / "no-table.pdf", reader)) == []
 
 
-def test_tags_table_rows_headers_and_spans(tmp_path: Path) -> None:
+def test_tags_table_rows_headers_and_spans(tmp_path: Path, reader: str) -> None:
     src = FIX / "merged-ruled.pdf"
     out = tmp_path / "tagged.pdf"
-    report = write_tagged(src, out, plan_for(src))
+    report = write_tagged(src, out, plan_for(src, reader))
     assert report.elements["Table"] == 1 and report.elements["TR"] == 10
     assert drawing_equivalent(src, out) == [] and visual_diff(src, out) == []
     with pikepdf.open(out) as pdf:
@@ -115,9 +134,9 @@ def test_tags_table_rows_headers_and_spans(tmp_path: Path) -> None:
         assert len(pdf.pages) == 1
 
 
-def test_pictures_in_cells_become_figures_inside_the_cell(tmp_path: Path) -> None:
+def test_pictures_in_cells_become_figures_inside_the_cell(tmp_path: Path, reader: str) -> None:
     src = FIX / "pictures.pdf"
-    plan = plan_for(src)
+    plan = plan_for(src, reader)
     (t,) = tables(plan)
     assert t.table is not None
     assert sum(len(c.figure_ops) for c in t.table.cells) == 5
@@ -133,9 +152,9 @@ def test_pictures_in_cells_become_figures_inside_the_cell(tmp_path: Path) -> Non
     assert visual_diff(src, out) == []
 
 
-def test_table_over_pages_is_one_table(tmp_path: Path) -> None:
+def test_table_over_pages_is_one_table(tmp_path: Path, reader: str) -> None:
     src = FIX / "multipage.pdf"
-    plan = plan_for(src)
+    plan = plan_for(src, reader)
     found = tables(plan)
     assert len(found) == 4
     first = found[0]
@@ -162,6 +181,97 @@ def test_detector_failure_keeps_text_as_paragraphs() -> None:
     plan = analyse(pages, find_tables(src, pages, detector=Broken()))
     assert plan.supported and tables(plan) == []
     assert "Bayview" in " ".join(b.text for b in plan.blocks())
+
+
+def test_docling_missing_falls_back_to_slanet(monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing(threads: int = 4):  # type: ignore[no-untyped-def]
+        raise ImportError("No module named 'docling'")
+
+    monkeypatch.setattr(find_mod, "get_reader", missing)
+    monkeypatch.setattr(find_mod, "_readers", {})
+    src = FIX / "merged-ruled.pdf"
+    pages = read_pages(src)
+    found = find_tables(src, pages)
+    assert found.detector == "slanet-plus" and "ImportError" in found.fallback
+    (t,) = tables(analyse(pages, found))
+    assert t.table is not None and t.table.detector == "slanet-plus"
+
+
+def test_little_free_memory_uses_the_light_reader(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(find_mod, "_readers", {})
+    monkeypatch.setattr(find_mod, "free_memory_mb", lambda: 600.0)
+    src = FIX / "merged-ruled.pdf"
+    found = find_tables(src, read_pages(src), min_free_mb=1500)
+    assert found.detector == "slanet-plus" and "600 MB free" in found.fallback
+    assert found.count() == 1
+
+
+def _cells(spec: list[tuple[int, int, float, float]], header: str = "") -> list[DetectedCell]:
+    return [
+        DetectedCell(r, c, 1, 1, (x0, 100.0 - 10 * r, x1, 108.0 - 10 * r), header)
+        for r, c, x0, x1 in spec
+    ]
+
+
+def test_grid_from_the_page_reader_when_a_column_of_pictures_dropped_out() -> None:
+    # Docling: "Photo" sits alone in column 0, "Price In stock" stretches over two columns
+    docling = DetectedTable(
+        box=(0, 0, 400, 120),
+        cells=_cells([(0, 0, 10, 40), (0, 1, 100, 130), (0, 2, 200, 330)], "column")
+        + _cells(
+            [
+                (r, k, x0, x1)
+                for r in (1, 2)
+                for k, (x0, x1) in enumerate([(100, 150), (200, 240), (300, 320)])
+            ]
+        ),
+        head_rows=1,
+        score=0.95,
+        structure_score=0.95,
+        source="docling-fast",
+    )
+    page = DetectedTable(
+        box=(0, 0, 400, 120),
+        cells=_cells(
+            [
+                (r, k, x0, x1)
+                for r in (0, 1, 2)
+                for k, (x0, x1) in enumerate([(5, 60), (95, 160), (195, 250), (295, 330)])
+            ]
+        ),
+        head_rows=1,
+        structure_score=0.98,
+        source="slanet-plus",
+    )
+    assert misplaced(docling) > misplaced(page) == 0
+    best = combine(docling, page)
+    assert best.cells is page.cells and best.score == 0.95 and "grid slanet-plus" in best.source
+
+
+def test_spans_from_the_page_reader_fill_empty_cells_only() -> None:
+    docling = DetectedTable(
+        box=(0, 0, 300, 120),
+        cells=_cells(
+            [(0, 0, 10, 50), (0, 1, 100, 150), (1, 1, 100, 150), (2, 0, 10, 50), (2, 1, 100, 150)]
+        ),
+        source="docling-fast",
+        structure_score=0.9,
+    )
+    page = DetectedTable(
+        box=(0, 0, 300, 120),
+        cells=[
+            DetectedCell(0, 0, 2, 1, (5, 80, 60, 108)),
+            DetectedCell(0, 1, 1, 1, (95, 100, 160, 108)),
+            DetectedCell(1, 1, 1, 1, (95, 90, 160, 98)),
+            DetectedCell(2, 0, 1, 2, (5, 80, 160, 88)),
+        ],
+        structure_score=0.95,
+        source="slanet-plus",
+    )
+    best = combine(docling, page)
+    at = {(c.row, c.col): c for c in best.cells}
+    assert at[(0, 0)].rowspan == 2  # the cell under it was empty in Docling's grid
+    assert at[(2, 0)].colspan == 1  # Docling has text in the cell it would cover
 
 
 def test_reviewer_sets_header_rows_and_first_column() -> None:

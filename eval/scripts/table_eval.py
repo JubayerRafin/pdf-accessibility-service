@@ -109,6 +109,9 @@ def texts(cells: list[dict[str, Any]]) -> set[str]:
     return {norm(c["text"]) for c in cells if norm(c["text"])}
 
 
+DETECTOR = {"name": "docling", "used": set()}  # set from --detector
+
+
 def engine_tables(path: Path) -> tuple[list[dict[str, Any]], int, float]:
     import pikepdf
 
@@ -126,7 +129,11 @@ def engine_tables(path: Path) -> tuple[list[dict[str, Any]], int, float]:
             strip_tags(path, src)
         t0 = time.perf_counter()
         pages = read_pages(src)
-        plan = analyse(pages, find_tables(src, pages))
+        found = find_tables(src, pages, name=str(DETECTOR["name"]))
+        used = DETECTOR["used"]
+        assert isinstance(used, set)
+        used.add(found.detector + (f" ({found.fallback})" if found.fallback else ""))
+        plan = analyse(pages, found)
         seconds = time.perf_counter() - t0
     out = []
     for pp in plan.pages:
@@ -242,7 +249,9 @@ def mean(xs: list[Any]) -> float | None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "eval/results/tables.json"))
+    ap.add_argument("--detector", default="docling", choices=["docling", "slanet-plus"])
     args = ap.parse_args()
+    DETECTOR["name"] = args.detector
     sets: dict[str, tuple[list[dict[str, Any]], list[str]]] = {}
     made = json.loads((KEYS / "made/key.json").read_text())
     for t in made:
@@ -285,6 +294,7 @@ def main() -> int:
         summary[name] = summarise(rows, false, made_tables, pages, seconds)
         detail.extend({"set": name, **r} for r in rows)
     summary["all"] = summarise(all_rows, total_false, total_found, total_pages, total_seconds)
+    summary["detector"] = sorted(DETECTOR["used"])  # type: ignore[arg-type]
     summary["peak_memory_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
     out = {"summary": summary, "tables": detail}
     Path(args.out).write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")

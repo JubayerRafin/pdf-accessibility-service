@@ -40,10 +40,14 @@ class Settings(BaseSettings):
     min_order_usd: float = 9.00
 
     # veraPDF CLI, for example "verapdf" or a java -cp command (see docs/runbook.md)
-    # tables (ADR 11): found on CPU with ONNX models; off means tables stay paragraphs
+    # tables (ADR 11), all on CPU. "docling": Docling fast mode first, SLANet-plus for the
+    # pages it cannot take; "slanet-plus": the light reader alone. Off: tables stay paragraphs.
+    # Docling's models are read from A11Y_TABLE_MODELS_DIR (the image fills it at build time).
     tables_enabled: bool = True
-    table_detector: str = "slanet-plus"
-    table_threads: int = 4
+    table_detector: str = "docling"
+    table_threads: int = 3  # CPU threads for the table models; leave one core for the rest
+    table_docling_budget_s: float = 240.0  # then the rest of a long file goes to SLANet-plus
+    table_docling_min_free_mb: float = 1500.0  # less free memory than this: SLANet-plus only
 
     verapdf_cmd: str = "verapdf"
     verapdf_timeout_s: int = 180

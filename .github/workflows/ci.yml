@@ -29,6 +29,18 @@ jobs:
           distribution: temurin
           java-version: "17"
       - run: uv sync --frozen
+      # Docling's table models (about 500 MB), cached between runs
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/a11y-table-models
+          key: table-models-${{ hashFiles('engine/uv.lock') }}
+      - name: Fetch table models
+        working-directory: engine
+        run: |
+          [ -d ~/.cache/a11y-table-models/docling-project--docling-models ] || \
+            HF_HUB_DISABLE_XET=1 uv run --frozen a11y-engine fetch-table-models ~/.cache/a11y-table-models
+          echo "A11Y_TABLE_MODELS_DIR=$HOME/.cache/a11y-table-models" >> "$GITHUB_ENV"
+          echo "HF_HUB_OFFLINE=1" >> "$GITHUB_ENV"
       - run: uv run ruff check src tests
       - run: uv run ruff format --check src tests
       - run: uv run mypy
@@ -108,6 +120,18 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: cd engine && uv sync --frozen
+      # Docling's table models (about 500 MB), cached between runs
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/a11y-table-models
+          key: table-models-${{ hashFiles('engine/uv.lock') }}
+      - name: Fetch table models
+        working-directory: engine
+        run: |
+          [ -d ~/.cache/a11y-table-models/docling-project--docling-models ] || \
+            HF_HUB_DISABLE_XET=1 uv run --frozen a11y-engine fetch-table-models ~/.cache/a11y-table-models
+          echo "A11Y_TABLE_MODELS_DIR=$HOME/.cache/a11y-table-models" >> "$GITHUB_ENV"
+          echo "HF_HUB_OFFLINE=1" >> "$GITHUB_ENV"
       - run: eval/scripts/fetch_verapdf.sh
       - run: make eval-small VERAPDF=eval/.cache/verapdf/verapdf
 
@@ -154,3 +178,17 @@ jobs:
         run: |
           test "$(docker run --rm a11y-engine id -u)" != "0"
           docker run --rm a11y-engine sh -c 'java -cp "/opt/verapdf/lib/*" org.verapdf.apps.GreenfieldCliWrapper --version' | head -1
+      - name: Tables are read by Docling inside the image, offline, with no GPU libraries
+        run: |
+          docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/engine/tests/fixtures/tables:/f:ro" a11y-engine \
+            /app/.venv/bin/python -c "
+          from pathlib import Path
+          import torch
+          from a11y_engine.structure.content import read_pages
+          from a11y_engine.tables import find_tables
+          assert not torch.cuda.is_available() and '+cpu' in torch.__version__, torch.__version__
+          p = Path('/f/merged-ruled.pdf'); r = find_tables(p, read_pages(p))
+          print(r.detector, r.count(), r.fallback)
+          assert r.detector.startswith('docling') and r.count() == 1 and not r.fallback
+          "
+          docker image ls a11y-engine

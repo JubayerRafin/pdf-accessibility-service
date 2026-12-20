@@ -18,7 +18,13 @@ COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
-RUN uv sync --frozen --no-dev && chown -R engine /app
+RUN uv sync --frozen --no-dev
+# Docling's table models (layout and TableFormer, about 500 MB) are fetched once here, so the
+# worker never downloads at run time and can run with no internet access.
+RUN HF_HUB_DISABLE_XET=1 /app/.venv/bin/a11y-engine fetch-table-models /app/models \
+ && chown -R engine /app
+ENV A11Y_TABLE_MODELS_DIR=/app/models HF_HUB_OFFLINE=1 HF_HOME=/tmp/hf XDG_CACHE_HOME=/tmp/cache \
+    OMP_NUM_THREADS=3 MKL_NUM_THREADS=3
 USER engine
 EXPOSE 8000
 CMD ["/app/.venv/bin/uvicorn", "a11y_engine.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

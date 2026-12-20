@@ -1,4 +1,4 @@
-"""Command line: run the pipeline on a local file, or purge expired files."""
+"""Command line: run the pipeline on a local file, purge expired files, fetch table models."""
 
 from __future__ import annotations
 
@@ -59,6 +59,13 @@ def cmd_purge(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_fetch_table_models(args: argparse.Namespace) -> int:
+    from a11y_engine.tables.docling_reader import fetch_models
+
+    print(fetch_models(Path(args.dir)))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="a11y-engine")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -72,6 +79,12 @@ def main(argv: list[str] | None = None) -> int:
     r.set_defaults(fn=cmd_run)
     pu = sub.add_parser("purge", help="delete files past the retention period")
     pu.set_defaults(fn=cmd_purge)
+    fm = sub.add_parser(
+        "fetch-table-models",
+        help="download Docling's table models into a folder (then set A11Y_TABLE_MODELS_DIR)",
+    )
+    fm.add_argument("dir")
+    fm.set_defaults(fn=cmd_fetch_table_models)
     args = p.parse_args(argv)
     return int(args.fn(args))
 
