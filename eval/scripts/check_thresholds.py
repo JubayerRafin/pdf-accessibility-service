@@ -47,6 +47,13 @@ def main() -> int:
             problems.append(f"repair made new rules fail: {sorted(rt['rules_new_after'])}")
         if rt["clean_after"] < rt["clean_before"]:
             problems.append("fewer already-tagged files are clean after the engine than before")
+    fonts_file = ROOT / f"eval/results/fonts{sfx}.json"
+    if fonts_file.exists():
+        for part in json.loads(fonts_file.read_text())["parts"]:
+            if part["pages_looking_different"]:
+                problems.append(f"embedding fonts changed {part['pages_looking_different']} page(s)")
+            if part["new_font_rule_failures"]:
+                problems.append(f"new font rule failures: {sorted(part['new_font_rule_failures'])}")
     for p in problems:
         print("FAIL:", p)
     if not problems:

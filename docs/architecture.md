@@ -50,8 +50,10 @@ flowchart LR
   [ADR 11](decisions/0011-tables-on-cpu.md)), **judgment**
   (Claude alt text drafts and reading-order check, only when a key is set), **structure** (the tag writer;
   [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (title, language, DisplayDocTitle,
-  MarkInfo, tab order, font Unicode maps), **validate** (drawing operators and pixels unchanged, text unchanged
-  or improved by font maps, veraPDF again, no newly failing rules, PDF/UA identifier only when nothing else
+  MarkInfo, tab order, font Unicode maps, same-width free fonts for fonts the file doesn't carry;
+  [ADR 11](decisions/0011-embed-free-fonts.md)), **validate** (drawing operators unchanged, pixels unchanged
+  except letter outlines of embedded fonts, checked letter by letter, text unchanged or improved by font maps,
+  veraPDF again, no newly failing rules, PDF/UA identifier only when nothing else
   fails), **review** and **deliver**.
 - Files that already have tags are **repaired**: the author's tree is kept and what is missing is added
   (content outside the tree, links, standard meanings for custom types, description placeholders, heading

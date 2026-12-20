@@ -254,6 +254,7 @@ def create_app(
             plan=plan.model_dump() if plan else None,
             repair=rp.model_dump() if rp else None,
             open_items=open_items(job),
+            notes=list(stages.get("review", {}).get("data", {}).get("notes", [])),
             verapdf_before=baseline or None,
             verapdf_after=validate.get("after"),
             integrity=validate.get("integrity"),

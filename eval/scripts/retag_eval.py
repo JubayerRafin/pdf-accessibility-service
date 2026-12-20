@@ -32,6 +32,7 @@ from pathlib import Path
 import pikepdf
 
 sys.path.insert(0, str(Path(__file__).parent))
+from fontrow import font_row  # noqa: E402
 from dataset import ROOT, abs_path, list_files  # noqa: E402
 
 CORPUS = ROOT / "eval" / "datasets" / "corpus"
@@ -154,6 +155,7 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
                 row["pages_changed"] = integ.get("pages_with_changed_content", [])
                 row["pages_rendering_differently"] = integ.get("pages_rendering_differently", [])
                 row["newly_failing"] = v.data.get("rules_newly_failing", [])
+            row.update(font_row(results))
             return row
         after = v.data["after"]
         row["status"] = "done"
@@ -167,6 +169,7 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
         row["pages_changed"] = integ["pages_with_changed_content"]
         row["pages_rendering_differently"] = integ["pages_rendering_differently"]
         row["text"] = "identical" if integ["text_identical"] else "improved by font maps"
+        row.update(font_row(results))
         review = results.get("review")
         row["open_items"] = len(review.data.get("open_items", [])) if review else 0
         before_c = structure_census(src)

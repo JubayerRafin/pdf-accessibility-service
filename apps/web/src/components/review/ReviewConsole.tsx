@@ -852,6 +852,22 @@ function Decision(props: {
           </dd>
         </div>
       </dl>
+      {integ?.pages_with_new_letter_outlines && integ.pages_with_new_letter_outlines.length > 0 && (
+        <p className="text-sm">
+          Fonts the file did not carry were embedded with free fonts of the same letter widths. No text moved;
+          letter outlines may differ slightly on page {integ.pages_with_new_letter_outlines.join(", ")}.
+        </p>
+      )}
+      {data.notes && data.notes.length > 0 && (
+        <div>
+          <p className="font-semibold">Good to know</p>
+          <ul className="mt-1 list-disc pl-5 text-sm">
+            {data.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="text-sm text-muted">
         These are machine checks only. Whether alt text is meaningful and the reading order makes sense is
         your call; the file is not certified as compliant.

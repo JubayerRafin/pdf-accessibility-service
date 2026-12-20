@@ -15,6 +15,7 @@ from pathlib import Path
 
 from a11y_engine.llm.client import JudgmentClient
 from a11y_engine.pdf import integrity
+from a11y_engine.pdf.embed_fonts import EmbedReport, embed_fonts_checked
 from a11y_engine.pdf.fonts import fix_fonts
 from a11y_engine.pdf.intake import IntakeError, inspect
 from a11y_engine.pdf.settings_fix import apply_settings_fixes
@@ -338,6 +339,20 @@ class SettingsStage:
         summary = f"{n} setting(s) changed"
         if fonts.changed:
             summary += f"; text maps added or completed for {len(fonts.tounicode_added)} font(s)"
+        ctx.facts.pop("embedded_fonts", None)
+        ctx.facts.pop("pre_embed_path", None)
+        if ctx.settings.embed_fonts and not ctx.facts.get("embedding_undone"):
+            embed_out = ctx.next_path("embed")
+            emb = embed_fonts_checked(fonts_out, embed_out)
+            data["embedded_fonts"] = emb.as_dict()
+            data["font_notes"] = emb.open_items()
+            ctx.facts["embedded_fonts"] = emb
+            if emb.changed:
+                ctx.facts["pre_embed_path"] = fonts_out
+                ctx.current_path = embed_out
+                summary += f"; {len(emb.embedded)} font(s) embedded with same-width free fonts"
+            if emb.left or emb.undone:
+                summary += f"; {len(emb.left) + len(emb.undone)} font(s) still not embedded"
         return StageResult(self.name, StageStatus.DONE, summary, data)
 
 
@@ -346,6 +361,19 @@ class ValidateStage:
 
     def run(self, ctx: JobContext) -> StageResult:
         res = self._check(ctx)
+        emb = ctx.facts.get("embedded_fonts")
+        pre_embed = ctx.facts.get("pre_embed_path")
+        if res.status is StageStatus.FAILED and isinstance(emb, EmbedReport) and pre_embed:
+            # Something failed with the free fonts in: check again without them, and keep
+            # them out if the repair below runs the settings stage again.
+            ctx.current_path = pre_embed
+            ctx.facts["embedding_undone"] = res.summary
+            ctx.facts.pop("pre_embed_path", None)
+            emb.undo_all(f"the file failed a check with it ({res.summary})")
+            again = self._check(ctx)
+            again.data["fonts_undone"] = res.summary
+            again.data["embedded_fonts"] = emb.as_dict()
+            res = again
         pre = ctx.facts.get("pre_repair_path")
         if res.status is not StageStatus.FAILED or pre is None:
             return res
@@ -363,10 +391,12 @@ class ValidateStage:
 
     def _check(self, ctx: JobContext) -> StageResult:
         fonts = ctx.facts.get("fonts")
+        emb = ctx.facts.get("embedded_fonts")
         check = integrity.compare(
             ctx.input_path,
             ctx.current_path,
             allow_text_change=bool(fonts is not None and fonts.tounicode_added),
+            letter_fonts=emb.font_names() if isinstance(emb, EmbedReport) else None,
         )
         data: dict[str, object] = {"integrity": check}
         if not check["ok"]:
@@ -450,7 +480,11 @@ class ReviewStage:
         summary = "Waiting for a person to review the changes."
         if items:
             summary += f" {len(items)} item(s) to check before approval."
-        return StageResult(self.name, StageStatus.DONE, summary, {"open_items": items})
+        emb = ctx.facts.get("embedded_fonts")
+        notes = emb.open_items() if isinstance(emb, EmbedReport) else []
+        return StageResult(
+            self.name, StageStatus.DONE, summary, {"open_items": items, "notes": notes}
+        )
 
 
 class DeliverStage:

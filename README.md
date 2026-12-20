@@ -9,11 +9,12 @@ with a person reviewing every fixed file.
   paragraphs, lists, figures, links, tables with header cells and merged cells, bookmarks, headers and footers
   as decoration), repairs files that already
   have tags while keeping the author's tables, lists and descriptions, fixes document settings and font text
-  maps, proves that no page looks different, and validates every output with veraPDF. A review console
+  maps, embeds free fonts with the same letter widths for fonts a file doesn't carry, proves that no page looks
+  different, and validates every output with veraPDF. A review console
   walks a person through each file before it goes back.
 - **Measured:** **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
-  rule after the engine, and **143 of 157 (91.1%)** already-tagged files with embedded fonts (none did before),
-  with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
+  rule after the engine, and **294 of 370 (79.5%)** already-tagged files (none did before; 143 before the engine
+  embedded missing fonts), with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
   reads the structure of every one of 1,518 files in a wider test set that a PDF reader can open, or gives a
   clear message (password, too large, damaged).
 
@@ -42,14 +43,16 @@ review by a person that every file gets. Every page looks exactly the same after
 |---|---:|---:|---|
 | Meeting agenda, March 2024, untagged | 41 → 97 | 6 → 0 | make the title and "Agenda" headings, nest the sub-items |
 | Meeting agenda, December 2026, untagged | 43 → 100 | 9 → 2 | words with a broken "ti" ("Legisla ve"), two section headings, the title |
-| Clerk of the House report, already tagged | 66 → 87 | 11 → 2 | a picture description, the title, 4 fonts not embedded |
+| Clerk of the House report, already tagged | 66 → 87 | 11 → 2 | a picture description, the title, 4 fonts not embedded (embedded since; see below) |
 | Data governance excerpt, already tagged | 86 → 100 | 9 → 0 | the two heading levels the engine changed |
 
 The two tagged files kept the author's tags; the engine repaired them (link descriptions, footnote IDs, heading
 levels, a placeholder for the picture with no description). No file here got a picture description from the
 engine: without a Claude API key a tagged picture gets the placeholder
 "Description needed", which a person must replace before approval. The files, the full list of what a person
-still has to check, and how to run it again are in [docs/showcase](docs/showcase/).
+still has to check, and how to run it again are in [docs/showcase](docs/showcase/). Since then the engine also
+embeds the Clerk report's four missing fonts (Times New Roman and Arial) with same-width free fonts, and the
+engine test that runs veraPDF on it finds no failing rule; the table shows the run before that change.
 
 ## Results
 
@@ -115,7 +118,8 @@ with too much unchecked there is no score ([decision 8](docs/decisions/0008-back
 Measured 2026-12-20 with `make eval` (`eval/scripts/structure_eval.py`), veraPDF 1.30.4 PDF/UA-1, no Claude
 (every figure gets the placeholder "Description needed", which the review console requires a person to replace
 before approval). Of the 352 benchmark files, 252 already have tags; they are measured in the next section. "Simple born-digital" means untagged, no form fields, text on every page and every
-font embedded: the engine never embeds a font, because a substitute font could change the look.
+font embedded in the original (so the gate stays comparable with earlier runs; the engine now embeds missing
+standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded)).
 
 | Set | Untagged files | Tagged by the engine | Clean in veraPDF | Gate set clean | Pages that changed |
 |---|---:|---:|---:|---:|---:|
@@ -129,8 +133,8 @@ font embedded: the engine never embeds a font, because a substitute font could c
 - **Zero visual change, proven per page:** drawing operators with the added tags taken out are byte-identical
   to the original, and PDFium renders are pixel-identical, on every page of every tagged file. Text is identical,
   or better where the engine added font text maps.
-- **Median failing veraPDF rules per file: 12 before, 0 after.** What still fails: the PDF/UA identifier on 40
-  files (it is only added when nothing else fails), fonts that are not embedded on 26, math fonts whose glyph
+- **Median failing veraPDF rules per file: 12 before, 0 after.** What still fails: the PDF/UA identifier on 15
+  files (it is only added when nothing else fails), a font that is not embedded on 1 (was 26), math fonts whose glyph
   names have no standard Unicode meaning on 13, and the language of one file with no readable text. No table
   rule fails on any file the engine tagged.
 - **Frozen test split** (never used for tuning): 12 of 15 gate files clean (80%). The number is small, and the
@@ -185,10 +189,13 @@ only, as the engine did until now, 1 of the 370 files was clean.
 
 | Set | Files | Clean before | Clean after | Fonts embedded: clean after | Median failing rules | Pages changed | Author structure lost |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Benchmark (papers, mostly InDesign and Word) | 255 | 0 | 104 | 104 / 111 | 9 → 2 | 0 | 0 |
-| Public government documents (wide test set) | 113 | 0 | 37 | 37 / 44 | 5 → 2 | 0 | 0 |
+| Benchmark (papers, mostly InDesign and Word) | 255 | 0 | 202 | 104 / 111 | 9 → 0 | 0 | 0 |
+| Public government documents (wide test set) | 113 | 0 | 90 | 37 / 44 | 5 → 0 | 0 | 0 |
 | Prototype samples | 2 | 1 | 2 | 2 / 2 | 0.5 → 0 | 0 | 0 |
-| **All** | **370** | **1** | **143** | **143 / 157 (91.1%)** | | **0** | **0** |
+| **All** | **370** | **1** | **294 (79.5%)** | **143 / 157 (91.1%)** | | **0** | **0** |
+
+"Fonts embedded" means the original carried all its fonts; the other 213 files now get same-width free fonts
+where that is safe (next section), and 151 of them are clean.
 
 - **Nothing of the author's lost:** tables (73 files), headings, lists, figures, notes and links are all still
   there after the repair, and all 248 picture descriptions the authors wrote are kept. 362 files were repaired
@@ -197,21 +204,52 @@ only, as the engine did until now, 1 of the 370 files was clean.
   the added marks taken out are byte-identical, PDFium renders are pixel-identical, and text is identical or
   better. If a repair ever made a veraPDF rule fail, the file would go out with settings fixes only; it didn't
   happen on these files.
-- **Rules fixed** (files failing before → after): content outside the tree 227 → 11, link and annotation
+- **Rules fixed** (files failing before → after): fonts not embedded 213 → 18, content outside the tree 227 → 9, link and annotation
   descriptions 181 → 0, links outside the tree 72 → 1, figures without a description 164 → 0 (placeholder, which
   blocks approval until a person writes one), custom tags with no standard meaning 89 → 0, skipped heading levels
   55 → 0, notes without an ID 30 → 0, table header cells without a Scope 25 → 0 (only the attribute is added;
   the author's rows and cells stay as they are), plus the settings rules (title, language, display title, tab
   order).
-- **What still fails:** fonts that are not embedded (213 files, never touched because a substitute could change
-  the look), the PDF/UA identifier (only added when nothing else fails), and content outside the tree on 11
-  files. veraPDF only checks fonts and description languages for content in the tree, so repairing exposed a
+- **What still fails:** fonts that are not embedded on 18 files (no same-width free font, a letter whose width
+  differs, or a font put back because a letter looked different), the PDF/UA identifier (only added when nothing
+  else fails), and content outside the tree on 9 files. veraPDF only checks fonts and description languages for content in the tree, so repairing exposed a
   font problem in 1 file and an unknown language in 3 that were always there; these are recorded as exposed, not
   as regressions.
-- **Frozen test split:** 29 of 32 test files with embedded fonts clean (90.6%).
+- **Frozen test split:** 57 of 69 test files clean (82.6%).
 - **For the reviewer:** a median of 1 item per file (every new paragraph, guessed tag meaning, changed heading
   level and picture without a description). InDesign heading styles that the author mapped to paragraphs stay
   paragraphs: the engine flags its own guesses but doesn't turn them into headings yet.
+
+### Fonts that are not embedded
+
+Measured 2026-12-20 by the full evaluation in CI (`.github/workflows/eval-full.yml`: `retag_eval.py`,
+`structure_eval.py`, then `font_eval.py`; results in `eval/results/fonts.json`), veraPDF 1.30.4 PDF/UA-1, against
+the same engine without this step. A font the file uses but doesn't carry fails veraPDF rule 7.21.4.1-1. The
+engine now embeds a free font drawn to the same letter widths (Liberation Sans, Serif and Mono for Arial and
+Helvetica, Times New Roman and Times, Courier New and Courier; Carlito for Calibri; Caladea for Cambria; SIL Open
+Font License), only when every letter the file draws exists in it with exactly the width the file states, so no
+letter moves. Then it renders every changed page before and after and compares each letter at its own size; a
+font whose letters look different is put back ([ADR 11](docs/decisions/0011-embed-free-fonts.md)).
+
+| Set | Fonts not embedded (files) | Clean files | Fonts embedded | Pages that look different | Pages with new letter outlines |
+|---|---:|---:|---:|---:|---:|
+| Already tagged (370) | 213 → 18 | 143 → 294 | 532 in 211 files | 0 | 367 |
+| Untagged, tagged by the engine (122) | 26 → 1 | 82 → 107 | 28 in 26 files | 0 | 27 |
+
+- **No new font rule failures** (TrueType encoding, widths, Unicode maps), no page with changed drawing
+  operators, text identical.
+- **Left as they were, with the reason in the review console:** Georgia (no same-width free font; 4 files),
+  Times-Roman where the file draws µ, which is wider in Liberation Serif (9 files), and 8 fonts put back by the
+  letter check: Arial in 3 files (Liberation's bullet is visibly smaller), Helvetica-Oblique in 3 (Liberation Sans
+  Italic is shaped differently), Courier New in 1 (Liberation Mono is heavier) and one Arial italic period.
+- **The letter check, tested against deliberately wrong swaps** (`eval/scripts/letter_check_eval.py`, 214 files):
+  it catches 99.9% of bold-for-regular swaps, 99.7% of serif-for-sans swaps and of missing letters, 73.8% of
+  italic-for-upright swaps, and 3.8% of look-alike letters (c for e), which the text check catches instead.
+- **Speed:** embedding and the letter check take a median of 0.7 s per file (90th percentile 3.3 s, longest
+  20 s), on top of the rest of the engine.
+- A font that isn't embedded looks different in every viewer anyway (each draws its own substitute); after
+  embedding, every viewer draws the same letters in the same places. The check compares with Chrome's PDF
+  viewer (PDFium).
 
 ### Engine settings fixes (352 files)
 
@@ -312,8 +350,8 @@ plan for scans.
 ## Not done yet
 
 Turning heading-like styles that authors mapped to paragraphs into headings, OCR for scanned pages (and tables
-on them), table tags for files that already have tags but none for their tables, form fields, embedding missing fonts
-without changing the look, alt text quality measured by a person, Supabase Storage and Postgres wiring, and
+on them), table tags for files that already have tags but none for their tables, form fields, same-width fonts for Georgia and
+symbol fonts (and Arial's bullet), alt text quality measured by a person, Supabase Storage and Postgres wiring, and
 payments.
 
 ## License

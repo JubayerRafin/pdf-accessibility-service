@@ -363,8 +363,8 @@ def test_pipeline_repairs_a_tagged_sample(samples: Path, tmp_path: Path, setting
     ("name", "left"),
     [
         ("Excerpt-DataGovernance.pdf", set()),
-        # a font the engine never embeds (that could change the look), and so no identifier
-        ("Clerk-Initial-Unique-ID.pdf", {"7.21.4.1-1", "5-1"}),
+        # its four non-embedded fonts (Times New Roman, Arial) now get same-width free fonts
+        ("Clerk-Initial-Unique-ID.pdf", set()),
     ],
 )
 def test_real_verapdf_showcase_reports(name: str, left: set[str], tmp_path: Path, settings) -> None:
