@@ -21,6 +21,11 @@ function isErr(r: Report | ReportError): r is ReportError {
   return "error" in r;
 }
 
+const STALL_MS = 60_000;
+const STALLED =
+  "This file took more than a minute without progress, so the checker stopped to keep this tab responsive. " +
+  "It may be very large or built in an unusual way.";
+
 export function Checker({ id = "check" }: { id?: string }) {
   const inputId = useId();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -49,11 +54,26 @@ export function Checker({ id = "check" }: { id?: string }) {
     setStatus(`Opening ${name} on this device…`);
     const worker = new Worker(new URL("../../lib/checker/worker.ts", import.meta.url), { type: "module" });
     workerRef.current = worker;
+    // A file built to make the reader spin would hold this tab's worker forever. If a minute
+    // passes with no progress, stop the worker and say so.
+    let stall: ReturnType<typeof setTimeout> | undefined;
+    const watch = () => {
+      clearTimeout(stall);
+      stall = setTimeout(() => {
+        worker.terminate();
+        if (workerRef.current === worker) workerRef.current = null;
+        setError(STALLED);
+        setPhase("error");
+        setStatus("The file could not be checked.");
+      }, STALL_MS);
+    };
+    watch();
     worker.onmessage = (e: MessageEvent<WorkerOut>) => {
       const msg = e.data;
       // pdf.js also talks on this channel (it starts its own message handler when loaded in a
       // worker), so ignore anything that isn't ours.
       if (!msg || (msg.type !== "progress" && msg.type !== "result")) return;
+      watch();
       if (msg.type === "progress") {
         setStatus(
           msg.phase === "pages"
@@ -62,6 +82,7 @@ export function Checker({ id = "check" }: { id?: string }) {
         );
         return;
       }
+      clearTimeout(stall);
       worker.terminate();
       workerRef.current = null;
       if (isErr(msg.result)) {
@@ -80,6 +101,7 @@ export function Checker({ id = "check" }: { id?: string }) {
       requestAnimationFrame(() => resultHeading.current?.focus({ preventScroll: false }));
     };
     worker.onerror = () => {
+      clearTimeout(stall);
       setError("The checker stopped unexpectedly. Try again, or try a smaller file.");
       setPhase("error");
       setStatus("The file could not be checked.");

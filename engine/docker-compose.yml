@@ -18,7 +18,7 @@ services:
     volumes: ["data:/data"]
     read_only: true
     tmpfs: ["/tmp"]
-    mem_limit: 512m
+    mem_limit: 1536m  # review edits run in a limited child
     pids_limit: 128
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]

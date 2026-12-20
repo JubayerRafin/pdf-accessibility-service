@@ -442,6 +442,22 @@ def create_app(
                 )
         return sorted(out, key=lambda a: a.updated_at, reverse=True)
 
+    def safety_notes(intake: dict[str, Any]) -> list[str]:
+        out = []
+        active = (intake.get("safety") or {}).get("active_content") or []
+        if active:
+            out.append(
+                "This file holds "
+                + ", ".join(active)
+                + ". The engine ran none of it and left it in. Don't open the file in a desktop "
+                "reader with scripts allowed; the console's page pictures run nothing."
+            )
+        if intake.get("repaired"):
+            out.append(
+                "The file arrived damaged and was repaired first: check every page is there."
+            )
+        return out
+
     def payload(job: Job) -> ReviewPayload:
         plan = load_plan(job)
         report = load_report(job)
@@ -457,7 +473,8 @@ def create_app(
             repair=rp.model_dump() if rp else None,
             forms=fp.model_dump() if fp else None,
             open_items=open_items(job),
-            notes=list(stages.get("review", {}).get("data", {}).get("notes", [])),
+            notes=safety_notes(stages.get("intake", {}).get("data", {}))
+            + list(stages.get("review", {}).get("data", {}).get("notes", [])),
             verapdf_before=baseline or None,
             verapdf_after=validate.get("after"),
             integrity=validate.get("integrity"),

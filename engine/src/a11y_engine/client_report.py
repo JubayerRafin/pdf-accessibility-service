@@ -189,6 +189,19 @@ def build(
     if decorative:
         changes.append(f"Marked {_count(decorative, ('picture', 'pictures'))} as decoration")
 
+    intake = st.get("intake", {}).get("data", {}) or {}
+    if intake.get("repaired"):
+        changes.append("Repaired the file's damaged internal structure before fixing it")
+        still.append("The file arrived damaged: check that every page and picture is there.")
+    active = (intake.get("safety") or {}).get("active_content") or []
+    if active:
+        still.append(
+            "The file holds "
+            + ", ".join(str(a) for a in active)
+            + ". We left them as they are and ran none of them. Screen readers may not reach "
+            "them; remove them in the source document if they aren't needed."
+        )
+
     if figures:
         still.append("Read the picture descriptions and make sure they say what you mean.")
     still.append("Check that text and background colours have enough contrast.")

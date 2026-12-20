@@ -123,7 +123,7 @@ def test_sandbox_runs_only_allowed_functions(tmp_path: Path) -> None:
         sandbox.run("os:system", {"command": "true"}, sandbox.Limits(5, 100), tmp_path)
 
 
-# --- intake: limits and active content --------------------------------------------------------------
+# --- intake: limits and active content ------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -192,7 +192,7 @@ def test_decoded_size_stops_at_the_cap(files: Path) -> None:
     assert size is not None and 10 * 1024 * 1024 < size < 12 * 1024 * 1024
 
 
-# --- the worker: every file ends in a state people can see -------------------------------------------
+# --- the worker: every file ends in a state people can see ----------------------------------------
 
 
 def _live(settings: Settings) -> Env:
@@ -270,6 +270,24 @@ def test_hostile_report_shows_active_content(settings: Settings, files: Path) ->
     job = env.store.get(f["id"])
     assert job is not None
     assert "scripts" in job.stages[0]["summary"] and "left as they are" in job.stages[0]["summary"]
+    # the reviewer is told before opening it, and the client's report says it too
+    r = env.http.get(f"/v1/review/jobs/{job.id}", headers={"X-Reviewer-Token": "review-token-123"})
+    assert any("scripts" in n and "ran none" in n for n in r.json()["notes"])
+    from a11y_engine.client_api import report_data
+
+    data = report_data(env.storage, job)
+    assert any("We left them as they are" in line for line in data["still_to_check"])
+
+
+def test_report_says_a_damaged_file_was_repaired(settings: Settings, files: Path) -> None:
+    env = _live(settings)
+    f = _send_file(env, files / "xref-loop.pdf")["file"]
+    job = env.store.get(f["id"])
+    assert job is not None and "repaired first" in job.stages[0]["summary"]
+    from a11y_engine.client_api import report_data
+
+    data = report_data(env.storage, job)
+    assert any("damaged" in line for line in data["changes"] + data["still_to_check"])
 
 
 def test_a_job_is_taken_once(settings: Settings) -> None:
@@ -281,7 +299,7 @@ def test_a_job_is_taken_once(settings: Settings) -> None:
     assert fresh is not None and fresh.status == "running" and fresh.attempts == 1
 
 
-# --- recovery after a crash, and a lost queue --------------------------------------------------------
+# --- recovery after a crash, and a lost queue -----------------------------------------------------
 
 
 def _age(store: JobStore, job_id: str, seconds: int) -> None:
@@ -367,7 +385,7 @@ def test_a_requeued_job_runs(settings: Settings, untagged_pdf: Path) -> None:
     assert store.get(job.id).attempts == 2  # type: ignore[union-attr]
 
 
-# --- cleanup -----------------------------------------------------------------------------------------
+# --- cleanup --------------------------------------------------------------------------------------
 
 
 def test_sweep_removes_orphans_and_left_work_folders(
@@ -397,7 +415,7 @@ def test_sweep_removes_orphans_and_left_work_folders(
     assert "orphans" in (settings.data_dir / "deletion-log.jsonl").read_text()
 
 
-# --- upload links -----------------------------------------------------------------------------------
+# --- upload links ---------------------------------------------------------------------------------
 
 
 def test_an_upload_link_works_once(settings: Settings, untagged_pdf: Path) -> None:
@@ -466,7 +484,7 @@ def test_an_upload_past_the_limit_leaves_nothing(settings: Settings) -> None:
     assert list(folder.iterdir()) == []  # no part file left behind
 
 
-# --- review console steps run limited too -------------------------------------------------------------
+# --- review console steps run limited too ---------------------------------------------------------
 
 
 def test_review_page_picture_of_a_giant_page_is_refused_not_fatal(
@@ -493,7 +511,7 @@ def test_review_page_picture_of_a_giant_page_is_refused_not_fatal(
     assert http.get("/healthz").status_code == 200  # the API is still there
 
 
-# --- settings that are unsafe on a server --------------------------------------------------------------
+# --- settings that are unsafe on a server ---------------------------------------------------------
 
 
 def test_server_refuses_laptop_secrets(tmp_path: Path) -> None:
