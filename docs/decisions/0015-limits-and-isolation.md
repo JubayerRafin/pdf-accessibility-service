@@ -55,6 +55,16 @@ are C, C++, Python and Java; none takes a memory limit from the caller.
 active content named, 2 repaired, slowest check 0.02 s; checker agreement with veraPDF unchanged at 97.3% and its
 speed unchanged; the load test and the crash tests are in the README.
 
+**Long files.** The first load test showed that the limits alone would have turned long reports into failures:
+a 50-page file needed 4.0 GB (enough, before this change, to kill the 4 GB worker). Four fixes, each measured:
+Docling's runs are unloaded and the heap trimmed after each (2.5 GB held after 50 pages became a flat 1.5 GB);
+2 pages a run instead of 8 (peak 1.7 GB instead of 2.5 GB, same speed); the layout step reads pages without
+keeping pikepdf's operator lists, which only the repair of tagged files uses (542 to 217 MB on 50 pages); and the
+layout step runs in its own process inside the job's child, so the 2.3 GB it held on 200 pages goes back before
+veraPDF's Java starts. When the sandbox's room still runs low, the light table reader takes the rest of the file,
+as it already did when Docling's time ran out. Result: 50 pages in 138 s at 2.1 GB, 200 pages in 324 s at
+2.4 GB, 400 pages in 480 s at 3.1 GB.
+
 **Consequences.** One more process start per file. A file past a limit is refused even if a bigger machine could
 fix it; the limits are settings (`A11Y_JOB_TIMEOUT_S`, `A11Y_JOB_MEMORY_MB`, `A11Y_MAX_*`). The checks at intake
 only measure Flate and unfiltered streams; other filters rely on the child's limits. Files still go through one

@@ -375,11 +375,11 @@ tests use `deploy/load_test.py` through the HTTP API, as clients would.
 | Measure | Result |
 |---|---|
 | 16 hostile files (inflating bombs, giant pages and pictures, deep nesting, loops, scripts, damage) | each ends with a plain status; the 3 bombs are refused at intake in under 1 s (before: a 2 MB file ran past 400 s and 4 GB, enough to kill the worker) |
-| 4 clients sending 39 files at once (30 benchmark papers, the 4 public documents, 5 hostile files) | 39 of 39 finished, 0 errors: 35 waiting for review, 4 refused in plain words (3 bombs, 1 password) |
-| Throughput on those files (1 to 8 pages each) | 346 files an hour; engine time per file median 6.6 s, 95th percentile 19.5 s, slowest 22.7 s |
-| API while the worker was busy | 874 client calls: median 13 ms, 95th percentile 33 ms, slowest 207 ms; `/healthz` 95th percentile 4 ms, 0 failures |
-| Peak memory during the load test | worker (with the file's child and veraPDF) 2,048 MB, API 141 MB, Redis 13 MB |
-LONG_ROWS
+| 4 clients sending 43 files at once (30 benchmark papers, the 4 public documents, four 50-page reports, 5 hostile files) | 43 of 43 finished, 0 errors: 39 waiting for review, 4 refused in plain words (3 bombs, 1 password) |
+| Throughput on that mix | 172 files and 988 pages an hour; engine time per file median 6.3 s, 95th percentile 121 s, slowest 158 s (a 50-page report) |
+| API while the worker was busy | 1,862 client calls: median 7 ms, 95th percentile 20 ms, slowest 198 ms; `/healthz` 95th percentile 3 ms, 0 failures |
+| Peak memory during the load test | worker (with the file's child and veraPDF) 2,606 MB of its 4 GB, API 138 MB, Redis 13 MB |
+| One long file at a time (benchmark pages joined), time and peak memory | 50 pages: 138 s, 2.1 GB (before: 4.0 GB, past the worker's limit); 200 pages, tagged: 324 s, 2.4 GB (before: stopped at the limit); 400 pages, 170 MB: 480 s, 3.1 GB, close to the 3.2 GB limit |
 | Worker killed (SIGKILL) in the middle of a file | the janitor put the file back in line; all 3 files of the batch were waiting for review 150 s later |
 | Redis emptied with 2 files waiting | both put back in line and fixed (65 s with the wait set to 30 s; 10 minutes by default) |
 | Hostile files in the browser checker | the 3 bombs stop in about 1 s (before: over 6 GB); agreement with veraPDF unchanged at 97.3%, same speed |
@@ -495,7 +495,8 @@ Turning heading-like styles that authors mapped to paragraphs into headings, OCR
 on them), table tags for files that already have tags but none for their tables, Form tags on files that can't be
 tagged (scans, pages with no text) and comment annotations, same-width fonts for Georgia and
 symbol fonts (and Arial's bullet), alt text quality measured by a person, accounts and Supabase (the online flow
-uses access links and local storage behind interfaces Supabase can fill), a live server and domain, and payments.
+uses access links and local storage behind interfaces Supabase can fill), fair turns between clients in the
+queue (one worker takes files in the order they came), a live server and domain, and payments.
 
 ## License
 
