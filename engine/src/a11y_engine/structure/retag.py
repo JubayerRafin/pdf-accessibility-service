@@ -1333,19 +1333,32 @@ def _fix_headings(ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, i
         if new != level:
             el.obj.S = Name(f"/H{new}")
             el.std = f"H{new}"
-            page = index.get(el.mcrs[0].page) if el.mcrs else None
+            refs = _all_mcrs(el)
+            page = index.get(refs[0].page) if refs else None
             text = ""
             if page is not None and page < len(infos):
                 if page not in texts:
                     texts[page] = _page_text_by_mcid(infos[page])
                 text = " ".join(
-                    texts[page].get(m.mcid, "") for m in el.mcrs if index.get(m.page) == page
+                    texts[page].get(m.mcid, "")
+                    for m in refs
+                    if index.get(m.page) == page and m.stream is None
                 )
             ctx.item(
-                "heading_level", page=page, text=f"H{level} to H{new}: {' '.join(text.split())}"
+                "heading_level",
+                page=page,
+                text=f"H{level} to H{new}: {' '.join(text.split()) or '(a heading with no text)'}",
             )
             ctx.changes["heading levels closed up"] += 1
         prev = new
+
+
+def _all_mcrs(el: Element) -> list[Any]:
+    """The marked content of an element and everything under it, in tree order."""
+    out = list(el.mcrs)
+    for child in el.children:
+        out.extend(_all_mcrs(child))
+    return out
 
 
 def _fix_notes(ctx: _Ctx) -> None:

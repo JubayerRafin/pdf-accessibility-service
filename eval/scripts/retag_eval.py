@@ -158,6 +158,10 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
         after = v.data["after"]
         row["status"] = "done"
         row["failed_after"] = sorted(r["rule_id"] for r in after["failed"])
+        # rules veraPDF only runs once content is in the tree (see ValidateStage)
+        row["unmasked"] = sorted(v.data.get("rules_unmasked", []))
+        if v.data.get("repair_undone"):
+            row["repair_undone"] = v.data["repair_undone"]
         row["clean"] = after["failed_rules"] == 0
         integ = v.data["integrity"]
         row["pages_changed"] = integ["pages_with_changed_content"]
@@ -217,6 +221,11 @@ def summarise(rows: list[dict[str, object]]) -> dict[str, object]:
     done_all = [r for r in rows if r.get("status") == "done"]
     rules_before = Counter(x for r in done_all for x in r.get("failed_before", []))  # type: ignore[union-attr]
     rules_after = Counter(x for r in done_all for x in r.get("failed_after", []))  # type: ignore[union-attr]
+    new_after = Counter(
+        x for r in done_all for x in r.get("failed_after", [])  # type: ignore[union-attr]
+        if x not in r.get("failed_before", []) and x not in r.get("unmasked", [])  # type: ignore[operator]
+    )
+    unmasked = Counter(x for r in done_all for x in r.get("unmasked", []))  # type: ignore[union-attr]
     return {
         "sets": sets,
         "files": len(rows),
@@ -227,7 +236,9 @@ def summarise(rows: list[dict[str, object]]) -> dict[str, object]:
         "files_losing_structure": sum(1 for r in done_all if r.get("structure_lost")),
         "rules": {k: {"before": rules_before[k], "after": rules_after.get(k, 0)}
                   for k, _ in rules_before.most_common()},
-        "rules_new_after": {k: v for k, v in rules_after.items() if k not in rules_before},
+        "rules_new_after": dict(new_after),
+        "rules_unmasked": dict(unmasked),
+        "repairs_undone": sum(1 for r in done_all if r.get("repair_undone")),
     }
 
 
@@ -250,6 +261,24 @@ def markdown(summary: dict) -> str:
     return "\n".join(lines)
 
 
+def redo(args: argparse.Namespace) -> int:
+    """Run some files again (after a fix) and recompute the summary of the stored results."""
+    verapdf = str(Path(args.verapdf).resolve()) if Path(args.verapdf).exists() else args.verapdf
+    out = Path(args.out) if args.out else ROOT / "eval" / "results" / (
+        "retag-small.json" if args.small else "retag.json")
+    data = json.loads(out.read_text())
+    want = set(args.redo)
+    for i, row in enumerate(data["files"]):
+        if row["id"] in want:
+            item = {k: str(row[k]) for k in ("id", "set", "split")}
+            item["path"] = str(ROOT / str(row["path"]))
+            data["files"][i] = evaluate(item, verapdf)
+    data["summary"] = summarise(data["files"])
+    out.write_text(json.dumps(data, indent=1))
+    print(markdown(data["summary"]))
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--verapdf", required=True)
@@ -257,7 +286,11 @@ def main() -> int:
     ap.add_argument("--out")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-pages", type=int, default=60, help="skip longer files (time)")
+    ap.add_argument("--redo", nargs="*", default=None,
+                    help="run only these file ids again and update the stored results")
     args = ap.parse_args()
+    if args.redo is not None:
+        return redo(args)
     verapdf = str(Path(args.verapdf).resolve()) if Path(args.verapdf).exists() else args.verapdf
     items = _files(args.small)
     kept = []

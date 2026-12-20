@@ -8,14 +8,14 @@ so the originals and the fixed copies can be kept here.
 |---|---|---:|---:|---|
 | [Agenda-03-19-2024.pdf](before/Agenda-03-19-2024.pdf) → [fixed](after/Agenda-03-19-2024.pdf) | Meeting agenda, 1 page, untagged | 41 → 97 | 6 → 0 | yes, 0 pixels changed |
 | [CDTF-agenda-December-3-2026.pdf](before/CDTF-agenda-December-3-2026.pdf) → [fixed](after/CDTF-agenda-December-3-2026.pdf) | Meeting agenda, 1 page, untagged | 43 → 100 | 9 → 2 | yes, 0 pixels changed |
-| [Clerk-Initial-Unique-ID.pdf](before/Clerk-Initial-Unique-ID.pdf) → [fixed](after/Clerk-Initial-Unique-ID.pdf) | Cover letter and report, 5 pages, already tagged | 66 → 85 | 11 → 5 | yes, 0 pixels changed |
-| [Excerpt-DataGovernance.pdf](before/Excerpt-DataGovernance.pdf) → [fixed](after/Excerpt-DataGovernance.pdf) | Report excerpt, 2 pages, already tagged | 86 → 97 | 9 → 5 | yes, 0 pixels changed |
+| [Clerk-Initial-Unique-ID.pdf](before/Clerk-Initial-Unique-ID.pdf) → [fixed](after/Clerk-Initial-Unique-ID.pdf) | Cover letter and report, 5 pages, already tagged | 66 → 87 | 11 → 2 | yes, 0 pixels changed |
+| [Excerpt-DataGovernance.pdf](before/Excerpt-DataGovernance.pdf) → [fixed](after/Excerpt-DataGovernance.pdf) | Report excerpt, 2 pages, already tagged | 86 → 100 | 9 → 0 | yes, 0 pixels changed |
 
-Measured 2026-12-20 with veraPDF 1.30.4 (PDF/UA-1 profile) and the site's own checker, with the engine at
-commit `7c16e0e` and no Claude API key. Every page of both versions was rendered at 72 dpi and compared pixel by
+Measured 2026-12-20 with veraPDF 1.30.4 (PDF/UA-1 profile) and the site's own checker, with the engine that
+repairs existing tags ([ADR 10](../decisions/0010-repair-existing-tags.md)) and no Claude API key. Every page of both versions was rendered at 72 dpi and compared pixel by
 pixel, and the engine also checked that the extracted text is identical. All numbers are in
-[results.json](results.json); the structure the engine found for each untagged file is in its `.plan.json` file
-in [after/](after/).
+[results.json](results.json); the structure the engine found for each untagged file is in its `.plan.json` file,
+and what it repaired in each tagged file in its `.repair.json` file, in [after/](after/).
 
 A good score is not the same as an accessible file. These are the engine's results **before** the review by a
 person that every file gets, and the sections below list what that person still has to check.
@@ -43,21 +43,29 @@ with 16 items and 3 paragraphs, and set the title and language. A person still h
 - change the title "CONGRESSIONAL DATA TASK FORCE" to something like "Congressional Data Task Force agenda,
   December 3, 2026".
 
-**Clerk report and data governance excerpt** (already tagged): the engine doesn't redo existing tags yet, so it
-only fixed settings: language, title, the title shown in the viewer, and tab order. A person still has to:
+**Clerk report** (already tagged): the engine kept the author's tags (7 level-1 and 9 level-2 headings, 9 lists
+with 37 items, 2 links, 1 figure) and repaired them: both links got a description, and the figure on page 1,
+which had none, got the placeholder. Settings: language, title, the title shown in the viewer, and text maps for
+6 fonts. A person still has to:
 
-- describe the Clerk's letterhead and signature pictures, or mark them as decoration (rule 7.3-1),
-- describe the 2 links in the Clerk report and the 6 in the excerpt (rules 7.18.1-2 and 7.18.5-2),
-- change the Clerk report's title. The engine took the first line, which is the name of the person the letter is
-  addressed to; it should be "Report: Assignment of Unique Identifiers for Reports Filed by Registered
-  Lobbyists",
-- fix the excerpt's headings, which start at level 3, and its footnotes, which have no ID (rules 7.4.2-1, 7.9-1),
-- deal with 4 of the Clerk report's 9 fonts, which aren't embedded (rule 7.21.4.1-1). The engine never embeds a
-  font itself, because a substitute font could change how the page looks.
+- describe the picture on page 1, or mark it as decoration; approval waits for this,
+- change the title. The engine took the first line, which is the name of the person the letter is addressed to;
+  it should be "Report: Assignment of Unique Identifiers for Reports Filed by Registered Lobbyists",
+- deal with 4 of the report's 9 fonts, which aren't embedded (rule 7.21.4.1-1). The engine never embeds a font
+  itself, because a substitute font could change how the page looks. Until then the PDF/UA identifier isn't
+  added either (rule 5-1).
 
-The engine wrote no picture descriptions for these four files. With no Claude API key, any picture the engine
-tags gets the placeholder "Description needed", which the review console won't let a person approve. The two
-agendas have no pictures, and the engine leaves the pictures in the two tagged files as they were.
+**Data governance excerpt** (already tagged): the engine kept the author's tags and repaired them: the 6 links got
+descriptions, the 3 footnotes got IDs, 3 role-map entries that renamed standard tags were removed, and the
+headings, which started at level 3 because the file is an excerpt, now start at level 1 with no skipped level.
+veraPDF finds no failing machine-checkable rule, so the PDF/UA identifier was added. A person still has to:
+
+- check the two heading levels the engine changed (the first heading is now H1, and an empty heading is H2),
+- check the title and that the reading order still makes sense.
+
+The engine wrote no picture descriptions for these four files. With no Claude API key, any picture without a
+description gets the placeholder "Description needed", which the review console won't let a person approve.
+Descriptions the author wrote are always kept.
 
 Even with every rule passing, a person still has to check that the reading order makes sense, that picture
 descriptions say what matters, and that colour and layout don't carry meaning on their own.

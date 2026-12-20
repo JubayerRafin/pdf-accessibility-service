@@ -1,8 +1,8 @@
 """Measure the showcase PDFs before and after the fix engine and write docs/showcase/results.json.
 
 For every file in docs/showcase/before it:
-  1. runs the engine pipeline and saves the output, and the structure plan for untagged files, to
-     docs/showcase/after,
+  1. runs the engine pipeline and saves the output to docs/showcase/after, with the structure plan
+     of an untagged file (.plan.json) or the repair report of an already-tagged one (.repair.json),
   2. runs veraPDF (PDF/UA-1) on both versions,
   3. runs the browser checker (same code, in Node) on both versions,
   4. renders every page of both versions and counts pixels that differ, so a fix that moves or hides
@@ -103,6 +103,10 @@ def engine(src: Path, dst: Path, verapdf_cmd: str) -> list[dict]:
         check=False,
     ).stdout.decode()
     stages: list[dict] = json.loads(out)
+    plan = dst.with_suffix(".plan.json")
+    if plan.exists() and '"route"' in plan.read_text()[:200]:
+        # a file that already had tags: this is the repair report, not a structure plan
+        plan.replace(dst.with_suffix(".repair.json"))
     return stages
 
 

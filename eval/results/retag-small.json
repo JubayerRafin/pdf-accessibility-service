@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-20T14:57:15Z",
+ "generated_at": "2026-12-20T15:47:12Z",
  "engine": "repair or rebuild of existing tags, no Claude (descriptions left to the reviewer)",
- "seconds": 13.3,
+ "seconds": 7.3,
  "skipped_over_max_pages": 0,
  "summary": {
   "sets": {
@@ -94,7 +94,9 @@
     "after": 0
    }
   },
-  "rules_new_after": {}
+  "rules_new_after": {},
+  "rules_unmasked": {},
+  "repairs_undone": 0
  },
  "files": [
   {
@@ -103,7 +105,7 @@
    "split": "dev",
    "path": "docs/showcase/before/Clerk-Initial-Unique-ID.pdf",
    "pages": 5,
-   "seconds": 12.44,
+   "seconds": 6.43,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -125,6 +127,7 @@
     "5-1",
     "7.21.4.1-1"
    ],
+   "unmasked": [],
    "clean": false,
    "pages_changed": [],
    "pages_rendering_differently": [],
@@ -141,7 +144,7 @@
    "split": "dev",
    "path": "docs/showcase/before/Excerpt-DataGovernance.pdf",
    "pages": 2,
-   "seconds": 12.93,
+   "seconds": 7.06,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -158,6 +161,7 @@
    "structure": "Repaired existing tags: 14 change(s), 2 item(s) to check",
    "status": "done",
    "failed_after": [],
+   "unmasked": [],
    "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],

@@ -97,6 +97,11 @@ The page says the file never leaves the device. That is backed by the Content Se
   change roles, levels, order and alt text, never which operators a block owns.
 - **Writer** (`writer.py`): only adds BDC/BMC/EMC around existing operators, the tag tree, parent tree, link
   tags (OBJR) and bookmarks. Sequences never straddle a text object, a path or the file's own marked content.
+- **Existing tags** (`tree.py`, `retag.py`): read the author's tree (role map, which element owns which marked
+  content, descriptions), then repair it in place: decoration outside the tree becomes an artifact, real text
+  outside it becomes a paragraph next to its neighbour, links join the tree, custom types get a standard meaning,
+  pictures without a description get the placeholder. Rebuild only when the tree holds under half of the text and
+  has nothing we can't make again (tables, forms, notes). See ADR 10.
 - **Fonts** (`pdf/fonts.py`): ToUnicode maps from the encoding the file states, plus a table of TeX math glyph
   names; never from guesses. Non-embedded fonts are left alone because embedding would change the look.
 - **Judgment** (`judgment.py`): Claude drafts alt text from a crop of the picture and checks reading order on
@@ -137,5 +142,8 @@ person decide whether a file is done."
 - *Why is the clean rate not 100%?* The remaining failures are fonts: some files don't embed their fonts, and
   some math fonts use glyph names with no standard meaning. Embedding a substitute font would change the look,
   so the engine reports these instead.
-- *What would you do next?* Retagging files that already have bad tags (most of the benchmark), simple tables,
-  OCR for scans, and measuring alt text quality with a person rating Claude's drafts.
+- *Why repair existing tags instead of tagging again?* Most exported files have a tree that is right about
+  99% of the text and wrong at the edges. Tagging again (what Acrobat's Autotag does) throws away the author's
+  tables and descriptions, which the engine can't recreate. Repair keeps them and fixes the edges.
+- *What would you do next?* Simple tables, OCR for scans, turning InDesign styles that look like headings into
+  headings, and measuring alt text quality with a person rating Claude's drafts.

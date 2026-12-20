@@ -1,0 +1,36 @@
+{
+ "version": 1,
+ "route": "repair",
+ "reason": "the tags hold 100% of the text",
+ "coverage": 1.0,
+ "changes": {
+  "annotation descriptions added": 2,
+  "descriptions needed (placeholder)": 1
+ },
+ "kept": {
+  "Figure": 1,
+  "H1": 7,
+  "H2": 9,
+  "L": 9,
+  "LI": 37,
+  "Link": 2
+ },
+ "items": [
+  {
+   "id": "r1",
+   "kind": "figure_alt",
+   "page": 0,
+   "text": "figure",
+   "bbox": [
+    221.25,
+    152.82,
+    390.69,
+    194.07
+   ],
+   "alt": "Description needed",
+   "alt_source": "placeholder",
+   "confirmed": false
+  }
+ ],
+ "reviewed_alts": {}
+}

@@ -1,33 +1,31 @@
 {
- "generated_at": "2026-12-20T15:19:50Z",
+ "generated_at": "2026-12-20T15:43:45Z",
  "engine": "repair or rebuild of existing tags, no Claude (descriptions left to the reviewer)",
- "seconds": 1090.0,
+ "seconds": 1046.5,
  "skipped_over_max_pages": 4,
  "summary": {
   "sets": {
    "benchmark": {
     "files": 255,
-    "processed": 252,
+    "processed": 255,
     "clean_before": 0,
-    "clean_after": 52,
+    "clean_after": 102,
     "fonts_embedded": 111,
-    "fonts_embedded_clean_after": 52,
-    "median_rules_failing_before": 9.0,
-    "median_rules_failing_after": 2.0,
+    "fonts_embedded_clean_after": 102,
+    "median_rules_failing_before": 9,
+    "median_rules_failing_after": 2,
     "routes": {
-     "repair": 247,
-     "rebuild": 8
+     "repair": 249,
+     "rebuild": 6
     },
-    "not_processed": {
-     "validate failed: 1 rule(s) newly failing": 3
-    },
+    "not_processed": {},
     "pages_changed": 0,
     "pages_rendering_differently": 0,
-    "files_losing_structure": 2,
+    "files_losing_structure": 0,
     "descriptions_before": 77,
     "descriptions_lost": 0,
     "files_with_tables": 24,
-    "open_review_items_median": 1.0
+    "open_review_items_median": 1
    },
    "prototype samples": {
     "files": 2,
@@ -52,68 +50,66 @@
    },
    "wide set: public documents": {
     "files": 113,
-    "processed": 112,
+    "processed": 113,
     "clean_before": 0,
     "clean_after": 34,
     "fonts_embedded": 44,
     "fonts_embedded_clean_after": 34,
-    "median_rules_failing_before": 5.0,
-    "median_rules_failing_after": 2.0,
+    "median_rules_failing_before": 5,
+    "median_rules_failing_after": 2,
     "routes": {
      "repair": 113
     },
-    "not_processed": {
-     "validate failed: 2 rule(s) newly failing": 1
-    },
+    "not_processed": {},
     "pages_changed": 0,
     "pages_rendering_differently": 0,
     "files_losing_structure": 0,
-    "descriptions_before": 168,
+    "descriptions_before": 170,
     "descriptions_lost": 0,
-    "files_with_tables": 46,
-    "open_review_items_median": 1.0
+    "files_with_tables": 47,
+    "open_review_items_median": 1
    }
   },
   "files": 370,
   "clean_before": 1,
-  "clean_after": 88,
+  "clean_after": 138,
   "visual_changes": 0,
-  "files_losing_structure": 2,
+  "files_losing_structure": 0,
   "rules": {
    "5-1": {
-    "before": 361,
-    "after": 278
+    "before": 365,
+    "after": 232
    },
    "7.1-10": {
-    "before": 277,
+    "before": 280,
     "after": 0
    },
    "7.2-34": {
-    "before": 263,
-    "after": 0
+    "before": 266,
+    "after": 3
    },
    "7.1-3": {
     "before": 227,
-    "after": 61
+    "after": 11
    },
    "7.21.4.1-1": {
-    "before": 209,
-    "after": 209
+    "before": 213,
+    "after": 213
    },
    "7.18.1-2": {
-    "before": 177,
+    "before": 181,
     "after": 0
    },
    "7.18.5-2": {
-    "before": 177,
-    "after": 0
-   },
-   "7.3-1": {
-    "before": 164,
+    "before": 181,
     "after": 0
    },
    "7.2-33": {
-    "before": 162,
+    "before": 165,
+    "after": 3
+   },
+   "7.3-1": {
+    "before": 164,
     "after": 0
    },
    "7.1-9": {
@@ -129,16 +125,16 @@
     "after": 0
    },
    "7.1-5": {
-    "before": 86,
+    "before": 89,
     "after": 0
+   },
+   "7.18.5-1": {
+    "before": 72,
+    "after": 1
    },
    "7.21.4.2-2": {
     "before": 72,
     "after": 0
-   },
-   "7.18.5-1": {
-    "before": 69,
-    "after": 2
    },
    "7.4.2-1": {
     "before": 55,
@@ -160,13 +156,13 @@
     "before": 30,
     "after": 2
    },
+   "7.5-1": {
+    "before": 25,
+    "after": 25
+   },
    "7.18.3-1": {
     "before": 24,
     "after": 0
-   },
-   "7.5-1": {
-    "before": 24,
-    "after": 24
    },
    "6.2-1": {
     "before": 23,
@@ -200,6 +196,10 @@
     "before": 4,
     "after": 4
    },
+   "7.2-20": {
+    "before": 3,
+    "after": 3
+   },
    "7.1-8": {
     "before": 3,
     "after": 0
@@ -216,10 +216,6 @@
     "before": 2,
     "after": 2
    },
-   "7.2-20": {
-    "before": 2,
-    "after": 2
-   },
    "6.1-1": {
     "before": 2,
     "after": 2
@@ -230,10 +226,16 @@
    },
    "7.21.7-2": {
     "before": 1,
-    "after": 1
+    "after": 2
    }
   },
-  "rules_new_after": {}
+  "rules_new_after": {},
+  "rules_unmasked": {
+   "7.2-24": 3,
+   "5-1": 2,
+   "7.21.7-2": 1
+  },
+  "repairs_undone": 0
  },
  "files": [
   {
@@ -242,7 +244,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/cannot_tell/W2460269320/W2460269320_0.pdf",
    "pages": 1,
-   "seconds": 10.35,
+   "seconds": 12.4,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -256,13 +258,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 96% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 6 change(s), 0 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -278,7 +277,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/cannot_tell/W2460269320/W2460269320_1.pdf",
    "pages": 1,
-   "seconds": 10.6,
+   "seconds": 13.75,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -293,13 +292,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 9 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 0 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -315,7 +311,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/cannot_tell/W2929611936/W2929611936_0.pdf",
    "pages": 1,
-   "seconds": 13.11,
+   "seconds": 11.86,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -351,7 +347,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/cannot_tell/W2929611936/W2929611936_1.pdf",
    "pages": 1,
-   "seconds": 14.4,
+   "seconds": 11.13,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -385,7 +381,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/cannot_tell/W3005755974/W3005755974_0.pdf",
    "pages": 1,
-   "seconds": 13.41,
+   "seconds": 11.6,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -415,7 +411,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/cannot_tell/W4206740007/W4206740007_0.pdf",
    "pages": 1,
-   "seconds": 8.21,
+   "seconds": 7.15,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -448,7 +444,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/cannot_tell/W4383621582/W4383621582_0.pdf",
    "pages": 1,
-   "seconds": 13.17,
+   "seconds": 11.29,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -482,7 +478,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/failed/W2460269320/W2460269320_0.pdf",
    "pages": 1,
-   "seconds": 10.06,
+   "seconds": 13.61,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -496,13 +492,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 96% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 6 change(s), 0 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -518,7 +511,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/failed/W2460269320/W2460269320_1.pdf",
    "pages": 1,
-   "seconds": 11.23,
+   "seconds": 13.08,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -533,13 +526,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 9 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 0 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -555,7 +545,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/failed/W2929611936/W2929611936_0.pdf",
    "pages": 1,
-   "seconds": 15.18,
+   "seconds": 12.24,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -591,7 +581,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/failed/W2929611936/W2929611936_1.pdf",
    "pages": 1,
-   "seconds": 13.91,
+   "seconds": 11.78,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -625,7 +615,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/failed/W3005755974/W3005755974_0.pdf",
    "pages": 1,
-   "seconds": 13.35,
+   "seconds": 11.73,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -655,7 +645,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/failed/W4206740007/W4206740007_0.pdf",
    "pages": 1,
-   "seconds": 8.93,
+   "seconds": 7.0,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -688,7 +678,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/failed/W4383621582/W4383621582_0.pdf",
    "pages": 1,
-   "seconds": 14.63,
+   "seconds": 11.36,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -722,7 +712,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/not_present/W2460269320/W2460269320_0.pdf",
    "pages": 1,
-   "seconds": 11.47,
+   "seconds": 12.57,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -736,13 +726,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 96% of the text",
-   "structure": "Repaired existing tags: 6 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 7 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -758,7 +745,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/not_present/W2460269320/W2460269320_1.pdf",
    "pages": 1,
-   "seconds": 11.23,
+   "seconds": 14.03,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -773,13 +760,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 9 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 0 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -795,7 +779,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/not_present/W2929611936/W2929611936_0.pdf",
    "pages": 1,
-   "seconds": 13.66,
+   "seconds": 11.83,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -832,7 +816,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/not_present/W2929611936/W2929611936_1.pdf",
    "pages": 1,
-   "seconds": 13.7,
+   "seconds": 12.33,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -867,7 +851,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/not_present/W3005755974/W3005755974_0.pdf",
    "pages": 1,
-   "seconds": 14.3,
+   "seconds": 10.78,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -897,7 +881,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/not_present/W4206740007/W4206740007_0.pdf",
    "pages": 1,
-   "seconds": 7.3,
+   "seconds": 6.04,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -930,7 +914,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/not_present/W4383621582/W4383621582_0.pdf",
    "pages": 1,
-   "seconds": 12.14,
+   "seconds": 11.37,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -964,7 +948,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/passed/W2460269320/W2460269320_0.pdf",
    "pages": 1,
-   "seconds": 10.26,
+   "seconds": 12.68,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -978,13 +962,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 96% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 6 change(s), 0 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -1000,7 +981,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/passed/W2460269320/W2460269320_1.pdf",
    "pages": 1,
-   "seconds": 10.89,
+   "seconds": 13.46,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1015,13 +996,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 9 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 0 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -1037,7 +1015,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/passed/W2929611936/W2929611936_0.pdf",
    "pages": 1,
-   "seconds": 14.28,
+   "seconds": 12.34,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -1073,7 +1051,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/passed/W2929611936/W2929611936_1.pdf",
    "pages": 1,
-   "seconds": 14.35,
+   "seconds": 11.57,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -1107,7 +1085,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/passed/W3005755974/W3005755974_0.pdf",
    "pages": 1,
-   "seconds": 14.17,
+   "seconds": 12.4,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1137,7 +1115,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/passed/W4206740007/W4206740007_0.pdf",
    "pages": 1,
-   "seconds": 8.88,
+   "seconds": 6.76,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1170,7 +1148,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/alt_text_quality/passed/W4383621582/W4383621582_0.pdf",
    "pages": 1,
-   "seconds": 14.23,
+   "seconds": 11.53,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1204,7 +1182,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/W1989729767/W1989729767_0.pdf",
    "pages": 1,
-   "seconds": 10.77,
+   "seconds": 14.11,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1215,17 +1193,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 6 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1237,7 +1212,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/W1996876153/W1996876153_0.pdf",
    "pages": 1,
-   "seconds": 10.98,
+   "seconds": 13.01,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1252,17 +1227,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 13 change(s), 2 item(s) to check",
+   "structure": "Repaired existing tags: 15 change(s), 3 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 2,
+   "open_items": 3,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1274,7 +1246,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/W1996876153/W1996876153_1.pdf",
    "pages": 1,
-   "seconds": 15.12,
+   "seconds": 14.07,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1308,7 +1280,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/W2016642098/W2016642098_0.pdf",
    "pages": 1,
-   "seconds": 14.09,
+   "seconds": 11.76,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1341,7 +1313,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/W2016642098/W2016642098_1.pdf",
    "pages": 1,
-   "seconds": 10.45,
+   "seconds": 14.09,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1354,17 +1326,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 6 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 8 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1376,7 +1345,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/W2595658205/W2595658205_0.pdf",
    "pages": 1,
-   "seconds": 9.85,
+   "seconds": 11.84,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1390,17 +1359,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 96% of the text",
-   "structure": "Repaired existing tags: 10 change(s), 3 item(s) to check",
+   "structure": "Repaired existing tags: 12 change(s), 4 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 3,
+   "open_items": 4,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1412,7 +1378,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/W2595658205/W2595658205_1.pdf",
    "pages": 1,
-   "seconds": 10.26,
+   "seconds": 16.17,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1426,17 +1392,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 7 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "improved by font maps",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1448,7 +1411,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/W2642438850/W2642438850_0.pdf",
    "pages": 1,
-   "seconds": 13.54,
+   "seconds": 13.42,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1481,7 +1444,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/W2642438850/W2642438850_1.pdf",
    "pages": 1,
-   "seconds": 10.28,
+   "seconds": 14.88,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1494,17 +1457,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 7 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 9 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1516,7 +1476,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/page_pdfs/W2390023818_0.pdf",
    "pages": 1,
-   "seconds": 10.46,
+   "seconds": 14.07,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1531,17 +1491,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 98% of the text",
-   "structure": "Repaired existing tags: 8 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1553,7 +1510,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/cannot_tell/page_pdfs/W2390023818_1.pdf",
    "pages": 1,
-   "seconds": 12.32,
+   "seconds": 15.61,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1571,17 +1528,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 7 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 9 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1593,7 +1547,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/W1989729767/W1989729767_0.pdf",
    "pages": 1,
-   "seconds": 10.09,
+   "seconds": 14.32,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1604,17 +1558,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 6 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1626,7 +1577,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/W1996876153/W1996876153_0.pdf",
    "pages": 1,
-   "seconds": 11.23,
+   "seconds": 13.53,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1641,17 +1592,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 13 change(s), 2 item(s) to check",
+   "structure": "Repaired existing tags: 15 change(s), 3 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 2,
+   "open_items": 3,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1663,7 +1611,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/W1996876153/W1996876153_1.pdf",
    "pages": 1,
-   "seconds": 16.25,
+   "seconds": 13.48,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1697,7 +1645,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/W2016642098/W2016642098_0.pdf",
    "pages": 1,
-   "seconds": 14.99,
+   "seconds": 12.31,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1730,7 +1678,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/W2016642098/W2016642098_1.pdf",
    "pages": 1,
-   "seconds": 11.41,
+   "seconds": 13.84,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1743,17 +1691,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 6 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 8 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1765,7 +1710,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/W2595658205/W2595658205_0.pdf",
    "pages": 1,
-   "seconds": 10.63,
+   "seconds": 12.59,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1779,17 +1724,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 96% of the text",
-   "structure": "Repaired existing tags: 10 change(s), 3 item(s) to check",
+   "structure": "Repaired existing tags: 12 change(s), 4 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 3,
+   "open_items": 4,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1801,7 +1743,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/W2595658205/W2595658205_1.pdf",
    "pages": 1,
-   "seconds": 10.77,
+   "seconds": 13.49,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1815,17 +1757,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 7 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "improved by font maps",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1837,7 +1776,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/W2642438850/W2642438850_0.pdf",
    "pages": 1,
-   "seconds": 14.3,
+   "seconds": 11.81,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1870,7 +1809,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/W2642438850/W2642438850_1.pdf",
    "pages": 1,
-   "seconds": 10.81,
+   "seconds": 12.84,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1883,17 +1822,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 7 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 9 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1905,7 +1841,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/page_pdfs/W2390023818_0.pdf",
    "pages": 1,
-   "seconds": 10.8,
+   "seconds": 12.85,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1920,17 +1856,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 98% of the text",
-   "structure": "Repaired existing tags: 8 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1942,7 +1875,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/failed/page_pdfs/W2390023818_1.pdf",
    "pages": 1,
-   "seconds": 11.94,
+   "seconds": 14.27,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1960,17 +1893,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 7 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 9 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -1982,7 +1912,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/W1989729767/W1989729767_0.pdf",
    "pages": 1,
-   "seconds": 10.31,
+   "seconds": 12.45,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -1993,17 +1923,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 6 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2015,7 +1942,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/W1996876153/W1996876153_0.pdf",
    "pages": 1,
-   "seconds": 10.03,
+   "seconds": 13.18,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2030,17 +1957,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 13 change(s), 2 item(s) to check",
+   "structure": "Repaired existing tags: 15 change(s), 3 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 2,
+   "open_items": 3,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2052,7 +1976,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/W1996876153/W1996876153_1.pdf",
    "pages": 1,
-   "seconds": 14.73,
+   "seconds": 14.09,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2086,7 +2010,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/W2016642098/W2016642098_0.pdf",
    "pages": 1,
-   "seconds": 13.81,
+   "seconds": 11.81,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2119,7 +2043,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/W2016642098/W2016642098_1.pdf",
    "pages": 1,
-   "seconds": 10.25,
+   "seconds": 14.08,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2132,17 +2056,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 6 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 8 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2154,7 +2075,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/W2595658205/W2595658205_0.pdf",
    "pages": 1,
-   "seconds": 9.52,
+   "seconds": 13.0,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2168,17 +2089,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 96% of the text",
-   "structure": "Repaired existing tags: 10 change(s), 3 item(s) to check",
+   "structure": "Repaired existing tags: 12 change(s), 4 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 3,
+   "open_items": 4,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2190,7 +2108,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/W2595658205/W2595658205_1.pdf",
    "pages": 1,
-   "seconds": 10.92,
+   "seconds": 14.43,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2204,17 +2122,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 7 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "improved by font maps",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2226,7 +2141,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/W2642438850/W2642438850_0.pdf",
    "pages": 1,
-   "seconds": 13.31,
+   "seconds": 12.69,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2259,7 +2174,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/W2642438850/W2642438850_1.pdf",
    "pages": 1,
-   "seconds": 10.19,
+   "seconds": 13.75,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2272,17 +2187,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 7 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 9 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2294,7 +2206,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/page_pdfs/W2390023818_0.pdf",
    "pages": 1,
-   "seconds": 10.9,
+   "seconds": 13.81,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2309,17 +2221,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 98% of the text",
-   "structure": "Repaired existing tags: 8 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2331,7 +2240,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/color_contrast/passed/page_pdfs/W2390023818_1.pdf",
    "pages": 1,
-   "seconds": 11.69,
+   "seconds": 15.95,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2349,17 +2258,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 7 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 9 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2371,7 +2277,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/cannot_tell/W2772922866/W2772922866_0.pdf",
    "pages": 1,
-   "seconds": 9.11,
+   "seconds": 14.11,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2384,17 +2290,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 98% of the text",
-   "structure": "Repaired existing tags: 9 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 11 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2406,7 +2309,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/cannot_tell/W2805701040/W2805701040_0.pdf",
    "pages": 1,
-   "seconds": 9.23,
+   "seconds": 15.23,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2418,17 +2321,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 97% of the text",
-   "structure": "Repaired existing tags: 10 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 14 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2440,7 +2340,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/cannot_tell/W2805701040/W2805701040_1.pdf",
    "pages": 1,
-   "seconds": 10.89,
+   "seconds": 15.76,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2454,17 +2354,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 7 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2476,7 +2373,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/cannot_tell/W2896131989/W2896131989_0.pdf",
    "pages": 1,
-   "seconds": 9.63,
+   "seconds": 13.3,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2488,17 +2385,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 8 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2510,7 +2404,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/cannot_tell/W4235175634/W4235175634_0.pdf",
    "pages": 1,
-   "seconds": 10.53,
+   "seconds": 13.42,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2521,17 +2415,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 7 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 9 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2543,7 +2434,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/cannot_tell/W4283371348/W4283371348_0.pdf",
    "pages": 1,
-   "seconds": 9.55,
+   "seconds": 12.6,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2555,13 +2446,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 100% of the text",
-   "structure": "Repaired existing tags: 0 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 2 change(s), 0 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -2577,7 +2465,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/failed/W2772922866/W2772922866_0.pdf",
    "pages": 1,
-   "seconds": 10.76,
+   "seconds": 12.33,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2590,17 +2478,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 98% of the text",
-   "structure": "Repaired existing tags: 14 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 16 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2612,7 +2497,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/failed/W2805701040/W2805701040_0.pdf",
    "pages": 1,
-   "seconds": 10.64,
+   "seconds": 13.95,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2626,17 +2511,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 97% of the text",
-   "structure": "Repaired existing tags: 12 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 16 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2648,7 +2530,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/failed/W2805701040/W2805701040_1.pdf",
    "pages": 1,
-   "seconds": 11.97,
+   "seconds": 15.51,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2662,17 +2544,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 7 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2684,7 +2563,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/failed/W2896131989/W2896131989_0.pdf",
    "pages": 1,
-   "seconds": 10.4,
+   "seconds": 13.66,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2696,17 +2575,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 8 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2718,7 +2594,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/failed/W4235175634/W4235175634_0.pdf",
    "pages": 1,
-   "seconds": 10.16,
+   "seconds": 13.67,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2729,17 +2605,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 7 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 9 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2751,7 +2624,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/failed/W4283371348/W4283371348_0.pdf",
    "pages": 1,
-   "seconds": 10.82,
+   "seconds": 14.83,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2763,13 +2636,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 100% of the text",
-   "structure": "Repaired existing tags: 0 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 2 change(s), 0 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -2785,7 +2655,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/passed/W2772922866/W2772922866_0.pdf",
    "pages": 1,
-   "seconds": 12.46,
+   "seconds": 13.98,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2799,17 +2669,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 98% of the text",
-   "structure": "Repaired existing tags: 9 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 11 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2821,7 +2688,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/passed/W2805701040/W2805701040_0.pdf",
    "pages": 1,
-   "seconds": 12.16,
+   "seconds": 14.01,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2833,17 +2700,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 97% of the text",
-   "structure": "Repaired existing tags: 10 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 14 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2855,7 +2719,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/passed/W2805701040/W2805701040_1.pdf",
    "pages": 1,
-   "seconds": 13.35,
+   "seconds": 14.47,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2869,17 +2733,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 5 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 7 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2891,7 +2752,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/passed/W2896131989/W2896131989_0.pdf",
    "pages": 1,
-   "seconds": 10.88,
+   "seconds": 14.42,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2904,17 +2765,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 8 change(s), 1 item(s) to check",
+   "structure": "Repaired existing tags: 10 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 1,
+   "open_items": 2,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2926,7 +2784,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/passed/W4235175634/W4235175634_0.pdf",
    "pages": 1,
-   "seconds": 10.46,
+   "seconds": 13.18,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2938,17 +2796,14 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 100% of the text",
-   "structure": "Repaired existing tags: 6 change(s), 0 item(s) to check",
+   "structure": "Repaired existing tags: 8 change(s), 1 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 0,
+   "open_items": 1,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -2960,7 +2815,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/fonts_readability/passed/W4283371348/W4283371348_0.pdf",
    "pages": 1,
-   "seconds": 11.94,
+   "seconds": 15.24,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -2973,13 +2828,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 86% of the text",
-   "structure": "Repaired existing tags: 3 change(s), 2 item(s) to check",
+   "structure": "Repaired existing tags: 4 change(s), 2 item(s) to check",
    "status": "done",
-   "failed_after": [
-    "5-1",
-    "7.1-3"
-   ],
-   "clean": false,
+   "failed_after": [],
+   "clean": true,
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
@@ -2995,7 +2847,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W2893185172/W2893185172_0.pdf",
    "pages": 1,
-   "seconds": 12.65,
+   "seconds": 10.5,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3030,7 +2882,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W2893185172/W2893185172_1.pdf",
    "pages": 1,
-   "seconds": 14.72,
+   "seconds": 11.18,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3066,7 +2918,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W2893185172/W2893185172_2.pdf",
    "pages": 1,
-   "seconds": 12.0,
+   "seconds": 9.87,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3104,7 +2956,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W2991007371/W2991007371_0.pdf",
    "pages": 1,
-   "seconds": 10.41,
+   "seconds": 8.83,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3143,7 +2995,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W2991007371/W2991007371_1.pdf",
    "pages": 1,
-   "seconds": 11.06,
+   "seconds": 9.81,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3183,7 +3035,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W2991007371/W2991007371_2.pdf",
    "pages": 1,
-   "seconds": 34.18,
+   "seconds": 31.34,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3222,7 +3074,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W2991007371/W2991007371_3.pdf",
    "pages": 1,
-   "seconds": 16.56,
+   "seconds": 13.25,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3263,7 +3115,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W2991007371/W2991007371_4.pdf",
    "pages": 1,
-   "seconds": 10.29,
+   "seconds": 8.54,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3302,7 +3154,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3005911753/W3005911753_0.pdf",
    "pages": 1,
-   "seconds": 11.55,
+   "seconds": 9.43,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3341,7 +3193,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3005911753/W3005911753_1.pdf",
    "pages": 1,
-   "seconds": 10.99,
+   "seconds": 9.54,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3381,7 +3233,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3005911753/W3005911753_2.pdf",
    "pages": 1,
-   "seconds": 9.59,
+   "seconds": 9.4,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3421,7 +3273,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3005911753/W3005911753_3.pdf",
    "pages": 1,
-   "seconds": 10.14,
+   "seconds": 9.02,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3463,7 +3315,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3005911753/W3005911753_4.pdf",
    "pages": 1,
-   "seconds": 9.53,
+   "seconds": 9.0,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3502,7 +3354,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3018272089/W3018272089_0.pdf",
    "pages": 1,
-   "seconds": 11.28,
+   "seconds": 10.85,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3541,7 +3393,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3018272089/W3018272089_1.pdf",
    "pages": 1,
-   "seconds": 12.03,
+   "seconds": 10.54,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3582,7 +3434,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3018272089/W3018272089_2.pdf",
    "pages": 1,
-   "seconds": 11.05,
+   "seconds": 10.63,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3621,7 +3473,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3018272089/W3018272089_3.pdf",
    "pages": 1,
-   "seconds": 15.16,
+   "seconds": 13.49,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3660,7 +3512,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3018272089/W3018272089_4.pdf",
    "pages": 1,
-   "seconds": 10.16,
+   "seconds": 9.23,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3698,7 +3550,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3069372847/W3069372847_0.pdf",
    "pages": 1,
-   "seconds": 12.79,
+   "seconds": 11.57,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3738,7 +3590,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3069372847/W3069372847_1.pdf",
    "pages": 1,
-   "seconds": 12.26,
+   "seconds": 10.06,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3776,7 +3628,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3069372847/W3069372847_2.pdf",
    "pages": 1,
-   "seconds": 11.98,
+   "seconds": 10.44,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3816,7 +3668,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/functional_hyperlinks/not_present/W3069372847/W3069372847_3.pdf",
    "pages": 1,
-   "seconds": 20.73,
+   "seconds": 18.84,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3855,7 +3707,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2004322054/W2004322054_0.pdf",
    "pages": 1,
-   "seconds": 8.33,
+   "seconds": 7.62,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3889,7 +3741,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2004322054/W2004322054_1.pdf",
    "pages": 1,
-   "seconds": 7.22,
+   "seconds": 5.96,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3922,7 +3774,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2004322054/W2004322054_2.pdf",
    "pages": 1,
-   "seconds": 8.15,
+   "seconds": 6.94,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3955,7 +3807,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2004322054/W2004322054_3.pdf",
    "pages": 1,
-   "seconds": 7.82,
+   "seconds": 6.76,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -3990,7 +3842,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2004322054/W2004322054_4.pdf",
    "pages": 1,
-   "seconds": 8.35,
+   "seconds": 7.06,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4023,7 +3875,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2039213038/W2039213038_0.pdf",
    "pages": 1,
-   "seconds": 9.28,
+   "seconds": 7.58,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4057,7 +3909,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2039213038/W2039213038_1.pdf",
    "pages": 1,
-   "seconds": 8.3,
+   "seconds": 7.18,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4090,7 +3942,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2039213038/W2039213038_2.pdf",
    "pages": 1,
-   "seconds": 8.97,
+   "seconds": 7.3,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4125,7 +3977,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2039213038/W2039213038_3.pdf",
    "pages": 1,
-   "seconds": 8.52,
+   "seconds": 7.25,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4159,7 +4011,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2039213038/W2039213038_4.pdf",
    "pages": 1,
-   "seconds": 9.09,
+   "seconds": 7.89,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4193,7 +4045,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2510625382/W2510625382_0.pdf",
    "pages": 1,
-   "seconds": 9.09,
+   "seconds": 7.23,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4228,7 +4080,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2510625382/W2510625382_1.pdf",
    "pages": 1,
-   "seconds": 9.09,
+   "seconds": 7.0,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4262,7 +4114,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2510625382/W2510625382_2.pdf",
    "pages": 1,
-   "seconds": 8.8,
+   "seconds": 6.75,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4296,7 +4148,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2510625382/W2510625382_3.pdf",
    "pages": 1,
-   "seconds": 8.66,
+   "seconds": 7.12,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4330,7 +4182,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2953207266/W2953207266_0.pdf",
    "pages": 1,
-   "seconds": 17.97,
+   "seconds": 13.41,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4362,7 +4214,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2953207266/W2953207266_1.pdf",
    "pages": 1,
-   "seconds": 14.6,
+   "seconds": 11.48,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4394,7 +4246,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2953207266/W2953207266_2.pdf",
    "pages": 1,
-   "seconds": 16.35,
+   "seconds": 12.97,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4426,7 +4278,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2953207266/W2953207266_3.pdf",
    "pages": 1,
-   "seconds": 16.06,
+   "seconds": 13.25,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4455,7 +4307,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W2953207266/W2953207266_4.pdf",
    "pages": 1,
-   "seconds": 10.05,
+   "seconds": 8.97,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4490,7 +4342,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W4230438091/W4230438091_0.pdf",
    "pages": 1,
-   "seconds": 8.67,
+   "seconds": 8.16,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4522,7 +4374,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/cannot_tell/W4230438091/W4230438091_1.pdf",
    "pages": 1,
-   "seconds": 8.8,
+   "seconds": 7.25,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4555,7 +4407,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2004322054/W2004322054_0.pdf",
    "pages": 1,
-   "seconds": 8.68,
+   "seconds": 8.69,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4565,9 +4417,9 @@
     "7.21.4.1-1",
     "7.9-1"
    ],
-   "route": "rebuild",
-   "layout": "Old tags rebuilt (the tags hold only 25% of the text); 0 author description(s) kept",
-   "structure": "Tagged 1 page(s): 13 tags, 0 link(s), 0 bookmark(s)",
+   "route": "repair",
+   "layout": "Existing tags will be repaired: the tags hold only 25% of the text, but it has 1 note, formula or contents element(s), which are kept; repaired instead of rebuilt",
+   "structure": "Repaired existing tags: 12 change(s), 7 item(s) to check",
    "status": "done",
    "failed_after": [
     "5-1",
@@ -4577,11 +4429,8 @@
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 12,
-   "structure_lost": {
-    "Note": 1,
-    "Link": 6
-   },
+   "open_items": 7,
+   "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
    "tables_before": 0
@@ -4592,7 +4441,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2004322054/W2004322054_1.pdf",
    "pages": 1,
-   "seconds": 8.74,
+   "seconds": 8.63,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4625,7 +4474,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2004322054/W2004322054_2.pdf",
    "pages": 1,
-   "seconds": 8.08,
+   "seconds": 7.2,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4658,7 +4507,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2004322054/W2004322054_3.pdf",
    "pages": 1,
-   "seconds": 8.22,
+   "seconds": 7.85,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4693,7 +4542,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2004322054/W2004322054_4.pdf",
    "pages": 1,
-   "seconds": 7.78,
+   "seconds": 7.33,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4726,7 +4575,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2039213038/W2039213038_0.pdf",
    "pages": 1,
-   "seconds": 8.25,
+   "seconds": 8.56,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4736,9 +4585,9 @@
     "7.21.4.1-1",
     "7.9-1"
    ],
-   "route": "rebuild",
-   "layout": "Old tags rebuilt (the tags hold only 23% of the text); 0 author description(s) kept",
-   "structure": "Tagged 1 page(s): 18 tags, 0 link(s), 0 bookmark(s)",
+   "route": "repair",
+   "layout": "Existing tags will be repaired: the tags hold only 23% of the text, but it has 1 note, formula or contents element(s), which are kept; repaired instead of rebuilt",
+   "structure": "Repaired existing tags: 11 change(s), 8 item(s) to check",
    "status": "done",
    "failed_after": [
     "5-1",
@@ -4748,11 +4597,8 @@
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 17,
-   "structure_lost": {
-    "Note": 1,
-    "Link": 1
-   },
+   "open_items": 8,
+   "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
    "tables_before": 0
@@ -4763,7 +4609,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2039213038/W2039213038_1.pdf",
    "pages": 1,
-   "seconds": 8.32,
+   "seconds": 7.88,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4796,7 +4642,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2039213038/W2039213038_2.pdf",
    "pages": 1,
-   "seconds": 8.15,
+   "seconds": 8.38,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4831,7 +4677,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2039213038/W2039213038_3.pdf",
    "pages": 1,
-   "seconds": 8.21,
+   "seconds": 7.77,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4865,7 +4711,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2039213038/W2039213038_4.pdf",
    "pages": 1,
-   "seconds": 9.05,
+   "seconds": 8.8,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4901,7 +4747,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2510625382/W2510625382_0.pdf",
    "pages": 1,
-   "seconds": 8.87,
+   "seconds": 8.44,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4935,7 +4781,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2510625382/W2510625382_1.pdf",
    "pages": 1,
-   "seconds": 8.74,
+   "seconds": 8.03,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -4969,7 +4815,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2510625382/W2510625382_2.pdf",
    "pages": 1,
-   "seconds": 8.89,
+   "seconds": 8.71,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5003,7 +4849,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2510625382/W2510625382_3.pdf",
    "pages": 1,
-   "seconds": 8.66,
+   "seconds": 7.18,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5037,7 +4883,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2953207266/W2953207266_0.pdf",
    "pages": 1,
-   "seconds": 10.85,
+   "seconds": 11.49,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5071,7 +4917,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2953207266/W2953207266_1.pdf",
    "pages": 1,
-   "seconds": 14.81,
+   "seconds": 12.57,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5103,7 +4949,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2953207266/W2953207266_2.pdf",
    "pages": 1,
-   "seconds": 15.31,
+   "seconds": 13.66,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5135,7 +4981,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2953207266/W2953207266_3.pdf",
    "pages": 1,
-   "seconds": 11.01,
+   "seconds": 10.42,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5168,7 +5014,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W2953207266/W2953207266_4.pdf",
    "pages": 1,
-   "seconds": 9.99,
+   "seconds": 8.71,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5203,7 +5049,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W4230438091/W4230438091_0.pdf",
    "pages": 1,
-   "seconds": 8.74,
+   "seconds": 7.02,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5235,7 +5081,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/failed/W4230438091/W4230438091_1.pdf",
    "pages": 1,
-   "seconds": 8.17,
+   "seconds": 7.61,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5268,7 +5114,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2004322054/W2004322054_0.pdf",
    "pages": 1,
-   "seconds": 8.19,
+   "seconds": 7.83,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5302,7 +5148,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2004322054/W2004322054_1.pdf",
    "pages": 1,
-   "seconds": 8.3,
+   "seconds": 8.27,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5335,7 +5181,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2004322054/W2004322054_2.pdf",
    "pages": 1,
-   "seconds": 8.79,
+   "seconds": 7.97,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5368,7 +5214,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2004322054/W2004322054_3.pdf",
    "pages": 1,
-   "seconds": 8.55,
+   "seconds": 8.78,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5403,7 +5249,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2004322054/W2004322054_4.pdf",
    "pages": 1,
-   "seconds": 7.71,
+   "seconds": 8.13,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5436,7 +5282,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2039213038/W2039213038_0.pdf",
    "pages": 1,
-   "seconds": 8.18,
+   "seconds": 9.2,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5470,7 +5316,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2039213038/W2039213038_1.pdf",
    "pages": 1,
-   "seconds": 8.89,
+   "seconds": 9.13,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5503,7 +5349,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2039213038/W2039213038_2.pdf",
    "pages": 1,
-   "seconds": 9.51,
+   "seconds": 8.36,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5538,7 +5384,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2039213038/W2039213038_3.pdf",
    "pages": 1,
-   "seconds": 9.04,
+   "seconds": 7.18,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5572,7 +5418,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2039213038/W2039213038_4.pdf",
    "pages": 1,
-   "seconds": 9.99,
+   "seconds": 7.81,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5606,7 +5452,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2510625382/W2510625382_0.pdf",
    "pages": 1,
-   "seconds": 9.78,
+   "seconds": 7.68,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5641,7 +5487,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2510625382/W2510625382_1.pdf",
    "pages": 1,
-   "seconds": 9.56,
+   "seconds": 7.16,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5675,7 +5521,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2510625382/W2510625382_2.pdf",
    "pages": 1,
-   "seconds": 9.56,
+   "seconds": 7.28,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5709,7 +5555,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2510625382/W2510625382_3.pdf",
    "pages": 1,
-   "seconds": 9.51,
+   "seconds": 7.77,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5743,7 +5589,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2953207266/W2953207266_0.pdf",
    "pages": 1,
-   "seconds": 18.4,
+   "seconds": 14.29,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5775,7 +5621,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2953207266/W2953207266_1.pdf",
    "pages": 1,
-   "seconds": 15.29,
+   "seconds": 12.57,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5807,7 +5653,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2953207266/W2953207266_2.pdf",
    "pages": 1,
-   "seconds": 16.21,
+   "seconds": 13.61,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5839,7 +5685,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2953207266/W2953207266_3.pdf",
    "pages": 1,
-   "seconds": 16.6,
+   "seconds": 13.41,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5868,7 +5714,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W2953207266/W2953207266_4.pdf",
    "pages": 1,
-   "seconds": 9.62,
+   "seconds": 8.79,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5903,7 +5749,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W4230438091/W4230438091_0.pdf",
    "pages": 1,
-   "seconds": 8.49,
+   "seconds": 7.92,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5935,7 +5781,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/logical_reading_order/passed/W4230438091/W4230438091_1.pdf",
    "pages": 1,
-   "seconds": 8.72,
+   "seconds": 7.47,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -5968,7 +5814,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/not_present/W2067815167.pdf",
    "pages": 1,
-   "seconds": 10.65,
+   "seconds": 9.4,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -6006,7 +5852,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/not_present/W2390023818.pdf",
    "pages": 2,
-   "seconds": 20.04,
+   "seconds": 16.95,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -6044,7 +5890,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/not_present/W2895738059.pdf",
    "pages": 1,
-   "seconds": 10.36,
+   "seconds": 10.11,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -6083,7 +5929,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/not_present/W2951147986.pdf",
    "pages": 2,
-   "seconds": 9.15,
+   "seconds": 9.18,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -6121,7 +5967,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/passed/W2067815167.pdf",
    "pages": 1,
-   "seconds": 11.78,
+   "seconds": 9.3,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6156,7 +6002,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/passed/W2390023818.pdf",
    "pages": 2,
-   "seconds": 15.3,
+   "seconds": 11.01,
    "failed_before": [
     "5-1",
     "7.1-1",
@@ -6178,7 +6024,7 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 99% of the text",
-   "structure": "Repaired existing tags: 26 change(s), 8 item(s) to check",
+   "structure": "Repaired existing tags: 28 change(s), 9 item(s) to check",
    "status": "done",
    "failed_after": [
     "5-1",
@@ -6191,7 +6037,7 @@
    "pages_changed": [],
    "pages_rendering_differently": [],
    "text": "identical",
-   "open_items": 8,
+   "open_items": 9,
    "structure_lost": {},
    "alts_before": 0,
    "alts_lost": 0,
@@ -6203,7 +6049,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/passed/W2895738059.pdf",
    "pages": 1,
-   "seconds": 12.54,
+   "seconds": 9.53,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -6235,7 +6081,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/passed/W2951147986.pdf",
    "pages": 2,
-   "seconds": 11.0,
+   "seconds": 8.34,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6268,7 +6114,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/semantic_tagging/passed/W984760328.pdf",
    "pages": 2,
-   "seconds": 12.31,
+   "seconds": 9.79,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -6298,7 +6144,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W1974692547/W1974692547_0.pdf",
    "pages": 1,
-   "seconds": 10.56,
+   "seconds": 8.18,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6334,7 +6180,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W1974692547/W1974692547_1.pdf",
    "pages": 1,
-   "seconds": 12.28,
+   "seconds": 11.05,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6375,7 +6221,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W1974692547/W1974692547_2.pdf",
    "pages": 1,
-   "seconds": 11.89,
+   "seconds": 9.92,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6413,7 +6259,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W1974692547/W1974692547_3.pdf",
    "pages": 1,
-   "seconds": 10.32,
+   "seconds": 2.94,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6428,12 +6274,26 @@
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 100% of the text",
    "structure": "Repaired existing tags: 4 change(s), 0 item(s) to check",
-   "status": "validate failed: 1 rule(s) newly failing",
+   "status": "done",
+   "failed_after": [
+    "5-1",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "unmasked": [
+    "7.2-24"
+   ],
+   "clean": false,
    "pages_changed": [],
    "pages_rendering_differently": [],
-   "newly_failing": [
-    "7.2-24"
-   ]
+   "text": "identical",
+   "open_items": 0,
+   "structure_lost": {},
+   "alts_before": 0,
+   "alts_lost": 0,
+   "tables_before": 0
   },
   {
    "id": "3147fe103754dc3e",
@@ -6441,7 +6301,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2296421107/W2296421107_0.pdf",
    "pages": 1,
-   "seconds": 14.09,
+   "seconds": 10.44,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6480,7 +6340,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2296421107/W2296421107_1.pdf",
    "pages": 1,
-   "seconds": 14.48,
+   "seconds": 10.14,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6520,7 +6380,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2296421107/W2296421107_2.pdf",
    "pages": 1,
-   "seconds": 14.88,
+   "seconds": 10.3,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6559,7 +6419,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2296421107/W2296421107_3.pdf",
    "pages": 1,
-   "seconds": 15.39,
+   "seconds": 11.05,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6601,7 +6461,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2296421107/W2296421107_4.pdf",
    "pages": 1,
-   "seconds": 13.55,
+   "seconds": 8.17,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6637,7 +6497,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2404866520/W2404866520_0.pdf",
    "pages": 1,
-   "seconds": 14.48,
+   "seconds": 9.3,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6676,7 +6536,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2404866520/W2404866520_1.pdf",
    "pages": 1,
-   "seconds": 13.25,
+   "seconds": 8.65,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6718,7 +6578,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2404866520/W2404866520_2.pdf",
    "pages": 1,
-   "seconds": 14.23,
+   "seconds": 10.73,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6757,7 +6617,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2404866520/W2404866520_3.pdf",
    "pages": 1,
-   "seconds": 12.4,
+   "seconds": 8.65,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6796,7 +6656,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2404866520/W2404866520_4.pdf",
    "pages": 1,
-   "seconds": 12.74,
+   "seconds": 9.66,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6833,7 +6693,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2810718311/W2810718311_0.pdf",
    "pages": 1,
-   "seconds": 14.21,
+   "seconds": 9.63,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6871,7 +6731,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2810718311/W2810718311_1.pdf",
    "pages": 1,
-   "seconds": 13.56,
+   "seconds": 11.0,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6910,7 +6770,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2810718311/W2810718311_2.pdf",
    "pages": 1,
-   "seconds": 14.28,
+   "seconds": 10.46,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6949,7 +6809,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2810718311/W2810718311_3.pdf",
    "pages": 1,
-   "seconds": 14.23,
+   "seconds": 10.67,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -6990,7 +6850,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2810718311/W2810718311_4.pdf",
    "pages": 1,
-   "seconds": 13.46,
+   "seconds": 9.64,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7029,7 +6889,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2810718311/W2810718311_5.pdf",
    "pages": 1,
-   "seconds": 11.42,
+   "seconds": 8.8,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7067,7 +6927,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2810718311/W2810718311_6.pdf",
    "pages": 1,
-   "seconds": 14.06,
+   "seconds": 10.24,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7106,7 +6966,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2810718311/W2810718311_7.pdf",
    "pages": 1,
-   "seconds": 12.81,
+   "seconds": 10.1,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7144,7 +7004,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2922538610/W2922538610_0.pdf",
    "pages": 1,
-   "seconds": 18.48,
+   "seconds": 14.52,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7180,7 +7040,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2922538610/W2922538610_1.pdf",
    "pages": 1,
-   "seconds": 18.29,
+   "seconds": 14.21,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7216,7 +7076,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2922538610/W2922538610_2.pdf",
    "pages": 1,
-   "seconds": 21.63,
+   "seconds": 15.73,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7252,7 +7112,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2922538610/W2922538610_3.pdf",
    "pages": 1,
-   "seconds": 17.62,
+   "seconds": 14.98,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7288,7 +7148,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/cannot_tell/W2922538610/W2922538610_4.pdf",
    "pages": 1,
-   "seconds": 18.86,
+   "seconds": 14.87,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7322,7 +7182,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W1974692547/W1974692547_0.pdf",
    "pages": 1,
-   "seconds": 10.08,
+   "seconds": 9.06,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7358,7 +7218,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W1974692547/W1974692547_1.pdf",
    "pages": 1,
-   "seconds": 11.34,
+   "seconds": 9.76,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7399,7 +7259,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W1974692547/W1974692547_2.pdf",
    "pages": 1,
-   "seconds": 10.49,
+   "seconds": 9.65,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7437,7 +7297,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W1974692547/W1974692547_3.pdf",
    "pages": 1,
-   "seconds": 8.99,
+   "seconds": 2.91,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7452,12 +7312,26 @@
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 100% of the text",
    "structure": "Repaired existing tags: 4 change(s), 0 item(s) to check",
-   "status": "validate failed: 1 rule(s) newly failing",
+   "status": "done",
+   "failed_after": [
+    "5-1",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "unmasked": [
+    "7.2-24"
+   ],
+   "clean": false,
    "pages_changed": [],
    "pages_rendering_differently": [],
-   "newly_failing": [
-    "7.2-24"
-   ]
+   "text": "identical",
+   "open_items": 0,
+   "structure_lost": {},
+   "alts_before": 0,
+   "alts_lost": 0,
+   "tables_before": 0
   },
   {
    "id": "94eab50822c2684d",
@@ -7465,7 +7339,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2296421107/W2296421107_0.pdf",
    "pages": 1,
-   "seconds": 10.94,
+   "seconds": 9.93,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7504,7 +7378,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2296421107/W2296421107_1.pdf",
    "pages": 1,
-   "seconds": 10.97,
+   "seconds": 9.65,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7544,7 +7418,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2296421107/W2296421107_2.pdf",
    "pages": 1,
-   "seconds": 10.75,
+   "seconds": 10.02,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7583,7 +7457,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2296421107/W2296421107_3.pdf",
    "pages": 1,
-   "seconds": 12.14,
+   "seconds": 11.51,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7625,7 +7499,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2296421107/W2296421107_4.pdf",
    "pages": 1,
-   "seconds": 9.25,
+   "seconds": 8.81,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7661,7 +7535,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2404866520/W2404866520_0.pdf",
    "pages": 1,
-   "seconds": 10.98,
+   "seconds": 10.17,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7700,7 +7574,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2404866520/W2404866520_1.pdf",
    "pages": 1,
-   "seconds": 9.38,
+   "seconds": 9.24,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7742,7 +7616,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2404866520/W2404866520_2.pdf",
    "pages": 1,
-   "seconds": 11.87,
+   "seconds": 10.6,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7781,7 +7655,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2404866520/W2404866520_3.pdf",
    "pages": 1,
-   "seconds": 10.81,
+   "seconds": 8.47,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7820,7 +7694,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2404866520/W2404866520_4.pdf",
    "pages": 1,
-   "seconds": 10.66,
+   "seconds": 9.26,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7857,7 +7731,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2810718311/W2810718311_0.pdf",
    "pages": 1,
-   "seconds": 11.57,
+   "seconds": 9.91,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7895,7 +7769,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2810718311/W2810718311_1.pdf",
    "pages": 1,
-   "seconds": 10.73,
+   "seconds": 10.25,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7934,7 +7808,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2810718311/W2810718311_2.pdf",
    "pages": 1,
-   "seconds": 11.39,
+   "seconds": 10.36,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -7973,7 +7847,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2810718311/W2810718311_3.pdf",
    "pages": 1,
-   "seconds": 11.9,
+   "seconds": 9.59,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8014,7 +7888,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2810718311/W2810718311_4.pdf",
    "pages": 1,
-   "seconds": 12.11,
+   "seconds": 9.8,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8053,7 +7927,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2810718311/W2810718311_5.pdf",
    "pages": 1,
-   "seconds": 10.1,
+   "seconds": 8.28,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8091,7 +7965,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2810718311/W2810718311_6.pdf",
    "pages": 1,
-   "seconds": 12.15,
+   "seconds": 9.64,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8130,7 +8004,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2810718311/W2810718311_7.pdf",
    "pages": 1,
-   "seconds": 10.65,
+   "seconds": 9.55,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8168,7 +8042,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2922538610/W2922538610_0.pdf",
    "pages": 1,
-   "seconds": 15.08,
+   "seconds": 14.1,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8204,7 +8078,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2922538610/W2922538610_1.pdf",
    "pages": 1,
-   "seconds": 16.55,
+   "seconds": 14.81,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8240,7 +8114,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2922538610/W2922538610_2.pdf",
    "pages": 1,
-   "seconds": 18.51,
+   "seconds": 14.78,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8276,7 +8150,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2922538610/W2922538610_3.pdf",
    "pages": 1,
-   "seconds": 16.1,
+   "seconds": 13.8,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8312,7 +8186,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/failed/W2922538610/W2922538610_4.pdf",
    "pages": 1,
-   "seconds": 18.28,
+   "seconds": 14.65,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8346,7 +8220,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/not_present/W1974692547/W1974692547_0.pdf",
    "pages": 1,
-   "seconds": 14.06,
+   "seconds": 11.27,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -8380,7 +8254,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W1974692547/W1974692547_0.pdf",
    "pages": 1,
-   "seconds": 10.58,
+   "seconds": 8.05,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8416,7 +8290,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W1974692547/W1974692547_1.pdf",
    "pages": 1,
-   "seconds": 12.91,
+   "seconds": 10.59,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8457,7 +8331,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W1974692547/W1974692547_2.pdf",
    "pages": 1,
-   "seconds": 11.56,
+   "seconds": 8.95,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8495,7 +8369,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W1974692547/W1974692547_3.pdf",
    "pages": 1,
-   "seconds": 10.18,
+   "seconds": 3.05,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8510,12 +8384,26 @@
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 100% of the text",
    "structure": "Repaired existing tags: 4 change(s), 0 item(s) to check",
-   "status": "validate failed: 1 rule(s) newly failing",
+   "status": "done",
+   "failed_after": [
+    "5-1",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "unmasked": [
+    "7.2-24"
+   ],
+   "clean": false,
    "pages_changed": [],
    "pages_rendering_differently": [],
-   "newly_failing": [
-    "7.2-24"
-   ]
+   "text": "identical",
+   "open_items": 0,
+   "structure_lost": {},
+   "alts_before": 0,
+   "alts_lost": 0,
+   "tables_before": 0
   },
   {
    "id": "430fa08844ae8acd",
@@ -8523,7 +8411,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2296421107/W2296421107_0.pdf",
    "pages": 1,
-   "seconds": 10.84,
+   "seconds": 8.59,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8562,7 +8450,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2296421107/W2296421107_1.pdf",
    "pages": 1,
-   "seconds": 10.59,
+   "seconds": 9.45,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8602,7 +8490,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2296421107/W2296421107_2.pdf",
    "pages": 1,
-   "seconds": 10.52,
+   "seconds": 9.09,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8641,7 +8529,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2296421107/W2296421107_3.pdf",
    "pages": 1,
-   "seconds": 11.81,
+   "seconds": 10.27,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8683,7 +8571,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2296421107/W2296421107_4.pdf",
    "pages": 1,
-   "seconds": 9.23,
+   "seconds": 7.86,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8719,7 +8607,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_0.pdf",
    "pages": 1,
-   "seconds": 11.28,
+   "seconds": 9.17,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8758,7 +8646,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_1.pdf",
    "pages": 1,
-   "seconds": 10.63,
+   "seconds": 9.32,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8800,7 +8688,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_2.pdf",
    "pages": 1,
-   "seconds": 11.65,
+   "seconds": 11.57,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8839,7 +8727,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_3.pdf",
    "pages": 1,
-   "seconds": 11.79,
+   "seconds": 8.14,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8878,7 +8766,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2404866520/W2404866520_4.pdf",
    "pages": 1,
-   "seconds": 11.66,
+   "seconds": 9.36,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8915,7 +8803,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_0.pdf",
    "pages": 1,
-   "seconds": 11.46,
+   "seconds": 10.95,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8953,7 +8841,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_1.pdf",
    "pages": 1,
-   "seconds": 12.12,
+   "seconds": 11.46,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -8992,7 +8880,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_2.pdf",
    "pages": 1,
-   "seconds": 11.66,
+   "seconds": 11.3,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9031,7 +8919,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_3.pdf",
    "pages": 1,
-   "seconds": 11.65,
+   "seconds": 11.7,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9072,7 +8960,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_4.pdf",
    "pages": 1,
-   "seconds": 11.02,
+   "seconds": 10.0,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9111,7 +8999,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_5.pdf",
    "pages": 1,
-   "seconds": 10.17,
+   "seconds": 9.21,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9149,7 +9037,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_6.pdf",
    "pages": 1,
-   "seconds": 10.64,
+   "seconds": 10.4,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9188,7 +9076,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2810718311/W2810718311_7.pdf",
    "pages": 1,
-   "seconds": 11.19,
+   "seconds": 11.12,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9226,7 +9114,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2922538610/W2922538610_0.pdf",
    "pages": 1,
-   "seconds": 16.79,
+   "seconds": 15.62,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9262,7 +9150,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2922538610/W2922538610_1.pdf",
    "pages": 1,
-   "seconds": 17.39,
+   "seconds": 16.15,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9298,7 +9186,7 @@
    "split": "dev",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2922538610/W2922538610_2.pdf",
    "pages": 1,
-   "seconds": 18.05,
+   "seconds": 16.59,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9334,7 +9222,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2922538610/W2922538610_3.pdf",
    "pages": 1,
-   "seconds": 17.72,
+   "seconds": 15.4,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9370,7 +9258,7 @@
    "split": "test",
    "path": "eval/datasets/pdf-accessibility-benchmark/data/inputs/table_structure/passed/W2922538610/W2922538610_4.pdf",
    "pages": 1,
-   "seconds": 16.57,
+   "seconds": 14.75,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9404,7 +9292,7 @@
    "split": "dev",
    "path": "reference/pdf-a11y-prototype/samples/1-tagged-report.pdf",
    "pages": 1,
-   "seconds": 9.58,
+   "seconds": 8.07,
    "failed_before": [],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 100% of the text",
@@ -9427,7 +9315,7 @@
    "split": "test",
    "path": "reference/pdf-a11y-prototype/samples/2-tagged-picture-missing-description.pdf",
    "pages": 1,
-   "seconds": 9.57,
+   "seconds": 7.88,
    "failed_before": [
     "7.3-1"
    ],
@@ -9452,7 +9340,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/py-pdf-sample-files/028-image-references-deduplication/wrong-references.pdf",
    "pages": 3,
-   "seconds": 12.49,
+   "seconds": 10.93,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9480,7 +9368,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/py-pdf-sample-files/030-tagged-pdf/tagged.pdf",
    "pages": 3,
-   "seconds": 8.4,
+   "seconds": 2.72,
    "failed_before": [
     "6.1-1",
     "7.1-10",
@@ -9496,6 +9384,9 @@
     "5-1",
     "6.1-1",
     "7.21.4.1-1"
+   ],
+   "unmasked": [
+    "5-1"
    ],
    "clean": false,
    "pages_changed": [],
@@ -9513,7 +9404,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/pdf20examples/pdf20-utf8-test.pdf",
    "pages": 1,
-   "seconds": 7.37,
+   "seconds": 2.93,
    "failed_before": [
     "6.1-1",
     "7.1-3",
@@ -9529,6 +9420,9 @@
     "5-1",
     "6.1-1",
     "7.21.4.1-1"
+   ],
+   "unmasked": [
+    "5-1"
    ],
    "clean": false,
    "pages_changed": [],
@@ -9546,7 +9440,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/2019-legislative-status-steps.pdf",
    "pages": 1,
-   "seconds": 11.19,
+   "seconds": 11.87,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9574,7 +9468,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/BDTF-GPO-Update-2019-07-09.pdf",
    "pages": 17,
-   "seconds": 22.1,
+   "seconds": 19.93,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9604,7 +9498,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/BDTF-HouseClerk-Update-2019-07-09.pdf",
    "pages": 32,
-   "seconds": 12.28,
+   "seconds": 10.91,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9638,7 +9532,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/BDTF20210714/BulkDataTaskForce-July-14-2021-PublicMeeting-RELEASED.pdf",
    "pages": 34,
-   "seconds": 11.69,
+   "seconds": 12.45,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -9670,7 +9564,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20220621/CDTF-GPO-GovInfo-20220621.pdf",
    "pages": 7,
-   "seconds": 17.78,
+   "seconds": 14.78,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9701,7 +9595,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20220621/CDTF-GPO-USLM-XPub-20220621.pdf",
    "pages": 11,
-   "seconds": 17.51,
+   "seconds": 15.65,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9732,7 +9626,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20220621/PublicAPIPresentationBDTF-RB-Version-3.pdf",
    "pages": 1,
-   "seconds": 13.83,
+   "seconds": 13.64,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9763,7 +9657,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20220929/CDTF-External-GPO-20220929-Lisa.pdf",
    "pages": 10,
-   "seconds": 10.68,
+   "seconds": 9.93,
    "failed_before": [
     "5-1",
     "7.1-9",
@@ -9797,7 +9691,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20221213/CDTF-External-GPO-20221213-LaPlant.pdf",
    "pages": 11,
-   "seconds": 12.44,
+   "seconds": 11.38,
    "failed_before": [
     "5-1",
     "7.1-9",
@@ -9831,7 +9725,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20221213/CDTF-External-GPO-20221213-Landgraf.pdf",
    "pages": 13,
-   "seconds": 14.76,
+   "seconds": 14.81,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9861,7 +9755,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20230314/CDTF-External-GPO-20230314-LaPlant.pdf",
    "pages": 10,
-   "seconds": 10.91,
+   "seconds": 12.44,
    "failed_before": [
     "5-1",
     "7.1-9",
@@ -9894,7 +9788,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20230314/CDTF-External-GPO-20230314-Landgraf.pdf",
    "pages": 12,
-   "seconds": 16.12,
+   "seconds": 16.06,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9959,7 +9853,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20231219/FY23UpdateStudyExcerptPages4to7.pdf",
    "pages": 5,
-   "seconds": 17.41,
+   "seconds": 16.26,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -9993,7 +9887,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20240606/SlideDeck-CongressionalDataTaskForce-CDTF-2024-June-PublicMeeting-released.pdf",
    "pages": 46,
-   "seconds": 18.2,
+   "seconds": 17.11,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10028,7 +9922,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20241212/agenda-december-cdtf.pdf",
    "pages": 1,
-   "seconds": 15.3,
+   "seconds": 13.85,
    "failed_before": [
     "5-1",
     "7.21.4.2-2"
@@ -10054,7 +9948,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20251209/CDTF-Agenda-December-9-2025.pdf",
    "pages": 1,
-   "seconds": 16.54,
+   "seconds": 14.63,
    "failed_before": [
     "5-1",
     "7.21.4.2-2"
@@ -10080,7 +9974,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20251209/CongressionalDataTaskForce-CDTF-2025-December-9-2025-PublicMeeting.pdf",
    "pages": 59,
-   "seconds": 15.79,
+   "seconds": 16.29,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10115,7 +10009,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20260326/CDTF-agenda-March-26-2026.pdf",
    "pages": 1,
-   "seconds": 12.94,
+   "seconds": 13.02,
    "failed_before": [
     "5-1",
     "7.21.4.2-2"
@@ -10141,7 +10035,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20260611/CDTF-agenda-June-11-2026.pdf",
    "pages": 1,
-   "seconds": 12.28,
+   "seconds": 13.7,
    "failed_before": [
     "5-1",
     "7.21.4.2-2"
@@ -10167,7 +10061,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20260910/CDTF-agenda-September-10-2026.pdf",
    "pages": 1,
-   "seconds": 12.47,
+   "seconds": 13.32,
    "failed_before": [
     "5-1",
     "7.21.4.2-2"
@@ -10193,7 +10087,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CDTF20261203/2026-11-30-Letter-on-Service-Interruptions.pdf",
    "pages": 3,
-   "seconds": 15.78,
+   "seconds": 15.94,
    "failed_before": [
     "7.1-3",
     "7.1-8",
@@ -10221,7 +10115,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/CVPF20200910_Data_Modernization_Panel_GPO-16x9.pdf",
    "pages": 10,
-   "seconds": 13.72,
+   "seconds": 14.03,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10250,7 +10144,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/Gullickson-BDTF-Feb-8-2018-Intro-Background.pdf",
    "pages": 35,
-   "seconds": 10.26,
+   "seconds": 11.19,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10284,7 +10178,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/Gullickson-LDTC2018-AfternoonPanel.pdf",
    "pages": 17,
-   "seconds": 9.7,
+   "seconds": 9.89,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10316,7 +10210,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/Gullickson_BDTF-Feb2018_ComparativePrintProject.pdf",
    "pages": 7,
-   "seconds": 8.77,
+   "seconds": 9.68,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10350,7 +10244,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Annual-2021-Program-Authorization.pdf",
    "pages": 31,
-   "seconds": 16.37,
+   "seconds": 17.45,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -10389,7 +10283,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Annual-2022-Program-Authorization.pdf",
    "pages": 35,
-   "seconds": 15.59,
+   "seconds": 17.58,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -10427,7 +10321,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Annual-2023-Program-Authorization.pdf",
    "pages": 27,
-   "seconds": 16.41,
+   "seconds": 18.22,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -10458,7 +10352,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Annual-2024-Program-Authorization.pdf",
    "pages": 2,
-   "seconds": 11.17,
+   "seconds": 12.68,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -10488,7 +10382,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Annual-2025-Program-Authorization.pdf",
    "pages": 13,
-   "seconds": 11.06,
+   "seconds": 10.84,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -10522,7 +10416,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Initial-Committee-Votes.pdf",
    "pages": 3,
-   "seconds": 9.3,
+   "seconds": 9.53,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10560,7 +10454,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Initial-Comparative-Print-Project.pdf",
    "pages": 9,
-   "seconds": 11.89,
+   "seconds": 12.99,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10600,7 +10494,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Initial-Program-Authorization.pdf",
    "pages": 30,
-   "seconds": 17.5,
+   "seconds": 17.97,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -10647,7 +10541,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Initial-Standardized-Formats.pdf",
    "pages": 7,
-   "seconds": 11.41,
+   "seconds": 13.0,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10686,7 +10580,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-Initial-Unique-ID.pdf",
    "pages": 5,
-   "seconds": 11.2,
+   "seconds": 11.18,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10724,7 +10618,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR1-Committee-Votes.pdf",
    "pages": 5,
-   "seconds": 9.05,
+   "seconds": 11.22,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -10758,7 +10652,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR1-Comparative-Print-Project.pdf",
    "pages": 14,
-   "seconds": 14.56,
+   "seconds": 15.3,
    "failed_before": [
     "5-1",
     "7.2-2",
@@ -10794,7 +10688,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR1-Standardized-Formats.pdf",
    "pages": 2,
-   "seconds": 8.12,
+   "seconds": 8.11,
    "failed_before": [
     "5-1",
     "7.2-2",
@@ -10829,7 +10723,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR1-Unique-ID.pdf",
    "pages": 3,
-   "seconds": 8.65,
+   "seconds": 8.67,
    "failed_before": [
     "5-1",
     "7.2-2",
@@ -10862,7 +10756,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR10-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 11.69,
+   "seconds": 12.21,
    "failed_before": [
     "5-1"
    ],
@@ -10887,7 +10781,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR10-Comparative-Print-Project.pdf",
    "pages": 12,
-   "seconds": 14.04,
+   "seconds": 14.66,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -10928,7 +10822,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR10-Standardized-Formats.pdf",
    "pages": 9,
-   "seconds": 14.18,
+   "seconds": 13.51,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -10968,7 +10862,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR10-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 8.22,
+   "seconds": 7.38,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -10999,7 +10893,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR11-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 13.52,
+   "seconds": 13.73,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11028,7 +10922,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR11-Comparative-Print-Project.pdf",
    "pages": 7,
-   "seconds": 10.65,
+   "seconds": 11.62,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -11068,7 +10962,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR11-Standardized-Formats.pdf",
    "pages": 5,
-   "seconds": 9.96,
+   "seconds": 11.46,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11101,7 +10995,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR11-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 8.11,
+   "seconds": 9.15,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11133,7 +11027,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR12-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 9.29,
+   "seconds": 9.78,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -11163,7 +11057,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR12-Comparative-Print-Project.pdf",
    "pages": 3,
-   "seconds": 7.95,
+   "seconds": 8.92,
    "failed_before": [
     "5-1",
     "7.1-3"
@@ -11192,7 +11086,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR12-Standardized-Formats.pdf",
    "pages": 11,
-   "seconds": 13.27,
+   "seconds": 13.19,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -11231,7 +11125,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR12-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 7.64,
+   "seconds": 8.93,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11262,7 +11156,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR13-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 8.91,
+   "seconds": 9.08,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11293,7 +11187,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR13-Comparative-Print-Project.pdf",
    "pages": 10,
-   "seconds": 16.24,
+   "seconds": 16.7,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -11327,7 +11221,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR13-Standardized-Formats.pdf",
    "pages": 12,
-   "seconds": 16.1,
+   "seconds": 16.88,
    "failed_before": [
     "5-1",
     "7.1-3",
@@ -11342,11 +11236,10 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 100% of the text",
-   "structure": "Repaired existing tags: 144 change(s), 18 item(s) to check",
+   "structure": "Repaired existing tags: 171 change(s), 18 item(s) to check",
    "status": "done",
    "failed_after": [
     "5-1",
-    "7.18.5-1",
     "7.2-20",
     "7.21.4.1-1",
     "7.21.7-2",
@@ -11399,7 +11292,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR14-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 8.01,
+   "seconds": 8.36,
    "failed_before": [
     "5-1",
     "7.21.4.1-1"
@@ -11428,7 +11321,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR14-Comparative-Print-Project.pdf",
    "pages": 3,
-   "seconds": 13.03,
+   "seconds": 12.32,
    "failed_before": [
     "5-1",
     "7.21.4.2-2"
@@ -11454,7 +11347,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR14-Standardized-Formats.pdf",
    "pages": 11,
-   "seconds": 15.53,
+   "seconds": 6.26,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11465,14 +11358,27 @@
    ],
    "route": "repair",
    "layout": "Existing tags will be repaired: the tags hold 100% of the text",
-   "structure": "Repaired existing tags: 144 change(s), 18 item(s) to check",
-   "status": "validate failed: 2 rule(s) newly failing",
+   "structure": "Repaired existing tags: 171 change(s), 18 item(s) to check",
+   "status": "done",
+   "failed_after": [
+    "5-1",
+    "7.2-20",
+    "7.21.4.1-1",
+    "7.21.7-2",
+    "7.5-1"
+   ],
+   "unmasked": [
+    "7.21.7-2"
+   ],
+   "clean": false,
    "pages_changed": [],
    "pages_rendering_differently": [],
-   "newly_failing": [
-    "7.18.5-1",
-    "7.21.7-2"
-   ]
+   "text": "identical",
+   "open_items": 18,
+   "structure_lost": {},
+   "alts_before": 2,
+   "alts_lost": 0,
+   "tables_before": 2
   },
   {
    "id": "fff2b5ac7afdd499",
@@ -11480,7 +11386,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR14-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 11.1,
+   "seconds": 11.72,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11508,7 +11414,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR15-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 7.6,
+   "seconds": 8.0,
    "failed_before": [
     "5-1",
     "7.1-3"
@@ -11537,7 +11443,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR15-Comparative-Print-Project.pdf",
    "pages": 2,
-   "seconds": 8.46,
+   "seconds": 9.31,
    "failed_before": [
     "5-1",
     "7.21.4.1-1"
@@ -11566,7 +11472,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR15-Standardized-Formats.pdf",
    "pages": 5,
-   "seconds": 10.86,
+   "seconds": 9.99,
    "failed_before": [
     "5-1",
     "7.1-3",
@@ -11599,7 +11505,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR15-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 13.41,
+   "seconds": 13.78,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11628,7 +11534,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR16-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 11.39,
+   "seconds": 12.53,
    "failed_before": [
     "5-1"
    ],
@@ -11653,7 +11559,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR16-Comparative-Print-Project.pdf",
    "pages": 2,
-   "seconds": 12.37,
+   "seconds": 14.05,
    "failed_before": [
     "5-1"
    ],
@@ -11678,7 +11584,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR16-Standardized-Formats.pdf",
    "pages": 5,
-   "seconds": 9.85,
+   "seconds": 10.84,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11709,7 +11615,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR16-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 11.84,
+   "seconds": 13.09,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11738,7 +11644,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR17-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 12.86,
+   "seconds": 12.5,
    "failed_before": [
     "5-1",
     "7.3-1"
@@ -11764,7 +11670,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR17-Comparative-Print-Project.pdf",
    "pages": 2,
-   "seconds": 13.1,
+   "seconds": 12.25,
    "failed_before": [
     "5-1"
    ],
@@ -11789,7 +11695,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR17-Standardized-Formats.pdf",
    "pages": 5,
-   "seconds": 10.62,
+   "seconds": 10.7,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11821,7 +11727,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR17-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 11.96,
+   "seconds": 12.83,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11850,7 +11756,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR18-Committee-Votes-Tools.pdf",
    "pages": 2,
-   "seconds": 12.1,
+   "seconds": 12.6,
    "failed_before": [
     "5-1",
     "7.3-1"
@@ -11876,7 +11782,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR18-Comparative-Print-Project.pdf",
    "pages": 2,
-   "seconds": 12.96,
+   "seconds": 12.95,
    "failed_before": [
     "5-1"
    ],
@@ -11901,7 +11807,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR18-Standardized-Formats.pdf",
    "pages": 6,
-   "seconds": 10.14,
+   "seconds": 11.9,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11933,7 +11839,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR18-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 8.42,
+   "seconds": 9.31,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -11966,7 +11872,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR19-Comparative-Print.pdf",
    "pages": 2,
-   "seconds": 12.9,
+   "seconds": 13.34,
    "failed_before": [
     "5-1"
    ],
@@ -11991,7 +11897,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR2-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 7.36,
+   "seconds": 8.54,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12023,7 +11929,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR2-Comparative-Print-Project.pdf",
    "pages": 6,
-   "seconds": 10.56,
+   "seconds": 11.2,
    "failed_before": [
     "5-1",
     "7.1-1",
@@ -12065,7 +11971,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR2-Standardized-Formats.pdf",
    "pages": 4,
-   "seconds": 9.59,
+   "seconds": 9.66,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -12099,7 +12005,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR2-Unique-ID.pdf",
    "pages": 5,
-   "seconds": 9.7,
+   "seconds": 10.04,
    "failed_before": [
     "5-1",
     "7.1-10",
@@ -12131,7 +12037,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR3-Committee-Votes.pdf",
    "pages": 3,
-   "seconds": 9.88,
+   "seconds": 9.02,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12163,7 +12069,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR3-Comparative-Print-Project.pdf",
    "pages": 14,
-   "seconds": 15.86,
+   "seconds": 17.76,
    "failed_before": [
     "5-1",
     "7.1-3",
@@ -12200,7 +12106,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR3-Standardized-Formats.pdf",
    "pages": 2,
-   "seconds": 7.69,
+   "seconds": 8.69,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -12232,7 +12138,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR3-Unique-ID.pdf",
    "pages": 1,
-   "seconds": 7.14,
+   "seconds": 9.22,
    "failed_before": [
     "5-1",
     "7.18.1-1",
@@ -12265,7 +12171,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR4-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 8.13,
+   "seconds": 10.22,
    "failed_before": [
     "5-1",
     "7.1-3",
@@ -12302,7 +12208,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR4-Comparative-Print-Project.pdf",
    "pages": 5,
-   "seconds": 11.5,
+   "seconds": 13.19,
    "failed_before": [
     "5-1",
     "7.1-3",
@@ -12338,7 +12244,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR4-Standardized-Formats.pdf",
    "pages": 3,
-   "seconds": 8.99,
+   "seconds": 11.61,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -12370,7 +12276,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR4-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 8.36,
+   "seconds": 9.91,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12402,7 +12308,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR5-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 7.75,
+   "seconds": 9.54,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -12432,7 +12338,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR5-Comparative-Print-Project.pdf",
    "pages": 4,
-   "seconds": 10.04,
+   "seconds": 11.88,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12466,7 +12372,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR5-Standardized-Formats.pdf",
    "pages": 3,
-   "seconds": 8.74,
+   "seconds": 12.59,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12501,7 +12407,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR5-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 7.78,
+   "seconds": 9.32,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12535,7 +12441,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR6-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 8.48,
+   "seconds": 9.03,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -12565,7 +12471,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR6-Comparative-Print-Project.pdf",
    "pages": 2,
-   "seconds": 8.59,
+   "seconds": 9.22,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12597,7 +12503,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR6-Standardized-Formats.pdf",
    "pages": 3,
-   "seconds": 9.93,
+   "seconds": 11.17,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12630,7 +12536,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR6-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 8.5,
+   "seconds": 10.11,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12662,7 +12568,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR7-Committee-Votes.pdf",
    "pages": 2,
-   "seconds": 8.19,
+   "seconds": 9.47,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -12692,7 +12598,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR7-Comparative-Print-Project.pdf",
    "pages": 2,
-   "seconds": 8.91,
+   "seconds": 9.51,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12724,7 +12630,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR7-Standardized-Formats.pdf",
    "pages": 5,
-   "seconds": 12.8,
+   "seconds": 13.37,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12763,7 +12669,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR7-Unique-ID.pdf",
    "pages": 1,
-   "seconds": 8.02,
+   "seconds": 9.82,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12796,7 +12702,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR8-Committee-Votes.pdf",
    "pages": 3,
-   "seconds": 9.16,
+   "seconds": 9.26,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12828,7 +12734,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR8-Comparative-Print-Project.pdf",
    "pages": 2,
-   "seconds": 10.08,
+   "seconds": 10.92,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -12858,7 +12764,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR8-Standardized-Formats.pdf",
    "pages": 3,
-   "seconds": 12.11,
+   "seconds": 13.63,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12891,7 +12797,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR8-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 10.71,
+   "seconds": 11.59,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -12923,7 +12829,7 @@
    "split": "test",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR9-Committee-Votes.pdf",
    "pages": 5,
-   "seconds": 11.6,
+   "seconds": 11.38,
    "failed_before": [
     "5-1",
     "6.2-1",
@@ -12954,7 +12860,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR9-Comparative-Print-Project.pdf",
    "pages": 2,
-   "seconds": 10.7,
+   "seconds": 9.29,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -12984,7 +12890,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR9-Standardized-Formats.pdf",
    "pages": 4,
-   "seconds": 11.15,
+   "seconds": 9.85,
    "failed_before": [
     "5-1",
     "7.21.4.1-1",
@@ -13015,7 +12921,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Clerk-QR9-Unique-ID.pdf",
    "pages": 2,
-   "seconds": 10.48,
+   "seconds": 8.52,
    "failed_before": [
     "5-1",
     "7.18.1-2",
@@ -13047,7 +12953,7 @@
    "split": "dev",
    "path": "eval/datasets/corpus/usgpo-innovation/resources/reports/Exchange-of-Letters-CHA-and-Clerk-Name-Change-DataTaskForce-June2022.pdf",
    "pages": 3,
-   "seconds": 9.68,
+   "seconds": 9.38,
    "failed_before": [
     "5-1",
     "6.2-1",
