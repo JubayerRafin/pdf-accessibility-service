@@ -264,7 +264,7 @@ function FileReview(props: {
         <h2 className="text-xl font-semibold break-all">{fileLabel(data)}</h2>
         {!data.repair && !forms && (
           <p className="max-w-2xl">
-            This file was not tagged (it is probably a scan), so releasing it gives the client a file a screen
+            This file was not tagged (it may be a scan that could not be read), so releasing it gives the client a file a screen
             reader still can&apos;t use. The client&apos;s report says so. Usually the better choice is not to
             release it and to contact the client.
           </p>

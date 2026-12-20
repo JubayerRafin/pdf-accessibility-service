@@ -348,3 +348,15 @@ def test_a_scanned_form_gets_its_language_from_the_ocr_languages(
     report = apply_settings_fixes(layered, tmp_path / "b.pdf", "form.pdf", choose_from=("en", "es"))
     change = {c.rule: c for c in report.changes}["lang"]
     assert change.after == "es" and change.source == "ocr_languages" and change.needs_review
+
+
+def test_heading_sizes_read_from_a_scan_are_grouped_into_styles() -> None:
+    from a11y_engine.structure.layout import size_groups
+
+    group = size_groups([24.3, 23.1, 22.6, 17.9, 17.2, 16.4, 13.0])
+    # line heights of one style vary by a few percent; they count as one size
+    assert {group(s) for s in (24.3, 23.1, 22.6)} == {24.5}
+    assert {group(s) for s in (17.9, 17.2, 16.4)} == {18.0}
+    assert group(13.0) == 13.0
+    exact = size_groups([12.0, 11.5], tol=0.0)
+    assert exact(12.0) != exact(11.5)

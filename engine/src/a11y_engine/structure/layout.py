@@ -11,6 +11,7 @@ import dataclasses
 import re
 import statistics
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -308,6 +309,26 @@ def caps_title_like(b: RawBlock, page_width: float, body: float) -> bool:
     width = b.x1 - b.x0
     centre = (b.x0 + b.x1) / 2
     return width < 0.8 * page_width and abs(centre - page_width / 2) < 0.04 * page_width
+
+
+# Text sizes on a scanned page come from the height of each OCR line, which varies by a few
+# percent between lines of the same style; sizes this close count as one heading style.
+OCR_SIZE_TOLERANCE = 0.12
+
+
+def size_groups(sizes: list[float], tol: float | None = None) -> Callable[[float], float]:
+    """Map each size to the largest size of its group (sizes within `tol` of that largest)."""
+    tol = OCR_SIZE_TOLERANCE if tol is None else tol
+    tops: list[float] = []
+    for s in sorted(set(sizes), reverse=True):
+        if not tops or s < tops[-1] * (1 - tol):
+            tops.append(s)
+
+    def group(size: float) -> float:
+        top = next((t for t in tops if size >= t * (1 - tol)), size)
+        return round(top * 2) / 2
+
+    return group
 
 
 def heading_levels(sizes: list[tuple[float, bool]], body: float) -> dict[tuple[float, bool], int]:
@@ -653,6 +674,7 @@ def analyse(
     repeated_images = {k for k, n in image_boxes.items() if n >= 2}
 
     heading_styles: list[tuple[float, bool]] = []
+    layer_heads: list[Block] = []
     for page, raw in raw_pages:
         pp = PagePlan(
             index=page.index,
@@ -722,12 +744,18 @@ def analyse(
                 blk.role = "caption"
             elif _heading_like(b, body):
                 blk.role = "heading"
-                heading_styles.append((round(b.size * 2) / 2, b.bold))
+                if layer:  # sizes read from a scan vary from line to line: grouped below
+                    layer_heads.append(blk)
+                else:
+                    heading_styles.append((round(b.size * 2) / 2, b.bold))
             elif caps_title_like(b, page.width, body):
                 blk.role = "heading"
                 blk.needs_review = True
                 blk.flags.append("caps_heading")
-                heading_styles.append((round(b.size * 2) / 2, b.bold))
+                if layer:
+                    layer_heads.append(blk)
+                else:
+                    heading_styles.append((round(b.size * 2) / 2, b.bold))
             if not ops:
                 continue
             pp.blocks.append(blk)
@@ -741,11 +769,15 @@ def analyse(
         _link_captions(pp)
         _page_flags(page, pp, lines_per_page[page.index])
 
+    group = size_groups([blk.font_size for blk in layer_heads])
+    layer_keys = {blk.id: (group(blk.font_size), blk.bold) for blk in layer_heads}
+    heading_styles.extend(layer_keys.values())
     levels = heading_levels(heading_styles, body)
     for pp in plan.pages:
         for blk in pp.blocks:
             if blk.role == "heading":
-                blk.level = levels.get((round(blk.font_size * 2) / 2, blk.bold), 6)
+                key = layer_keys.get(blk.id, (round(blk.font_size * 2) / 2, blk.bold))
+                blk.level = levels.get(key, 6)
                 if len(blk.text) < 3:
                     blk.needs_review = True
 
