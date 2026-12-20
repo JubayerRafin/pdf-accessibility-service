@@ -229,3 +229,119 @@ def test_columns_are_read_left_first_even_when_the_left_starts_lower() -> None:
     }
     order = xy_cut(boxes, 612)
     assert order.index("l2") < order.index("r1")
+
+
+REPO = Path(__file__).resolve().parents[2]
+AGENDA = REPO / "docs" / "showcase" / "before" / "CDTF-agenda-December-3-2026.pdf"
+
+
+def _prepend(src: Path, drawing: str) -> None:
+    with pikepdf.open(src, allow_overwriting_input=True) as pdf:
+        page = pdf.pages[0]
+        old = page.obj.Contents.read_bytes()
+        page.obj.Contents = pdf.make_stream(drawing.encode() + b"\n" + old)
+        pdf.save(src)
+
+
+def test_agenda_body_is_never_one_picture() -> None:
+    """Regression: shaded rows behind an agenda were taken for a chart that swallowed the text."""
+    if not AGENDA.exists():
+        pytest.skip("showcase file not present")
+    plan = analyse(read_pages(AGENDA))
+    assert [b for b in plan.blocks() if b.role == "figure"] == []
+    counts = plan.counts()
+    assert counts.get("list_item", 0) >= 10
+    assert counts.get("h1", 0) >= 1
+    words = sum(len(b.text.split()) for b in plan.blocks() if b.role != "artifact")
+    assert words > 100  # the body is read as text
+
+
+def test_shaded_rows_behind_text_stay_text(tmp_path: Path) -> None:
+    from tests.conftest import make_text_pdf
+
+    rows = [
+        (72, 700 - i * 20, 11, f"{9 + i}:00 Item {i + 1} on the agenda for the meeting")
+        for i in range(12)
+    ]
+    src = make_text_pdf(tmp_path / "rows.pdf", [[(72, 740, 18, "Meeting agenda", True), *rows]])
+    shading = "".join(
+        f"0.9 0.9 0.95 rg 70 {696 - i * 20} 470 14 re f 0.7 g 70 {696 - i * 20} 470 0.5 re f\n"
+        for i in range(12)
+    )
+    _prepend(src, shading)
+    pages = read_pages(src)
+    plan = analyse(pages)
+    assert [b for b in plan.blocks() if b.role == "figure"] == []
+    text_ops = {o.index for o in pages[0].ops if o.kind == "text"}
+    reading = ("heading", "paragraph", "list_item")
+    read_ops = {op for b in plan.blocks() if b.role in reading for op in b.ops}
+    assert text_ops <= read_ops  # every line is read as text, none hidden in a picture
+    out = tmp_path / "t.pdf"
+    write_tagged(src, out, plan)
+    assert drawing_equivalent(src, out) == [] and visual_diff(src, out) == []
+
+
+def test_chart_keeps_reading_text_out_of_the_picture(tmp_path: Path) -> None:
+    """A chart with a sentence-long note over it: bars become a figure, the note stays text."""
+    from tests.conftest import make_text_pdf
+
+    note = "Note: these figures include homes that joined the scheme late in the year."
+    src = make_text_pdf(
+        tmp_path / "chart-note.pdf",
+        [
+            [
+                (72, 720, 18, "Water use", True),
+                (72, 690, 11, "Use fell every year since the new meters went in at each home."),
+                (80, 470, 7, "2023"),
+                (160, 470, 7, "2024"),
+                (78, 640, 11, note),
+                (72, 440, 9, "Figure 1. Water use by year."),
+            ]
+        ],
+    )
+    bars = "".join(f"0.2 0.4 0.9 rg {80 + i * 25} 480 18 {40 + i * 10} re f\n" for i in range(10))
+    _prepend(src, bars + "0 0 0 RG 1 w 75 480 m 340 480 l S 75 480 m 75 660 l S\n")
+    plan = analyse(read_pages(src))
+    figs = [b for b in plan.blocks() if b.role == "figure"]
+    assert len(figs) == 1
+    assert note not in figs[0].text
+    assert any(b.text == note and b.role == "paragraph" for b in plan.blocks())
+    assert "text_over_shapes" in plan.pages[0].flags
+
+
+def test_figure_safety_flags_large_pictures_and_text(report_pdf: Path) -> None:
+    from a11y_engine.structure.layout import figure_safety
+
+    plan = analyse(read_pages(report_pdf))
+    page = plan.pages[0]
+    fig = next(b for b in page.blocks if b.role == "figure")
+    fig.bbox = (36, 36, page.width - 36, page.height - 36)
+    fig.text = "Residents checked the budget for next year as promised in the meeting."
+    figure_safety(page)
+    assert {"large_figure", "figure_has_text"} <= set(fig.flags)
+    assert fig.needs_review
+    items = plan.open_items()
+    assert any("% of the page" in i for i in items)
+    assert any("screen reader will skip" in i for i in items)
+    fig.confirmed = True
+    assert not any("% of the page" in i for i in plan.open_items())
+
+
+def test_reviewer_can_turn_a_drawn_figure_back_into_text(tmp_path: Path) -> None:
+    from a11y_engine.review import BlockEdit, EditError, PlanEdits, apply_edits
+
+    test_chart_drawn_with_lines_becomes_one_figure(tmp_path)
+    src = tmp_path / "chart.pdf"
+    plan = analyse(read_pages(src))
+    fig = next(b for b in plan.blocks() if b.role == "figure")
+    with pytest.raises(EditError):
+        apply_edits(plan, PlanEdits(blocks=[BlockEdit(id=fig.id, role="heading")]))
+    edited = apply_edits(
+        plan, PlanEdits(blocks=[BlockEdit(id=fig.id, role="paragraph", confirmed=True)])
+    )
+    now = next(b for b in edited.blocks() if b.id == fig.id)
+    assert now.role == "paragraph" and now.alt == "" and "2023" in now.text
+    assert not any(fig.id in i for i in edited.open_items())
+    out = tmp_path / "as-text.pdf"
+    write_tagged(src, out, edited)
+    assert drawing_equivalent(src, out) == [] and visual_diff(src, out) == []

@@ -393,17 +393,35 @@ def _inside(inner: tuple[float, ...], outer: tuple[float, ...], share: float = 0
     return w > 0 and h > 0 and w * h / area >= share
 
 
+CHART_LABEL_CHARS = 40  # a chart label is short; longer text is reading text
+FIGURE_TEXT_LIMIT = 40  # characters of text a figure may hold before a person must look
+LARGE_FIGURE_SHARE = 0.4  # a figure covering more of the page than this is checked by a person
+
+
+def _is_label(b: Block, body: float) -> bool:
+    """Short text in smaller type: what charts put on axes and legends."""
+    return 0 < len(b.text) <= CHART_LABEL_CHARS and 0 < b.font_size <= body * 0.95
+
+
 def _vector_figures(page: PageContent, pp: PagePlan, body: float) -> None:
     """Charts and diagrams drawn with lines become one figure, with their labels inside it.
 
-    A dense group of drawn paths with little text in it is a picture; with a lot of text
-    in it, it is more likely a table, which stays text (tables are a later phase).
+    Text is never swallowed: a group of lines that has reading text inside or next to it
+    (anything that is not a short label in smaller type) is not a chart. Shapes drawn
+    behind text (row shading, table cells, boxes around a paragraph) are not counted as
+    chart lines at all. Such pages are flagged for the reviewer instead.
     """
     area = page.width * page.height
+    text = [b for b in pp.blocks if b.role != "artifact" and b.role != "figure" and b.text]
+
+    def behind_text(box: tuple[float, float, float, float]) -> bool:
+        return any(_inside(b.bbox, box, 0.6) for b in text)
+
     boxes = [
         (p.op, p.bbox)
         for p in page.paths
         if (p.bbox[2] - p.bbox[0]) * (p.bbox[3] - p.bbox[1]) < 0.5 * area
+        and not behind_text(p.bbox)
     ]
     candidates: list[tuple[tuple[float, float, float, float], list[int]]] = []
     if 8 <= len(boxes) <= 5000:
@@ -416,26 +434,37 @@ def _vector_figures(page: PageContent, pp: PagePlan, body: float) -> None:
         if (len(ops) < 8 and len(ops) != 1) or w < 40 or h < 40 or w * h < 0.015 * area:
             continue
         opset = set(ops)
-        # axis labels and legends sit just outside the drawn lines, in small type
         near = (box[0] - 15, box[1] - 15, box[2] + 15, box[3] + 15)
-        inner = [
+        touching = [
             b
             for b in pp.blocks
-            if b.role not in ("artifact", "caption", "heading")
-            and (
-                _inside(b.bbox, box)
-                or (b.ops and set(b.ops) <= opset)
-                or (_inside(b.bbox, near) and len(b.text) <= 40 and 0 < b.font_size <= body * 0.9)
-            )
+            if b.role not in ("artifact", "figure")
+            and (_inside(b.bbox, box, 0.3) or (b.ops and set(b.ops) <= opset))
         ]
-        if inner:
-            box = _merge_boxes([box, *(b.bbox for b in inner)])
-        text_area = sum(
-            (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]) for b in inner if b.role != "figure"
-        )
-        if text_area > 0.35 * w * h or any(b.role == "heading" for b in inner):
+        reading = [b for b in touching if not _is_label(b, body)]
+        if reading:
+            if "text_over_shapes" not in pp.flags:
+                pp.flags.append("text_over_shapes")
+            covered = sum((b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]) for b in reading)
+            if covered > 0.35 * w * h:
+                continue  # text on shaded rows or in a table: the shapes stay decoration
+            # a chart with a longer legend or note: the drawing becomes the figure and the
+            # reading text stays text, read in its own place
+            touching = [b for b in touching if b not in reading]
+        # axis labels and legends also sit just outside the drawn lines
+        inner = touching + [
+            b
+            for b in pp.blocks
+            if b not in touching
+            and b.role not in ("artifact", "figure", "caption", "heading")
+            and _inside(b.bbox, near)
+            and _is_label(b, body)
+        ]
+        if sum(len(b.text) for b in inner) > 6 * CHART_LABEL_CHARS:
             pp.flags.append("possible_table")
             continue
+        if inner:
+            box = _merge_boxes([box, *(b.bbox for b in inner)])
         n += 1
         figure = Block(
             id=f"p{page.index + 1}-v{n}",
@@ -446,10 +475,30 @@ def _vector_figures(page: PageContent, pp: PagePlan, body: float) -> None:
             alt_source="placeholder",
             needs_review=True,
             flags=["vector_figure"],
+            text=" ".join(b.text for b in inner)[:300],
         )
         drop = {b.id for b in inner}
         pp.blocks = [b for b in pp.blocks if b.id not in drop]
         pp.blocks.append(figure)
+
+
+def figure_safety(pp: PagePlan) -> None:
+    """Flag any figure that covers a large part of the page or holds real text.
+
+    A screen reader reads a figure's alt text instead of what is inside it, so text inside a
+    figure is skipped. These flags make a person look before the file can be approved.
+    """
+    area = max(pp.width * pp.height, 1.0)
+    for b in pp.blocks:
+        if b.role != "figure":
+            continue
+        share = (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]) / area
+        if share > LARGE_FIGURE_SHARE and "large_figure" not in b.flags:
+            b.flags.append("large_figure")
+            b.needs_review = True
+        if len(b.text.replace(" ", "")) > FIGURE_TEXT_LIMIT and "figure_has_text" not in b.flags:
+            b.flags.append("figure_has_text")
+            b.needs_review = True
 
 
 def _assign_ops(blocks: list[tuple[str, RawBlock]]) -> dict[int, str]:
@@ -556,6 +605,7 @@ def analyse(pages: list[PageContent]) -> StructurePlan:
             pp.blocks.append(blk)
         pp.blocks.extend(_figures(page, repeated_images))
         _vector_figures(page, pp, body)
+        figure_safety(pp)
         _link_captions(pp)
         _page_flags(page, pp, lines_per_page[page.index])
 

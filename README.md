@@ -120,11 +120,12 @@ font embedded: the engine never embeds a font, because a substitute font could c
 - **Not tagged and said so:** 3 files already partly tagged, 3 with form fields, 1 scan, 1 password-protected.
 - **Tables** are tagged as paragraphs for now (table tags are phase 3); pages that look like tables are
   flagged "possible table" for the reviewer. Charts drawn with lines become one figure with their axis labels
-  inside.
+  inside; shaded rows and boxes behind text stay background, and sentences over a chart stay text. Any figure
+  that covers over 40% of a page or holds more than 40 letters is flagged for a person to check.
 - **Speed:** the engine's own work (layout, tags, fonts, settings) takes a median of 0.09 s per page on the
   Word-style set and 0.56 s on papers, on one CPU core. With three veraPDF runs per file (before, after, and the
   identifier check), a file takes 8 to 15 s per page here; veraPDF's Java start-up is most of that.
-- **116 figures** across the tagged files are waiting for alt text from a person, or from Claude when a key is
+- **138 figures** across the tagged files are waiting for alt text from a person, or from Claude when a key is
   set. Alt text quality is not measured yet: it needs a person to rate the drafts.
 
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.

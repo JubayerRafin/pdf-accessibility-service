@@ -63,12 +63,20 @@ def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
             raise EditError(f"unknown block {e.id}")
         page, b = index[e.id]
         if e.role is not None and e.role != b.role:
-            picture = b.role == "figure" or "picture" in b.flags
-            if e.role == "figure" and not picture:
+            # A figure the engine built from drawn shapes may hold real text. The reviewer
+            # can turn it back into text so the words are read, not hidden behind alt text.
+            drawn = "vector_figure" in b.flags
+            picture = (b.role == "figure" or "picture" in b.flags) and not drawn
+            if e.role == "figure" and not picture and not drawn:
                 raise EditError(f"{e.id}: only pictures can be figures")
             if e.role not in ("figure", "artifact") and picture:
                 raise EditError(f"{e.id}: a picture can be a figure or decoration")
+            if drawn and e.role not in ("figure", "artifact", "paragraph"):
+                raise EditError(f"{e.id}: a drawn figure can be a figure, text or decoration")
             was_artifact = b.role == "artifact"
+            if b.role == "figure" and e.role != "figure":
+                b.alt, b.alt_source = "", ""
+                b.flags = [f for f in b.flags if f != "decorative"]
             if e.role == "figure" and not b.alt:
                 b.alt, b.alt_source, b.needs_review = PLACEHOLDER_ALT, "placeholder", True
             b.role = e.role

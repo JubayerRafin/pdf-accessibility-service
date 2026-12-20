@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { allowedRoles, headingProblems, move, overlayBox } from "../src/lib/review/geometry";
+import { allowedRoles, figureWarnings, headingProblems, move, overlayBox } from "../src/lib/review/geometry";
 import type { Block } from "../src/lib/review/types";
 
 const block = (over: Partial<Block> = {}): Block => ({
@@ -38,6 +38,25 @@ describe("review helpers", () => {
     expect(allowedRoles(block({ role: "figure" }))).toEqual(["figure", "artifact"]);
     expect(allowedRoles(block())).toContain("heading");
     expect(allowedRoles(block({ role: "artifact", flags: ["picture"] }))).not.toContain("paragraph");
+  });
+
+  it("lets a drawn figure go back to text", () => {
+    expect(allowedRoles(block({ role: "figure", flags: ["vector_figure"] }))).toContain("paragraph");
+  });
+
+  it("warns about a figure that covers the page or holds text", () => {
+    const page = { width: 612, height: 792 };
+    expect(figureWarnings(block({ role: "figure", text: "" }), page)).toEqual([]);
+    const big = block({ role: "figure", bbox: [36, 36, 576, 756], text: "" });
+    expect(figureWarnings(big, page)[0]).toMatch(/covers \d+% of the page/);
+    const wordy = block({ role: "figure", text: "Residents checked the budget for next year as promised." });
+    expect(figureWarnings(wordy, page)[0]).toMatch(/screen reader will skip/);
+    expect(
+      figureWarnings(block({ role: "figure", bbox: [36, 36, 576, 756], flags: ["decorative"] }), page),
+    ).toEqual([]);
+    expect(
+      figureWarnings(block({ text: "a long paragraph of body text that is read aloud as normal" }), page),
+    ).toEqual([]);
   });
 
   it("explains the heading rule", () => {
