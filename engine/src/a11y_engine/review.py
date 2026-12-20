@@ -45,6 +45,7 @@ class BlockEdit(BaseModel):
     role: Role | None = None
     level: int | None = Field(default=None, ge=1, le=6)
     alt: str | None = Field(default=None, max_length=1000)
+    alt_long: str | None = Field(default=None, max_length=2000)  # long description (charts)
     decorative: bool | None = None
     confirmed: bool | None = None
     header_rows: int | None = Field(default=None, ge=0, le=5)  # tables: leading header rows
@@ -84,7 +85,7 @@ def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
                 raise EditError(f"{e.id}: a drawn figure can be a figure, text or decoration")
             was_artifact = b.role == "artifact"
             if b.role == "figure" and e.role != "figure":
-                b.alt, b.alt_source = "", ""
+                b.alt, b.alt_source, b.alt_long = "", "", ""
                 b.flags = [f for f in b.flags if f != "decorative"]
             if e.role == "figure" and not b.alt:
                 b.alt, b.alt_source, b.needs_review = PLACEHOLDER_ALT, "placeholder", True
@@ -106,12 +107,18 @@ def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
                 raise EditError(f"{e.id}: only figures have alt text")
             b.alt = e.alt.strip()
             b.alt_source = "reviewer" if b.alt else "placeholder"
+        if e.alt_long is not None:
+            if b.role != "figure":
+                raise EditError(f"{e.id}: only figures have a long description")
+            b.alt_long = e.alt_long.strip()
+            if b.alt_source == "claude":
+                b.alt_source = "reviewer"
         if e.decorative is not None:
             if b.role != "figure":
                 raise EditError(f"{e.id}: only figures can be decorative")
             if e.decorative and "decorative" not in b.flags:
                 b.flags.append("decorative")
-                b.alt, b.alt_source = "", "reviewer"
+                b.alt, b.alt_source, b.alt_long = "", "reviewer", ""
             if not e.decorative and "decorative" in b.flags:
                 b.flags.remove("decorative")
         if e.header_rows is not None or e.row_headers is not None:

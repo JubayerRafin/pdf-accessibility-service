@@ -6,6 +6,9 @@ Rules this wrapper enforces:
   prompt says so. Output is constrained by a JSON schema and validated again with Pydantic.
 - Claude never decides that a file passes. Callers only use answers as drafts for review.
 - Every call is logged with step, model, tokens, cost and time per page. File text is not logged.
+- Every call is priced before it is sent and checked against the spending caps (llm/budget.py);
+  the SDK retries timeouts, 429 and 5xx answers; any API failure becomes a JudgmentError, so a
+  caller falls back to a placeholder and a person writes the text.
 
 The judgment steps run only when Claude is enabled (see config.claude_on); the key goes in
 ANTHROPIC_API_KEY (see docs/runbook.md). Without it the engine still tags files and leaves
@@ -17,6 +20,7 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import struct
 import time
 from dataclasses import asdict, dataclass
 from typing import Any, Protocol, TypeVar
@@ -24,6 +28,7 @@ from typing import Any, Protocol, TypeVar
 from pydantic import BaseModel, ValidationError
 
 from a11y_engine.config import Settings
+from a11y_engine.llm.budget import Budget, BudgetExceeded
 
 log = logging.getLogger("a11y_engine.llm")
 
@@ -46,6 +51,22 @@ class JudgmentError(RuntimeError):
 
 class JudgmentRefused(JudgmentError):
     pass
+
+
+class JudgmentUnavailable(JudgmentError):
+    """The API rejected the key or the account: no later call in this file will work."""
+
+
+class JudgmentOverBudget(JudgmentError):
+    def __init__(self, exc: BudgetExceeded) -> None:
+        super().__init__(str(exc))
+        self.scope = exc.scope
+
+
+# Characters per token for the price before a call: low on purpose, so text costs more.
+_CHARS_PER_TOKEN = 3.0
+# The API scales a picture so its long side is at most this many pixels.
+MAX_IMAGE_SIDE = 1568
 
 
 class _Messages(Protocol):
@@ -82,10 +103,21 @@ def _escape(text: str) -> str:
     return text.replace("</document>", "&lt;/document&gt;")
 
 
+_DROP = ("maxLength", "minLength", "default")
+
+
 def _strict(schema: dict[str, Any]) -> dict[str, Any]:
-    """Structured outputs want additionalProperties false on every object."""
+    """Structured outputs want additionalProperties false and every property required.
+
+    Length limits and defaults are dropped from what is sent (Pydantic checks the lengths
+    again on the answer, and the field descriptions give the limits to the model).
+    """
+    for key in _DROP:
+        schema.pop(key, None)
     if schema.get("type") == "object":
         schema.setdefault("additionalProperties", False)
+        if isinstance(schema.get("properties"), dict):
+            schema["required"] = list(schema["properties"])
     for value in schema.values():
         if isinstance(value, dict):
             _strict(value)
@@ -96,22 +128,67 @@ def _strict(schema: dict[str, Any]) -> dict[str, Any]:
     return schema
 
 
+def png_size(data: bytes) -> tuple[int, int]:
+    """Width and height from a PNG header (0, 0 if it is not a PNG)."""
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        return 0, 0
+    w, h = struct.unpack(">II", data[16:24])
+    return int(w), int(h)
+
+
+def image_tokens(data: bytes) -> int:
+    """Tokens a picture costs: about width x height / 750 after the API's resize."""
+    w, h = png_size(data)
+    if not w or not h:
+        return 1600
+    scale = min(1.0, MAX_IMAGE_SIDE / max(w, h))
+    return max(1, int((w * scale) * (h * scale) / 750) + 1)
+
+
 class JudgmentClient:
-    def __init__(self, settings: Settings, client: ClaudeLike | None = None) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        client: ClaudeLike | None = None,
+        budget: Budget | None = None,
+    ) -> None:
         self.settings = settings
         if client is None:
             import anthropic  # imported lazily so tests and phase 1 run without a key
 
-            self.client: ClaudeLike = anthropic.Anthropic()  # type: ignore[assignment]
+            self.client: ClaudeLike = anthropic.Anthropic(  # type: ignore[assignment]
+                timeout=settings.claude_timeout_s, max_retries=settings.claude_max_retries
+            )
         else:
             self.client = client
+        self.budget = budget or Budget(
+            settings.claude_max_usd_per_file,
+            settings.claude_max_usd_per_day,
+            settings.data_dir / "claude-spend",
+        )
         self.calls: list[CallLog] = []
+        self.unavailable = ""  # set once the API rejects the key; later calls are not sent
 
     def cost(self, model: str, input_tokens: int, output_tokens: int) -> float:
         price = self.settings.claude_prices.get(model)
         if price is None:
-            return 0.0
+            # A model without a price (a fallback, a typo): count it at the dearest known
+            # price so the caps still hold.
+            log.warning("claude_price_missing %s", model)
+            prices = list(self.settings.claude_prices.values())
+            if not prices:
+                return 0.0
+            price = max(prices, key=lambda p: p.input + p.output)
         return round((input_tokens * price.input + output_tokens * price.output) / 1_000_000, 6)
+
+    def estimate(self, system: str, text: str, images: list[bytes] | None, step: str) -> float:
+        """Price of a call before it is sent, from text length, picture size and a typical
+        answer length. The real cost replaces it once the API reports usage."""
+        tokens_in = int((len(system) + len(text)) / _CHARS_PER_TOKEN) + 50
+        tokens_in += sum(image_tokens(i) for i in images or [])
+        s = self.settings
+        tokens_out = min(s.claude_estimate_output_tokens, s.claude_max_tokens)
+        return self.cost(self.settings.model_for(step), tokens_in, tokens_out)
 
     def judge(
         self,
@@ -147,13 +224,22 @@ class JudgmentClient:
                 "format": {"type": "json_schema", "schema": _strict(schema.model_json_schema())},
             },
         }
+        if self.unavailable:
+            raise JudgmentUnavailable(f"{step}: {self.unavailable}")
+        est = self.estimate(params["system"], text_block, images, step)
+        try:
+            self.budget.reserve(est)
+        except BudgetExceeded as exc:
+            raise JudgmentOverBudget(exc) from exc
         t0 = time.perf_counter()
-        if self.settings.claude_fallbacks:
-            resp = self.client.beta.messages.create(
-                **params, betas=[FALLBACK_BETA], fallbacks="default"
-            )
-        else:
-            resp = self.client.messages.create(**params)
+        try:
+            resp = self._send(params)
+        except JudgmentUnavailable:
+            self.budget.settle(est, 0.0)  # the API turned the key away; nothing was billed
+            raise
+        except Exception:
+            self.budget.settle(est, est)  # unknown: keep the estimate charged
+            raise
         seconds = time.perf_counter() - t0
 
         usage = getattr(resp, "usage", None)
@@ -161,6 +247,7 @@ class JudgmentClient:
         tout = int(getattr(usage, "output_tokens", 0) or 0)
         served_by = str(getattr(resp, "model", model) or model)
         cost = self.cost(served_by, tin, tout)
+        self.budget.settle(est, cost)
         stop = str(getattr(resp, "stop_reason", ""))
         entry = CallLog(
             step=step,
@@ -190,3 +277,23 @@ class JudgmentClient:
             return schema.model_validate_json(text)
         except ValidationError as exc:
             raise JudgmentError(f"{step}: output did not match the schema") from exc
+
+    def _send(self, params: dict[str, Any]) -> Any:
+        """One request. The SDK already retried what retrying can fix."""
+        try:
+            import anthropic
+        except ImportError:  # pragma: no cover - the package is a dependency
+            anthropic = None  # type: ignore[assignment]
+        try:
+            if self.settings.claude_fallbacks:
+                return self.client.beta.messages.create(
+                    **params, betas=[FALLBACK_BETA], fallbacks="default"
+                )
+            return self.client.messages.create(**params)
+        except Exception as exc:
+            if anthropic is None or not isinstance(exc, anthropic.APIError):
+                raise
+            if isinstance(exc, anthropic.AuthenticationError | anthropic.PermissionDeniedError):
+                self.unavailable = f"the API turned the key away ({type(exc).__name__})"
+                raise JudgmentUnavailable(self.unavailable) from exc
+            raise JudgmentError(f"API error: {type(exc).__name__}") from exc

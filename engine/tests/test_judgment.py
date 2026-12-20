@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from a11y_engine.config import Settings
 from a11y_engine.llm.client import JudgmentClient
 from a11y_engine.pipeline import JobContext, StageStatus
@@ -9,6 +11,11 @@ from a11y_engine.pipeline.stages import JudgmentStage, LayoutStage
 from a11y_engine.structure.content import read_pages
 from a11y_engine.structure.judgment import run_judgment
 from a11y_engine.structure.layout import analyse
+
+
+@pytest.fixture(autouse=True)
+def _own_data_dir(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("A11Y_DATA_DIR", str(tmp_path / "var"))
 
 
 class Scripted:
@@ -35,11 +42,20 @@ def client(alt: dict, order: dict) -> tuple[JudgmentClient, Scripted]:
     return JudgmentClient(Settings(claude_fallbacks=False), client=fake), m
 
 
-ALT = {
-    "decorative": False,
-    "alt_text": "Bar chart: 40 sites tested each month",
-    "confidence": "high",
-}
+def alt(**kw) -> dict:
+    base = {
+        "image_type": "chart",
+        "decorative": False,
+        "alt_text": "Bar chart: 40 sites tested each month",
+        "long_description": "",
+        "text_in_image": "",
+        "confidence": "high",
+        "reviewer_note": "",
+    }
+    return base | kw
+
+
+ALT = alt()
 
 
 def test_alt_text_draft_and_image_sent(report_pdf: Path) -> None:
@@ -57,7 +73,7 @@ def test_alt_text_draft_and_image_sent(report_pdf: Path) -> None:
 
 def test_decorative_answer(report_pdf: Path) -> None:
     plan = analyse(read_pages(report_pdf))
-    jc, _ = client({"decorative": True, "alt_text": "", "confidence": "high"}, {})
+    jc, _ = client(alt(decorative=True, image_type="decorative", alt_text=""), {})
     run_judgment(jc, plan, report_pdf, order_below=-2)
     fig = next(b for b in plan.blocks() if b.role == "figure")
     assert "decorative" in fig.flags and fig.alt == ""

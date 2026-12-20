@@ -621,28 +621,46 @@ function FigureWarnings(props: { block: Block; page: PagePlan }) {
   );
 }
 
+/** Picture kinds whose information does not fit a short alt text (W3C "complex images"). */
+const COMPLEX_KINDS = ["chart", "diagram", "map", "table_image", "text_image"];
+
+function AiDraftNote(props: { kind?: string; note?: string; decorative?: boolean }) {
+  return (
+    <div className="mt-1 rounded-md border border-warn px-3 py-2 text-sm" role="note">
+      <p className="font-semibold">
+        {props.decorative
+          ? "An AI draft marked this picture as decoration. Check that it adds no information."
+          : "The text below is an AI draft. Check it against the picture before you save it."}
+      </p>
+      {props.kind && !props.decorative && (
+        <p className="text-muted">Picture kind: {props.kind.replace("_", " ")}</p>
+      )}
+      {props.note && <p className="text-muted">To check: {props.note}</p>}
+    </div>
+  );
+}
+
 function FigureEditor(props: { block: Block; page: PagePlan; n: number; save: Save }) {
   const b = props.block;
   const decorative = b.flags.includes("decorative");
   const [alt, setAlt] = useState(b.alt_source === "placeholder" ? "" : b.alt);
+  const [long, setLong] = useState(b.alt_long ?? "");
   const drawn = b.flags.includes("vector_figure");
+  const aiDraft = b.alt_source === "claude" && !b.confirmed;
+  const showLong = Boolean(b.alt_long) || COMPLEX_KINDS.includes(b.alt_kind ?? "");
   return (
     <li className="rounded-md border border-line p-3">
       <p className="text-sm font-semibold">Figure {props.n}</p>
       <FigureWarnings block={b} page={props.page} />
       {b.text && <p className="mt-1 text-sm text-muted">Text inside: {b.text}</p>}
       {b.caption && <p className="mt-1 text-sm text-muted">Caption: {b.caption}</p>}
-      {b.alt_source === "claude" && (
-        <p className="mt-1 text-sm text-muted">
-          The text below is an AI draft. Check it against the picture.
-        </p>
-      )}
+      {aiDraft && <AiDraftNote kind={b.alt_kind} note={b.alt_note} decorative={decorative} />}
       <form
         className="mt-2 flex flex-col gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           void props.save(
-            { blocks: [{ id: b.id, alt, decorative: false, confirmed: true }] },
+            { blocks: [{ id: b.id, alt, alt_long: long, decorative: false, confirmed: true }] },
             "Alt text saved.",
           );
         }}
@@ -658,6 +676,18 @@ function FigureEditor(props: { block: Block; page: PagePlan; n: number; save: Sa
             className="rounded-md border border-line bg-surface px-3 py-2"
           />
         </label>
+        {showLong && !decorative && (
+          <label className="flex flex-col gap-1 text-sm">
+            Long description (values, steps or places a chart, diagram or map shows; read after the alt text)
+            <textarea
+              value={long}
+              onChange={(e) => setLong(e.target.value)}
+              rows={5}
+              maxLength={2000}
+              className="rounded-md border border-line bg-surface px-3 py-2"
+            />
+          </label>
+        )}
         <div className="flex flex-wrap gap-2">
           <button
             type="submit"
@@ -666,6 +696,17 @@ function FigureEditor(props: { block: Block; page: PagePlan; n: number; save: Sa
           >
             Save alt text
           </button>
+          {aiDraft && decorative && (
+            <button
+              type="button"
+              onClick={() =>
+                void props.save({ blocks: [{ id: b.id, confirmed: true }] }, "Kept as decoration.")
+              }
+              className="rounded-md bg-button px-3 py-1.5 font-semibold text-white"
+            >
+              Yes, it is decoration
+            </button>
+          )}
           <button
             type="button"
             onClick={() =>
@@ -777,6 +818,12 @@ function RepairFigure(props: {
         {ITEM_LABEL[i.kind]}
         {i.page !== null && `, page ${i.page + 1}`}
       </p>
+      {i.alt_source === "claude" && !i.confirmed && !props.saved && <AiDraftNote note={i.alt_note} />}
+      {i.alt_source === "placeholder" && i.alt_note && (
+        <p className="mt-1 text-sm text-muted" role="note">
+          AI draft note: {i.alt_note}
+        </p>
+      )}
       <form
         className="mt-2 flex flex-col gap-2"
         onSubmit={(e) => {
