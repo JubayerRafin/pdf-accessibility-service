@@ -158,7 +158,7 @@ class RepairItem(BaseModel):
             "heading_level": "a heading level was changed so no level is skipped",
             "drawing": "a large drawing had no tag and is now decoration; check it is not a chart",
             "unreadable_page": "this page could not be read in full; check its tags by hand",
-            "form_fields": "form fields are left as they are; tag and check them by hand",
+            "form_fields": "form fields are named and tagged in the forms step",
             "new_figure": "a picture had no tag and is now a figure",
             "figure_alt": "",
         }
@@ -341,8 +341,6 @@ def assess(path: Path) -> Assessment:
     special = tree.count(*KEEP_ON_REBUILD)
     if tables:
         keep_reason = f"it has {tables} table(s), which are kept"
-    elif forms:
-        keep_reason = "it has form fields, which are kept"
     elif special:
         keep_reason = f"it has {special} note, formula or contents element(s), which are kept"
     rebuild_reason = ""
@@ -734,11 +732,6 @@ def repair(
         if made_root:
             ctx.changes["structure tree built from existing marks"] += 1
             _container(ctx)
-        if has_form_fields(pdf) and not tree.count("Form"):
-            ctx.item(
-                "form_fields",
-                text="form fields have no tags; forms are checked and fixed by hand",
-            )
         before_types = Counter(e.std or e.s for e in tree.elements)
         for e in tree.elements:
             for ref in e.mcrs:

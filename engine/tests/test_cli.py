@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 from a11y_engine import cli
 from a11y_engine.jobs import JobStore
 from a11y_engine.storage import LocalStorage
+from a11y_engine.worker import forms_key
 
 
 def test_purge(settings, monkeypatch, tmp_path) -> None:
@@ -14,6 +15,7 @@ def test_purge(settings, monkeypatch, tmp_path) -> None:
     storage.put_file("outputs/oldoutput1.pdf", src)
     old = store.create("uploads/olduploads1.pdf")
     store.update(old.id, status="approved", output_key="outputs/oldoutput1.pdf")
+    storage.put_file(forms_key(old.id), src)  # every saved plan goes too, form names included
     with store.engine.begin() as conn:
         from a11y_engine.jobs import jobs_table
 
@@ -24,6 +26,7 @@ def test_purge(settings, monkeypatch, tmp_path) -> None:
     assert store.get(old.id).status == "expired"
     assert store.get(new.id).status == "approved"
     assert not storage.exists("outputs/oldoutput1.pdf")
+    assert not storage.exists(forms_key(old.id))
 
 
 def test_run_command(untagged_pdf, settings, monkeypatch, tmp_path, capsys) -> None:

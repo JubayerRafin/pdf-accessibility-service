@@ -80,6 +80,7 @@ class ReviewPayload(BaseModel):
     job: JobResponse
     plan: dict[str, Any] | None
     repair: dict[str, Any] | None = None  # a file that already had tags: what was repaired
+    forms: dict[str, Any] | None = None  # form fields and the names they were given
     open_items: list[str]
     # Things a person should know that the console cannot fix (fonts left not embedded).
     notes: list[str] = []

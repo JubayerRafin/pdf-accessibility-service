@@ -17,6 +17,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from a11y_engine.config import Settings
+from a11y_engine.forms import FormPlan
 from a11y_engine.pipeline import JobContext, StageResult
 from a11y_engine.pipeline.base import Stage
 from a11y_engine.pipeline.runner import run_pipeline
@@ -202,7 +203,11 @@ def _relevel(plan: StructurePlan) -> None:
 
 
 def rewrite(
-    original: Path, original_name: str, plan: StructurePlan, settings: Settings
+    original: Path,
+    original_name: str,
+    plan: StructurePlan,
+    settings: Settings,
+    forms: FormPlan | None = None,
 ) -> tuple[list[StageResult], Path | None, Path]:
     """Write the file again from the untouched original with a reviewed plan.
 
@@ -215,6 +220,8 @@ def rewrite(
     ctx = JobContext("review", original_name, src, work, settings)
     ctx.facts["plan"] = plan
     ctx.facts["plan_reviewed"] = True
+    if forms is not None:
+        ctx.facts["form_plan"] = forms
     stages: list[Stage] = [
         IntakeStage(),
         BaselineStage(),
@@ -257,7 +264,11 @@ def apply_repair_edits(plan: RepairPlan, edits: RepairEdits) -> RepairPlan:
 
 
 def rewrite_repair(
-    original: Path, original_name: str, plan: RepairPlan, settings: Settings
+    original: Path,
+    original_name: str,
+    plan: RepairPlan,
+    settings: Settings,
+    forms: FormPlan | None = None,
 ) -> tuple[list[StageResult], Path | None, Path, RepairPlan | None]:
     """Repair the untouched original again with the reviewer's descriptions and checks."""
     work = Path(tempfile.mkdtemp(prefix="review-", dir=settings.data_dir))
@@ -265,6 +276,8 @@ def rewrite_repair(
     shutil.copyfile(original, src)
     ctx = JobContext("review", original_name, src, work, settings)
     ctx.facts["repair_plan"] = plan
+    if forms is not None:
+        ctx.facts["form_plan"] = forms
     stages: list[Stage] = [
         IntakeStage(),
         BaselineStage(),
@@ -281,3 +294,72 @@ def rewrite_repair(
     if failed or not isinstance(new, RepairPlan):
         return results, None, work, None
     return results, ctx.facts.get("output_path"), work, new
+
+
+class FormEdits(BaseModel):
+    """Reviewer edits to form field names (see forms/plan.py)."""
+
+    names: dict[str, str] = Field(default_factory=dict, max_length=5000)  # field id -> name
+    required: dict[str, bool] = Field(default_factory=dict, max_length=5000)
+    confirmed: dict[str, bool] = Field(default_factory=dict, max_length=5000)
+    confirm_all: bool = False  # the reviewer checked every field on screen
+
+
+def apply_form_edits(plan: FormPlan, edits: FormEdits) -> FormPlan:
+    plan = plan.model_copy(deep=True)
+    fields = {f.id: f for f in plan.fields}
+    for fid in [*edits.names, *edits.required, *edits.confirmed]:
+        if fid not in fields:
+            raise EditError(f"unknown form field {fid}")
+    for fid, name in edits.names.items():
+        name = " ".join(name.split())
+        if not name:
+            raise EditError(f"{fid}: a form field needs a name")
+        if len(name) > 300:
+            raise EditError(f"{fid}: the name is too long")
+        f = fields[fid]
+        f.label, f.source, f.flags, f.needs_review = name, "reviewer", [], False
+        f.confirmed = True
+    for fid, req in edits.required.items():
+        fields[fid].required = req
+    for fid, ok in edits.confirmed.items():
+        fields[fid].confirmed = ok
+    if edits.confirm_all:
+        for f in plan.fields:
+            f.confirmed = True
+    return plan
+
+
+def rewrite_forms(
+    original: Path,
+    original_name: str,
+    forms: FormPlan,
+    settings: Settings,
+    plan: StructurePlan | None = None,
+    repair: RepairPlan | None = None,
+) -> tuple[list[StageResult], Path | None, Path]:
+    """Write the file again from the original with the reviewer's form field names, keeping
+    the reviewed structure plan or repair."""
+    if plan is not None:
+        return rewrite(original, original_name, plan, settings, forms)
+    if repair is not None:
+        results, out, work, _ = rewrite_repair(original, original_name, repair, settings, forms)
+        return results, out, work
+    work = Path(tempfile.mkdtemp(prefix="review-", dir=settings.data_dir))
+    src = work / "input.pdf"
+    shutil.copyfile(original, src)
+    ctx = JobContext("review", original_name, src, work, settings)
+    ctx.facts["form_plan"] = forms
+    stages: list[Stage] = [
+        IntakeStage(),
+        BaselineStage(),
+        LayoutStage(),
+        StructureStage(),
+        SettingsStage(),
+        ValidateStage(),
+        ReviewStage(),
+        DeliverStage(),
+    ]
+    results = run_pipeline(ctx, stages=stages)
+    failed = any(r.status.value == "failed" for r in results)
+    return results, None if failed else ctx.facts.get("output_path"), work

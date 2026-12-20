@@ -105,6 +105,15 @@ def approve(api: Api, job_id: str) -> None:
             if i["kind"] in ("figure_alt", "new_figure") and i["alt_source"] in ("", "placeholder")
         }
         api.review("PUT", f"/v1/review/jobs/{job_id}/repair", {"alts": alts, "confirm_all": True})
+    forms = payload.get("forms")
+    if forms and forms["fields"]:
+        # a field with no name gets one; every name the engine found is confirmed
+        names = {
+            f["id"]: f"Field named during the end-to-end check ({f['id']})"
+            for f in forms["fields"]
+            if not f["label"]
+        }
+        api.review("PUT", f"/v1/review/jobs/{job_id}/forms", {"names": names, "confirm_all": True})
     api.review(
         "POST",
         f"/v1/jobs/{job_id}/review",

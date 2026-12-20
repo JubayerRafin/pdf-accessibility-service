@@ -22,6 +22,11 @@ def plan_key(job_id: str) -> str:
     return f"plans/{job_id.replace('-', '')}.json"
 
 
+def forms_key(job_id: str) -> str:
+    """The form fields and their names; lives and expires with the plan."""
+    return f"plans/{job_id.replace('-', '')}-forms.json"
+
+
 def repair_key(job_id: str) -> str:
     """What the repair of an already-tagged file did; lives and expires with the plan."""
     return f"plans/{job_id.replace('-', '')}-repair.json"
@@ -93,6 +98,8 @@ def process_job(
             storage.put_file(plan_key(job_id), ctx.facts["plan_path"])
         if "repair_path" in ctx.facts:
             storage.put_file(repair_key(job_id), ctx.facts["repair_path"])
+        if "form_path" in ctx.facts:
+            storage.put_file(forms_key(job_id), ctx.facts["form_path"])
         store.update(
             job_id,
             status="awaiting_review",
