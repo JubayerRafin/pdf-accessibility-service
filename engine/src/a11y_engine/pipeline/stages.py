@@ -2,9 +2,10 @@
 
 Phase 2 adds layout, judgment and structure for born-digital files. A file that already has
 tags is repaired in place, or rebuilt when its tags hold too little (structure/retag.py).
-The text layer for scanned pages is still a stub (phase 3). A file that the structure
-stages can't handle (untagged forms, scans) still gets the settings fixes and goes to
-review with the reason, so nothing is silently skipped.
+The text layer for scanned pages is still a stub (phase 3). Fillable form fields are named
+from their visible labels and tagged after the structure step (forms/). A file that the
+structure stages can't handle (scans) still gets the settings fixes and goes to review with
+the reason, so nothing is silently skipped.
 """
 
 from __future__ import annotations
@@ -13,6 +14,9 @@ import json
 import shutil
 from pathlib import Path
 
+import pikepdf
+
+from a11y_engine.forms import FormPlan, apply_forms
 from a11y_engine.llm.client import JudgmentClient
 from a11y_engine.pdf import integrity
 from a11y_engine.pdf.embed_fonts import EmbedReport, embed_fonts_checked
@@ -29,6 +33,7 @@ from a11y_engine.structure.retag import (
     RepairPlan,
     assess,
     carry_alts,
+    has_form_fields,
     has_tag_marks,
     repair,
     strip_tags,
@@ -39,6 +44,16 @@ from a11y_engine.verapdf import VeraPdfError, VeraReport, run_verapdf
 
 UNMASKED_BY_METADATA = frozenset({"5-1", "7.2-33"})
 UNMASKED_BY_LANGUAGE = frozenset({"7.2-21", "7.2-22", "7.2-24", "7.2-30"})
+# language of form field names (TU), bookmarks and metadata
+UNMASKED_WITHOUT_LANGUAGE = frozenset({"7.2-25", "7.2-2", "7.2-33"})
+
+
+def _has_language(path: Path) -> bool:
+    try:
+        with pikepdf.open(path) as pdf:
+            return bool(str(pdf.Root.get("/Lang", "")).strip())
+    except pikepdf.PdfError:
+        return True
 
 
 class IntakeStage:
@@ -158,13 +173,6 @@ class LayoutStage:
             )
         if (info is not None and info.has_struct_tree) or has_tag_marks(ctx.current_path):
             return self._already_tagged(ctx)
-        if info is not None and info.has_forms:
-            return StageResult(
-                self.name,
-                StageStatus.SKIPPED,
-                "The file has form fields; forms are quoted and fixed by hand.",
-                {"code": "forms"},
-            )
         plan, tables = analyse_file(ctx, ctx.current_path)
         if not plan.supported:
             return StageResult(
@@ -193,7 +201,7 @@ class LayoutStage:
             "coverage": round(a.coverage, 3) if a.coverage is not None else None,
             "tables": a.tables,
         }
-        if a.route == "rebuild" and not a.forms:
+        if a.route == "rebuild":
             stripped = ctx.next_path("strip")
             removed = strip_tags(ctx.current_path, stripped)
             plan, tables = analyse_file(ctx, stripped)
@@ -262,6 +270,41 @@ class JudgmentStage:
             f"{report.pages_checked} page(s) order-checked, {len(report.pages_flagged)} flagged",
             data,
         )
+
+
+def save_forms(ctx: JobContext, plan: FormPlan) -> None:
+    path = ctx.work_dir / "forms.json"
+    path.write_text(plan.model_dump_json(indent=1))
+    ctx.facts["form_plan"] = plan
+    ctx.facts["form_path"] = path
+
+
+def run_forms(ctx: JobContext) -> tuple[str, dict[str, object]] | None:
+    """Name and tag the form fields of the current file (after tags and font text maps, so
+    labels read as text). Returns a summary and data, or None for a file without fields."""
+    try:
+        with pikepdf.open(ctx.current_path) as pdf:
+            if not has_form_fields(pdf):
+                ctx.facts.pop("form_plan", None)
+                return None
+    except pikepdf.PdfError:
+        return None
+    reviewed = ctx.facts.get("form_plan")
+    out = ctx.next_path("forms")
+    try:
+        plan, report = apply_forms(
+            ctx.current_path, out, reviewed if isinstance(reviewed, FormPlan) else None
+        )
+    except Exception as exc:  # a form the step can't read: keep the file as it was
+        return f"form fields not tagged ({type(exc).__name__})", {"error": type(exc).__name__}
+    ctx.current_path = out
+    save_forms(ctx, plan)
+    ctx.facts["form_alts"] = bool(report.changes.get("radio button choices described"))
+    named = report.fields - report.changes.get("placeholder names", 0)
+    summary = f"{named} of {report.fields} form field(s) named"
+    if report.tree:
+        summary += ", each in a form tag"
+    return summary, report.as_dict() | {"open_items": len(plan.open_items())}
 
 
 class StructureStage:
@@ -339,16 +382,22 @@ class SettingsStage:
         summary = f"{n} setting(s) changed"
         if fonts.changed:
             summary += f"; text maps added or completed for {len(fonts.tounicode_added)} font(s)"
+        # form fields before font embedding, so undoing the embedding keeps the field names
+        forms = run_forms(ctx)
+        if forms is not None:
+            summary += f"; {forms[0]}"
+            data["forms"] = forms[1]
         ctx.facts.pop("embedded_fonts", None)
         ctx.facts.pop("pre_embed_path", None)
         if ctx.settings.embed_fonts and not ctx.facts.get("embedding_undone"):
             embed_out = ctx.next_path("embed")
-            emb = embed_fonts_checked(fonts_out, embed_out)
+            before_embed = ctx.current_path
+            emb = embed_fonts_checked(before_embed, embed_out)
             data["embedded_fonts"] = emb.as_dict()
             data["font_notes"] = emb.open_items()
             ctx.facts["embedded_fonts"] = emb
             if emb.changed:
-                ctx.facts["pre_embed_path"] = fonts_out
+                ctx.facts["pre_embed_path"] = before_embed
                 ctx.current_path = embed_out
                 summary += f"; {len(emb.embedded)} font(s) embedded with same-width free fonts"
             if emb.left or emb.undone:
@@ -428,6 +477,14 @@ class ValidateStage:
                 unmasked |= {r for r in new_all if r.startswith("7.21.")}
                 if "7.2-34" in after.failed_ids:
                     unmasked |= UNMASKED_BY_LANGUAGE & new_all
+            if "7.2-34" in after.failed_ids or not _has_language(ctx.current_path):
+                # The document's language is still unknown (often text without a font map,
+                # or no text at all): names, bookmarks and metadata the engine adds can't
+                # have a known language either, nor the choice described on a radio button's
+                # form tag. Setting the language, a review step, fixes all of them.
+                unmasked |= UNMASKED_WITHOUT_LANGUAGE & new_all
+                if ctx.facts.get("form_alts"):
+                    unmasked |= {"7.2-22"} & new_all
             new = sorted(new_all - unmasked)
             data["rules_unmasked"] = sorted(unmasked)
             data.update({"rules_fixed": fixed, "rules_newly_failing": new})
@@ -477,6 +534,9 @@ class ReviewStage:
         rp = ctx.facts.get("repair_plan")
         if isinstance(rp, RepairPlan):
             items += rp.open_items()
+        fp = ctx.facts.get("form_plan")
+        if isinstance(fp, FormPlan):
+            items += fp.open_items()
         summary = "Waiting for a person to review the changes."
         if items:
             summary += f" {len(items)} item(s) to check before approval."
@@ -501,6 +561,9 @@ class DeliverStage:
         rp = ctx.facts.get("repair_plan")
         if isinstance(rp, RepairPlan):
             save_repair(ctx, rp)
+        fp = ctx.facts.get("form_plan")
+        if isinstance(fp, FormPlan):
+            save_forms(ctx, fp)
         return StageResult(
             self.name,
             StageStatus.DONE,

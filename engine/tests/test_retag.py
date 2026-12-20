@@ -1,5 +1,6 @@
 """Files that already have tags: repair in place, rebuild when too little is tagged."""
 
+import dataclasses
 import os
 import shutil
 from pathlib import Path
@@ -524,9 +525,10 @@ def test_repair_builds_a_tree_from_marks_when_it_cannot_rebuild(path: Path, tmp_
     assert any("has no description" in i for i in plan.open_items())
 
 
-def test_marks_without_a_tree_and_real_form_fields_are_repaired(tmp_path: Path) -> None:
-    """Real form fields: never rebuilt; the tree is built from the marks, each with its own
-    tag, and the fields are left as they are for a person."""
+def test_marks_without_a_tree_and_real_form_fields_can_be_repaired(tmp_path: Path) -> None:
+    """Form fields no longer stop a rebuild (the forms step names and tags them afterwards).
+    Repair still works on such a file: the tree is built from the marks and the field itself
+    is left untouched."""
     src = make_tagged(tmp_path / "in.pdf")
     with pikepdf.open(src, allow_overwriting_input=True) as pdf:
         del pdf.Root["/StructTreeRoot"]
@@ -535,9 +537,9 @@ def test_marks_without_a_tree_and_real_form_fields_are_repaired(tmp_path: Path) 
         widget_before = dict(widget.items())
         pdf.save(src)
     a = assess(src)
-    assert a.route == "repair" and a.forms and "form fields" in a.reason
+    assert a.route == "rebuild" and a.forms
     dst = tmp_path / "out.pdf"
-    plan = repair(src, dst, a)
+    plan = repair(src, dst, dataclasses.replace(a, route="repair"))
     assert drawing_equivalent(src, dst) == [] and visual_diff(src, dst) == []
     assert untagged_ops(dst) == []
     check_parent_tree(dst)
@@ -548,7 +550,7 @@ def test_marks_without_a_tree_and_real_form_fields_are_repaired(tmp_path: Path) 
         assert set(widget.keys()) == set(widget_before)  # the field is untouched
     # the marks' own tags: H1 and H3 kept (then levels closed up), the custom tag a paragraph
     assert types[:5] == ["/H1", "/P", "/H3", "/Figure", "/P"]
-    assert any("form fields are left as they are" in i for i in plan.open_items())
+    assert not any("form fields" in i for i in plan.open_items())
     assert any("has no description" in i for i in plan.open_items())
 
 

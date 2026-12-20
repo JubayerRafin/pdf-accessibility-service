@@ -248,3 +248,41 @@ def test_review_a_repaired_tagged_file(env, samples: Path) -> None:
     assert client.post(f"/v1/jobs/{jid}/review", json=review, headers=H).json()["status"] == (
         "approved"
     )
+
+
+def test_review_form_field_names(env, settings, tmp_path: Path) -> None:
+    """A form field with no visible label blocks approval until the reviewer names it."""
+    from tests.test_forms import make_form
+
+    settings.tables_enabled = False
+    src = make_form(tmp_path / "form.pdf")
+    with pikepdf.open(src, allow_overwriting_input=True) as pdf:
+        w = pdf.make_indirect(
+            pikepdf.Dictionary(
+                Type=pikepdf.Name.Annot,
+                Subtype=pikepdf.Name.Widget,
+                Rect=pikepdf.Array([400, 100, 500, 120]),
+                FT=pikepdf.Name.Tx,
+                T=pikepdf.String("Text9"),
+                F=4,
+                P=pdf.pages[0].obj,
+            )
+        )
+        pdf.pages[0].obj.Annots.append(w)
+        pdf.Root.AcroForm.Fields.append(w)
+        pdf.save(src)
+    client, *_ = env
+    jid = _job(client, src)
+    data = client.get(f"/v1/review/jobs/{jid}", headers=H).json()
+    fields = {f["name"]: f for f in data["forms"]["fields"]}
+    assert fields["name"]["label"] == "Full name"
+    bare = fields["Text9"]
+    assert bare["source"] == "none"
+    assert any("has no name" in i for i in data["open_items"])
+    url = f"/v1/review/jobs/{jid}/forms"
+    assert client.put(url, json={"names": {"f99": "x"}}, headers=H).status_code == 422
+    r = client.put(url, json={"names": {bare["id"]: "Notes"}}, headers=H)
+    assert r.status_code == 200, r.text
+    after = {f["name"]: f for f in r.json()["forms"]["fields"]}
+    assert after["Text9"]["label"] == "Notes" and after["Text9"]["source"] == "reviewer"
+    assert not any("form field" in i for i in r.json()["open_items"])
