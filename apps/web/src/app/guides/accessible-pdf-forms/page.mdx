@@ -1,0 +1,78 @@
+import { GuideArticle } from "@/components/guide/GuideArticle";
+import { guideMetadata } from "@/lib/guides";
+
+export const metadata = guideMetadata("accessible-pdf-forms");
+
+<GuideArticle
+  slug="accessible-pdf-forms"
+  related={["ada-title-ii-pdf-rules", "check-pdf-accessibility", "accessible-pdf-basics"]}
+  toc={[
+    { id: "why-forms-matter-more", label: "Why forms matter more" },
+    { id: "what-an-accessible-pdf-form-needs", label: "What a form needs" },
+    { id: "print-and-sign-forms", label: "Print-and-sign forms" },
+    { id: "how-to-test-a-form", label: "How to test a form" },
+    { id: "when-a-web-form-is-better", label: "When a web form is better" },
+  ]}
+  sources={[
+    { title: "PDF Techniques for WCAG (PDF3, PDF5, PDF10, PDF12, PDF22, PDF23)", publisher: "W3C", url: "https://www.w3.org/TR/WCAG-TECHS/pdf.html" },
+    { title: "Web Content Accessibility Guidelines (WCAG) 2.2", publisher: "W3C", url: "https://www.w3.org/TR/WCAG22/" },
+    { title: "Accessibility of Web Content and Mobile Apps Provided by State and Local Government Entities: A Small Entity Compliance Guide", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/small-entity-compliance-guide/" },
+    { title: "First Steps Toward Complying with the ADA Title II Web and Mobile Application Accessibility Rule", publisher: "U.S. Department of Justice", url: "https://www.ada.gov/resources/web-rule-first-steps/" },
+    { title: "Creating accessible PDFs", publisher: "Section508.gov", url: "https://www.section508.gov/create/pdfs/" },
+  ]}
+>
+
+## Why forms matter more
+
+A report someone can't read is a problem. A form someone can't fill in can stop them getting a permit, a place in a program or a refund. The ADA Title II web rule reflects this. Its exception for older PDFs does not cover documents people still use "to apply for, access, or participate in" a service, and the Justice Department's example is a business license application posted in 2020 that people still use to apply.
+
+## What an accessible PDF form needs
+
+### Real form fields
+
+The form needs interactive fields, made with a form tool such as Acrobat Pro's form editor, not just lines and boxes for people to print and write on. Fields let people type with a keyboard and let screen readers announce each one. (W3C technique PDF23.)
+
+### A name for every field
+
+Each field needs a name a screen reader can announce, such as "Date of birth, month, day, year". The visible label next to the field is not enough on its own, because it isn't connected to the field. In a PDF form, this name is the field's **tooltip** (the TU entry). The W3C technique PDF10 says: "The TU entry (which is the tooltip) of the field dictionary is the programmatically associated label." In Acrobat Pro you set it in each field's Properties, on the General tab.
+
+For radio buttons, the group needs a name ("Preferred contact method") and each button a meaningful value ("Email", "Phone").
+
+### A logical tab order
+
+Pressing Tab should move through the fields in the order they appear, top to bottom and left to right, not in the order they were created. (PDF3.) Set the page's tab order to follow the document structure, and check it.
+
+### Required fields and formats shown in words
+
+If a field is required, say so in its name and its visible label, not only with a red asterisk or a red border (PDF5). If a field expects a format, such as a date, put the format in the label and tooltip, and if the form checks entries, make the error message say what is wrong (PDF22).
+
+### Tagged, like the rest of the document
+
+The instructions, headings and labels around the fields should be tagged and in reading order, and each field should be in the tag structure, so a screen reader user meets the instructions before the fields they describe.
+
+### Enough room and contrast
+
+Labels should be readable at a glance, fields large enough to click, and borders visible against the background.
+
+## Print-and-sign forms
+
+Many organizations publish forms that are meant to be printed, filled in by hand and returned. People who are blind, have low vision or can't hold a pen may not be able to use them at all. Options, from best to simplest:
+
+- turn the form into an online form (see below);
+- make the PDF fillable with labeled fields, and accept it by email;
+- accept the same information another way, such as by email or phone, and say so clearly on the form.
+
+Signatures can be a sticking point. Check what your own rules accept, such as a typed name or a separate signed page, and offer that option to people who need it.
+
+## How to test a form
+
+1. **Keyboard only.** Put the mouse away. Tab through every field, fill in each one, tick each box and choose each option. Does focus go in a sensible order, and can you reach and use everything?
+2. **Listen.** With a screen reader such as NVDA (free for Windows) or VoiceOver (built into Macs), Tab through the form. Each field should announce a clear name and its type, such as "edit text" or "check box, not checked".
+3. **Check the instructions.** Are they read before the fields they explain?
+4. **Run an automated checker.** It can find fields without names and a missing tab order setting, but it can't tell whether a name makes sense. The [checking guide](/guides/check-pdf-accessibility) covers the rest.
+
+## When a web form is better
+
+A well-built web form is usually easier to make accessible than a PDF form, works better on phones, and sends the answers straight to you. Section508.gov notes that U.S. federal policy asks agencies to prioritize HTML and use PDFs only when necessary. If a form is used often, such as a permit application, a program registration or a records request, a web form is often the better investment. Keep a PDF version only if people need to print it, and make that version accessible too.
+
+</GuideArticle>

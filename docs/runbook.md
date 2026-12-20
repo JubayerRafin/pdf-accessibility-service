@@ -41,6 +41,10 @@ The important ones:
 The website reads `NEXT_PUBLIC_ENGINE_URL` (default `http://localhost:8000`) so that only the `/review` page may
 connect to the engine.
 
+Set `NEXT_PUBLIC_SITE_URL` to the public address (for example `https://example.org`, no trailing slash) when the
+site is built for launch. Canonical links, the sitemap, `robots.txt` and the guides' structured data use it; the
+default is `http://localhost:3000`.
+
 ## Run the stack in Docker
 
 ```bash
