@@ -33,3 +33,6 @@ eval/.cache/
 .DS_Store
 .idea/
 .vscode/
+
+# Claude Code local settings (kept on your own machine only)
+.claude/
