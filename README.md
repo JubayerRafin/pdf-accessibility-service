@@ -12,6 +12,9 @@ with a person reviewing every fixed file.
   maps, embeds free fonts with the same letter widths for fonts a file doesn't carry, proves that no page looks
   different, and validates every output with veraPDF. A review console
   walks a person through each file before it goes back.
+- **Online flow for pilots:** a client opens an access link, sends PDFs or a ZIP of PDFs, follows each file
+  through the queue and the review, and downloads the fixed files with a plain-language report. Files are
+  deleted by date (7 days by default). The whole service runs on one CPU server with Docker Compose.
 - **Measured:** **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
   rule after the engine, and **294 of 370 (79.5%)** already-tagged files (none did before; 143 before the engine
   embedded missing fonts), with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
@@ -292,6 +295,20 @@ of 2.8 s, but the same Lighthouse settings in CI measured the phase 1 code at 0.
 (applied throttling). My best guess is a slower measuring machine, because simulated LCP grows with the CPU
 time Lighthouse observes; the 2.8 s could not be reproduced.
 
+### Online flow (one machine)
+
+| Measure | Result |
+|---|---|
+| Files sent, fixed, approved and downloaded with reports and batch ZIP | 18 of 18 (13 PDFs and a ZIP of 5) |
+| Worker time per file, 3 CPU cores (median / slowest) | 5.5 s / 6.0 s |
+| Files left after the deletion date passed and the janitor ran | 0 |
+| Upload page: axe, Lighthouse accessibility, LCP, CLS | 0 violations, 100, 0.76 s, 0.003 |
+
+Measured on 2026-12-20 on a 4 vCPU machine with the worker held to 3 cores, Postgres, Redis, RQ and the real
+veraPDF (`deploy/smoke_test.py`). Tables there used SLANet-plus because PyTorch couldn't be installed on that
+machine; CI runs the same check in the Docker image with Docling on every pull request. Most of each file's
+time goes to veraPDF (before and after) and the page-by-page comparison that proves nothing looks different.
+
 ### Tests
 
 - Engine: 115 pytest tests, ruff, mypy strict. Four tests run the real veraPDF: the whole pipeline on an
@@ -302,6 +319,9 @@ time Lighthouse observes; the 2.8 s could not be reproduced.
 - Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
   sideways scrolling, 44 px tap targets, and a full walk through the review console with axe on every step.
+- Online flow: 21 engine tests (access links, other clients' files, ZIP bombs and fake PDFs, limits, the pause
+  switch, deletion by date) and browser tests of the upload page with axe on every state. CI also runs the
+  whole Docker stack: 18 files through upload, queue, fix, review, download and deletion.
 - Evaluation in CI: the samples, six synthetic documents and the two tagged showcase reports run through the
   engine on every push; CI fails if any page changes, the clean rate drops below 80%, or a repair loses any of
   the author's structure or descriptions or makes a rule fail.
@@ -326,14 +346,16 @@ reading order on pages where the layout and the file disagree. The review consol
 ## Layout
 
 ```
-apps/web     Next.js site: landing page, checker (Web Worker), guide template, review console
+apps/web     Next.js site: landing page, checker (Web Worker), guide template, upload page, review console
 engine       FastAPI API, RQ worker, pipeline stages, structure engine, veraPDF and Claude wrappers
 eval         dataset scripts, results, thresholds checked in CI
-docs         architecture, decisions, learning guide, runbook, disclaimer
+deploy       one-server stack (Docker Compose, Caddy), smoke test
+docs         architecture, decisions, learning guide, runbook, server runbook, disclaimer
 reference    the first prototype, read-only
 ```
 
 - [Architecture](docs/architecture.md) and [decisions](docs/decisions/)
+- [Deploy on one Hetzner server](docs/deploy-hetzner.md)
 - [Learning guide](docs/LEARNING_GUIDE.md)
 
 ## Versions checked on 2026-12-20
@@ -351,8 +373,8 @@ plan for scans.
 
 Turning heading-like styles that authors mapped to paragraphs into headings, OCR for scanned pages (and tables
 on them), table tags for files that already have tags but none for their tables, form fields, same-width fonts for Georgia and
-symbol fonts (and Arial's bullet), alt text quality measured by a person, Supabase Storage and Postgres wiring, and
-payments.
+symbol fonts (and Arial's bullet), alt text quality measured by a person, accounts and Supabase (the online flow
+uses access links and local storage behind interfaces Supabase can fill), a live server and domain, and payments.
 
 ## License
 
