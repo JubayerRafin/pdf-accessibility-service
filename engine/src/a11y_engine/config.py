@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -43,6 +44,11 @@ class Settings(BaseSettings):
     verapdf_timeout_s: int = 180
 
     # Claude: the model for each judgment step comes from here, never from code.
+    # None: on when ANTHROPIC_API_KEY is set. Without Claude, files are still tagged and the
+    # reviewer writes the alt text.
+    claude_enabled: bool | None = None
+    claude_max_figures: int = 40  # per file, to cap cost on picture-heavy files
+    claude_order_check_below: float = 0.9  # run the reading-order check under this agreement
     claude_default_model: str = "claude-opus-5-5"
     claude_step_models: dict[str, str] = Field(default_factory=dict)
     claude_effort: str = "medium"
@@ -55,6 +61,15 @@ class Settings(BaseSettings):
             "claude-haiku-5-5": ModelPrice(input=0.10, output=0.50),
         }
     )
+
+    # Review console: requests must carry this token. Empty turns the review endpoints off.
+    reviewer_token: str = ""
+
+    @property
+    def claude_on(self) -> bool:
+        if self.claude_enabled is not None:
+            return self.claude_enabled
+        return bool(os.environ.get("ANTHROPIC_API_KEY"))
 
     def model_for(self, step: str) -> str:
         return self.claude_step_models.get(step, self.claude_default_model)

@@ -17,6 +17,9 @@ dependencies = [
   "pypdf>=7.4",
   "anthropic>=2.23",
   "python-multipart>=0.0.20",
+  "pdfminer.six>=20251230",
+  "pypdfium2>=5",
+  "pillow>=12",
 ]
 
 [project.optional-dependencies]

@@ -26,6 +26,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         results = run_pipeline(ctx)
         if args.out and "output_path" in ctx.facts:
             shutil.copyfile(ctx.facts["output_path"], args.out)
+        if args.plan_out and "plan_path" in ctx.facts:
+            shutil.copyfile(ctx.facts["plan_path"], args.plan_out)
         print(json.dumps([asdict(r) for r in results], default=str, indent=2))
         return 1 if any(r.status.value == "failed" for r in results) else 0
     finally:
@@ -54,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("run", help="run the pipeline on one PDF")
     r.add_argument("pdf")
     r.add_argument("--out", help="where to write the fixed PDF")
+    r.add_argument("--plan-out", help="where to write the structure plan (JSON) for review")
     r.set_defaults(fn=cmd_run)
     pu = sub.add_parser("purge", help="delete files past the retention period")
     pu.set_defaults(fn=cmd_purge)

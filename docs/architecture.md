@@ -16,9 +16,9 @@ flowchart LR
   subgraph Engine["Fix engine (Docker, non-root)"]
     API["FastAPI\nquote · upload URL · jobs · review · download"] --> Q[(Redis queue)]
     Q --> WK["RQ worker"]
-    WK --> P["Pipeline\nintake → baseline → text layer → layout → structure →\njudgment → settings → validate → review → deliver"]
+    WK --> P["Pipeline\nintake → baseline → text layer → layout → judgment →\nstructure → settings → validate → review → deliver"]
     P --> V["veraPDF CLI\nPDF/UA-1"]
-    P -. "phase 2: judgment calls\n(JSON schema)" .-> C["Claude API\nvia JudgmentClient"]
+    P -. "judgment calls, when a key is set\n(JSON schema)" .-> C["Claude API\nvia JudgmentClient"]
     API --> DB[("Jobs table\nSQLite / Postgres\nno file contents")]
     WK --> S[("Object storage\nsigned URLs")]
   end
@@ -41,9 +41,15 @@ flowchart LR
 ## Engine
 
 - Code decides the flow; every stage has the same interface (`Stage.run(ctx) -> StageResult`).
-- Phase 1 runs **intake**, **baseline** (veraPDF), **settings** (title, language, DisplayDocTitle, MarkInfo,
-  tab order), **validate** (page content and text unchanged, veraPDF again, no newly failing rules), **review**
-  and **deliver**. Text layer, layout, structure and judgment are stubs with fixed interfaces.
+- Stages: **intake**, **baseline** (veraPDF), **text layer** (stub until phase 3), **layout** (blocks, roles,
+  reading order from the PDF's own text; [ADR 8](decisions/0008-layout-from-the-pdf-text.md)), **judgment**
+  (Claude alt text drafts and reading-order check, only when a key is set), **structure** (the tag writer;
+  [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (title, language, DisplayDocTitle,
+  MarkInfo, tab order, font Unicode maps), **validate** (drawing operators and pixels unchanged, text unchanged
+  or improved by font maps, veraPDF again, no newly failing rules, PDF/UA identifier only when nothing else
+  fails), **review** and **deliver**.
+- Files that already have tags, have form fields or are scans skip layout, judgment and structure with a
+  stated reason and still get the settings fixes.
 - The job table stores status, counts and stage summaries only. Before/after values (such as a derived title)
   live in a per-job report object that follows the file retention rules.
 - Downloads unlock only after a person approves the job. Originals are deleted when the review is recorded;
