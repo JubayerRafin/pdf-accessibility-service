@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "eval:checker": "tsx ../../eval/scripts/checker_eval.ts",
+    "eval:checker": "tsx scripts/eval-checker.ts",
     "postinstall": "node scripts/copy-pdfjs-assets.mjs",
     "prebuild": "node scripts/copy-pdfjs-assets.mjs"
   },

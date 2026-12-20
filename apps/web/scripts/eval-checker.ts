@@ -13,7 +13,7 @@ import { analyzePdf, isError } from "../src/lib/checker";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const PDFJS = resolve(import.meta.dirname, "../node_modules/pdfjs-dist");
-const small = process.argv.includes("--small");
+const small = process.argv.includes("--small"); // pnpm passes "--" through, which is fine
 const baselinePath = join(ROOT, "eval/results", small ? "baseline-small.json" : "baseline.json");
 const baseline = JSON.parse(readFileSync(baselinePath, "utf8")) as {
   files: { id: string; path: string; split: string; source: string }[];

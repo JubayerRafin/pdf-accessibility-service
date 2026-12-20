@@ -1,0 +1,195 @@
+{
+ "generated_at": "2026-12-20T00:12:55+00:00",
+ "verapdf_profile": "PDF/UA-1",
+ "dataset": "PDF-Accessibility-Benchmark@9f176e08 + prototype samples",
+ "seconds": 1.8,
+ "files": [
+  {
+   "id": "62aea910a6344858",
+   "path": "reference/pdf-a11y-prototype/samples/1-tagged-report.pdf",
+   "source": "samples",
+   "criterion": "prototype",
+   "label": "1-tagged-report",
+   "split": "dev",
+   "verapdf": {
+    "passed_all": true,
+    "passed_rules": 106,
+    "failed_rules": 0,
+    "failed": {}
+   }
+  },
+  {
+   "id": "e0d7a2810cf185dc",
+   "path": "reference/pdf-a11y-prototype/samples/2-tagged-picture-missing-description.pdf",
+   "source": "samples",
+   "criterion": "prototype",
+   "label": "2-tagged-picture-missing-description",
+   "split": "test",
+   "verapdf": {
+    "passed_all": false,
+    "passed_rules": 105,
+    "failed_rules": 1,
+    "failed": {
+     "7.3-1": {
+      "failed_checks": 1,
+      "description": "Figure tags shall include an alternative representation or replacement text that represents the contents marked with the Figure tag as noted in ISO 32000-1:2008, 14.7.2, Table 323"
+     }
+    }
+   }
+  },
+  {
+   "id": "8f23f76d3fbe22c4",
+   "path": "reference/pdf-a11y-prototype/samples/3-untagged-report.pdf",
+   "source": "samples",
+   "criterion": "prototype",
+   "label": "3-untagged-report",
+   "split": "dev",
+   "verapdf": {
+    "passed_all": false,
+    "passed_rules": 101,
+    "failed_rules": 5,
+    "failed": {
+     "6.2-1": {
+      "failed_checks": 1,
+      "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+     },
+     "7.1-3": {
+      "failed_checks": 27,
+      "description": "Content shall be marked as Artifact or tagged as real content"
+     },
+     "7.1-8": {
+      "failed_checks": 1,
+      "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-1:2008, 14.3.2. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+     },
+     "7.1-11": {
+      "failed_checks": 1,
+      "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-1:2008, 14.7"
+     },
+     "7.1-10": {
+      "failed_checks": 1,
+      "description": "The document catalog dictionary shall include a ViewerPreferences dictionary containing a DisplayDocTitle key, whose value shall be true"
+     }
+    }
+   }
+  },
+  {
+   "id": "753f3b5d34bc71c7",
+   "path": "reference/pdf-a11y-prototype/samples/4-scanned-report.pdf",
+   "source": "samples",
+   "criterion": "prototype",
+   "label": "4-scanned-report",
+   "split": "dev",
+   "verapdf": {
+    "passed_all": false,
+    "passed_rules": 101,
+    "failed_rules": 5,
+    "failed": {
+     "6.2-1": {
+      "failed_checks": 1,
+      "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+     },
+     "7.1-3": {
+      "failed_checks": 1,
+      "description": "Content shall be marked as Artifact or tagged as real content"
+     },
+     "7.1-8": {
+      "failed_checks": 1,
+      "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-1:2008, 14.3.2. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+     },
+     "7.1-10": {
+      "failed_checks": 1,
+      "description": "The document catalog dictionary shall include a ViewerPreferences dictionary containing a DisplayDocTitle key, whose value shall be true"
+     },
+     "7.1-11": {
+      "failed_checks": 1,
+      "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-1:2008, 14.7"
+     }
+    }
+   }
+  },
+  {
+   "id": "4701320748ede073",
+   "path": "reference/pdf-a11y-prototype/samples/5-long-untagged-form.pdf",
+   "source": "samples",
+   "criterion": "prototype",
+   "label": "5-long-untagged-form",
+   "split": "dev",
+   "verapdf": {
+    "passed_all": false,
+    "passed_rules": 95,
+    "failed_rules": 11,
+    "failed": {
+     "7.1-11": {
+      "failed_checks": 1,
+      "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-1:2008, 14.7"
+     },
+     "6.2-1": {
+      "failed_checks": 1,
+      "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+     },
+     "7.18.1-3": {
+      "failed_checks": 1,
+      "description": "A form field shall have a TU key present or all its Widget annotations shall have alternative descriptions (in the form of an Alt entry in the enclosing structure elements)"
+     },
+     "7.18.3-1": {
+      "failed_checks": 1,
+      "description": "Every page on which there is an annotation shall contain in its page dictionary the key Tabs, and its value shall be S"
+     },
+     "7.1-10": {
+      "failed_checks": 1,
+      "description": "The document catalog dictionary shall include a ViewerPreferences dictionary containing a DisplayDocTitle key, whose value shall be true"
+     },
+     "7.21.4.1-1": {
+      "failed_checks": 2,
+      "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-1:2008, 9.9"
+     },
+     "7.18.4-1": {
+      "failed_checks": 2,
+      "description": "A Widget annotation shall be nested within a Form tag per ISO 32000-1:2008, 14.8.4.5, Table 340"
+     },
+     "7.2-25": {
+      "failed_checks": 1,
+      "description": "Natural language in the TU key for form fields shall be determined"
+     },
+     "7.1-3": {
+      "failed_checks": 25,
+      "description": "Content shall be marked as Artifact or tagged as real content"
+     },
+     "7.2-34": {
+      "failed_checks": 25,
+      "description": "Natural language for text in page content shall be determined"
+     },
+     "7.1-8": {
+      "failed_checks": 1,
+      "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-1:2008, 14.3.2. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+     }
+    }
+   }
+  },
+  {
+   "id": "f5b2b5531c991038",
+   "path": "reference/pdf-a11y-prototype/samples/6-password-protected.pdf",
+   "source": "samples",
+   "criterion": "prototype",
+   "label": "6-password-protected",
+   "split": "dev",
+   "verapdf": {
+    "error": "veraPDF could not validate the file"
+   }
+  }
+ ],
+ "rules_seen": {
+  "6.2-1": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true",
+  "7.1-10": "The document catalog dictionary shall include a ViewerPreferences dictionary containing a DisplayDocTitle key, whose value shall be true",
+  "7.1-11": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-1:2008, 14.7",
+  "7.1-3": "Content shall be marked as Artifact or tagged as real content",
+  "7.1-8": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-1:2008, 14.3.2. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML",
+  "7.18.1-3": "A form field shall have a TU key present or all its Widget annotations shall have alternative descriptions (in the form of an Alt entry in the enclosing structure elements)",
+  "7.18.3-1": "Every page on which there is an annotation shall contain in its page dictionary the key Tabs, and its value shall be S",
+  "7.18.4-1": "A Widget annotation shall be nested within a Form tag per ISO 32000-1:2008, 14.8.4.5, Table 340",
+  "7.2-25": "Natural language in the TU key for form fields shall be determined",
+  "7.2-34": "Natural language for text in page content shall be determined",
+  "7.21.4.1-1": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-1:2008, 9.9",
+  "7.3-1": "Figure tags shall include an alternative representation or replacement text that represents the contents marked with the Figure tag as noted in ISO 32000-1:2008, 14.7.2, Table 323"
+ }
+}

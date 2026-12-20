@@ -1,5 +1,5 @@
-const fs=require('fs'); const L=require('pdf-lib'); const S=require('/home/user/a11y/src/samples.js');
-const out='/home/user/a11y/samples/out/gen'; fs.mkdirSync(out,{recursive:true});
+const fs=require('fs'); const L=require('pdf-lib'); const S=require(require('path').join(__dirname, '../src/samples.js'));
+const out=require('path').join(__dirname, '../samples/out/gen'); fs.mkdirSync(out,{recursive:true});
 (async()=>{
  fs.writeFileSync(out+'/sample-good.pdf', await S.good(L));
  fs.writeFileSync(out+'/sample-bad.pdf', await S.bad(L));

@@ -31,4 +31,4 @@ full PDF/UA (veraPDF checks ~100 machine rules). Encrypted files: values of Lang
 
 ## Run tests
 cd test && npm install && npm install jsdom@24 && node run.js ../src/core.js ../samples/*.pdf && node ui.js
-(ui.js and mk.js have absolute paths from the build session; adjust them.)
+(ui.js and mk.js expect generated files in samples/out; run mk.js first.)

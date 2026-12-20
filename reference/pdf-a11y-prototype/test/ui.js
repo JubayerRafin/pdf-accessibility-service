@@ -1,6 +1,6 @@
 const fs = require('fs'); const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
-const src = '/home/user/a11y/src', nm = path.join(__dirname, 'node_modules');
+const src = path.join(__dirname, '../src'), nm = path.join(__dirname, 'node_modules');
 let html = fs.readFileSync(src + '/index.html', 'utf8');
 const map = {
   'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js': nm + '/pdf-lib/dist/pdf-lib.min.js',
@@ -31,7 +31,7 @@ async function until(fn, ms = 30000) { const t = Date.now(); while (Date.now() -
     console.log(' problems:', [...d.querySelectorAll('#problems .check .t')].map((e) => e.textContent).join(' | '));
     console.log(' fix list:', d.getElementById('fixList').children.length, 'items; error box:', JSON.stringify(d.getElementById('errorBox').textContent));
   }
-  const S='/home/user/a11y/samples/out/';
+  const S=path.join(__dirname, '../samples/out/') + '/';
   for (const f of ['tagged/report-alt.pdf','scan/scanned.pdf','gen/long-form.pdf','pw/report-alt.pdf','gen/not-a-pdf.pdf']) {
     d.getElementById('result').classList.remove('on'); d.getElementById('errorBox').innerHTML='';
     const inp = d.getElementById('file');

@@ -1,0 +1,25 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^engine/
+      - id: ruff-format
+        files: ^engine/
+  - repo: local
+    hooks:
+      - id: web-lint
+        name: web lint
+        entry: pnpm --filter web lint
+        language: system
+        files: ^apps/web/
+        pass_filenames: false
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=6000]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace

@@ -1,0 +1,63 @@
+# Architecture
+
+Two products share one repository:
+
+1. **Checker** (`apps/web`): a free website that checks a PDF in the visitor's browser. Nothing is uploaded.
+2. **Fix engine** (`engine/`): a service that repairs PDFs so screen readers can use them, with a person
+   reviewing every fixed file before it is delivered.
+
+```mermaid
+flowchart LR
+  subgraph Browser["Visitor's browser"]
+    UI["Next.js page\n(landing, checker, guides)"] -->|"file bytes\n(postMessage)"| W["Web Worker\npdf.js + pdf-lib\n25 checks"]
+    W -->|report| UI
+    UI -->|"HTML report /\nprint to PDF"| R[(Report file)]
+  end
+  subgraph Engine["Fix engine (Docker, non-root)"]
+    API["FastAPI\nquote · upload URL · jobs · review · download"] --> Q[(Redis queue)]
+    Q --> WK["RQ worker"]
+    WK --> P["Pipeline\nintake → baseline → text layer → layout → structure →\njudgment → settings → validate → review → deliver"]
+    P --> V["veraPDF CLI\nPDF/UA-1"]
+    P -. "phase 2: judgment calls\n(JSON schema)" .-> C["Claude API\nvia JudgmentClient"]
+    API --> DB[("Jobs table\nSQLite / Postgres\nno file contents")]
+    WK --> S[("Object storage\nsigned URLs")]
+  end
+  UI -. "phase 2: order a fix" .-> API
+  H["Human reviewer"] -->|"approve / reject"| API
+```
+
+## Checker
+
+- `src/lib/checker/structure.ts` reads the file structure with pdf-lib: tags, role map, headings, tables, lists,
+  annotations, form fields, fonts, security settings.
+- `src/lib/checker/content.ts` reads the page content with pdf.js: text, pictures, and which drawing operations
+  sit outside tagged or artifact marked content.
+- `src/lib/checker/checks.ts` turns those facts into 25 checks with a status (pass, warn, fail, not applicable,
+  could not check), a plain-language detail, and why/how copy from `copy.ts`.
+- The same module runs in a Web Worker in the browser and in Node for tests and evaluation.
+- The page's Content Security Policy only allows connections back to the same site (`connect-src 'self'`), so
+  the page cannot send a file anywhere else.
+
+## Engine
+
+- Code decides the flow; every stage has the same interface (`Stage.run(ctx) -> StageResult`).
+- Phase 1 runs **intake**, **baseline** (veraPDF), **settings** (title, language, DisplayDocTitle, MarkInfo,
+  tab order), **validate** (page content and text unchanged, veraPDF again, no newly failing rules), **review**
+  and **deliver**. Text layer, layout, structure and judgment are stubs with fixed interfaces.
+- The job table stores status, counts and stage summaries only. Before/after values (such as a derived title)
+  live in a per-job report object that follows the file retention rules.
+- Downloads unlock only after a person approves the job. Originals are deleted when the review is recorded;
+  outputs and reports expire after 7 days (`a11y-engine purge`).
+- `llm/client.py` wraps the Claude API: model per step from settings (default `claude-opus-5-5`), PDF text
+  wrapped as data, JSON schema output validated again with Pydantic, and one log line per call with model,
+  tokens, cost and time per page. Claude never decides that a file passes.
+
+## Targets and how they are measured
+
+| Target | Measured by | Phase 1 result |
+|---|---|---|
+| Checker agrees with veraPDF on shared rules ≥ 90% | `eval/scripts/agreement.py` | see README |
+| Settings fixes move title, language, display-title rules from fail to pass | `eval/scripts/settings_fix_eval.py` | see README |
+| Settings fixes never change page content or text | content-stream hashes and text diff per file | see README |
+| Lighthouse accessibility 100, axe 0 violations on every page | `lighthouserc.json`, `e2e/site.spec.ts` | see README |
+| LCP < 2.5 s, CLS < 0.1, landing JS ≈ 150 KB gzipped | Lighthouse (mobile, simulated) | see README |

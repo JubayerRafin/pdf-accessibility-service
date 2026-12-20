@@ -1,0 +1,96 @@
+{
+ "generated_at": "2026-12-20T00:13:00Z",
+ "dataset": "PDF-Accessibility-Benchmark@9f176e08 + prototype samples",
+ "files_fixed": 5,
+ "content_unchanged": 5,
+ "seconds_for_fixes": 0.1,
+ "rows": [
+  {
+   "fix": "title (7.1-8, 7.1-9)",
+   "failing_before": 3,
+   "pass_after": 3,
+   "share": 1.0,
+   "test_failing_before": 0,
+   "test_pass_after": 0
+  },
+  {
+   "fix": "display title (7.1-10)",
+   "failing_before": 3,
+   "pass_after": 3,
+   "share": 1.0,
+   "test_failing_before": 0,
+   "test_pass_after": 0
+  },
+  {
+   "fix": "language of page text (7.2-34)",
+   "failing_before": 1,
+   "pass_after": 1,
+   "share": 1.0,
+   "test_failing_before": 0,
+   "test_pass_after": 0
+  },
+  {
+   "fix": "language of metadata (7.2-33)",
+   "failing_before": 0,
+   "pass_after": 0,
+   "share": null,
+   "test_failing_before": 0,
+   "test_pass_after": 0
+  },
+  {
+   "fix": "tab order (7.18.3-1)",
+   "failing_before": 1,
+   "pass_after": 1,
+   "share": 1.0,
+   "test_failing_before": 0,
+   "test_pass_after": 0
+  },
+  {
+   "fix": "marked as tagged (6.2-1)",
+   "failing_before": 3,
+   "pass_after": 0,
+   "share": 0.0,
+   "test_failing_before": 0,
+   "test_pass_after": 0
+  }
+ ],
+ "regressions": {},
+ "files": {
+  "62aea910a6344858": {
+   "changes": [],
+   "needs_review": [],
+   "content_unchanged": true
+  },
+  "e0d7a2810cf185dc": {
+   "changes": [],
+   "needs_review": [],
+   "content_unchanged": true
+  },
+  "8f23f76d3fbe22c4": {
+   "changes": [
+    "display_doc_title"
+   ],
+   "needs_review": [],
+   "content_unchanged": true
+  },
+  "753f3b5d34bc71c7": {
+   "changes": [
+    "display_doc_title"
+   ],
+   "needs_review": [],
+   "content_unchanged": true
+  },
+  "4701320748ede073": {
+   "changes": [
+    "title",
+    "lang",
+    "display_doc_title",
+    "tab_order"
+   ],
+   "needs_review": [
+    "title"
+   ],
+   "content_unchanged": true
+  }
+ }
+}

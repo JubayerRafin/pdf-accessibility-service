@@ -1,0 +1,267 @@
+{
+ "generated_at": "2026-12-20T00:12:55+00:00",
+ "dataset": "PDF-Accessibility-Benchmark@9f176e08 + prototype samples",
+ "summary": {
+  "pairs": 50,
+  "agreement": 0.98,
+  "test_pairs": 13,
+  "test_agreement": 1.0,
+  "target": 0.9
+ },
+ "checks": [
+  {
+   "check": "tagged",
+   "verapdf_rules": [
+    "6.2-1",
+    "7.1-11"
+   ],
+   "tagged_files_only": false,
+   "files": 5,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 3,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "displayTitle",
+   "verapdf_rules": [
+    "7.1-10"
+   ],
+   "tagged_files_only": false,
+   "files": 5,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 3,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "metadata",
+   "verapdf_rules": [
+    "7.1-8",
+    "7.1-9"
+   ],
+   "tagged_files_only": false,
+   "files": 5,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 3,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "lang",
+   "verapdf_rules": [
+    "7.2-34"
+   ],
+   "tagged_files_only": false,
+   "files": 5,
+   "agreement": 0.8,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 1,
+   "only_checker_flags": 1,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "contentTagged",
+   "verapdf_rules": [
+    "7.1-3"
+   ],
+   "tagged_files_only": false,
+   "files": 5,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 3,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "roles",
+   "verapdf_rules": [
+    "7.1-5"
+   ],
+   "tagged_files_only": true,
+   "files": 2,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 0,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "alt",
+   "verapdf_rules": [
+    "7.3-1"
+   ],
+   "tagged_files_only": true,
+   "files": 2,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 1,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "headingOrder",
+   "verapdf_rules": [
+    "7.4.2-1"
+   ],
+   "tagged_files_only": true,
+   "files": 2,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 0,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "lists",
+   "verapdf_rules": [
+    "7.2-20"
+   ],
+   "tagged_files_only": true,
+   "files": 2,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 0,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "tableScope",
+   "verapdf_rules": [
+    "7.5-1"
+   ],
+   "tagged_files_only": true,
+   "files": 2,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 0,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "tabOrder",
+   "verapdf_rules": [
+    "7.18.3-1"
+   ],
+   "tagged_files_only": false,
+   "files": 1,
+   "agreement": 1.0,
+   "test_files": 0,
+   "test_agreement": null,
+   "both_flag": 1,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "formFields",
+   "verapdf_rules": [
+    "7.18.1-3"
+   ],
+   "tagged_files_only": false,
+   "files": 1,
+   "agreement": 1.0,
+   "test_files": 0,
+   "test_agreement": null,
+   "both_flag": 1,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "formTags",
+   "verapdf_rules": [
+    "7.18.4-1"
+   ],
+   "tagged_files_only": true,
+   "files": 0,
+   "agreement": null,
+   "test_files": 0,
+   "test_agreement": null,
+   "both_flag": 0,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "linkTags",
+   "verapdf_rules": [
+    "7.18.5-1"
+   ],
+   "tagged_files_only": false,
+   "files": 0,
+   "agreement": null,
+   "test_files": 0,
+   "test_agreement": null,
+   "both_flag": 0,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "linkText",
+   "verapdf_rules": [
+    "7.18.5-2"
+   ],
+   "tagged_files_only": false,
+   "files": 0,
+   "agreement": null,
+   "test_files": 0,
+   "test_agreement": null,
+   "both_flag": 0,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "fonts",
+   "verapdf_rules": [
+    "7.21.4.1-1"
+   ],
+   "tagged_files_only": false,
+   "files": 4,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 1,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "unicode",
+   "verapdf_rules": [
+    "7.21.7-1"
+   ],
+   "tagged_files_only": false,
+   "files": 4,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 0,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  },
+  {
+   "check": "permissions",
+   "verapdf_rules": [
+    "7.16-1"
+   ],
+   "tagged_files_only": false,
+   "files": 5,
+   "agreement": 1.0,
+   "test_files": 1,
+   "test_agreement": 1.0,
+   "both_flag": 0,
+   "only_checker_flags": 0,
+   "only_verapdf_flags": 0
+  }
+ ]
+}
