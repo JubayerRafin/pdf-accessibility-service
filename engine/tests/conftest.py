@@ -62,6 +62,7 @@ def settings(tmp_path: Path, fake_verapdf: str) -> Settings:
         public_base_url="http://testserver",
         claude_enabled=False,
         reviewer_token="review-token-123",
+        anonymous_jobs=True,
     )
 
 

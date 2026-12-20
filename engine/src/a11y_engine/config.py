@@ -26,14 +26,35 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     signing_secret: str = Field(default="dev-only-change-me", min_length=8)
     public_base_url: str = "http://localhost:8000"
+    site_url: str = "http://localhost:3000"  # the website; access links point at {site_url}/upload
     upload_url_ttl_s: int = 900
     download_url_ttl_s: int = 3600
-    output_retention_days: int = 7
+    # Every uploaded file, fixed file and report is deleted this many days after upload
+    # (`a11y-engine purge`, run by the janitor service). Originals go sooner: when the review
+    # is recorded.
+    output_retention_days: int = Field(default=7, ge=1, le=90)
 
     # Limits (the worker also enforces memory and time limits at the container level)
     max_upload_bytes: int = 50 * 1024 * 1024
     max_pages: int = 500
     job_timeout_s: int = 600
+
+    # Online flow for pilot clients (see docs/decisions/0012-online-flow.md)
+    accepting_orders: bool = True  # the pause switch: False refuses new batches politely
+    pause_message: str = "We are not taking new files right now. Please try again later."
+    max_zip_bytes: int = 200 * 1024 * 1024
+    max_zip_uncompressed_bytes: int = 500 * 1024 * 1024
+    max_zip_entries: int = 500  # entries of any kind in one ZIP
+    max_zip_ratio: int = 100  # uncompressed / compressed, per entry; more looks like a ZIP bomb
+    max_files_per_batch: int = 50
+    files_per_day: int = 200  # per client, unless the client has its own number
+    batches_per_day: int = 50  # per client
+    access_link_days: int = 60  # how long a new pilot access link works
+    rate_per_minute: int = 120  # API calls per client (or per address before sign-in)
+    auth_failures_per_minute: int = 10  # wrong access codes per address
+    # The plain /v1/uploads and /v1/jobs endpoints take files from anyone. Off in production:
+    # clients send files through /v1/client with an access link.
+    anonymous_jobs: bool = False
 
     # Pricing for quotes. Placeholder numbers until pricing is decided.
     price_per_page_usd: float = 1.50
@@ -79,6 +100,8 @@ class Settings(BaseSettings):
     # Review console: requests must carry this token. Empty turns the review endpoints off.
     reviewer_token: str = ""
     review_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    # where the website (upload page) is served from, for CORS; same origin needs nothing
+    site_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
     @property
     def claude_on(self) -> bool:
