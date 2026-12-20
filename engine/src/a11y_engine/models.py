@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -63,3 +63,24 @@ class ReviewRequest(BaseModel):
 class DownloadResponse(BaseModel):
     download_url: str
     expires_at: int
+
+
+class QueueItem(BaseModel):
+    id: str
+    pages: int | None
+    created_at: datetime
+    tagged: bool
+    open_items: int
+
+
+class ReviewPayload(BaseModel):
+    """Everything the review console shows for one file. Holds text snippets: reviewer only."""
+
+    job: JobResponse
+    plan: dict[str, Any] | None
+    open_items: list[str]
+    verapdf_before: dict[str, Any] | None
+    verapdf_after: dict[str, Any] | None
+    integrity: dict[str, Any] | None
+    identifier: str | None
+    stages: list[StageSummary]

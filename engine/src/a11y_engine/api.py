@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import hmac
+import json
 import secrets
+import shutil
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from a11y_engine import __version__
@@ -17,15 +22,21 @@ from a11y_engine.models import (
     DownloadResponse,
     JobCreate,
     JobResponse,
+    QueueItem,
     QuoteRequest,
     QuoteResponse,
+    ReviewPayload,
     ReviewRequest,
     StageSummary,
     UploadRequest,
     UploadResponse,
 )
 from a11y_engine.pricing import quote
+from a11y_engine.review import EditError, PlanEdits, apply_edits, rewrite
 from a11y_engine.storage import LocalStorage, Storage
+from a11y_engine.structure.plan import StructurePlan
+from a11y_engine.structure.verify import render_png
+from a11y_engine.worker import plan_key, report_key
 
 Enqueue = Callable[[str, str], None]
 
@@ -61,6 +72,32 @@ def create_app(
     enqueue = enqueue or _rq_enqueue(settings)
 
     app = FastAPI(title="PDF accessibility engine", version=__version__)
+    if settings.review_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.review_origins,
+            allow_methods=["GET", "POST", "PUT"],
+            allow_headers=["Content-Type", "X-Reviewer-Token"],
+        )
+
+    def reviewer(x_reviewer_token: str = Header(default="")) -> None:
+        """Only the reviewer may read plans, edit them or record a decision."""
+        if not settings.reviewer_token:
+            raise HTTPException(503, "Review is turned off (no reviewer token configured)")
+        if not hmac.compare_digest(x_reviewer_token.encode(), settings.reviewer_token.encode()):
+            raise HTTPException(401, "Reviewer token missing or wrong")
+
+    def load_plan(job: Job) -> StructurePlan | None:
+        key = plan_key(job.id)
+        if not storage.exists(key):
+            return None
+        return StructurePlan.model_validate_json(storage.path(key).read_text())
+
+    def load_report(job: Job) -> dict[str, object]:
+        if not job.report_key or not storage.exists(job.report_key):
+            return {}
+        data: dict[str, object] = json.loads(storage.path(job.report_key).read_text())
+        return data
 
     def get_job(job_id: str) -> Job:
         job = store.get(job_id)
@@ -143,10 +180,17 @@ def create_app(
     def job_status(job: Job = Depends(get_job)) -> JobResponse:  # noqa: B008
         return to_response(job)
 
-    @app.post("/v1/jobs/{job_id}/review", response_model=JobResponse)
+    @app.post(
+        "/v1/jobs/{job_id}/review", response_model=JobResponse, dependencies=[Depends(reviewer)]
+    )
     def review(body: ReviewRequest, job: Job = Depends(get_job)) -> JobResponse:  # noqa: B008
         if job.status != "awaiting_review":
             raise HTTPException(409, f"Job is {job.status}, not awaiting review")
+        plan = load_plan(job)
+        if body.approved and plan is not None and plan.open_items():
+            raise HTTPException(
+                409, {"message": "Some items still need a check", "open_items": plan.open_items()}
+            )
         decision = {
             "decision": "approved" if body.approved else "rejected",
             "reviewer": body.reviewer,
@@ -160,6 +204,103 @@ def create_app(
         fresh = store.get(job.id)
         assert fresh is not None
         return to_response(fresh)
+
+    @app.get("/v1/review/queue", response_model=list[QueueItem], dependencies=[Depends(reviewer)])
+    def review_queue() -> list[QueueItem]:
+        out: list[QueueItem] = []
+        for job in store.with_status("awaiting_review"):
+            plan = load_plan(job)
+            out.append(
+                QueueItem(
+                    id=job.id,
+                    pages=job.pages,
+                    created_at=job.created_at,
+                    tagged=plan is not None,
+                    open_items=len(plan.open_items()) if plan else 0,
+                )
+            )
+        return out
+
+    def payload(job: Job) -> ReviewPayload:
+        plan = load_plan(job)
+        report = load_report(job)
+        raw_stages: list[dict[str, Any]] = report.get("stages", [])  # type: ignore[assignment]
+        stages = {s["stage"]: s for s in raw_stages}
+        validate = stages.get("validate", {}).get("data", {})
+        baseline = stages.get("baseline", {}).get("data", {})
+        return ReviewPayload(
+            job=to_response(job),
+            plan=plan.model_dump() if plan else None,
+            open_items=plan.open_items() if plan else [],
+            verapdf_before=baseline or None,
+            verapdf_after=validate.get("after"),
+            integrity=validate.get("integrity"),
+            identifier=validate.get("identifier"),
+            stages=[
+                StageSummary(
+                    stage=s["stage"], status=s["status"], summary=s["summary"], seconds=s["seconds"]
+                )
+                for s in stages.values()
+            ],
+        )
+
+    @app.get(
+        "/v1/review/jobs/{job_id}", response_model=ReviewPayload, dependencies=[Depends(reviewer)]
+    )
+    def review_job(job: Job = Depends(get_job)) -> ReviewPayload:  # noqa: B008
+        return payload(job)
+
+    @app.get("/v1/review/jobs/{job_id}/pages/{page}", dependencies=[Depends(reviewer)])
+    def review_page(
+        page: int,
+        version: str = Query("fixed", pattern="^(fixed|original)$"),
+        job: Job = Depends(get_job),  # noqa: B008
+    ) -> Response:
+        key = job.output_key if version == "fixed" else job.upload_key
+        if not key or not storage.exists(key):
+            raise HTTPException(404, "File not available")
+        if not 1 <= page <= (job.pages or 0):
+            raise HTTPException(404, "No such page")
+        png = render_png(storage.path(key), page - 1, scale=1.5)
+        return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+    @app.put(
+        "/v1/review/jobs/{job_id}/plan",
+        response_model=ReviewPayload,
+        dependencies=[Depends(reviewer)],
+    )
+    def edit_plan(edits: PlanEdits, job: Job = Depends(get_job)) -> ReviewPayload:  # noqa: B008
+        if job.status != "awaiting_review":
+            raise HTTPException(409, f"Job is {job.status}, not awaiting review")
+        plan = load_plan(job)
+        if plan is None:
+            raise HTTPException(409, "This file has no structure plan to edit")
+        try:
+            new_plan = apply_edits(plan, edits)
+        except EditError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        results, output, work = rewrite(
+            storage.path(job.upload_key), "document.pdf", new_plan, settings
+        )
+        try:
+            if output is None:
+                failed = next(r for r in results if r.status.value == "failed")
+                raise HTTPException(422, f"The edited file did not pass: {failed.summary}")
+            plan_file = work / "plan.json"
+            plan_file.write_text(new_plan.model_dump_json(indent=1))
+            report_file = work / "report.json"
+            report_file.write_text(
+                json.dumps({"job_id": job.id, "stages": [r.__dict__ for r in results]}, default=str)
+            )
+            assert job.output_key
+            storage.put_file(job.output_key, output)
+            storage.put_file(plan_key(job.id), plan_file)
+            storage.put_file(job.report_key or report_key(job.id), report_file)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        fresh = store.get(job.id)
+        assert fresh is not None
+        return payload(fresh)
 
     @app.get("/v1/jobs/{job_id}/download", response_model=DownloadResponse)
     def download(job: Job = Depends(get_job)) -> DownloadResponse:  # noqa: B008

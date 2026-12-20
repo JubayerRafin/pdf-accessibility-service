@@ -1,6 +1,7 @@
 from pathlib import Path
 from urllib.parse import urlparse
 
+import pikepdf
 import pytest
 from fastapi.testclient import TestClient
 
@@ -20,6 +21,9 @@ def env(settings):
 
     app = create_app(settings, store, storage, enqueue)
     return TestClient(app), store, storage
+
+
+H = {"X-Reviewer-Token": "review-token-123"}
 
 
 def rel(url: str) -> str:
@@ -69,11 +73,39 @@ def test_full_flow(env, untagged_pdf: Path) -> None:
     jid = job["id"]
     assert client.get(f"/v1/jobs/{jid}/download").status_code == 409  # not reviewed yet
 
-    r = client.post(f"/v1/jobs/{jid}/review", json={"approved": True, "reviewer": "Jubayer"})
+    # approval waits until the picture has a description and every flagged item is checked
+    r = client.post(f"/v1/jobs/{jid}/review", json={"approved": True, "reviewer": "J"}, headers=H)
+    assert r.status_code == 409 and r.json()["detail"]["open_items"]
+
+    review = client.get(f"/v1/review/jobs/{jid}", headers=H).json()
+    assert review["verapdf_after"]["failed_rules"] == 0  # the fake CLI is clean for tagged files
+    assert review["integrity"]["pages_rendering_differently"] == []
+    plan = review["plan"]
+    fig = next(b for p in plan["pages"] for b in p["blocks"] if b["role"] == "figure")
+    page = client.get(f"/v1/review/jobs/{jid}/pages/1", headers=H)
+    assert page.status_code == 200 and page.content.startswith(b"\x89PNG")
+
+    edits = {
+        "blocks": [{"id": fig["id"], "alt": "Line chart: visits rose from 2023 to 2026"}],
+        "title": "Riverside Library Annual Report 2026",
+        "confirm_all": True,
+    }
+    r = client.put(f"/v1/review/jobs/{jid}/plan", json=edits, headers=H)
+    assert r.status_code == 200, r.text
+    assert r.json()["open_items"] == []
+    with pikepdf.open(storage.path(f"outputs/{jid.replace('-', '')}.pdf")) as pdf:
+        assert str(pdf.docinfo.Title) == "Riverside Library Annual Report 2026"
+        doc = pdf.Root.StructTreeRoot.K[0]
+        figure = next(k for k in doc.K if pikepdf.Name.Figure == k.S)
+        assert str(figure.Alt).startswith("Line chart")
+
+    r = client.post(f"/v1/jobs/{jid}/review", json={"approved": True, "reviewer": "J"}, headers=H)
     assert r.json()["status"] == "approved"
     assert not storage.exists(key)  # original deleted after review
     assert (
-        client.post(f"/v1/jobs/{jid}/review", json={"approved": True, "reviewer": "x"}).status_code
+        client.post(
+            f"/v1/jobs/{jid}/review", json={"approved": True, "reviewer": "x"}, headers=H
+        ).status_code
         == 409
     )
 
@@ -126,3 +158,68 @@ def test_rq_enqueue(settings, monkeypatch) -> None:
     jobs = Queue("pdf", connection=fake).jobs
     assert jobs[0].func_name == "a11y_engine.worker.process_job"
     assert jobs[0].args == ("job-1", "a.pdf")
+
+
+def _job(client: TestClient, pdf: Path) -> str:
+    key = upload(client, pdf.read_bytes())
+    return client.post("/v1/jobs", json={"upload_key": key, "file_name": "r.pdf"}).json()["id"]
+
+
+def test_review_needs_the_token(env, untagged_pdf: Path, settings) -> None:
+    client, *_ = env
+    jid = _job(client, untagged_pdf)
+    assert client.get(f"/v1/review/jobs/{jid}").status_code == 401
+    bad = {"X-Reviewer-Token": "nope"}
+    assert client.get("/v1/review/queue", headers=bad).status_code == 401
+    r = client.post(f"/v1/jobs/{jid}/review", json={"approved": False, "reviewer": "J"})
+    assert r.status_code == 401
+    settings.reviewer_token = ""
+    assert client.get("/v1/review/queue", headers=H).status_code == 503
+
+
+def test_queue_and_rejecting(env, untagged_pdf: Path) -> None:
+    client, *_ = env
+    jid = _job(client, untagged_pdf)
+    queue = client.get("/v1/review/queue", headers=H).json()
+    assert [q["id"] for q in queue] == [jid] and queue[0]["tagged"] and queue[0]["open_items"]
+    r = client.post(f"/v1/jobs/{jid}/review", json={"approved": False, "reviewer": "J"}, headers=H)
+    assert r.json()["status"] == "rejected"  # rejecting never waits for open items
+    assert client.get("/v1/review/queue", headers=H).json() == []
+
+
+def test_bad_edits_are_refused(env, untagged_pdf: Path) -> None:
+    client, *_ = env
+    jid = _job(client, untagged_pdf)
+    plan = client.get(f"/v1/review/jobs/{jid}", headers=H).json()["plan"]
+    page = plan["pages"][0]
+    para = next(b for b in page["blocks"] if b["role"] == "paragraph")
+    url = f"/v1/review/jobs/{jid}/plan"
+    assert client.put(url, json={"blocks": [{"id": "zz"}]}, headers=H).status_code == 422
+    r = client.put(url, json={"blocks": [{"id": para["id"], "alt": "x"}]}, headers=H)
+    assert r.status_code == 422 and "only figures" in r.json()["detail"]
+    r = client.put(url, json={"order": {"0": page["order"][:-1]}}, headers=H)
+    assert r.status_code == 422
+    assert client.put(url, json={"lang": "not a tag"}, headers=H).status_code == 422
+    assert client.get(f"/v1/review/jobs/{jid}/pages/9", headers=H).status_code == 404
+
+
+def test_reordering_and_roles(env, untagged_pdf: Path) -> None:
+    client, *_ = env
+    jid = _job(client, untagged_pdf)
+    page = client.get(f"/v1/review/jobs/{jid}", headers=H).json()["plan"]["pages"][0]
+    order = page["order"]
+    swapped = [order[1], order[0], *order[2:]]
+    url = f"/v1/review/jobs/{jid}/plan"
+    r = client.put(url, json={"order": {"0": swapped}}, headers=H)
+    assert r.status_code == 200, r.text
+    new = r.json()["plan"]["pages"][0]
+    assert new["order"][:2] == swapped[:2]
+    # the first heading in the new order becomes H1 again by the PDF/UA rule
+    heads = [b for b in new["blocks"] if b["role"] == "heading"]
+    first = next(b for i in new["order"] for b in heads if b["id"] == i)
+    assert first["level"] == 1
+    para = next(b for b in new["blocks"] if b["role"] == "paragraph")
+    r = client.put(url, json={"blocks": [{"id": para["id"], "role": "artifact"}]}, headers=H)
+    assert para["id"] not in r.json()["plan"]["pages"][0]["order"]
+    r = client.put(url, json={"blocks": [{"id": para["id"], "role": "paragraph"}]}, headers=H)
+    assert para["id"] in r.json()["plan"]["pages"][0]["order"]

@@ -15,6 +15,7 @@ from a11y_engine.config import get_settings
 from a11y_engine.jobs import JobStore
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage
+from a11y_engine.worker import plan_key
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -41,7 +42,7 @@ def cmd_purge(_: argparse.Namespace) -> int:
     cutoff = datetime.now(UTC) - timedelta(days=s.output_retention_days)
     n = 0
     for job in store.older_than(cutoff, ("approved", "rejected", "awaiting_review", "failed")):
-        for key in (job.upload_key, job.output_key, job.report_key):
+        for key in (job.upload_key, job.output_key, job.report_key, plan_key(job.id)):
             if key:
                 storage.delete(key)
         store.update(job.id, status="expired")

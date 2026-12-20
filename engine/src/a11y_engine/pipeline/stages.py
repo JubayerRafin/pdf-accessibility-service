@@ -202,7 +202,10 @@ class SettingsStage:
 
     def run(self, ctx: JobContext) -> StageResult:
         out = ctx.next_path(self.name)
-        report = apply_settings_fixes(ctx.current_path, out, ctx.original_name)
+        plan = ctx.facts.get("plan")
+        title = plan.title if isinstance(plan, StructurePlan) else ""
+        lang = plan.lang if isinstance(plan, StructurePlan) else ""
+        report = apply_settings_fixes(ctx.current_path, out, ctx.original_name, title, lang)
         ctx.facts["settings"] = report
         fonts_out = ctx.next_path("fonts")
         fonts = fix_fonts(out, fonts_out)

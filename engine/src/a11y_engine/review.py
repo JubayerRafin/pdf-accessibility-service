@@ -1,0 +1,176 @@
+"""Reviewer edits to a structure plan, and writing the file again from the original.
+
+The review console walks a file through the steps of PAVE 2.0 (regions, reading order,
+headings, document settings, lists and figures). Each step sends edits here. Edits are
+checked against the plan: a block id must exist, the order of a page must list exactly
+the page's non-artifact blocks, a heading level must be 1 to 6. Which operators a block
+owns never changes, so an edit cannot move or drop page content.
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import tempfile
+from pathlib import Path
+
+from pydantic import BaseModel, Field
+
+from a11y_engine.config import Settings
+from a11y_engine.pipeline import JobContext, StageResult
+from a11y_engine.pipeline.base import Stage
+from a11y_engine.pipeline.runner import run_pipeline
+from a11y_engine.pipeline.stages import (
+    BaselineStage,
+    DeliverStage,
+    IntakeStage,
+    ReviewStage,
+    SettingsStage,
+    StructureStage,
+    ValidateStage,
+)
+from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, PagePlan, Role, StructurePlan
+
+_LANG = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+
+
+class EditError(ValueError):
+    pass
+
+
+class BlockEdit(BaseModel):
+    id: str = Field(max_length=40)
+    role: Role | None = None
+    level: int | None = Field(default=None, ge=1, le=6)
+    alt: str | None = Field(default=None, max_length=1000)
+    decorative: bool | None = None
+    confirmed: bool | None = None
+
+
+class PlanEdits(BaseModel):
+    blocks: list[BlockEdit] = Field(default_factory=list, max_length=5000)
+    order: dict[int, list[str]] = Field(default_factory=dict)  # page index -> block ids
+    title: str | None = Field(default=None, max_length=300)
+    lang: str | None = Field(default=None, max_length=35)
+    confirm_all: bool = False  # the reviewer checked every remaining item on screen
+
+
+def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
+    plan = plan.model_copy(deep=True)
+    index = {b.id: (p, b) for p in plan.pages for b in p.blocks}
+    for e in edits.blocks:
+        if e.id not in index:
+            raise EditError(f"unknown block {e.id}")
+        page, b = index[e.id]
+        if e.role is not None and e.role != b.role:
+            picture = b.role == "figure" or "picture" in b.flags
+            if e.role == "figure" and not picture:
+                raise EditError(f"{e.id}: only pictures can be figures")
+            if e.role not in ("figure", "artifact") and picture:
+                raise EditError(f"{e.id}: a picture can be a figure or decoration")
+            was_artifact = b.role == "artifact"
+            if e.role == "figure" and not b.alt:
+                b.alt, b.alt_source, b.needs_review = PLACEHOLDER_ALT, "placeholder", True
+            b.role = e.role
+            if e.role == "artifact":
+                b.artifact_kind = b.artifact_kind or "decorative"
+                page.order = [i for i in page.order if i != b.id]
+            elif was_artifact:
+                b.artifact_kind = None
+                page.order = _insert_by_position(page.order, b.id, index)
+            if e.role == "heading" and b.level is None:
+                b.level = 2
+        if e.level is not None:
+            if b.role != "heading":
+                raise EditError(f"{e.id}: only headings have a level")
+            b.level = e.level
+        if e.alt is not None:
+            if b.role != "figure":
+                raise EditError(f"{e.id}: only figures have alt text")
+            b.alt = e.alt.strip()
+            b.alt_source = "reviewer" if b.alt else "placeholder"
+        if e.decorative is not None:
+            if b.role != "figure":
+                raise EditError(f"{e.id}: only figures can be decorative")
+            if e.decorative and "decorative" not in b.flags:
+                b.flags.append("decorative")
+                b.alt, b.alt_source = "", "reviewer"
+            if not e.decorative and "decorative" in b.flags:
+                b.flags.remove("decorative")
+        if e.confirmed is not None:
+            b.confirmed = e.confirmed
+    for page_index, ids in edits.order.items():
+        found = next((p for p in plan.pages if p.index == page_index), None)
+        if found is None:
+            raise EditError(f"unknown page {page_index}")
+        page = found
+        expected = {b.id for b in page.blocks if b.role != "artifact"}
+        if len(ids) != len(set(ids)) or set(ids) != expected:
+            raise EditError(f"page {page_index + 1}: the order must list each block once")
+        page.order = list(ids)
+    if edits.title is not None:
+        plan.title = " ".join(edits.title.split())
+    if edits.lang is not None:
+        lang = edits.lang.strip()
+        if lang and not _LANG.match(lang):
+            raise EditError("language must be a tag like en or en-US")
+        plan.lang = lang
+    if edits.confirm_all:
+        for b in plan.blocks():
+            b.confirmed = True
+    _relevel(plan)
+    return plan
+
+
+def _insert_by_position(
+    order: list[str], bid: str, index: dict[str, tuple[PagePlan, Block]]
+) -> list[str]:
+    """Put a block back into the order before the first block that sits below it."""
+    _, blk = index[bid]
+    top = blk.bbox[3]
+    for n, other in enumerate(order):
+        if index[other][1].bbox[3] < top:
+            return [*order[:n], bid, *order[n:]]
+    return [*order, bid]
+
+
+def _relevel(plan: StructurePlan) -> None:
+    """Keep the PDF/UA heading rules after edits: the first heading is H1, no skipped level."""
+    prev = 0
+    for page in plan.pages:
+        by_id = {b.id: b for b in page.blocks}
+        for bid in page.order:
+            b = by_id[bid]
+            if b.role != "heading":
+                continue
+            level = b.level or 1
+            b.level = 1 if prev == 0 else min(level, prev + 1)
+            prev = b.level
+
+
+def rewrite(
+    original: Path, original_name: str, plan: StructurePlan, settings: Settings
+) -> tuple[list[StageResult], Path | None, Path]:
+    """Write the file again from the untouched original with a reviewed plan.
+
+    Returns the stage results, the new output (None if a stage failed) and the work folder,
+    which the caller deletes once the files are stored.
+    """
+    work = Path(tempfile.mkdtemp(prefix="review-", dir=settings.data_dir))
+    src = work / "input.pdf"
+    shutil.copyfile(original, src)
+    ctx = JobContext("review", original_name, src, work, settings)
+    ctx.facts["plan"] = plan
+    ctx.facts["plan_reviewed"] = True
+    stages: list[Stage] = [
+        IntakeStage(),
+        BaselineStage(),
+        StructureStage(),
+        SettingsStage(),
+        ValidateStage(),
+        ReviewStage(),
+        DeliverStage(),
+    ]
+    results = run_pipeline(ctx, stages=stages)
+    failed = any(r.status.value == "failed" for r in results)
+    return results, None if failed else ctx.facts.get("output_path"), work
