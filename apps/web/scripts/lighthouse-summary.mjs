@@ -23,12 +23,19 @@ const kib = (bytes) => Math.round((bytes / 1024) * 10) / 10;
 
 const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
 const byUrl = new Map();
+let settings = "";
 for (const entry of manifest) {
   const lhr = JSON.parse(readFileSync(entry.jsonPath, "utf8"));
+  const c = lhr.configSettings;
+  settings =
+    `Lighthouse ${lhr.lighthouseVersion}, ${c.formFactor}, throttling ${c.throttlingMethod} ` +
+    `(RTT ${c.throttling.rttMs} ms, ${c.throttling.throughputKbps} Kbps, CPU x${c.throttling.cpuSlowdownMultiplier})`;
   const path = new URL(lhr.finalDisplayedUrl ?? lhr.requestedUrl).pathname;
   const items = lhr.audits["resource-summary"]?.details?.items ?? [];
   const bytes = (type) => items.find((i) => i.resourceType === type)?.transferSize ?? 0;
-  const lcpEl = lhr.audits["largest-contentful-paint-element"]?.details?.items?.[0]?.items?.[0]?.node;
+  const lcpEl = JSON.stringify(lhr.audits["largest-contentful-paint-element"]?.details ?? {}).match(
+    /"snippet":"((?:[^"\\]|\\.)*)"/,
+  )?.[1];
   const run = {
     performance: lhr.categories.performance.score * 100,
     accessibility: lhr.categories.accessibility.score * 100,
@@ -39,7 +46,7 @@ for (const entry of manifest) {
     scriptKiB: kib(bytes("script")),
     fontKiB: kib(bytes("font")),
     totalKiB: kib(bytes("total")),
-    lcpElement: lcpEl?.snippet ?? lcpEl?.nodeLabel ?? "",
+    lcpElement: lcpEl ?? "",
     requests: (lhr.audits["network-requests"]?.details?.items ?? []).map((r) => ({
       url: r.url.replace(/^https?:\/\/[^/]+/, ""),
       type: r.resourceType,
@@ -77,7 +84,9 @@ const rows = pages.map(
     `${(p.fcpMs / 1000).toFixed(2)} s | ${p.tbtMs} ms | ${p.cls.toFixed(3)} | ${p.scriptKiB} | ${p.fontKiB} | ${p.totalKiB} |`,
 );
 const md = [
-  "### Lighthouse (mobile, simulated slow 4G), median of runs",
+  "### Lighthouse, median of runs",
+  "",
+  settings,
   "",
   "| Page | Runs | Perf | A11y (lowest) | LCP | FCP | TBT | CLS (highest) | JS KiB | Fonts KiB | Total KiB |",
   "|---|---|---|---|---|---|---|---|---|---|---|",

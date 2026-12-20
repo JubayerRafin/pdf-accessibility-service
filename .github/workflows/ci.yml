@@ -68,6 +68,7 @@ jobs:
         if: always()
         with:
           name: web-reports
+          include-hidden-files: true
           path: |
             apps/web/test-results
             apps/web/.lighthouseci
