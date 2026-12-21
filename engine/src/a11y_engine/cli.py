@@ -14,18 +14,21 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from a11y_engine.client_api import bundle_key, client_report_key
 from a11y_engine.clients import hash_token, new_token
 from a11y_engine.config import Settings, get_settings
-from a11y_engine.crawler import CrawlLimits, CrawlResult
 from a11y_engine.jobqueue import rq_enqueue, rq_waiting
 from a11y_engine.jobs import JobStore
 from a11y_engine.notices import notify_once, smtp_send, test_message, valid_address
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage, Storage
 from a11y_engine.worker import forms_key, ocr_key, pictures_key, plan_key, repair_key
+
+if TYPE_CHECKING:  # the crawler needs httpx, which only the inventory and crawl commands use
+    from a11y_engine.crawler import CrawlLimits, CrawlResult
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -378,6 +381,8 @@ def _quiet(message: str) -> None:
 
 
 def _crawl_limits(args: argparse.Namespace) -> CrawlLimits:
+    from a11y_engine.crawler import CrawlLimits
+
     return CrawlLimits(
         max_pages=getattr(args, "max_pages", 2000),
         max_documents=getattr(args, "max_pdfs", None) or getattr(args, "max_files", 2000),
