@@ -18,7 +18,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Res
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-from a11y_engine import __version__, sandbox
+from a11y_engine import __version__, logs, sandbox
 from a11y_engine.client_api import client_router
 from a11y_engine.clients import ClientAuth, TokenAuth
 from a11y_engine.config import Settings, get_settings
@@ -98,6 +98,7 @@ def create_app(
     auth = auth or TokenAuth(store)
     limiter = limiter or RateLimiter()
 
+    logs.install()  # signed links never reach a log line (ADR 17)
     app = FastAPI(title="PDF accessibility engine", version=__version__)
     origins = sorted(set(settings.review_origins) | set(settings.site_origins))
     if origins:
