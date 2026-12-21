@@ -88,6 +88,40 @@ class AttentionItem(BaseModel):
     expires_at: datetime | None = None
 
 
+class SamePictureMatch(BaseModel):
+    """A copy of a picture: in this file or in another file of the same client."""
+
+    job_id: str
+    file_name: str | None = None
+    id: str  # block or item id in that file
+    page: int  # 0-based
+    editable: bool  # that file still waits for review
+    described: bool  # a person wrote or confirmed its description
+    alt: str = ""
+    alt_long: str = ""
+    decorative: bool = False
+
+
+class SamePicture(BaseModel):
+    """A picture of this file and every copy of it the engine found (ADR 19)."""
+
+    id: str
+    described: bool
+    matches: list[SamePictureMatch]
+
+
+class SamePictureTarget(BaseModel):
+    job_id: str = Field(max_length=40)
+    id: str = Field(max_length=40)
+
+
+class SamePictureCopy(BaseModel):
+    """Copy the description of one picture of this file to copies the reviewer picked."""
+
+    id: str = Field(max_length=40)
+    targets: list[SamePictureTarget] = Field(min_length=1, max_length=500)
+
+
 class ReviewPayload(BaseModel):
     """Everything the review console shows for one file. Holds text snippets: reviewer only."""
 
@@ -103,6 +137,13 @@ class ReviewPayload(BaseModel):
     integrity: dict[str, Any] | None
     identifier: str | None
     stages: list[StageSummary]
+    same_pictures: list[SamePicture] = []
+
+
+class SamePictureCopied(BaseModel):
+    copied: list[SamePictureTarget]
+    skipped: list[str]  # why a target was left as it was, one line each
+    review: ReviewPayload
 
 
 # Online flow for pilot clients ---------------------------------------------------------------

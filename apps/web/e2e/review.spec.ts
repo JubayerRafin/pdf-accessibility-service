@@ -24,7 +24,11 @@ const block = (id: string, role: string, text: string, y: number, extra = {}) =>
   ...extra,
 });
 
-function payload(openItems = ["page 1: picture p1-f1 has no description"], figure: object = {}) {
+function payload(
+  openItems = ["page 1: picture p1-f1 has no description"],
+  figure: object = {},
+  extra: object = {},
+) {
   return {
     job: { id: "0f1e2d3c-aaaa-bbbb-cccc-000000000001", status: "awaiting_review", pages: 1, stages: [] },
     plan: {
@@ -55,10 +59,17 @@ function payload(openItems = ["page 1: picture p1-f1 has no description"], figur
     integrity: { pages_with_changed_content: [], pages_rendering_differently: [], text_identical: true },
     identifier: "added after every machine-checkable rule passed",
     stages: [],
+    ...extra,
   };
 }
 
-async function engine(page: Page, puts: unknown[], figure: object = {}) {
+async function engine(
+  page: Page,
+  puts: unknown[],
+  figure: object = {},
+  extra: object = {},
+  posts: { url: string; body: unknown }[] = [],
+) {
   await page.route(`${ENGINE}/**`, async (route: Route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -83,14 +94,19 @@ async function engine(page: Page, puts: unknown[], figure: object = {}) {
           expires_at: "2026-12-27T10:05:00Z",
         },
       ]);
-    if (url.pathname.includes("/pages/"))
+    if (url.pathname.includes("/pages/") || url.pathname.includes("/pictures/"))
       return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
+    if (url.pathname.endsWith("/same-pictures")) {
+      const body = req.postDataJSON();
+      posts.push({ url: url.pathname, body });
+      return json({ copied: body.targets, skipped: [], review: payload([], figure, extra) });
+    }
     if (req.method() === "PUT") {
       puts.push(req.postDataJSON());
-      return json(payload([], figure));
+      return json(payload([], figure, extra));
     }
     if (url.pathname.endsWith("/review")) return json({ status: "approved" });
-    return json(payload(undefined, figure));
+    return json(payload(undefined, figure, extra));
   });
 }
 
@@ -169,6 +185,88 @@ test("an AI-drafted description is marked for checking and can be corrected", as
         confirmed: true,
       },
     ],
+  });
+});
+
+const match = (job_id: string, id: string, page: number, more: object = {}) => ({
+  job_id,
+  file_name: job_id === JOB ? null : "Notice of hearing.pdf",
+  id,
+  page,
+  editable: true,
+  described: false,
+  alt: "",
+  alt_long: "",
+  decorative: false,
+  ...more,
+});
+const JOB = "0f1e2d3c-aaaa-bbbb-cccc-000000000001";
+const OTHER = "0f1e2d3c-aaaa-bbbb-cccc-000000000002";
+
+test("a picture described in another file can take that description", async ({ page }) => {
+  const posts: { url: string; body: unknown }[] = [];
+  const same = [
+    {
+      id: "p1-f1",
+      described: false,
+      matches: [match(OTHER, "p1-f3", 0, { described: true, alt: "Seal of the City of Riverside" })],
+    },
+  ];
+  await engine(page, [], {}, { same_pictures: same }, posts);
+  await page.goto("/review");
+  await page.getByLabel("Reviewer token").fill("secret-token");
+  await page.getByRole("button", { name: "Show waiting files" }).click();
+  await page.getByRole("button", { name: /Review file 0f1e2d3c/ }).click();
+  await page.getByRole("button", { name: "5. Figures" }).click();
+  await expect(page.getByText("Same picture 1 more time, also in other files")).toBeVisible();
+  await expect(page.getByText("Seal of the City of Riverside")).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: /Described copy in Notice of hearing.pdf, page 1/ }),
+  ).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole("button", { name: "Use this description" }).click();
+  await expect.poll(() => posts.length).toBe(1);
+  expect(posts[0]).toEqual({
+    url: `/v1/review/jobs/${OTHER}/same-pictures`,
+    body: { id: "p1-f3", targets: [{ job_id: JOB, id: "p1-f1" }] },
+  });
+  await expect(page.getByText("Description used for 1 copy.")).toBeVisible();
+});
+
+test("a described picture's words go to the copies the reviewer keeps ticked", async ({ page }) => {
+  const posts: { url: string; body: unknown }[] = [];
+  const same = [
+    {
+      id: "p1-f1",
+      described: true,
+      matches: [
+        match(JOB, "p2-f1", 1),
+        match(OTHER, "p1-f3", 0),
+        match(OTHER, "p2-f2", 1, { described: true }),
+      ],
+    },
+  ];
+  await engine(
+    page,
+    [],
+    { alt: "Seal of the City of Riverside", alt_source: "reviewer", confirmed: true },
+    { same_pictures: same },
+    posts,
+  );
+  await page.goto("/review");
+  await page.getByLabel("Reviewer token").fill("secret-token");
+  await page.getByRole("button", { name: "Show waiting files" }).click();
+  await page.getByRole("button", { name: /Review file 0f1e2d3c/ }).click();
+  await page.getByRole("button", { name: "5. Figures" }).click();
+  const group = page.getByRole("group", { name: /Same picture 3 more times/ });
+  await expect(group.getByRole("checkbox")).toHaveCount(2); // the described copy is left alone
+  expect(await axe(page)).toEqual([]);
+  await group.getByRole("checkbox", { name: /this file, page 2/ }).uncheck();
+  await group.getByRole("button", { name: "Use this description for 1 copy" }).click();
+  await expect.poll(() => posts.length).toBe(1);
+  expect(posts[0]).toEqual({
+    url: `/v1/review/jobs/${JOB}/same-pictures`,
+    body: { id: "p1-f1", targets: [{ job_id: OTHER, id: "p1-f3" }] },
   });
 });
 

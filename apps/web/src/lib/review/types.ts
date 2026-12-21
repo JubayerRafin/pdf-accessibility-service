@@ -142,6 +142,38 @@ export interface FormEdits {
   confirm_all?: boolean;
 }
 
+/** A copy of a picture, in this file or another file of the same client (ADR 19). */
+export interface SamePictureMatch {
+  job_id: string;
+  file_name?: string | null;
+  id: string;
+  page: number;
+  /** That file still waits for review, so its copy can take a description. */
+  editable: boolean;
+  /** A person wrote or confirmed its description. */
+  described: boolean;
+  alt: string;
+  alt_long: string;
+  decorative: boolean;
+}
+
+export interface SamePicture {
+  id: string;
+  described: boolean;
+  matches: SamePictureMatch[];
+}
+
+export interface SamePictureTarget {
+  job_id: string;
+  id: string;
+}
+
+export interface SamePictureCopied {
+  copied: SamePictureTarget[];
+  skipped: string[];
+  review: ReviewPayload;
+}
+
 export interface ReviewPayload {
   job: {
     id: string;
@@ -151,6 +183,8 @@ export interface ReviewPayload {
     stages: StageSummary[];
   };
   plan: Plan | null;
+  /** Pictures of this file that appear again, here or in the client's other files. */
+  same_pictures?: SamePicture[];
   repair?: Repair | null;
   forms?: FormPlan | null;
   open_items: string[];

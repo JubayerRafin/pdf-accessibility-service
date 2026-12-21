@@ -21,7 +21,7 @@ from a11y_engine.jobqueue import rq_enqueue, rq_waiting
 from a11y_engine.jobs import JobStore
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage, Storage
-from a11y_engine.worker import forms_key, ocr_key, plan_key, repair_key
+from a11y_engine.worker import forms_key, ocr_key, pictures_key, plan_key, repair_key
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -62,6 +62,7 @@ def purge_once(settings: Settings, store: JobStore, storage: Storage) -> dict[st
             forms_key(job.id),
             client_report_key(job.id),
             ocr_key(job.id),
+            pictures_key(job.id),
         )
         removed = 0
         for key in keys:

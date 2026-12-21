@@ -35,13 +35,20 @@ from a11y_engine.models import (
     QuoteResponse,
     ReviewPayload,
     ReviewRequest,
+    SamePicture,
+    SamePictureCopied,
+    SamePictureCopy,
+    SamePictureMatch,
+    SamePictureTarget,
     StageSummary,
     UploadRequest,
     UploadResponse,
 )
+from a11y_engine.pictures import Picture, crop, fingerprint_regions, plan_pictures, same
 from a11y_engine.pricing import quote
 from a11y_engine.ratelimit import RateLimiter
 from a11y_engine.review import (
+    BlockEdit,
     EditError,
     FormEdits,
     PlanEdits,
@@ -59,7 +66,14 @@ from a11y_engine.structure.plan import StructurePlan
 from a11y_engine.structure.retag import RepairPlan
 from a11y_engine.structure.verify import render_png
 from a11y_engine.uploads import download_name
-from a11y_engine.worker import forms_key, ocr_key, plan_key, repair_key, report_key
+from a11y_engine.worker import (
+    forms_key,
+    ocr_key,
+    pictures_key,
+    plan_key,
+    repair_key,
+    report_key,
+)
 
 Enqueue = Callable[[str, str], None]
 ANONYMOUS_SLOT = "anonymous"  # upload slots of the plain /v1/uploads route (local use only)
@@ -297,6 +311,49 @@ def create_app(
         finally:
             shutil.rmtree(box, ignore_errors=True)
 
+    def picture_prints(path: Path, pics: list[Picture]) -> list[str]:
+        """Fingerprints of pictures in a client's file; in a limited child when sandboxed. A file
+        that can't be read this way just gets no fingerprints, so nothing is offered for it."""
+        regions = [(p.page, p.bbox, p.height) for p in pics]
+        if not settings.sandbox:
+            return fingerprint_regions(path, regions)
+        try:
+            prints = in_sandbox(
+                "a11y_engine.pictures:fingerprints_in_child",
+                {"path": str(path), "regions": [[p, list(b), h] for p, b, h in regions]},
+                settings.review_timeout_s,
+                settings.render_memory_mb,
+            )
+        except HTTPException:
+            return [""] * len(pics)
+        return [str(x) for x in prints]
+
+    def picture_png(path: Path, pic: Picture) -> bytes:
+        if not settings.sandbox:
+            return crop(path, pic)
+        box = Path(tempfile.mkdtemp(prefix="picture-", dir=settings.data_dir))
+        try:
+            out = box / "picture.png"
+            outcome = sandbox.run(
+                "a11y_engine.pictures:crop_in_child",
+                {
+                    "path": str(path),
+                    "page": pic.page,
+                    "bbox": list(pic.bbox),
+                    "height": pic.height,
+                    "out": str(out),
+                },
+                sandbox.Limits(
+                    wall_s=settings.render_timeout_s, memory_mb=settings.render_memory_mb
+                ),
+                box,
+            )
+            if not outcome.ok:
+                raise HTTPException(422, outcome.failure_words)
+            return out.read_bytes()
+        finally:
+            shutil.rmtree(box, ignore_errors=True)
+
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
         return {"status": "ok", "version": __version__}
@@ -478,6 +535,113 @@ def create_app(
             )
         return out
 
+    def save_plan(job: Job, new_plan: StructurePlan) -> None:
+        """Write the file again from the original with an edited plan, and store both."""
+        results, output, work = do_rewrite(job, new_plan)
+        try:
+            if output is None:
+                failed = next(r for r in results if r.status.value == "failed")
+                raise HTTPException(422, f"The edited file did not pass: {failed.summary}")
+            plan_file = work / "plan.json"
+            plan_file.write_text(new_plan.model_dump_json(indent=1))
+            report_file = work / "report.json"
+            report_file.write_text(
+                json.dumps({"job_id": job.id, "stages": [r.__dict__ for r in results]}, default=str)
+            )
+            assert job.output_key
+            storage.put_file(job.output_key, output)
+            storage.put_file(plan_key(job.id), plan_file)
+            storage.put_file(job.report_key or report_key(job.id), report_file)
+            store_forms(job, work)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def save_repair(job: Job, new_rp: RepairPlan) -> None:
+        """Write a repaired file again with the reviewer's descriptions, and store both."""
+        results, output, work, written = do_rewrite_repair(job, new_rp)
+        try:
+            if output is None or written is None:
+                failed = next((r for r in results if r.status.value == "failed"), None)
+                why = failed.summary if failed else "the repair could not be written again"
+                raise HTTPException(422, f"The edited file did not pass: {why}")
+            repair_file = work / "repair-reviewed.json"
+            repair_file.write_text(written.model_dump_json(indent=1))
+            report_file = work / "report.json"
+            report_file.write_text(
+                json.dumps({"job_id": job.id, "stages": [r.__dict__ for r in results]}, default=str)
+            )
+            assert job.output_key
+            storage.put_file(job.output_key, output)
+            storage.put_file(repair_key(job.id), repair_file)
+            storage.put_file(job.report_key or report_key(job.id), report_file)
+            store_forms(job, work)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    def pictures_of(job: Job) -> list[Picture]:
+        """The pictures of a file under review, with fingerprints from its original (cached)."""
+        pics = plan_pictures(load_plan(job), load_repair(job))
+        if not pics or not storage.exists(job.upload_key):
+            return pics
+        key = pictures_key(job.id)
+        cached: dict[str, str] = {}
+        if storage.exists(key):
+            try:
+                cached = dict(json.loads(storage.path(key).read_text()).get("prints", {}))
+            except (ValueError, AttributeError):
+                cached = {}
+        todo = [p for p in pics if f"{p.kind}:{p.id}" not in cached]
+        if todo:
+            prints = picture_prints(storage.path(job.upload_key), todo)
+            cached.update({f"{p.kind}:{p.id}": fp for p, fp in zip(todo, prints, strict=True)})
+            work = Path(settings.data_dir) / f"pictures-{uuid.uuid4().hex}.json"
+            try:
+                work.write_text(json.dumps({"version": 1, "prints": cached}))
+                storage.put_file(key, work)
+            finally:
+                work.unlink(missing_ok=True)
+        for p in pics:
+            p.print = cached.get(f"{p.kind}:{p.id}", "")
+        return pics
+
+    def neighbours(job: Job) -> list[Job]:
+        """Files whose pictures may repeat this file's: the same client's, still stored."""
+        if not job.client_id:
+            return [job]
+        others = store.of_client(job.client_id, ("awaiting_review", "approved"), limit=300)
+        return [job] + [j for j in others if j.id != job.id]
+
+    def same_pictures(job: Job) -> list[SamePicture]:
+        mine = [p for p in pictures_of(job) if p.print]
+        if not mine:
+            return []
+        out: list[SamePicture] = []
+        found: dict[str, list[SamePictureMatch]] = {p.id: [] for p in mine}
+        for other in neighbours(job):
+            theirs = mine if other.id == job.id else [p for p in pictures_of(other) if p.print]
+            for a in mine:
+                for b in theirs:
+                    if other.id == job.id and a.id == b.id:
+                        continue
+                    if same(a, b):
+                        found[a.id].append(
+                            SamePictureMatch(
+                                job_id=other.id,
+                                file_name=other.file_name,
+                                id=b.id,
+                                page=b.page,
+                                editable=other.status == "awaiting_review",
+                                described=b.described,
+                                alt=b.alt,
+                                alt_long=b.alt_long,
+                                decorative=b.decorative,
+                            )
+                        )
+        for p in mine:
+            if found[p.id]:
+                out.append(SamePicture(id=p.id, described=p.described, matches=found[p.id]))
+        return out
+
     def payload(job: Job) -> ReviewPayload:
         plan = load_plan(job)
         report = load_report(job)
@@ -505,6 +669,7 @@ def create_app(
                 )
                 for s in stages.values()
             ],
+            same_pictures=same_pictures(job) if job.status == "awaiting_review" else [],
         )
 
     @app.get(
@@ -527,6 +692,20 @@ def create_app(
         png = page_png(storage.path(key), page)
         return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
 
+    @app.get("/v1/review/jobs/{job_id}/pictures/{picture_id}", dependencies=[Depends(reviewer)])
+    def review_picture(picture_id: str, job: Job = Depends(get_job)) -> Response:  # noqa: B008
+        """One picture of a file, so the reviewer can compare it with its copies."""
+        pic = next(
+            (p for p in plan_pictures(load_plan(job), load_repair(job)) if p.id == picture_id), None
+        )
+        if pic is None:
+            raise HTTPException(404, "No such picture")
+        key = job.upload_key if storage.exists(job.upload_key) else job.output_key
+        if not key or not storage.exists(key):
+            raise HTTPException(404, "File not available")
+        png = picture_png(storage.path(key), pic)
+        return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
+
     @app.put(
         "/v1/review/jobs/{job_id}/plan",
         response_model=ReviewPayload,
@@ -542,24 +721,7 @@ def create_app(
             new_plan = apply_edits(plan, edits)
         except EditError as exc:
             raise HTTPException(422, str(exc)) from exc
-        results, output, work = do_rewrite(job, new_plan)
-        try:
-            if output is None:
-                failed = next(r for r in results if r.status.value == "failed")
-                raise HTTPException(422, f"The edited file did not pass: {failed.summary}")
-            plan_file = work / "plan.json"
-            plan_file.write_text(new_plan.model_dump_json(indent=1))
-            report_file = work / "report.json"
-            report_file.write_text(
-                json.dumps({"job_id": job.id, "stages": [r.__dict__ for r in results]}, default=str)
-            )
-            assert job.output_key
-            storage.put_file(job.output_key, output)
-            storage.put_file(plan_key(job.id), plan_file)
-            storage.put_file(job.report_key or report_key(job.id), report_file)
-            store_forms(job, work)
-        finally:
-            shutil.rmtree(work, ignore_errors=True)
+        save_plan(job, new_plan)
         fresh = store.get(job.id)
         assert fresh is not None
         return payload(fresh)
@@ -579,28 +741,101 @@ def create_app(
             new_rp = apply_repair_edits(rp, edits)
         except EditError as exc:
             raise HTTPException(422, str(exc)) from exc
-        results, output, work, written = do_rewrite_repair(job, new_rp)
-        try:
-            if output is None or written is None:
-                failed = next((r for r in results if r.status.value == "failed"), None)
-                why = failed.summary if failed else "the repair could not be written again"
-                raise HTTPException(422, f"The edited file did not pass: {why}")
-            repair_file = work / "repair-reviewed.json"
-            repair_file.write_text(written.model_dump_json(indent=1))
-            report_file = work / "report.json"
-            report_file.write_text(
-                json.dumps({"job_id": job.id, "stages": [r.__dict__ for r in results]}, default=str)
-            )
-            assert job.output_key
-            storage.put_file(job.output_key, output)
-            storage.put_file(repair_key(job.id), repair_file)
-            storage.put_file(job.report_key or report_key(job.id), report_file)
-            store_forms(job, work)
-        finally:
-            shutil.rmtree(work, ignore_errors=True)
+        save_repair(job, new_rp)
         fresh = store.get(job.id)
         assert fresh is not None
         return payload(fresh)
+
+    @app.post(
+        "/v1/review/jobs/{job_id}/same-pictures",
+        response_model=SamePictureCopied,
+        dependencies=[Depends(reviewer)],
+    )
+    def copy_description(
+        body: SamePictureCopy,
+        job: Job = Depends(get_job),  # noqa: B008
+    ) -> SamePictureCopied:
+        """Give copies of a picture the description a person wrote for it here (ADR 19).
+
+        The reviewer picks the copies; each one is checked again here (same client, still
+        waiting for review, the same picture, not described yet) before its file is written.
+        """
+        if job.status not in ("awaiting_review", "approved"):
+            raise HTTPException(409, f"Job is {job.status}")
+        source = next((p for p in pictures_of(job) if p.id == body.id), None)
+        if source is None:
+            raise HTTPException(404, "No such picture in this file")
+        if not source.described:
+            raise HTTPException(409, "Describe this picture, or confirm its description, first")
+        copied: list[SamePictureTarget] = []
+        skipped: list[str] = []
+        by_job: dict[str, list[str]] = {}
+        for t in body.targets:
+            by_job.setdefault(t.job_id, [])
+            if t.id not in by_job[t.job_id]:
+                by_job[t.job_id].append(t.id)
+        for job_id, ids in by_job.items():
+            target_job = store.get(job_id)
+            name = (target_job.file_name if target_job else None) or job_id
+            if target_job is None or (
+                target_job.id != job.id
+                and (not job.client_id or target_job.client_id != job.client_id)
+            ):
+                skipped.append(f"{name}: not a file of the same client")
+                continue
+            if target_job.status != "awaiting_review":
+                skipped.append(f"{name}: no longer waiting for review")
+                continue
+            pics = {p.id: p for p in pictures_of(target_job)}
+            block_edits: list[BlockEdit] = []
+            alts: dict[str, str] = {}
+            for pid in ids:
+                pic = pics.get(pid)
+                if pic is None or (target_job.id == job.id and pid == source.id):
+                    skipped.append(f"{name}, {pid}: no such picture")
+                elif not same(source, pic):
+                    skipped.append(f"{name}, {pid}: not the same picture")
+                elif pic.described:
+                    skipped.append(f"{name}, {pid}: already described")
+                elif pic.kind == "plan":
+                    block_edits.append(
+                        BlockEdit(id=pid, decorative=True, confirmed=True)
+                        if source.decorative
+                        else BlockEdit(
+                            id=pid,
+                            alt=source.alt,
+                            alt_long=source.alt_long,
+                            decorative=False,
+                            confirmed=True,
+                        )
+                    )
+                elif source.decorative:
+                    skipped.append(f"{name}, {pid}: decoration can't be set in a repaired file")
+                else:
+                    text = " ".join(t for t in (source.alt, source.alt_long) if t.strip())
+                    if len(text) > 1000:
+                        skipped.append(f"{name}, {pid}: the description is too long here")
+                    else:
+                        alts[pid] = text
+            try:
+                if block_edits:
+                    plan = load_plan(target_job)
+                    assert plan is not None
+                    save_plan(target_job, apply_edits(plan, PlanEdits(blocks=block_edits)))
+                if alts:
+                    rp = load_repair(target_job)
+                    assert rp is not None
+                    save_repair(target_job, apply_repair_edits(rp, RepairEdits(alts=alts)))
+            except (HTTPException, EditError) as exc:
+                why = exc.detail if isinstance(exc, HTTPException) else str(exc)
+                skipped.append(f"{name}: {why}")
+                continue
+            copied += [SamePictureTarget(job_id=target_job.id, id=e.id) for e in block_edits] + [
+                SamePictureTarget(job_id=target_job.id, id=i) for i in alts
+            ]
+        fresh = store.get(job.id)
+        assert fresh is not None
+        return SamePictureCopied(copied=copied, skipped=skipped, review=payload(fresh))
 
     @app.put(
         "/v1/review/jobs/{job_id}/forms",

@@ -40,6 +40,11 @@ def ocr_key(job_id: str) -> str:
     return f"plans/{job_id.replace('-', '')}-ocr.json"
 
 
+def pictures_key(job_id: str) -> str:
+    """Fingerprints of the file's pictures, to find the same picture in other files (ADR 19)."""
+    return f"plans/{job_id.replace('-', '')}-pictures.json"
+
+
 def report_key(job_id: str) -> str:
     return f"reports/{job_id.replace('-', '')}.json"
 

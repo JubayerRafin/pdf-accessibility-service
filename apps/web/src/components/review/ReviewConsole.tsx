@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ReviewError, reviewApi } from "@/lib/review/api";
 import { Attention } from "./Attention";
+import { SamePictures, type CopyDescription } from "./SamePictures";
 import {
   ROLE_LABEL,
   allowedRoles,
@@ -26,6 +27,7 @@ import type {
   RepairItem,
   ReviewPayload,
   Role,
+  SamePicture,
 } from "@/lib/review/types";
 
 // The steps follow PAVE 2.0's guided order: regions, reading order, heading levels, document
@@ -228,6 +230,23 @@ function FileReview(props: {
       setBusy(false);
     }
   };
+  const copyDescription: CopyDescription = async (sourceJob, picture, targets) => {
+    setBusy(true);
+    try {
+      const res = await reviewApi.copyDescription(token, sourceJob, picture, targets);
+      const fresh = sourceJob === data.job.id ? res.review : await reviewApi.job(token, data.job.id);
+      const n = res.copied.length;
+      const left = res.skipped.length ? ` Left as they were: ${res.skipped.join("; ")}.` : "";
+      props.onChange(fresh, `Description used for ${n} ${n === 1 ? "copy" : "copies"}.${left}`);
+    } catch (e) {
+      props.onError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const same = new Map((data.same_pictures ?? []).map((p) => [p.id, p]));
+  const pictureProps = { token, jobId: data.job.id, same, busy, copy: copyDescription };
+
   const forms = data.forms?.fields.length ? data.forms : null;
   const steps = STEPS.filter((s) => s !== "Form fields" || forms);
 
@@ -247,7 +266,7 @@ function FileReview(props: {
         <h2 id="file-h" ref={heading} tabIndex={-1} className="text-xl font-semibold">
           {fileLabel(data)}: existing tags repaired
         </h2>
-        <RepairSummary repair={data.repair} busy={busy} save={saveRepair} />
+        <RepairSummary repair={data.repair} busy={busy} save={saveRepair} pictures={pictureProps} />
         {forms && <FormFields forms={forms} busy={busy} save={saveForms} />}
         <Decision
           {...props}
@@ -336,7 +355,9 @@ function FileReview(props: {
         )}
         {step === "Headings" && <Headings pages={plan.pages} save={save} />}
         {step === "Document" && <DocumentStep title={plan.title} lang={plan.lang} save={save} />}
-        {step === "Figures" && page && <Figures token={token} id={data.job.id} page={page} save={save} />}
+        {step === "Figures" && page && (
+          <Figures token={token} id={data.job.id} page={page} save={save} pictures={pictureProps} />
+        )}
         {step === "Form fields" && forms && <FormFields forms={forms} busy={busy} save={saveForms} />}
         {step === "Check and approve" && <Decision {...props} openItems={data.open_items} save={save} />}
       </div>
@@ -345,6 +366,15 @@ function FileReview(props: {
 }
 
 type Save = (edits: PlanEdits, message: string) => Promise<void>;
+
+/** What a picture editor needs to offer the description of a copy (ADR 19). */
+interface PictureProps {
+  token: string;
+  jobId: string;
+  same: Map<string, SamePicture>;
+  busy: boolean;
+  copy: CopyDescription;
+}
 
 /** The client's file name when there is one, otherwise the short job number. */
 function fileLabel(data: ReviewPayload): string {
@@ -592,7 +622,7 @@ function DocumentStep(props: { title: string; lang: string; save: Save }) {
   );
 }
 
-function Figures(props: { token: string; id: string; page: PagePlan; save: Save }) {
+function Figures(props: { token: string; id: string; page: PagePlan; save: Save; pictures: PictureProps }) {
   const figures = props.page.blocks.filter((b) => b.role === "figure");
   if (!figures.length) return <p className="text-muted">No figures on this page.</p>;
   return (
@@ -604,7 +634,14 @@ function Figures(props: { token: string; id: string; page: PagePlan; save: Save 
       </PageImage>
       <ul className="space-y-4">
         {figures.map((b, n) => (
-          <FigureEditor key={b.id + b.alt} block={b} page={props.page} n={n + 1} save={props.save} />
+          <FigureEditor
+            key={b.id + b.alt + b.flags.join()}
+            block={b}
+            page={props.page}
+            n={n + 1}
+            save={props.save}
+            pictures={props.pictures}
+          />
         ))}
       </ul>
     </div>
@@ -695,7 +732,13 @@ function AiDraftNote(props: { kind?: string; note?: string; decorative?: boolean
   );
 }
 
-function FigureEditor(props: { block: Block; page: PagePlan; n: number; save: Save }) {
+function FigureEditor(props: {
+  block: Block;
+  page: PagePlan;
+  n: number;
+  save: Save;
+  pictures: PictureProps;
+}) {
   const b = props.block;
   const decorative = b.flags.includes("decorative");
   const [alt, setAlt] = useState(b.alt_source === "placeholder" ? "" : b.alt);
@@ -710,6 +753,7 @@ function FigureEditor(props: { block: Block; page: PagePlan; n: number; save: Sa
       {b.text && <p className="mt-1 text-sm text-muted">Text inside: {b.text}</p>}
       {b.caption && <p className="mt-1 text-sm text-muted">Caption: {b.caption}</p>}
       {aiDraft && <AiDraftNote kind={b.alt_kind} note={b.alt_note} decorative={decorative} />}
+      <SamePictures {...props.pictures} picture={b.id} same={props.pictures.same.get(b.id)} />
       <form
         className="mt-2 flex flex-col gap-2"
         onSubmit={(e) => {
@@ -808,6 +852,7 @@ function RepairSummary(props: {
   repair: Repair;
   busy: boolean;
   save: (edits: RepairEdits, message: string) => Promise<void>;
+  pictures: PictureProps;
 }) {
   const r = props.repair;
   const figures = r.items.filter((i) => i.kind === "figure_alt" || i.kind === "new_figure");
@@ -836,7 +881,12 @@ function RepairSummary(props: {
           <p className="font-semibold">Pictures</p>
           <ul className="mt-2 space-y-3">
             {figures.map((i) => (
-              <RepairFigure key={i.id} item={i} saved={r.reviewed_alts[i.id] ?? ""} {...props} />
+              <RepairFigure
+                key={i.id + (r.reviewed_alts[i.id] ?? "")}
+                item={i}
+                saved={r.reviewed_alts[i.id] ?? ""}
+                {...props}
+              />
             ))}
           </ul>
         </div>
@@ -864,6 +914,7 @@ function RepairFigure(props: {
   saved: string;
   busy: boolean;
   save: (edits: RepairEdits, message: string) => Promise<void>;
+  pictures: PictureProps;
 }) {
   const i = props.item;
   const [alt, setAlt] = useState(props.saved || (i.alt_source === "placeholder" ? "" : i.alt));
@@ -879,6 +930,7 @@ function RepairFigure(props: {
           AI draft note: {i.alt_note}
         </p>
       )}
+      <SamePictures {...props.pictures} picture={i.id} same={props.pictures.same.get(i.id)} />
       <form
         className="mt-2 flex flex-col gap-2"
         onSubmit={(e) => {
