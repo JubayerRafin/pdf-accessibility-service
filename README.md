@@ -330,6 +330,22 @@ alone. Measured 2026-12-21 with `eval/scripts/symbol_eval.py` on usgpo/innovatio
 (`eval/results/symbols.json`): 29 of 177 files had such characters, 514 before and 10 after; the 10 left are
 FontAwesome icons in two files.
 
+### Blank lines and drawings in pieces, in files that already have tags
+
+Two things in exported tags cost a screen reader user or a reviewer time without being wrong in veraPDF's
+eyes. Word tags every empty line as a paragraph, so a reader hears "blank" between paragraphs; and drawings
+pasted from design programs arrive with every stroke as its own figure, so the reviewer is asked to describe
+hundreds of lines (984 on one slide of a Cheyenne presentation). The repair now turns paragraphs and headings
+that hold nothing or only spaces into artifacts (the mark around the spaces changes, nothing on the page), and
+joins sibling figures on a page that lie inside one another, or small pieces that touch, into one figure. Two
+figures that each carry the author's description stay two.
+
+Measured 2026-12-21 with `eval/scripts/repair_compare.py` (results in `eval/results/repair-blank-pieces.json`),
+the repair before and after this change on the 131 tagged files of usgpo/innovation and the Cheyenne archive,
+veraPDF 1.30.4 PDF/UA-1: 2,216 blank paragraphs taken out in 118 files; 1,194 picture pieces joined in 17 files,
+so pictures to describe went from 1,865 to 671 and review items from 4,028 to 2,833; no rule newly failing in
+any file, 5 files with fewer failing rules, and 0 pages that draw or render differently.
+
 ### Fonts that are not embedded
 
 Measured 2026-12-20 by the full evaluation in CI (`.github/workflows/eval-full.yml`: `retag_eval.py`,
