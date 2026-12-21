@@ -54,6 +54,17 @@ jobs:
             HF_HUB_DISABLE_XET=1 uv run --frozen a11y-engine fetch-table-models ~/.cache/a11y-table-models
           echo "A11Y_TABLE_MODELS_DIR=$HOME/.cache/a11y-table-models" >> "$GITHUB_ENV"
           echo "HF_HUB_OFFLINE=1" >> "$GITHUB_ENV"
+      # OCR models (Tesseract and PaddleOCR, about 50 MB), as in the CI workflow, so scanned files
+      # in the untagged sets are read and tagged here too
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/a11y-ocr-models
+          key: ocr-models-${{ hashFiles('engine/src/a11y_engine/ocr/engines.py') }}
+      - name: Fetch OCR models
+        working-directory: engine
+        run: |
+          uv run --frozen a11y-engine fetch-ocr-models ~/.cache/a11y-ocr-models
+          echo "A11Y_OCR_MODELS_DIR=$HOME/.cache/a11y-ocr-models" >> "$GITHUB_ENV"
       - run: eval/scripts/fetch_verapdf.sh
       - run: eval/scripts/fetch_benchmark.sh
       - uses: actions/cache@v4
