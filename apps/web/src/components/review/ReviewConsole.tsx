@@ -367,7 +367,7 @@ function FileReview(props: {
 
 type Save = (edits: PlanEdits, message: string) => Promise<void>;
 
-/** What a picture editor needs to offer the description of a copy (ADR 19). */
+/** What a picture editor needs to offer the description of a copy (ADR 18). */
 interface PictureProps {
   token: string;
   jobId: string;

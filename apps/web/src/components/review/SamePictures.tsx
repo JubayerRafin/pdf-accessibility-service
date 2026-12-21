@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { reviewApi } from "@/lib/review/api";
 import type { SamePicture, SamePictureMatch, SamePictureTarget } from "@/lib/review/types";
 
-/** Copy a description between copies of one picture (ADR 19): the reviewer picks the copies. */
+/** Copy a description between copies of one picture (ADR 18): the reviewer picks the copies. */
 export type CopyDescription = (
   sourceJob: string,
   picture: string,

@@ -1,4 +1,4 @@
-"""Same picture, same description: fingerprints, matching across files, copying (ADR 19)."""
+"""Same picture, same description: fingerprints, matching across files, copying (ADR 18)."""
 
 from __future__ import annotations
 

@@ -103,7 +103,7 @@ class SamePictureMatch(BaseModel):
 
 
 class SamePicture(BaseModel):
-    """A picture of this file and every copy of it the engine found (ADR 19)."""
+    """A picture of this file and every copy of it the engine found (ADR 18)."""
 
     id: str
     described: bool

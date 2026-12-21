@@ -755,7 +755,7 @@ def create_app(
         body: SamePictureCopy,
         job: Job = Depends(get_job),  # noqa: B008
     ) -> SamePictureCopied:
-        """Give copies of a picture the description a person wrote for it here (ADR 19).
+        """Give copies of a picture the description a person wrote for it here (ADR 18).
 
         The reviewer picks the copies; each one is checked again here (same client, still
         waiting for review, the same picture, not described yet) before its file is written.

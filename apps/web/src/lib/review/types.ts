@@ -142,7 +142,7 @@ export interface FormEdits {
   confirm_all?: boolean;
 }
 
-/** A copy of a picture, in this file or another file of the same client (ADR 19). */
+/** A copy of a picture, in this file or another file of the same client (ADR 18). */
 export interface SamePictureMatch {
   job_id: string;
   file_name?: string | null;

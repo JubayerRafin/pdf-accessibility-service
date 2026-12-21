@@ -1,4 +1,4 @@
-"""Find the same picture again, so a reviewer describes it once (ADR 19).
+"""Find the same picture again, so a reviewer describes it once (ADR 18).
 
 A town's files repeat the same pictures: the city seal on every agenda, a department logo
 on every notice, the same map in a staff report and its resolution. Without this, the

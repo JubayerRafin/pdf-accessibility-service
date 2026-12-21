@@ -116,9 +116,10 @@ any file.
    check. In this batch's form, the reviewer had 12 pictures to describe on the first page, and its other
    two pages are scanned images.
 5. **Picture descriptions take most of the review.** 23 of the batch's 26 open items were pictures with no
-   description. Two changes would cut review time: drafts from Claude (the code is in; the key goes in the
-   server's environment, at the owner's cost) and "same picture, same description", so a picture that
-   appears again (a city seal, a logo) is described once for the whole batch.
+   description. Two changes cut review time: drafts from Claude (the code is in; the key goes in the
+   server's environment, at the owner's cost) and "same picture, same description" (**done**, PR #28,
+   [ADR 18](decisions/0018-same-picture.md)): a picture that appears again (a city seal, a logo, a signature)
+   is described once and the reviewer picks the copies that take the same words.
 6. **Nobody tells the client when files are ready.** The upload page updates while it is open, but a clerk
    who closes it has to come back and check. An email when a batch is ready or a file is held back needs a
    mail service, which is the owner's choice and cost.
