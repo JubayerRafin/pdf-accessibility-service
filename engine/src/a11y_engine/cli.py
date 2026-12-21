@@ -25,7 +25,16 @@ from a11y_engine.jobs import JobStore
 from a11y_engine.notices import notify_once, smtp_send, test_message, valid_address
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage, Storage
-from a11y_engine.worker import forms_key, ocr_key, pictures_key, plan_key, repair_key
+from a11y_engine.worker import (
+    docx_output_key,
+    forms_key,
+    ocr_key,
+    pictures_key,
+    plan_key,
+    repair_key,
+    word_key,
+    word_source_key,
+)
 
 if TYPE_CHECKING:  # the crawler needs httpx, which only the inventory and crawl commands use
     from a11y_engine.crawler import CrawlLimits, CrawlResult
@@ -40,6 +49,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         results = run_pipeline(ctx)
         if args.out and "output_path" in ctx.facts:
             shutil.copyfile(ctx.facts["output_path"], args.out)
+            if "docx_output_path" in ctx.facts:
+                # a Word file: the fixed .docx goes next to the tagged PDF
+                shutil.copyfile(ctx.facts["docx_output_path"], Path(args.out).with_suffix(".docx"))
         if args.plan_out and "plan_path" in ctx.facts:
             shutil.copyfile(ctx.facts["plan_path"], args.plan_out)
         elif args.plan_out and "repair_path" in ctx.facts:
@@ -70,6 +82,9 @@ def purge_once(settings: Settings, store: JobStore, storage: Storage) -> dict[st
             client_report_key(job.id),
             ocr_key(job.id),
             pictures_key(job.id),
+            docx_output_key(job.id),
+            word_key(job.id),
+            word_source_key(job.id),
         )
         removed = 0
         for key in keys:
@@ -533,7 +548,7 @@ def _fetch_args(p: argparse.ArgumentParser) -> None:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="a11y-engine")
     sub = p.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("run", help="run the pipeline on one PDF")
+    r = sub.add_parser("run", help="run the pipeline on one PDF or Word (.docx) file")
     r.add_argument("pdf")
     r.add_argument("--out", help="where to write the fixed PDF")
     r.add_argument(

@@ -163,7 +163,7 @@ test("a pilot client sends a PDF, follows it and downloads the fixed file", asyn
 test("a wrong access code is refused with a clear message", async ({ page }) => {
   await engine(page, []);
   await page.goto("/upload");
-  await expect(page.getByRole("heading", { name: "Send PDFs to be fixed" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Send PDFs and Word files to be fixed" })).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.getByLabel("Access code").fill("pk_wrong_code_000000000000");
   await page.getByRole("button", { name: "Sign in" }).click();

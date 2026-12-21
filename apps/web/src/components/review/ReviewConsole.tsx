@@ -6,6 +6,7 @@ import { ReviewError, reviewApi } from "@/lib/review/api";
 import { Attention } from "./Attention";
 import { SamePictures, type CopyDescription } from "./SamePictures";
 import { ReadAloud } from "./ReadAloud";
+import { WordReview } from "./WordReview";
 import {
   ROLE_LABEL,
   allowedRoles,
@@ -29,6 +30,7 @@ import type {
   ReviewPayload,
   Role,
   SamePicture,
+  WordEdits,
 } from "@/lib/review/types";
 
 // The steps follow PAVE 2.0's guided order: regions, reading order, heading levels, document
@@ -250,6 +252,19 @@ function FileReview(props: {
 
   const forms = data.forms?.fields.length ? data.forms : null;
   const steps = STEPS.filter((s) => s !== "Form fields" || forms);
+  const saveWord = async (edits: WordEdits, message: string) => {
+    setBusy(true);
+    try {
+      props.onChange(await reviewApi.editWord(token, data.job.id, edits), message);
+    } catch (e) {
+      props.onError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const word = data.word ? (
+    <WordReview token={token} jobId={data.job.id} word={data.word} busy={busy} save={saveWord} />
+  ) : null;
 
   if (!plan && data.repair) {
     const saveRepair = async (edits: RepairEdits, message: string) => {
@@ -265,8 +280,9 @@ function FileReview(props: {
     return (
       <section aria-labelledby="file-h" className="mt-8 space-y-6">
         <h2 id="file-h" ref={heading} tabIndex={-1} className="text-xl font-semibold">
-          {fileLabel(data)}: existing tags repaired
+          {fileLabel(data)}: {data.word ? "made from a Word file" : "existing tags repaired"}
         </h2>
+        {word}
         <RepairSummary repair={data.repair} busy={busy} save={saveRepair} pictures={pictureProps} />
         {forms && <FormFields forms={forms} busy={busy} save={saveForms} />}
         <Decision
@@ -282,7 +298,8 @@ function FileReview(props: {
     return (
       <section className="mt-8 space-y-6">
         <h2 className="text-xl font-semibold break-all">{fileLabel(data)}</h2>
-        {!data.repair && !forms && (
+        {word}
+        {!data.repair && !forms && !data.word && (
           <p className="max-w-2xl">
             This file was not tagged (it may be a scan that could not be read), so releasing it gives the
             client a file a screen reader still can&apos;t use. The client&apos;s report says so. Usually the
@@ -308,6 +325,7 @@ function FileReview(props: {
           Back to the queue
         </button>
       </div>
+      {word && <div className="mt-4">{word}</div>}
       <nav aria-label="Review steps" className="mt-4">
         <ol className="flex flex-wrap gap-2">
           {steps.map((s, i) => (

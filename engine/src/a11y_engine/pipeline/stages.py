@@ -34,7 +34,7 @@ from a11y_engine.pipeline.base import JobContext, StageResult, StageStatus
 from a11y_engine.pipeline.explain import explain
 from a11y_engine.sandbox import memory_room_mb, trim_memory
 from a11y_engine.structure.content import read_pages
-from a11y_engine.structure.judgment import draft_repair_alts, run_judgment
+from a11y_engine.structure.judgment import JudgmentReport, draft_repair_alts, run_judgment
 from a11y_engine.structure.layout import analyse
 from a11y_engine.structure.plan import StructurePlan
 from a11y_engine.structure.retag import (
@@ -49,6 +49,9 @@ from a11y_engine.structure.retag import (
 from a11y_engine.structure.writer import WriteError, write_tagged
 from a11y_engine.tables import find_tables
 from a11y_engine.verapdf import VeraPdfError, VeraReport, run_verapdf
+from a11y_engine.word import ConvertError, WordFixReport, WordLimits, WordRejected, run_word
+from a11y_engine.word.alt import make_drafter
+from a11y_engine.word.package import sniff_word
 
 UNMASKED_BY_METADATA = frozenset({"5-1", "7.2-33"})
 UNMASKED_BY_LANGUAGE = frozenset({"7.2-21", "7.2-22", "7.2-24", "7.2-30"})
@@ -64,11 +67,65 @@ def _has_language(path: Path) -> bool:
         return True
 
 
+# Word reasons with the same name as a PDF reason get their own, so the client reads "Word"
+_WORD_CODES = {
+    "damaged": "word_damaged",
+    "password": "word_password",
+    "too_complex": "too_complex_word",
+    "unsafe": "too_complex_word",
+}
+
+
+def run_word_step(ctx: JobContext) -> StageResult | str:
+    """A Word file is checked, fixed and turned into a tagged PDF first (ADR 22); the PDF then
+    goes through every stage like any other. Returns a summary to put before intake's own, or
+    a failed result with words for the client."""
+    s = ctx.settings
+    client = judgment_client(ctx, None)
+    judged = JudgmentReport()
+    drafter = make_drafter(client, judged) if client is not None else None
+    try:
+        res = run_word(
+            ctx.input_path,
+            ctx.work_dir / "word",
+            ctx.original_name,
+            drafter,
+            s.soffice_cmd,
+            s.word_timeout_s,
+            WordLimits(max_bytes=s.max_upload_bytes),
+            s.claude_max_figures,
+        )
+    except WordRejected as exc:
+        code = _WORD_CODES.get(exc.code, exc.code)
+        return StageResult("intake", StageStatus.FAILED, exc.message, {"code": code})
+    except ConvertError as exc:
+        return StageResult("intake", StageStatus.FAILED, str(exc), {"code": exc.code})
+    rep = res.report
+    ctx.facts["word"] = rep
+    ctx.facts["word_docx_path"] = res.fixed_docx
+    ctx.facts["word_judgment"] = judged
+    ctx.facts["word_source_path"] = res.pdf
+    ctx.input_path = res.pdf
+    ctx.current_path = res.pdf
+    before, after = rep.before, rep.after
+    return (
+        f"Word file: {before.count('error')} error(s), {before.count('warning')} warning(s) and "
+        f"{before.count('tip')} tip(s) found, {len(rep.fixed())} fixed, "
+        f"{after.count('error')} error(s) left; turned into a tagged PDF with LibreOffice. "
+    )
+
+
 class IntakeStage:
     name = "intake"
 
     def run(self, ctx: JobContext) -> StageResult:
         s = ctx.settings
+        word_summary = ""
+        if "word" not in ctx.facts and sniff_word(ctx.input_path):
+            step = run_word_step(ctx)
+            if isinstance(step, StageResult):
+                return step
+            word_summary = step
         repaired_path = ctx.work_dir / "intake-repaired.pdf"
         try:
             info = inspect(
@@ -87,7 +144,7 @@ class IntakeStage:
         except IntakeError as exc:
             return StageResult(self.name, StageStatus.FAILED, exc.message, {"code": exc.code})
         ctx.facts["intake"] = info
-        summary = (
+        summary = word_summary + (
             f"{info.pages} page(s), PDF {info.pdf_version}, "
             f"{'tagged' if info.tagged else 'not tagged'}"
         )
@@ -115,8 +172,20 @@ class IntakeStage:
                 "repaired": info.repaired,
                 "tidied": info.tidied,
                 "safety": info.safety.as_dict(),
-            },
+            }
+            | (_word_data(ctx) if word_summary else {}),
         )
+
+
+def _word_data(ctx: JobContext) -> dict[str, object]:
+    rep = ctx.facts.get("word")
+    judged = ctx.facts.get("word_judgment")
+    data: dict[str, object] = {"source": "docx"}
+    if isinstance(rep, WordFixReport):
+        data["word"] = rep.as_dict()
+    if isinstance(judged, JudgmentReport) and judged.calls:
+        data["word_alt_text"] = judged.as_dict()
+    return data
 
 
 class BaselineStage:
@@ -533,6 +602,10 @@ class StructureStage:
     ) -> tuple[Path, RepairPlan, dict[str, object] | None]:
         """AI drafts for pictures the author left without a description, then the repair
         once more so the drafts reach the file. Any failure keeps the first repair."""
+        if "word" in ctx.facts:
+            # A PDF made from a Word file: descriptions belong in the Word file, where the
+            # Word step drafted them, so both files say the same (ADR 22).
+            return out, rp, None
         wanted = [
             i
             for i in rp.items
@@ -756,6 +829,9 @@ class ReviewStage:
         fp = ctx.facts.get("form_plan")
         if isinstance(fp, FormPlan):
             items += fp.open_items()
+        wr = ctx.facts.get("word")
+        if isinstance(wr, WordFixReport):
+            items = wr.open_items() + items
         summary = "Waiting for a person to review the changes."
         if items:
             summary += f" {len(items)} item(s) to check before approval."
@@ -788,6 +864,13 @@ class DeliverStage:
         fp = ctx.facts.get("form_plan")
         if isinstance(fp, FormPlan):
             save_forms(ctx, fp)
+        wr = ctx.facts.get("word")
+        docx = ctx.facts.get("word_docx_path")
+        if isinstance(wr, WordFixReport) and isinstance(docx, Path):
+            shutil.copyfile(docx, ctx.work_dir / "output.docx")
+            ctx.facts["docx_output_path"] = ctx.work_dir / "output.docx"
+            (ctx.work_dir / "word.json").write_text(json.dumps(wr.as_dict(), indent=1))
+            ctx.facts["word_path"] = ctx.work_dir / "word.json"
         return StageResult(
             self.name,
             StageStatus.DONE,

@@ -89,7 +89,9 @@ export function UploadPortal() {
   return (
     <div className="container-x py-10">
       <p className="eyebrow">Pilot</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Send PDFs to be fixed</h1>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        Send PDFs and Word files to be fixed
+      </h1>
       <p className="mt-3 max-w-2xl text-muted">
         Upload your files, follow them through the queue, and download the fixed versions with a
         plain-language report. A person checks every fixed file before you can download it.
@@ -324,7 +326,7 @@ function Uploader(props: {
     const wrong = files.filter((f) => !isUploadable(f.name)).map((f) => f.name);
     const ok = files.filter((f) => isUploadable(f.name));
     if (!ok.length) {
-      onError(new Error("Only PDF files, or a ZIP of PDF files, can be sent."));
+      onError(new Error("Only PDF and Word (.docx) files, or a ZIP of them, can be sent."));
       return;
     }
     if (ok.length > L.max_files_per_batch) {
@@ -332,7 +334,7 @@ function Uploader(props: {
       return;
     }
     setBusy(true);
-    setSkipped(wrong.map((name) => ({ name, reason: "Not a PDF or ZIP." })));
+    setSkipped(wrong.map((name) => ({ name, reason: "Not a PDF, Word (.docx) file or ZIP." })));
     const rows: Sending[] = ok.map((f) => ({
       name: f.name,
       size: f.size,
@@ -365,7 +367,7 @@ function Uploader(props: {
         update(i, {
           share: 1,
           state: "added",
-          note: res.files.length > 1 ? `${res.files.length} PDFs added to the queue` : "Added to the queue",
+          note: res.files.length > 1 ? `${res.files.length} files added to the queue` : "Added to the queue",
         });
       } catch (e) {
         update(i, { state: "error", note: e instanceof ClientError ? e.message : "The upload stopped." });
@@ -384,8 +386,12 @@ function Uploader(props: {
       </h2>
       <ul className="mt-3 max-w-3xl list-disc space-y-1 pl-5 text-sm text-muted">
         <li>
-          PDF files up to {L.max_file_mb} MB and {L.max_pages} pages each, or a ZIP of PDFs up to{" "}
-          {L.max_zip_mb} MB. Up to {L.max_files_per_batch} files at a time.
+          PDF and Word (.docx) files up to {L.max_file_mb} MB and {L.max_pages} pages each, or a ZIP of them
+          up to {L.max_zip_mb} MB. Up to {L.max_files_per_batch} files at a time.
+        </li>
+        <li>
+          For a Word file you get the fixed Word file and a tagged PDF made from it. Older .doc files: please
+          save them as .docx first.
         </li>
         <li>
           Your files are deleted {L.retention_days} days after upload, and the originals as soon as a person
@@ -425,7 +431,7 @@ function Uploader(props: {
           id={inputId}
           type="file"
           multiple
-          accept="application/pdf,.pdf,application/zip,.zip"
+          accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx,application/zip,.zip"
           className="sr-only"
           disabled={busy}
           onChange={(e) => {
@@ -434,7 +440,7 @@ function Uploader(props: {
           }}
         />
         <span className="block text-lg font-semibold">
-          {busy ? "Sending…" : "Choose PDFs or a ZIP, or drop them here"}
+          {busy ? "Sending…" : "Choose PDFs, Word files or a ZIP, or drop them here"}
         </span>
         <span className="btn btn-primary pointer-events-none mt-5">{busy ? "Working" : "Choose files"}</span>
       </label>
@@ -548,6 +554,16 @@ function BatchView(props: {
                   >
                     Download fixed PDF
                   </button>
+                  {f.word && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      aria-label={`Download fixed Word file: ${f.name}`}
+                      onClick={() => void go(() => clientApi.fileLink(token, f.id, "word"))}
+                    >
+                      Download fixed Word file
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="btn btn-ghost"
@@ -582,7 +598,15 @@ function ReportSummary({ report }: { report: NonNullable<ClientFile["report"]> }
           {report.checks_before !== null && report.checks_after !== null && (
             <p className="mt-2 text-muted">
               Automated checks failing: {report.checks_before} before, {report.checks_after} now.
-              {report.looks_the_same && " Every page looks exactly as before."}
+              {report.looks_the_same && !report.word && " Every page looks exactly as before."}
+            </p>
+          )}
+          {report.word && (
+            <p className="mt-2 text-muted">
+              Word checks: {report.word.before.error ?? 0} error(s) before, {report.word.after.error ?? 0}{" "}
+              now.
+              {report.word.left.length > 0 &&
+                ` ${report.word.left.length} thing(s) are left for the author to change in Word; see the report.`}
             </p>
           )}
         </div>

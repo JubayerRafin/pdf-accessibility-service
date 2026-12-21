@@ -156,6 +156,8 @@ class ReviewPayload(BaseModel):
     identifier: str | None
     stages: list[StageSummary]
     same_pictures: list[SamePicture] = []
+    # A Word file (ADR 22): what the Word checks found and fixed, its pictures and tables
+    word: dict[str, Any] | None = None
 
 
 class SamePictureCopied(BaseModel):
@@ -193,6 +195,7 @@ class ClientFile(BaseModel):
     queue_position: int | None = None
     step: str | None = None
     report: dict[str, Any] | None = None  # the plain-language report, once ready
+    word: bool = False  # a fixed Word file is ready too (format=docx on the download)
     created_at: datetime
     updated_at: datetime
 

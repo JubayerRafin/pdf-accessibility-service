@@ -29,7 +29,8 @@ describe("upload page helpers", () => {
   it("accepts PDFs and ZIPs by name, before the server checks the content", () => {
     expect(isUploadable("Report.PDF")).toBe("pdf");
     expect(isUploadable("batch.zip")).toBe("zip");
-    expect(isUploadable("letter.docx")).toBeNull();
+    expect(isUploadable("letter.docx")).toBe("docx");
+    expect(isUploadable("old letter.doc")).toBeNull();
   });
 
   it("says where a file is", () => {

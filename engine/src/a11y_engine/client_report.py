@@ -96,6 +96,7 @@ def build(
     report: dict[str, Any],
     plan: dict[str, Any] | None,
     repair: dict[str, Any] | None,
+    word: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Structured content of the report; `render_html` turns it into a page."""
     st = _stages(report)
@@ -255,6 +256,31 @@ def build(
         "still_to_check": still,
         "remaining_checks": remaining,
         "disclaimer": DISCLAIMER,
+        "word": word_part(word),
+    }
+
+
+def word_part(word: dict[str, Any] | None) -> dict[str, Any] | None:
+    """For a Word file (ADR 22): its own checks before and after, what was fixed in it, and
+    what is left for the author, in plain words."""
+    if not word:
+        return None
+    fixed: list[str] = []
+    left: list[str] = []
+    for f in word.get("before", []):
+        if not isinstance(f, dict):
+            continue
+        what = f"{f.get('words', '')} ({f.get('where', '')})"
+        if f.get("fixed"):
+            fixed.append(f"{what}: {f.get('fix', '')}".strip())
+        else:
+            detail = str(f.get("detail") or "").strip()
+            left.append(f"{what}. {detail}".strip())
+    return {
+        "before": word.get("counts_before") or {},
+        "after": word.get("counts_after") or {},
+        "fixed": fixed,
+        "left": left,
     }
 
 
@@ -317,6 +343,30 @@ def render_html(data: dict[str, Any]) -> str:
         if data.get("looks_the_same")
         else ""
     )
+    w = data.get("word")
+    word_html = ""
+    if w:
+        b, a = w.get("before") or {}, w.get("after") or {}
+        look = (
+            "<p>The PDF was made from your fixed Word file with LibreOffice. Fonts and page "
+            "breaks can differ a little from what Word shows: please compare before you "
+            "publish it.</p>"
+        )
+        word_html = (
+            "<h2>Your Word file</h2>"
+            f"<p>Word checks (the kind Word's Accessibility Checker runs): "
+            f"<strong>{e(str(b.get('error', 0)))}</strong> error(s) and "
+            f"<strong>{e(str(b.get('warning', 0)))}</strong> warning(s) before, "
+            f"<strong>{e(str(a.get('error', 0)))}</strong> and "
+            f"<strong>{e(str(a.get('warning', 0)))}</strong> now. You get the fixed Word file "
+            "and a tagged PDF made from it.</p>"
+            + (f"<h3>Fixed in the Word file</h3><ul>{items(w['fixed'])}</ul>" if w["fixed"] else "")
+            + (
+                f"<h3>Left for the author to change in Word</h3><ul>{items(w['left'])}</ul>"
+                if w["left"]
+                else ""
+            )
+        )
     remaining = (
         f"<h2>Machine checks that still fail</h2><ul>{items(data['remaining_checks'])}</ul>"
         if data.get("remaining_checks")
@@ -348,6 +398,7 @@ h2 {{ font-size: 1.2rem; margin-top: 2rem; }}
 <main>
 <h1>Accessibility report: {name}</h1>
 <p class="meta">{"; ".join(meta)}</p>
+{word_html}
 <h2>What we checked</h2>
 {checks}
 {look}

@@ -37,6 +37,8 @@ dependencies = [
   "torch>=2.6; python_version < '3.15'",
   "torchvision>=0.21; python_version < '3.15'",
   "fonttools>=4.60",
+  # Word files (ADR 22): the .docx parts are read and written as XML (entities and network off)
+  "lxml>=5",
   # OCR for scanned pages (ADR 16): Tesseract 5 through tesserocr, whose wheels carry the
   # library itself (Apache-2.0, MIT), and PaddleOCR models run by RapidOCR's ONNX runner
   # (Apache-2.0). Model files come from `a11y-engine fetch-ocr-models`.

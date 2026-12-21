@@ -238,6 +238,7 @@ def test_zip_of_pdfs(env: Env, untagged_pdf: Path) -> None:
             "minutes/February.PDF": pdf,
             "notes.txt": b"hello",
             "fake.pdf": b"MZ not a pdf",
+            "fake.docx": b"PK\x03\x04 not a word file",
             "__MACOSX/minutes/._January.pdf": b"junk",
             ".DS_Store": b"junk",
         }
@@ -249,8 +250,9 @@ def test_zip_of_pdfs(env: Env, untagged_pdf: Path) -> None:
     assert all(f["status"] == "waiting" for f in body["files"])
     assert [f["queue_position"] for f in body["files"]] == [1, 2]
     assert {s["name"]: s["reason"] for s in body["skipped"]} == {
-        "notes.txt": "Not a PDF.",
+        "notes.txt": "Not a PDF or Word (.docx) file.",
         "fake.pdf": "The file is named .pdf but is not a PDF.",
+        "fake.docx": "The file is named .docx but is not a Word file.",
     }
     assert len(env.queued) == 2
     assert not list((env.settings.data_dir / "objects" / "uploads").glob("*.zip"))  # zip removed
@@ -273,7 +275,9 @@ def test_only_pdf_and_zip(env: Env) -> None:
         json={"file_name": name, "size_bytes": size},
         headers=auth,
     )
-    assert slot("letter.docx").status_code == 415
+    assert slot("letter.docx").status_code == 200  # Word files are taken (ADR 22)
+    assert slot("old letter.doc").status_code == 415
+    assert slot("notes.txt").status_code == 415
     assert slot("big.pdf", 51 * 1024 * 1024).status_code == 413
     assert slot("big.zip", 51 * 1024 * 1024).status_code == 200  # ZIPs may be larger
     # the content decides, not the name
@@ -282,7 +286,9 @@ def test_only_pdf_and_zip(env: Env) -> None:
     assert "web page saved with a .pdf name" in r.json()["detail"]
     r = env.send(auth, batch, b"PK\x05\x06not really", "minutes.pdf")
     assert r.status_code == 415
-    assert r.json()["detail"] == "The file is not a PDF or a ZIP of PDF files."
+    assert r.json()["detail"] == "The file is not a PDF, a Word file (.docx) or a ZIP of them."
+    r = env.send(auth, batch, b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 600, "letter.docx")
+    assert r.status_code == 415 and "older Word file" in r.json()["detail"]
     assert env.queued == []
 
 

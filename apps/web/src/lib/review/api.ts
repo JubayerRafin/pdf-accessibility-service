@@ -8,6 +8,7 @@ import type {
   SamePictureCopied,
   SamePictureTarget,
   ReadAloud,
+  WordEdits,
 } from "./types";
 
 export const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000";
@@ -65,6 +66,18 @@ export const reviewApi = {
       method: "PUT",
       body: JSON.stringify(edits),
     }),
+  editWord: (token: string, id: string, edits: WordEdits) =>
+    call<ReviewPayload>(token, `/v1/review/jobs/${id}/word`, {
+      method: "PUT",
+      body: JSON.stringify(edits),
+    }),
+  async wordPicture(token: string, id: string, index: number) {
+    const res = await fetch(`${ENGINE_URL}/v1/review/jobs/${id}/word/pictures/${index}`, {
+      headers: { "X-Reviewer-Token": token },
+    });
+    if (!res.ok) throw new ReviewError("Picture not available.", res.status);
+    return URL.createObjectURL(await res.blob());
+  },
   decide: (token: string, id: string, approved: boolean, reviewer: string, note: string) =>
     call<{ status: string }>(token, `/v1/jobs/${id}/review`, {
       method: "POST",

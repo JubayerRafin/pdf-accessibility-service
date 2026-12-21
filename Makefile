@@ -38,8 +38,11 @@ eval: ## full evaluation on the benchmark (needs eval/scripts/fetch_benchmark.sh
 	engine/.venv/bin/python eval/scripts/forms_eval.py --verapdf "$(VERAPDF)"
 	engine/.venv/bin/python eval/scripts/heading_eval.py fetch
 	engine/.venv/bin/python eval/scripts/heading_eval.py run --verapdf "$(VERAPDF)"
+	engine/.venv/bin/python eval/scripts/word_eval.py labeled
+	engine/.venv/bin/python eval/scripts/word_eval.py fetch
+	engine/.venv/bin/python eval/scripts/word_eval.py run --verapdf "$(VERAPDF)"
 
-fix: ## tag or repair one PDF: make fix PDF=my.pdf (writes my-fixed.pdf and my-plan.json)
+fix: ## tag or repair one PDF or Word file: make fix PDF=my.pdf (writes my-fixed.pdf and my-plan.json; for a .docx also my-fixed.docx)
 	cd engine && A11Y_VERAPDF_CMD="$(if $(wildcard $(VERAPDF)),$(abspath $(VERAPDF)),$(VERAPDF))" uv run a11y-engine run "$(abspath $(PDF))" \
 		--out "$(abspath $(basename $(PDF)))-fixed.pdf" --plan-out "$(abspath $(basename $(PDF)))-plan.json"
 
@@ -53,4 +56,5 @@ eval-small: ## CI subset: the six prototype samples
 	python3 eval/scripts/font_eval.py --small
 	engine/.venv/bin/python eval/scripts/heading_eval.py fetch
 	engine/.venv/bin/python eval/scripts/heading_eval.py run --verapdf "$(VERAPDF)"
+	engine/.venv/bin/python eval/scripts/word_eval.py labeled
 	python3 eval/scripts/check_thresholds.py --small

@@ -2,7 +2,8 @@
 
 Nothing from an upload is ever run or used as a path. Files are stored under random keys; the
 name a client gave a file is kept only to show it back and to name the download. ZIPs are read
-with hard limits on entry count, sizes and compression ratio, and only PDF entries are taken.
+with hard limits on entry count, sizes and compression ratio, and only PDF and Word (.docx)
+entries are taken.
 """
 
 from __future__ import annotations
@@ -13,6 +14,8 @@ import unicodedata
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
+
+from a11y_engine.word.package import sniff_word
 
 PDF_MAGIC = b"%PDF-"
 ZIP_MAGIC = b"PK\x03\x04"
@@ -41,6 +44,8 @@ def download_name(name: str | None, suffix: str) -> str:
     stem = display_name(name or "document.pdf")
     if stem.lower().endswith(".pdf"):
         stem = stem[:-4]
+    elif stem.lower().endswith(".docx"):
+        stem = stem[:-5]
     return f"{stem or 'document'}{suffix}"
 
 
@@ -101,8 +106,9 @@ def expand_zip(src: Path, out_dir: Path, limits: ZipLimits) -> ZipResult:
             if stat.S_ISLNK(mode):
                 result.skipped.append((name, "Links inside a ZIP are not followed."))
                 continue
-            if not name.lower().endswith(".pdf"):
-                result.skipped.append((name, "Not a PDF."))
+            is_word = name.lower().endswith(".docx")
+            if not name.lower().endswith(".pdf") and not is_word:
+                result.skipped.append((name, "Not a PDF or Word (.docx) file."))
                 continue
             if info.flag_bits & 0x1:
                 result.skipped.append((name, "The file is password-protected inside the ZIP."))
@@ -118,13 +124,17 @@ def expand_zip(src: Path, out_dir: Path, limits: ZipLimits) -> ZipResult:
             if len(result.pdfs) >= limits.max_pdfs:
                 result.skipped.append((name, f"Only {limits.max_pdfs} files fit in one batch."))
                 continue
-            dst = out_dir / f"entry-{n:04d}.pdf"
+            dst = out_dir / f"entry-{n:04d}.{'docx' if is_word else 'pdf'}"
             written = _copy_entry(zf, info, dst, limits.max_file_bytes)
             if written is None:
                 dst.unlink(missing_ok=True)
                 raise ZipRejected("The ZIP looks unsafe (a file is bigger than it says).")
             total += written
-            if sniff(dst) != "pdf":
+            if is_word and sniff_word(dst) != "docx":
+                dst.unlink(missing_ok=True)
+                result.skipped.append((name, "The file is named .docx but is not a Word file."))
+                continue
+            if not is_word and sniff(dst) != "pdf":
                 dst.unlink(missing_ok=True)
                 result.skipped.append((name, "The file is named .pdf but is not a PDF."))
                 continue

@@ -487,3 +487,58 @@ def rewrite_forms_in_child(
         "output": str(output) if output else None,
         "work": str(work),
     }
+
+
+def rewrite_word(
+    docx: Path, settings: Settings
+) -> tuple[list[StageResult], Path | None, Path, Path | None]:
+    """Make the tagged PDF again from a Word file the reviewer edited (ADR 22), and run every
+    PDF stage on it. Claude is not called: the reviewer has written what was missing.
+
+    Returns the stage results, the new output (None if a stage failed), the work folder and
+    the PDF LibreOffice made (the new source for the console's PDF steps)."""
+    from a11y_engine.pipeline.stages import JudgmentStage
+    from a11y_engine.word import ConvertError, to_pdf
+
+    work = Path(tempfile.mkdtemp(prefix="review-", dir=settings.data_dir))
+    quiet = settings.model_copy(update={"claude_enabled": False})
+    try:
+        pdf = to_pdf(docx, work / "convert", settings.soffice_cmd, settings.word_timeout_s)
+    except ConvertError as exc:
+        from a11y_engine.pipeline.base import StageStatus
+
+        return (
+            [StageResult("intake", StageStatus.FAILED, str(exc), {"code": exc.code})],
+            None,
+            work,
+            None,
+        )
+    ctx = JobContext("review", "document.pdf", pdf, work, quiet)
+    ctx.facts["word_rewrite"] = True
+    stages: list[Stage] = [
+        IntakeStage(),
+        BaselineStage(),
+        TextLayerStage(),
+        LayoutStage(),
+        JudgmentStage(),
+        StructureStage(),
+        SettingsStage(),
+        ValidateStage(),
+        ReviewStage(),
+        DeliverStage(),
+    ]
+    results = run_pipeline(ctx, stages=stages)
+    failed = any(r.status.value == "failed" for r in results)
+    return results, None if failed else ctx.facts.get("output_path"), work, pdf
+
+
+def rewrite_word_in_child(docx: str, settings_json: str) -> dict[str, object]:
+    """`rewrite_word` inside the sandbox."""
+    settings = Settings.model_validate_json(settings_json)
+    results, output, work, pdf = rewrite_word(Path(docx), settings)
+    return {
+        "results": _results_out(results),
+        "output": str(output) if output else None,
+        "work": str(work),
+        "source": str(pdf) if pdf else None,
+    }
