@@ -104,12 +104,12 @@ The page says the file never leaves the device. That is backed by the Content Se
   content, descriptions), then repair it in place: decoration outside the tree becomes an artifact, real text
   outside it becomes a paragraph next to its neighbour, links join the tree, custom types get a standard meaning,
   pictures without a description get the placeholder. Rebuild only when the tree holds under half of the text and
-  has nothing we can't make again (tables, notes). See ADR 10.
+  has nothing we can't make again (tables, notes). See ADR 10. Form fields are named and tagged
+  afterwards in their own step (ADR 15).
 - **Headings inside author tags** (`tag_headings.py`): Acrobat-tagged agendas come with every line a `P`. The
   engine reads how each of the author's paragraphs looks (size, bold by font or by Word's fill-and-stroke trick,
   underline, italics, numbering, capitals), decides which are headings and at what level, and retypes them in
-  place (`P` to `H3`, or an `H3` inside a list item body). Unsure ones go to the reviewer. See ADR 19. Form fields are named and tagged
-  afterwards in their own step (ADR 15).
+  place (`P` to `H3`, or an `H3` inside a list item body). Unsure ones go to the reviewer. See ADR 19.
 - **Fonts** (`pdf/fonts.py`): ToUnicode maps from the encoding the file states, plus a table of TeX math glyph
   names. One checked guess: glyphs named only by number ("G36") are read through the TrueType standard glyph
   order, and kept only if the text then reads as words.
