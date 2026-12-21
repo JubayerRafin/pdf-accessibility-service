@@ -122,6 +122,24 @@ class SamePictureCopy(BaseModel):
     targets: list[SamePictureTarget] = Field(min_length=1, max_length=500)
 
 
+class ReadAloudLine(BaseModel):
+    kind: str  # H1..H6, P, LI, TR, Figure, Caption, ...
+    page: int | None
+    text: str
+    header: bool = False
+    empty: bool = False
+    depth: int = 0
+    odd: bool = False
+
+
+class ReadAloud(BaseModel):
+    """The fixed file's tagged text in the order a screen reader reads it (pilot review #7)."""
+
+    lines: list[ReadAloudLine]
+    truncated: bool
+    tagged: bool
+
+
 class ReviewPayload(BaseModel):
     """Everything the review console shows for one file. Holds text snippets: reviewer only."""
 

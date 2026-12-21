@@ -123,9 +123,14 @@ any file.
 6. **Nobody tells the client when files are ready.** The upload page updates while it is open, but a clerk
    who closes it has to come back and check. An email when a batch is ready or a file is held back needs a
    mail service, which is the owner's choice and cost.
-7. **The review console has no read-aloud view.** For tagged and repaired files the reviewer sees a summary,
-   not the text in the order a screen reader will read it. A plain list of the tagged text in order, with
-   the heading levels, would let a reviewer check the reading order in seconds.
+7. **The review console has no read-aloud view.** **Done** (PR #32): the last step has "Read it as a screen
+   reader will", the fixed file's own tags in reading order with heading levels, list nesting, table rows and
+   picture descriptions, and counts of what a screen reader user would trip over (no headings, pictures with no
+   description, empty items, characters that can't be read as letters). It reads the fixed file, so it shows
+   what the client gets whichever way the tags were made.
+9. **Word's joined letters read wrong.** Found with the read-aloud view: in the CDTF agenda, Word mapped
+   Calibri's "ti" ligature to "Ɵ", so "Legislative" reaches a screen reader as "LegislaƟve" (16 of 22
+   lines). The engine should give such glyphs their real letters (ActualText or a corrected ToUnicode).
 8. **A real browser walk-through.** The pages are tested with a mocked engine; a run of the Playwright tests
    against the live Docker stack in CI would catch a page and API that drift apart.
 

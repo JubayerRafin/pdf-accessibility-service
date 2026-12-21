@@ -33,6 +33,7 @@ from a11y_engine.models import (
     QueueItem,
     QuoteRequest,
     QuoteResponse,
+    ReadAloud,
     ReviewPayload,
     ReviewRequest,
     SamePicture,
@@ -63,6 +64,7 @@ from a11y_engine.review import (
 )
 from a11y_engine.storage import LocalStorage, Storage
 from a11y_engine.structure.plan import StructurePlan
+from a11y_engine.structure.readaloud import read_aloud
 from a11y_engine.structure.retag import RepairPlan
 from a11y_engine.structure.verify import render_png
 from a11y_engine.uploads import download_name
@@ -706,6 +708,26 @@ def create_app(
             raise HTTPException(404, "File not available")
         png = picture_png(storage.path(key), pic)
         return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+    @app.get(
+        "/v1/review/jobs/{job_id}/read-aloud",
+        response_model=ReadAloud,
+        dependencies=[Depends(reviewer)],
+    )
+    def review_read_aloud(job: Job = Depends(get_job)) -> ReadAloud:  # noqa: B008
+        """The fixed file's tagged text in reading order, as a screen reader will read it."""
+        if not job.output_key or not storage.exists(job.output_key):
+            raise HTTPException(404, "No fixed file yet")
+        path = storage.path(job.output_key)
+        if not settings.sandbox:
+            return ReadAloud.model_validate(read_aloud(path))
+        value = in_sandbox(
+            "a11y_engine.structure.readaloud:read_aloud_in_child",
+            {"path": str(path)},
+            settings.render_timeout_s * 2,
+            settings.render_memory_mb,
+        )
+        return ReadAloud.model_validate(value)
 
     @app.put(
         "/v1/review/jobs/{job_id}/plan",

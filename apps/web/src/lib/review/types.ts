@@ -174,6 +174,23 @@ export interface SamePictureCopied {
   review: ReviewPayload;
 }
 
+/** One line of the fixed file as a screen reader reads it (pilot review #7). */
+export interface ReadAloudLine {
+  kind: string;
+  page: number | null;
+  text: string;
+  header: boolean;
+  empty: boolean;
+  depth: number;
+  odd: boolean;
+}
+
+export interface ReadAloud {
+  lines: ReadAloudLine[];
+  truncated: boolean;
+  tagged: boolean;
+}
+
 export interface ReviewPayload {
   job: {
     id: string;

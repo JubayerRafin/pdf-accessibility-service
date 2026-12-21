@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReviewError, reviewApi } from "@/lib/review/api";
 import { Attention } from "./Attention";
 import { SamePictures, type CopyDescription } from "./SamePictures";
+import { ReadAloud } from "./ReadAloud";
 import {
   ROLE_LABEL,
   allowedRoles,
@@ -1182,6 +1183,11 @@ function Decision(props: {
           </ul>
         </div>
       )}
+      <ReadAloud
+        key={JSON.stringify(data.verapdf_after) + data.open_items.join()}
+        token={props.token}
+        jobId={data.job.id}
+      />
       <p className="text-sm text-muted">
         These are machine checks only. Whether alt text is meaningful and the reading order makes sense is
         your call; the file is not certified as compliant.
