@@ -365,7 +365,7 @@ test("headings added inside the author's tags can be kept or turned back", async
   await page.getByLabel("Reviewer token").fill("secret-token");
   await page.getByRole("button", { name: "Show waiting files" }).click();
   await page.getByRole("button", { name: /Review file 0f1e2d3c/ }).click();
-  await expect(page.getByText("Headings added from the author's paragraphs")).toBeVisible();
+  await expect(page.getByText("Headings added from the author's paragraphs", { exact: true })).toBeVisible();
   await expect(page.getByText("1 to check: keep each one that is a heading.")).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.getByRole("button", { name: "Not a heading: Background" }).click();
