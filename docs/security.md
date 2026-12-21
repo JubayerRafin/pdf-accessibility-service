@@ -66,7 +66,10 @@ The reviewer is told not to open such a file in a desktop reader with scripts al
 `create_app` refuses to start on any address other than localhost when `A11Y_SIGNING_SECRET` is the development
 value or shorter than 32 characters, the reviewer token is shorter than 24, the public address is not HTTPS, or
 the open upload routes are on. Containers run as a non-root user with a read-only root, no capabilities,
-`no-new-privileges`, memory, CPU and process limits; the worker has no internet access.
+`no-new-privileges`, memory, CPU and process limits; the worker has no internet access. With picture
+descriptions from Claude on, its one way out is the `egress` proxy (`a11y_engine/egress.py`, compose profile
+`claude`), which accepts only `CONNECT` to `api.anthropic.com:443` on public addresses; CI checks that it reaches
+the Claude API and refuses any other host, and that the worker has no direct way out.
 
 ## Dependencies
 

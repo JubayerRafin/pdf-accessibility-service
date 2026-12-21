@@ -92,10 +92,16 @@ $C exec postgres pg_dump -U a11y a11y | gzip > backup-$(date +%F).sql.gz   # dat
 
 ## Picture descriptions from Claude (optional)
 
-Set `ANTHROPIC_API_KEY` in `deploy/.env`. The worker has no internet by design, so give it a way out to
-`api.anthropic.com` only: an egress proxy (for example Squid or Smokescreen with that one host allowed) on a
-second network, and `HTTPS_PROXY` in the worker's environment. Without a key, files are still tagged and you
-write the descriptions in review.
+The worker has no internet by design. In `deploy/.env` set `ANTHROPIC_API_KEY` and
+`CLAUDE_PROXY=http://egress:3128`, then start with the `claude` profile as well:
+
+```bash
+docker compose -f deploy/compose.yaml --profile site --profile claude up -d
+```
+
+The `egress` service is a small proxy from the engine image (`a11y_engine/egress.py`) that lets the worker
+reach `api.anthropic.com:443` and nothing else; CI checks that it refuses any other host. Without a key, files
+are still tagged and you write the descriptions in review.
 
 Spending is capped by `CLAUDE_MAX_USD_PER_FILE` (default $1.00) and `CLAUDE_MAX_USD_PER_DAY` (default $20.00)
 in `deploy/.env`; the daily total is kept in `/data/claude-spend`. Also set a monthly spend limit on the key in
