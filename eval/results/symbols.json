@@ -1,0 +1,243 @@
+{
+ "generated_at": "2026-12-21T01:28:24+00:00",
+ "summary": {
+  "files_checked": 177,
+  "files_with_private_symbols": 29,
+  "characters_before": 514,
+  "characters_after": 10,
+  "files_left": [
+   "Clerk-QR13-Standardized-Formats.pdf",
+   "Clerk-QR14-Standardized-Formats.pdf"
+  ]
+ },
+ "files": [
+  {
+   "file": "BDTF-LOC-Update-2019-07-09.pdf",
+   "before": 12,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F3: ▪"
+   ]
+  },
+  {
+   "file": "BDTF-PublicMeeting-3-10-2022-Released.pdf",
+   "before": 5,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F4: ▪ ➢"
+   ]
+  },
+  {
+   "file": "CDTF-GPO-GovInfo-20220621.pdf",
+   "before": 14,
+   "after": 0,
+   "fonts": [
+    "IKZCVX+Wingdings-Regular: ▪"
+   ]
+  },
+  {
+   "file": "CDTF-GPO-USLM-XPub-20220621.pdf",
+   "before": 4,
+   "after": 0,
+   "fonts": [
+    "RCQXWQ+Wingdings-Regular: ▪"
+   ]
+  },
+  {
+   "file": "CongressionalDataTaskForce-BDTF-2022-September-29-PublicMeeting-RELEASED.pdf",
+   "before": 5,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F4: ▪ ➢"
+   ]
+  },
+  {
+   "file": "CDTF-External-GPO-20221213-Landgraf.pdf",
+   "before": 14,
+   "after": 0,
+   "fonts": [
+    "MCDXGZ+Wingdings-Regular: ▪"
+   ]
+  },
+  {
+   "file": "CongressaionalDataTaskForce-CDTF-2022-December-2022-PublicMeeting-released.pdf",
+   "before": 5,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F4: ▪ ➢"
+   ]
+  },
+  {
+   "file": "CDTF-External-GPO-20230314-Landgraf.pdf",
+   "before": 26,
+   "after": 0,
+   "fonts": [
+    "DPGBIR+Wingdings-Regular: ▪"
+   ]
+  },
+  {
+   "file": "SlideDeck-3-14-2023-DataTaskForceMtg-released.pdf",
+   "before": 5,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F4: ▪ ➢"
+   ]
+  },
+  {
+   "file": "SlideDeck-CongressionalDataTaskForce-June-2023-meeting-released.pdf",
+   "before": 71,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F5: ▪ ➢"
+   ]
+  },
+  {
+   "file": "Agenda-12-19-2023.pdf",
+   "before": 6,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F5: •"
+   ]
+  },
+  {
+   "file": "SlideDeck-CongressionalDataTaskForce-December-2023-meeting-released-U1.pdf",
+   "before": 34,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F5: ▪ ➢"
+   ]
+  },
+  {
+   "file": "SlideDeck-CongressionalDataTaskForce-March-2024-meeting-released.pdf",
+   "before": 41,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F5: ▪ ❑"
+   ]
+  },
+  {
+   "file": "SlideDeck-CongressionalDataTaskForce-CDTF-2024-June-PublicMeeting-released.pdf",
+   "before": 8,
+   "after": 0,
+   "fonts": [
+    "HAQWHP+Wingdings-Regular: ▪ ❑"
+   ]
+  },
+  {
+   "file": "SlideDeck-CongressionalDataTaskForce-CDTF-2024-December-PublicMeeting-released.pdf",
+   "before": 35,
+   "after": 0,
+   "fonts": [
+    "UUMOBE+Wingdings-Regular: ▪ ❑"
+   ]
+  },
+  {
+   "file": "SlideDeck-CongressionalDataTaskForce-CDTF-2025-March-PublicMeeting-released.pdf",
+   "before": 21,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F5: ▪ ❑"
+   ]
+  },
+  {
+   "file": "CDTF-Agenda-June-10-2025.pdf",
+   "before": 4,
+   "after": 0,
+   "fonts": [
+    "EEEODG+SymbolMT: •"
+   ]
+  },
+  {
+   "file": "CongressionalDataTaskForce-CDTF-2025-June-10-2025-PublicMeeting-released.pdf",
+   "before": 31,
+   "after": 0,
+   "fonts": [
+    "OOVNDQ+Wingdings-Regular: ▪ ❑"
+   ]
+  },
+  {
+   "file": "CongressionalDataTaskForce-CDTF-2025-December-9-2025-PublicMeeting.pdf",
+   "before": 12,
+   "after": 0,
+   "fonts": [
+    "AECNXO+Wingdings-Regular: ▪ ❑"
+   ]
+  },
+  {
+   "file": "CongressionalDataTaskForce-CDTF-2026-March-26-2026-PublicMeeting.pdf",
+   "before": 42,
+   "after": 0,
+   "fonts": [
+    "LOAFSR+Wingdings-Regular: ▪ ✓"
+   ]
+  },
+  {
+   "file": "CongressionalDataTaskForce-CDTF-2026-June-11-2026-PublicMeeting.pdf",
+   "before": 42,
+   "after": 0,
+   "fonts": [
+    "JEOLLO+Wingdings: ▪ ✓"
+   ]
+  },
+  {
+   "file": "CongressionalDataTaskForce-CDTF-2026-September-10-2026-PublicMeeting.pdf",
+   "before": 4,
+   "after": 0,
+   "fonts": [
+    "JCELGD+Wingdings: ● ✓"
+   ]
+  },
+  {
+   "file": "CDTF-agenda-December-3-2026.pdf",
+   "before": 11,
+   "after": 0,
+   "fonts": [
+    "MEFJBL+SymbolMT: •"
+   ]
+  },
+  {
+   "file": "Weber-Andrew-LOC.pdf",
+   "before": 13,
+   "after": 0,
+   "fonts": [
+    "HWGXJF+Wingdings-Regular: ▪"
+   ]
+  },
+  {
+   "file": "Clerk-Annual-2025-Program-Authorization.pdf",
+   "before": 22,
+   "after": 0,
+   "fonts": [
+    "KIGFGM+SymbolMT: •"
+   ]
+  },
+  {
+   "file": "Clerk-QR10-Comparative-Print-Project.pdf",
+   "before": 11,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F3: •"
+   ]
+  },
+  {
+   "file": "Clerk-QR13-Standardized-Formats.pdf",
+   "before": 5,
+   "after": 5,
+   "fonts": []
+  },
+  {
+   "file": "Clerk-QR14-Standardized-Formats.pdf",
+   "before": 5,
+   "after": 5,
+   "fonts": []
+  },
+  {
+   "file": "agenda-packets_CHEY-2025-07-28_packet-20.pdf",
+   "before": 6,
+   "after": 0,
+   "fonts": [
+    "CIDFont+F2: •"
+   ]
+  }
+ ]
+}

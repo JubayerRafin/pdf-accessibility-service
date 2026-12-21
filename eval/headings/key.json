@@ -1,0 +1,96 @@
+{
+  "about": "Headings a sighted reader sees in city documents that were tagged with no headings (or a few wrong ones), written by hand from the rendered pages. Text is the start of each heading; level is the outline level a reader would expect. 'optional' lines are labels that are fair either way (STAFF RECOMMENDATION: under each agenda item, the Mission line at the end) and count neither for nor against. 'dev' files were looked at while the rules were written; 'test' files were keyed before the engine was run on them.",
+  "source": {
+    "repo": "https://github.com/amazingandyyy/dublin-threads",
+    "commit": "242ee9ffb1531d0938e79c1377e0aac4d2a0b88c",
+    "note": "An archive of City of Dublin, California pages. The files are fetched, never committed."
+  },
+  "files": [
+    {
+      "id": "pc-agenda-2026-06-23",
+      "path": "docs/web-archive/wp-content/uploads/2025/12/June-23-2026-planning-commission-agenda.pdf",
+      "split": "dev",
+      "pilot": true,
+      "headings": [
+        [1, "Regular Meeting of the"], [1, "DUBLIN PLANNING COMMISSION"], [2, "REGULAR MEETING 7:00 PM"],
+        [3, "1. CALL TO ORDER"], [3, "2. PLEDGE OF ALLEGIANCE"], [3, "3. PRESENTATIONS"],
+        [3, "4. PUBLIC COMMENT"], [3, "5. CONSENT CALENDAR"], [4, "5.1 Approval of May 26"],
+        [3, "6. PUBLIC HEARING"], [4, "6.1 Dublin Collision Center"], [3, "7. UNFINISHED BUSINESS"],
+        [3, "8. NEW BUSINESS"], [3, "9. STAFF AND COMMISSIONER REPORTS"], [3, "10. ADJOURNMENT"]
+      ],
+      "optional": ["STAFF RECOMMENDATION:", "Mission"]
+    },
+    {
+      "id": "pc-agenda-2025-12-09",
+      "path": "docs/web-archive/wp-content/uploads/2025/07/Planning-Commission-Agenda-Staff-Report-December-9-2025.pdf",
+      "split": "test",
+      "pilot": true,
+      "headings": [
+        [1, "Regular Meeting of the"], [1, "DUBLIN PLANNING COMMISSION"], [2, "REGULAR MEETING 7:00 PM"],
+        [3, "Additional Meeting Procedures"],
+        [3, "1. CALL TO ORDER"], [3, "2. PLEDGE OF ALLEGIANCE"], [3, "3. PRESENTATIONS"],
+        [3, "4. PUBLIC COMMENT"], [3, "5. CONSENT CALENDAR"], [4, "5.1 Approval of November 19"],
+        [3, "6. PUBLIC HEARING"], [4, "6.1 Sunflower Hill at Grace Pointe"], [3, "7. UNFINISHED BUSINESS"],
+        [3, "8. NEW BUSINESS"], [3, "9. STAFF AND COMMISSIONER REPORTS"], [3, "10. ADJOURNMENT"]
+      ],
+      "optional": ["STAFF RECOMMENDATION:", "Mission"]
+    },
+    {
+      "id": "cc-agenda-2024-10-01",
+      "path": "docs/web-archive/wp-content/uploads/2022/06/City-Council-Agenda-Staff-Report-October-1-2024.pdf",
+      "split": "test",
+      "pilot": false,
+      "headings": [
+        [1, "Regular Meeting of the"], [1, "DUBLIN CITY COUNCIL"], [2, "REGULAR MEETING 7:00 PM"],
+        [3, "Additional Meeting Procedures"],
+        [3, "1. CALL TO ORDER"], [3, "2. PLEDGE OF ALLEGIANCE"], [3, "3. PRESENTATIONS AND PROCLAMATIONS"],
+        [4, "3.1 Presentation of the Domestic"], [4, "3.2 Presentation to Retiring"],
+        [3, "4. PUBLIC COMMENT"], [3, "5. CONSENT CALENDAR"],
+        [4, "5.1 Approval of the September 17"], [4, "5.2 Amended and Restated"],
+        [4, "5.3 Agreements for On-Call"], [4, "5.4 Purchase and Sale"], [4, "5.5 Notice of City Engineer"],
+        [4, "5.6 Hexcel Redevelopment"], [4, "5.7 Ordinance Amending Chapter"],
+        [4, "5.8 Economic Development Strategy"], [4, "5.9 Alameda County Transportation"],
+        [3, "6. PUBLIC HEARING"], [4, "6.1 Dublin Commons"], [3, "7. UNFINISHED BUSINESS"],
+        [3, "8. NEW BUSINESS"], [4, "8.1 Overview of the Metropolitan"],
+        [3, "9. CITY MANAGER AND CITY COUNCIL REPORTS"], [3, "10. ADJOURNMENT"]
+      ],
+      "optional": ["STAFF RECOMMENDATION:", "Mission"]
+    },
+    {
+      "id": "pc-staff-report-2021-11-23",
+      "path": "docs/web-archive/wp-content/uploads/2021/12/Planning-Commission-Staff-Report-11.23.2021.pdf",
+      "split": "dev",
+      "pilot": true,
+      "headings": [
+        [1, "EXECUTIVE SUMMARY:"], [1, "STAFF RECOMMENDATION:"], [1, "DESCRIPTION:"],
+        [2, "Background"], [3, "Land Transfer Pursuant"], [3, "Local Housing Trust Fund Grant"],
+        [3, "Alameda County Measure A-1"], [2, "Proposed Project"], [2, "Site Development Review Permit"],
+        [3, "Site Layout and Circulation"], [3, "Architecture and Materials"], [3, "Landscape Design"],
+        [3, "Parking"], [3, "Public Art"], [2, "Consistency with General Plan"],
+        [3, "Downtown Dublin Specific Plan Guiding Principles"], [3, "Downtown Dublin Specific Plan Vision"],
+        [3, "Downtown Dublin Specific Plan Design Guidelines"],
+        [2, "Review by Applicable Departments and Agencies"],
+        [1, "ENVIRONMENTAL DETERMINATION:"], [1, "NOTICING REQUIREMENTS/PUBLIC OUTREACH:"], [1, "ATTACHMENTS:"]
+      ],
+      "optional": []
+    },
+    {
+      "id": "notice-of-intent-2021",
+      "path": "docs/web-archive/wp-content/uploads/2020/10/Notice-of-Intent-Inspiration-Drive.pdf",
+      "split": "test",
+      "pilot": true,
+      "headings": [
+        [1, "Notice of Intent (NOI) to Adopt"], [1, "Project Description"], [1, "Public Review and Comment"]
+      ],
+      "optional": []
+    },
+    {
+      "id": "community-meeting-notice-2022",
+      "path": "docs/web-archive/wp-content/uploads/2021/10/Community-Meeting-Notice-Dublin-Senior-Living.pdf",
+      "split": "dev",
+      "pilot": true,
+      "headings": [[1, "Notice of Community Meeting"], [1, "Dublin Senior Living"]],
+      "optional": []
+    }
+  ]
+}

@@ -8,10 +8,11 @@ with a person reviewing every fixed file.
 - **Engine:** FastAPI service with a fixed ten-stage pipeline. It tags untagged born-digital PDFs (headings,
   paragraphs, lists, figures, links, tables with header cells and merged cells, bookmarks, headers and footers
   as decoration), reads scanned pages with OCR on CPU and gives them an invisible text layer, repairs files that
-  already have tags while keeping (and completing) the author's tables, lists and descriptions, fixes document
-  settings and font text maps, embeds free fonts with the same letter widths for fonts a file doesn't carry,
-  proves that no page looks different, and validates every output with veraPDF. A review console walks a person
-  through each file before it goes back, with the reason for every rule that still fails.
+  already have tags while keeping (and completing) the author's tables, lists and descriptions (and turns the lines
+  an author left as plain text that are headings on the page into headings), fixes document settings and font text
+  maps, embeds free fonts with the same letter widths for fonts a file doesn't carry, proves that no page looks
+  different, and validates every output with veraPDF. A review console walks a person through each file before it
+  goes back, with the reason for every rule that still fails.
 - **Online flow for pilots:** a client opens an access link, sends PDFs or a ZIP of PDFs, follows each file
   through the queue and the review, and downloads the fixed files with a plain-language report. Files are
   deleted by date (7 days by default). The whole service runs on one CPU server with Docker Compose.
@@ -213,6 +214,14 @@ clients' files are never compared ([ADR 18](docs/decisions/0018-same-picture.md)
 On 159 government PDFs (2,378 pictures, 37 s on one core), about 96% of suggested copies were the same picture
 by a person's check of a random sample; the rest looked alike from afar (two letterheads naming other people).
 
+### Read it as a screen reader will
+
+The review console's last step lists the fixed file's tags in the order a screen reader reads them: headings with
+their levels, paragraphs, list items by nesting, table rows (header rows marked), and each picture's description.
+It counts what a screen reader user would trip over: no headings, pictures without a description, empty items,
+and characters a reader can't say as letters, such as Word's Calibri "ti" ligature mapped to "Ɵ". It reads the
+fixed file itself, so it shows what the client gets whether the tags came from the engine, the author or OCR.
+
 ### Scanned pages (OCR)
 
 A page with almost no real text and a picture over half of it is a scan. The engine reads it on CPU with
@@ -303,8 +312,65 @@ where that is safe (next section), and 190 of them are clean. Before ADR 18 the 
   these are recorded as exposed, not as regressions.
 - **Frozen test split:** 64 of 69 test files clean (92.8%; 57 before ADR 18).
 - **For the reviewer:** a median of 1 item per file (every new paragraph, guessed tag meaning, changed heading
-  level and picture without a description). InDesign heading styles that the author mapped to paragraphs stay
-  paragraphs: the engine flags its own guesses but doesn't turn them into headings yet.
+  level and picture without a description), plus each unsure heading added from the author's paragraphs (next
+  section).
+
+### Headings inside the author's tags (city agendas, reports and notices)
+
+Acrobat and Word tag many agendas and staff reports with every line as a paragraph, so a screen reader user can't
+jump from item to item ([pilot review](docs/pilot-review.md), gap 2). The repair now reads how each of the author's
+paragraphs looks (type size, bold by font or by Word's fill-and-stroke drawing, underline, italics, numbers,
+capitals) and turns the ones that are headings on the page into headings, in place: every author tag, attribute
+and description stays, list items stay list items with the heading inside them, and the unsure ones go to the
+reviewer, who can keep or turn back each one ([ADR 19](docs/decisions/0019-headings-inside-author-tags.md)).
+
+Measured 2026-12-21 with `eval/scripts/heading_eval.py` (results in `eval/results/headings.json`), veraPDF 1.30.4,
+no Claude, against a hand key (`eval/headings/key.json`) written from the rendered pages of six City of Dublin
+files: two planning commission agendas, a council agenda, a staff report and two notices, five of them from the
+pilot review. "Test" files were keyed before the engine ran on them; "STAFF RECOMMENDATION:" labels and the closing
+"Mission" line count neither for nor against.
+
+| Files | Headings in the key | Found before | Found after | Added | Added that are wrong | At the key's level | Pages changed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Dev (3) | 39 | 1 | 39 | 41 | 0 | 97.4% | 0 |
+| Test (3) | 46 | 2 | 45 | 60 | 0 | 100% | 0 |
+| **All (6)** | **85** | **3** | **84 (98.8%)** | **101** | **0** | **98.8%** | **0** |
+
+- **No heading rule fails** after the engine on these files, and veraPDF rules failing went from 43 to 11 (the rest
+  are the PDF/UA identifier, content outside the tags, and decoration and table rows inside the staff report's
+  tags, which the open change on the remaining veraPDF failures is fixing). The one heading
+  missed is text the author left out of the tags.
+- **On the 370 tagged benchmark and wide-set files**, rerun on the same machine before and after this change:
+  294 clean before and after, no file's failing rules changed, 0 pages changed and nothing of the author's lost.
+  131 files got 321 headings, 111 of them unsure (most in the government slide decks of the wide set), which is
+  what moves the wide set's median review items from 1 to 2. In a random sample of 60 of the 321, judged from
+  their text, about 55 are plainly headings, 4 are doubtful (a journal's "COMMENT" kicker, a word from a diagram)
+  and 1 is wrong (a date on a title slide).
+- **Where the author already tagged headings** (three or more), only paragraphs in a style they used for a heading
+  are added, at their level, plus a title in bigger type above their first one. Whole paragraphs an author tagged
+  as headings are left as they are.
+
+### Joined letters from Word ("ti" read as "Ɵ")
+
+Acrobat's PDF maker puts Calibri's joined letters ("ti", "tt", "ft", "fl", "ff", "ffi") in a font of their own,
+often with no entry in its text map, because Unicode has no character for "ti". A screen reader then takes the
+glyph number as the character, and "Legislative" is read "LegislaƟve". The engine gives these glyphs their letters
+in the text map, only where the file confirms the glyph: its width must fit its letters' widths in a Calibri font
+of the same document (or the font's own map must agree on another joined letter). No glyph on the page changes.
+
+Measured 2026-12-21 with `eval/scripts/ligature_eval.py` on the 159 government PDFs of usgpo/innovation (results
+in `eval/results/ligatures.json`): 4 files had such fonts; 42 words read with a wrong character before, 0 after;
+the 12 words the fix made are all real words ("legislative", "organizational", "participants", ...).
+
+### Bullets from Symbol and Wingdings
+
+Windows gives the characters of its symbol fonts private-use code points (U+F020 to U+F0FF), and Word writes
+them into the text map, so a screen reader skips a list's bullets or reads "private use". The engine replaces
+them with the real characters (•, ▪, ➢, ✓ ...) in the text map of fonts named Symbol or Wingdings, from the PDF
+or from the font program itself when the PDF hides the name (Microsoft Print to PDF). Other icon fonts are left
+alone. Measured 2026-12-21 with `eval/scripts/symbol_eval.py` on usgpo/innovation and the second pilot's batch
+(`eval/results/symbols.json`): 29 of 177 files had such characters, 514 before and 10 after; the 10 left are
+FontAwesome icons in two files.
 
 ### Fonts that are not embedded
 
@@ -441,6 +507,11 @@ Clients take turns in the queue: one file per client in turn, the client served 
 sends 200 files can't hold back another town's single file; the place in line a client sees counts the same way
 ([runbook](docs/runbook.md#limits-crashes-and-load)).
 
+A client with an email address gets one plain message when every file of a batch is done: how many are ready,
+how many a person held back, and the upload page's address, with no access code or download link in it. It is
+sent through any mail service's SMTP server set on the server (the owner's choice; off until then), and tested
+with a fake mail server ([runbook](docs/runbook.md#messages-when-a-batch-is-done)).
+
 ### Safety, crashes and load (one machine)
 
 Measured 2026-12-20 on a 4-core, 15 GB CPU-only machine running the services of `deploy/compose.yaml` directly:
@@ -464,9 +535,9 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 
 ### Tests
 
-- Engine: 341 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
-  another client's file, decoration and the reviewer's picks; 5 for fair turns between clients in the queue. Tests
-  that run the real veraPDF include the whole pipeline on an
+- Engine: 344 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
+  another client's file, decoration and the reviewer's picks; 5 for fair turns between clients in the queue; 3 for
+  the read-aloud view. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after). 23 tests are for scans: what counts as a scan, the text layer changing no pixel
   and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
@@ -577,12 +648,20 @@ wrote by itself are replaced. The ranked backlog and what to build next are at t
 
 [docs/competitors.md](docs/competitors.md) compares the service with Acrobat, Adobe's auto-tag API, the AWS and
 Code for America open-source tools, Allyant (CommonLook), Equidox, PREP, TabNav, SecureScan, EqualWeb,
-accessiBe and manual vendors: how each works, public prices, speed and claims, and the gaps they show (a site
-inventory of a town's PDFs is next on the backlog).
+accessiBe and manual vendors: how each works, public prices, speed and claims, and the gaps they show (the site
+inventory below came from it).
+
+### Inventory of a town's PDFs
+
+`a11y-engine inventory` lists the PDFs on a town's website (from a sitemap, pages or a list of links), sorts them
+by kind, and says for each whether it has tags, a title and a language, how many pages are scans, its date
+against the ADA Title II date (for the archive exception), and a plain verdict. It writes an accessible HTML page,
+a CSV and JSON, reads politely (robots.txt, one request a second, public addresses only) and checks each file
+in a limited child process ([runbook](docs/runbook.md#inventory-of-a-towns-pdfs)).
 
 ## Not done yet
 
-Turning heading-like styles that authors mapped to paragraphs into headings, handwriting on scans, a description
+Body paragraphs that an author tagged as headings (left as they are), handwriting on scans, a description
 of its own for a picture inside a scanned page, bold text on scans (OCR gives no weight), table tags for files
 that already have tags but none for their tables, Form tags on files that can't be tagged (pages with no text)
 and comment annotations, same-width fonts for symbol fonts (and Arial's bullet), letters for math fonts with

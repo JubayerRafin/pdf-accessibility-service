@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { kindLabel, readAloudSummary } from "../src/components/review/ReadAloud";
 import { allowedRoles, figureWarnings, headingProblems, move, overlayBox } from "../src/lib/review/geometry";
 import type { Block } from "../src/lib/review/types";
 
@@ -76,5 +77,37 @@ describe("review helpers", () => {
   it("explains the heading rule", () => {
     expect(headingProblems([1, 2, 2, 3])).toEqual([]);
     expect(headingProblems([2, 4])).toHaveLength(2);
+  });
+});
+
+describe("read-aloud view", () => {
+  const line = (kind: string, text: string, more: object = {}) => ({
+    kind,
+    page: 0,
+    text,
+    header: false,
+    empty: !text,
+    depth: 0,
+    odd: false,
+    ...more,
+  });
+
+  it("names each kind of line the way a reviewer says it", () => {
+    expect(kindLabel(line("H2", "Agenda"))).toBe("Heading 2");
+    expect(kindLabel(line("TR", "Item | Time", { header: true }))).toBe("Header row");
+    expect(kindLabel(line("TR", "1 | 2:00"))).toBe("Table row");
+    expect(kindLabel(line("Figure", "Seal"))).toBe("Picture");
+    expect(kindLabel(line("Span", "x"))).toBe("Span");
+  });
+
+  it("counts what a screen reader user would trip over", () => {
+    const s = readAloudSummary([
+      line("H1", "Agenda"),
+      line("Figure", "Description needed"),
+      line("Figure", ""),
+      line("P", ""),
+      line("LI", "Legisla\ufffdve", { odd: true }),
+    ]);
+    expect(s).toEqual({ headings: 1, undescribed: 2, empty: 1, odd: 1 });
   });
 });

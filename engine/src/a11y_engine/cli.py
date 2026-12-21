@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import smtplib
 import sys
 import tempfile
 import time
@@ -13,12 +14,14 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlparse
 
 from a11y_engine.client_api import bundle_key, client_report_key
 from a11y_engine.clients import hash_token, new_token
 from a11y_engine.config import Settings, get_settings
 from a11y_engine.jobqueue import rq_enqueue, rq_waiting
 from a11y_engine.jobs import JobStore
+from a11y_engine.notices import notify_once, smtp_send, test_message, valid_address
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage, Storage
 from a11y_engine.worker import forms_key, ocr_key, pictures_key, plan_key, repair_key
@@ -246,6 +249,9 @@ def cmd_purge(args: argparse.Namespace) -> int:
                 )
         except Exception as exc:
             print(f"queue check skipped ({type(exc).__name__})", flush=True)
+        n = notify_once(s, store)
+        if any(n.values()):
+            print(f"told {n['sent']} client(s) their batch is done; {n['failed']} not sent")
         if not args.every:
             return 0
         time.sleep(max(1, min(args.recover_every, args.every)))
@@ -258,18 +264,38 @@ def cmd_pilot(args: argparse.Namespace) -> int:
         token = new_token()
         days = args.days if args.days is not None else s.access_link_days
         expires = datetime.now(UTC) + timedelta(days=days) if days > 0 else None
-        client = store.create_client(args.name, hash_token(token), expires, args.files_per_day)
+        email = (args.email or "").strip() or None
+        if email and not valid_address(email):
+            print("That email address doesn't look right.", file=sys.stderr)
+            return 1
+        client = store.create_client(
+            args.name, hash_token(token), expires, args.files_per_day, email=email
+        )
         link = f"{s.site_url.rstrip('/')}/upload#access={token}"
         print(f"Pilot client: {client.name} ({client.id})")
         print(f"Access link (shown once, send it privately): {link}")
         print(f"Access code: {token}")
         print(f"Works until: {expires.date().isoformat() if expires else 'revoked'}")
+        if email:
+            print(f"Messages when a batch is done go to {email}")
         return 0
     if args.action == "list":
         for c in store.clients():
             state = "revoked" if c.revoked else "active"
             until = c.expires_at.date().isoformat() if c.expires_at else "-"
-            print(f"{c.id}  {state:8}  until {until}  {c.name}")
+            print(f"{c.id}  {state:8}  until {until}  {c.name}  {c.email or ''}".rstrip())
+        return 0
+    if args.action == "email":
+        address = args.address.strip()
+        if address.lower() == "none":
+            address = ""
+        elif not valid_address(address):
+            print("That email address doesn't look right.", file=sys.stderr)
+            return 1
+        if not store.update_client(args.id, email=address or None):
+            print("No such client", file=sys.stderr)
+            return 1
+        print(f"Messages go to {address}." if address else "No more messages to this client.")
         return 0
     if args.action == "revoke":
         if not store.update_client(args.id, revoked=True):
@@ -278,6 +304,23 @@ def cmd_pilot(args: argparse.Namespace) -> int:
         print("Revoked. The access link stops working at once.")
         return 0
     return 2
+
+
+def cmd_notice_test(args: argparse.Namespace) -> int:
+    s = get_settings()
+    if not s.notices_on:
+        print("Set A11Y_SMTP_HOST and A11Y_SMTP_FROM first.", file=sys.stderr)
+        return 1
+    if not valid_address(args.address):
+        print("That email address doesn't look right.", file=sys.stderr)
+        return 1
+    try:
+        smtp_send(s, test_message(s, args.address))
+    except (OSError, smtplib.SMTPException) as exc:
+        print(f"Not sent: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    print(f"Sent to {args.address}.")
+    return 0
 
 
 def cmd_fetch_table_models(args: argparse.Namespace) -> int:
@@ -291,6 +334,34 @@ def cmd_fetch_ocr_models(args: argparse.Namespace) -> int:
     from a11y_engine.ocr.engines import fetch_models
 
     print(fetch_models(Path(args.dir)))
+    return 0
+
+
+def cmd_inventory(args: argparse.Namespace) -> int:
+    """List a site's PDFs and how far each is from being usable with a screen reader."""
+    from datetime import date
+
+    from a11y_engine import inventory as inv
+
+    limits = inv.Limits(max_files=args.max_files, delay_s=args.delay, max_mb=args.max_mb)
+    fetcher = inv.Fetcher(limits, allow_private=args.allow_private)
+    urls: list[str] = []
+    if args.urls_file:
+        urls = [u.strip() for u in Path(args.urls_file).read_text().splitlines() if u.strip()]
+    try:
+        found = inv.find_pdfs(fetcher, args.sitemap, args.page, urls)
+        print(f"{len(found)} PDF files found")
+        cdate = date.fromisoformat(args.compliance_date)
+        files = inv.inventory(found, fetcher, cdate, sandboxed=not args.no_sandbox)
+    finally:
+        fetcher.close()
+    site = args.site or next((urlparse(u).netloc for u in [*args.sitemap, *args.page, *urls]), "")
+    paths = inv.write_reports(files, Path(args.out), site, cdate)
+    s = inv.summary(files)
+    print(
+        f"{s['checked']} files looked at, {s['untagged']} with no tags, {s['scans']} with scans; "
+        f"report: {paths['html']}"
+    )
     return 0
 
 
@@ -322,10 +393,17 @@ def main(argv: list[str] | None = None) -> int:
     pa.add_argument("name")
     pa.add_argument("--days", type=int, help="how long the link works (0: until revoked)")
     pa.add_argument("--files-per-day", type=int, help="this client's daily file limit")
+    pa.add_argument("--email", help="where to say a batch is done (needs A11Y_SMTP_*)")
     pisub.add_parser("list")
+    pe = pisub.add_parser("email", help="set or clear (none) a client's email address")
+    pe.add_argument("id")
+    pe.add_argument("address")
     pr = pisub.add_parser("revoke")
     pr.add_argument("id")
     pi.set_defaults(fn=cmd_pilot)
+    nt = sub.add_parser("notice-test", help="send a test message with the A11Y_SMTP_* settings")
+    nt.add_argument("address")
+    nt.set_defaults(fn=cmd_notice_test)
     fm = sub.add_parser(
         "fetch-table-models",
         help="download Docling's table models into a folder (then set A11Y_TABLE_MODELS_DIR)",
@@ -339,6 +417,29 @@ def main(argv: list[str] | None = None) -> int:
     )
     fo.add_argument("dir")
     fo.set_defaults(fn=cmd_fetch_ocr_models)
+    iv = sub.add_parser(
+        "inventory",
+        help="list a website's PDFs and how far each is from being usable with a screen reader",
+    )
+    iv.add_argument("--sitemap", action="append", default=[], help="a sitemap.xml address")
+    iv.add_argument("--page", action="append", default=[], help="a page that links to PDFs")
+    iv.add_argument("--urls-file", help="a text file with one PDF address per line")
+    iv.add_argument("--out", required=True, help="folder for inventory.html, .csv and .json")
+    iv.add_argument(
+        "--site", help="the name shown in the report (default: the first address's host)"
+    )
+    iv.add_argument(
+        "--compliance-date",
+        default="2027-04-26",
+        help="the town's ADA Title II date; files dated earlier are marked as possible archive "
+        "exceptions (check the current date for the town's size)",
+    )
+    iv.add_argument("--max-files", type=int, default=500)
+    iv.add_argument("--max-mb", type=int, default=50, help="largest file to download")
+    iv.add_argument("--delay", type=float, default=1.0, help="seconds between requests")
+    iv.add_argument("--allow-private", action="store_true", help=argparse.SUPPRESS)  # tests only
+    iv.add_argument("--no-sandbox", action="store_true", help=argparse.SUPPRESS)  # tests only
+    iv.set_defaults(fn=cmd_inventory)
     args = p.parse_args(argv)
     return int(args.fn(args))
 

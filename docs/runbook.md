@@ -127,6 +127,22 @@ python3 deploy/smoke_test.py --api http://127.0.0.1:8000 --access-link "<link>" 
   --reviewer-token "$A11Y_REVIEWER_TOKEN" docs/showcase/before/*.pdf --zip reference/pdf-a11y-prototype/samples/[1-5]*.pdf
 ```
 
+### Messages when a batch is done
+
+The janitor (`a11y-engine purge`) checks every minute for batches whose every file is approved, not released or
+failed, and sends the client one plain-text message: how many files are ready, how many a person held back or
+the engine couldn't fix ("we will contact you"), the upload page's address and the deletion date. It holds no
+access code and no download link. Nothing is sent until the server has an SMTP server (`A11Y_SMTP_HOST`,
+`A11Y_SMTP_FROM`, and usually `A11Y_SMTP_USER` and `A11Y_SMTP_PASSWORD`; in Docker, `SMTP_*` in `deploy/.env`)
+and the client has an address. A batch that finished more than a day before is marked without a message, so
+turning this on sends no old news. A message that fails is tried again next minute.
+
+```bash
+uv run a11y-engine pilot add "Riverside Library" --email clerk@riverside.example
+uv run a11y-engine pilot email <id> clerk@riverside.example   # or: none
+uv run a11y-engine notice-test you@example.org                 # checks the SMTP settings
+```
+
 ## Limits, crashes and load
 
 Every file runs in a child process with its own limits ([ADR 17](decisions/0017-limits-and-isolation.md),
@@ -174,6 +190,25 @@ It deletes uploads, fixed files, plans, reports and batch ZIPs past their date, 
 finished, files nothing points at any more and work folders a killed process left behind, marks the jobs
 expired, and appends one line per job to `deletion-log.jsonl` in the data folder (job,
 batch and client numbers; never file names). Originals are deleted sooner, when the review is recorded.
+
+## Inventory of a town's PDFs
+
+Before a town sends anything, list what is on its website and how far each file is from being usable with a
+screen reader. Run it on your own machine or the server; it reads only public pages, one request a second, and
+respects robots.txt:
+
+```bash
+uv run a11y-engine inventory --sitemap https://www.example-town.gov/sitemap.xml \
+  --page https://www.example-town.gov/agendas --out inventory/example-town --site "Example Town"
+```
+
+It writes `inventory.html` (an accessible page to send with an offer), `inventory.csv` and `inventory.json`:
+for each PDF its kind (agenda, minutes, ordinance, form, ...), pages, whether it has tags, a title and a
+language, how many pages are scans, its date, and a plain verdict. Files dated before `--compliance-date`
+(default 2027-04-26; check the date for the town's size) are marked: kept only for reference, unchanged and in an
+area marked as archived, they may fall under the ADA Title II archive exception, which is the town's decision.
+It never calls a file "compliant". Limits: `--max-files` (500), `--max-mb` (50), `--delay` (1 s). Each file is
+read in a limited child process; addresses on private networks are refused.
 
 ## Evaluation
 

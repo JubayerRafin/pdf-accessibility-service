@@ -94,6 +94,33 @@ async function engine(
           expires_at: "2026-12-27T10:05:00Z",
         },
       ]);
+    if (url.pathname.endsWith("/read-aloud"))
+      return json({
+        tagged: true,
+        truncated: false,
+        lines: [
+          { kind: "H1", page: 0, text: "Annual report", header: false, empty: false, depth: 0, odd: false },
+          {
+            kind: "P",
+            page: 0,
+            text: "Visits grew every year.",
+            header: false,
+            empty: false,
+            depth: 0,
+            odd: false,
+          },
+          { kind: "Figure", page: 0, text: "", header: false, empty: true, depth: 0, odd: false },
+          {
+            kind: "LI",
+            page: 0,
+            text: "Legisla\ufffdve updates",
+            header: false,
+            empty: false,
+            depth: 1,
+            odd: true,
+          },
+        ],
+      });
     if (url.pathname.includes("/pages/") || url.pathname.includes("/pictures/"))
       return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
     if (url.pathname.endsWith("/same-pictures")) {
@@ -147,6 +174,14 @@ test("a reviewer walks a file through the guided steps", async ({ page }) => {
 
   await page.getByRole("button", { name: "6. Check and approve" }).click();
   await expect(page.getByText("5 → 0")).toBeVisible();
+  await page.getByText("Read it as a screen reader will").click();
+  const list = page.getByRole("list", { name: "What stands out" });
+  await expect(list).toContainText("1 picture without a description");
+  await expect(page.getByText("Visits grew every year.")).toBeVisible();
+  await expect(
+    page.getByText("no description: a screen reader says only that there is a picture"),
+  ).toBeVisible();
+  await expect(page.getByText("(unreadable characters)")).toBeVisible();
   await expect(page.getByText("not certified as compliant")).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.getByRole("button", { name: "Approve and release" }).click();
@@ -276,4 +311,65 @@ test("a wrong token is explained", async ({ page }) => {
   await page.getByLabel("Reviewer token").fill("wrong");
   await page.getByRole("button", { name: "Show waiting files" }).click();
   await expect(page.locator("main").getByRole("alert")).toContainText("Reviewer token missing or wrong");
+});
+
+test("headings added inside the author's tags can be kept or turned back", async ({ page }) => {
+  const puts: unknown[] = [];
+  const heading = (id: string, text: string, confirmed: boolean, extra = {}) => ({
+    id,
+    kind: "new_heading",
+    page: 1,
+    text,
+    alt: "",
+    alt_source: "",
+    confirmed,
+    undone: false,
+    ...extra,
+  });
+  const repaired = (undone: boolean) => ({
+    ...payload([
+      "page 2: r2: a paragraph that looks like a heading is now one; check it is (H4, underlined: Background)",
+    ]),
+    plan: null,
+    repair: {
+      route: "repair",
+      reason: "the tags hold 94% of the text",
+      coverage: 0.94,
+      changes: { "headings added from the author's paragraphs": 2 },
+      kept: {},
+      items: [
+        heading("r1", "H2, bold and in capitals: 1. CALL TO ORDER", true),
+        heading("r2", "H4, underlined: Background", undone, { undone }),
+      ],
+      reviewed_alts: {},
+      kept_as_text: undone ? ["r2"] : [],
+    },
+  });
+  await page.route(`${ENGINE}/**`, async (route: Route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const json = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+    if (url.pathname === "/v1/review/queue")
+      return json([
+        { id: payload().job.id, pages: 1, created_at: "2026-12-20T10:00:00Z", tagged: true, open_items: 1 },
+      ]);
+    if (url.pathname === "/v1/review/attention") return json([]);
+    if (req.method() === "PUT") {
+      puts.push(req.postDataJSON());
+      return json(repaired(true));
+    }
+    return json(repaired(false));
+  });
+  await page.goto("/review");
+  await page.getByLabel("Reviewer token").fill("secret-token");
+  await page.getByRole("button", { name: "Show waiting files" }).click();
+  await page.getByRole("button", { name: /Review file 0f1e2d3c/ }).click();
+  await expect(page.getByText("Headings added from the author's paragraphs", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 to check: keep each one that is a heading.")).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole("button", { name: "Not a heading: “Background”" }).click();
+  await expect.poll(() => puts.length).toBe(1);
+  expect(puts[0]).toEqual({ headings: { r2: false } });
+  await expect(page.getByRole("button", { name: "Make it a heading: “Background”" })).toBeVisible();
 });

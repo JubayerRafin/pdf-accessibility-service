@@ -104,9 +104,15 @@ any file.
    progress (PR #22) is the biggest single gain for a pilot. It must also take scans that already have a
    hidden text layer: those are refused today as "scanned page (invisible text layer)".
 2. **Author tags with no structure.** Acrobat-tagged agendas kept the author's tags: dozens of paragraphs and
-   not one heading, so a screen reader user can't jump to an item. The repair keeps tags by design; it needs
-   a step that turns heading-like paragraphs into headings inside the author's tags (also in "Not done yet"
-   in the README).
+   not one heading, so a screen reader user can't jump to an item. **Done** ([ADR 19](decisions/0019-headings-inside-author-tags.md)):
+   the repair now turns the author's paragraphs that look like headings on the page into headings, in place,
+   keeping every author tag; list items stay list items with the heading inside them, and the unsure ones go
+   to the reviewer, who can keep or turn back each one. Most bold on these agendas is drawn by Word with a
+   stroke on a regular font, which a font-name test never saw. On five of the batch's files (the two agendas,
+   the staff report and the two notices) and one more council agenda from the same city, keyed by hand
+   (`eval/scripts/heading_eval.py`): 84 of the 85 headings a reader sees are now headings (3 before), none of
+   the 101 added is wrong, 98.8% are at the key's level, no page changed and no heading rule fails. The one missed ("Additional Meeting
+   Procedures" on the December 2025 agenda) is text the author left out of the tags.
 3. **Machine checks left on Acrobat-tagged files.** The staff reports and the resolution still fail 2 to 6
    rules: artifacts inside tagged content and the reverse (491 checks on the resolution), table rows holding
    other elements, and content outside the tags (19 checks on each agenda). The work in progress on the
@@ -122,19 +128,31 @@ any file.
    is described once and the reviewer picks the copies that take the same words.
 6. **Nobody tells the client when files are ready.** The upload page updates while it is open, but a clerk
    who closes it has to come back and check. An email when a batch is ready or a file is held back needs a
-   mail service, which is the owner's choice and cost.
-7. **The review console has no read-aloud view.** For tagged and repaired files the reviewer sees a summary,
-   not the text in the order a screen reader will read it. A plain list of the tagged text in order, with
-   the heading levels, would let a reviewer check the reading order in seconds.
+   mail service, which is the owner's choice and cost. **Code done**: one message per finished batch through
+   any SMTP server, off until the owner sets one ([runbook](runbook.md#messages-when-a-batch-is-done)).
+7. **The review console has no read-aloud view.** **Done** (PR #32): the last step has "Read it as a screen
+   reader will", the fixed file's own tags in reading order with heading levels, list nesting, table rows and
+   picture descriptions, and counts of what a screen reader user would trip over (no headings, pictures with no
+   description, empty items, characters that can't be read as letters). It reads the fixed file, so it shows
+   what the client gets whichever way the tags were made.
+9. **Word's joined letters read wrong.** Found with the read-aloud view: in the CDTF agenda, Word mapped
+   Calibri's "ti" ligature to "Ɵ", so "Legislative" reaches a screen reader as "LegislaƟve" (16 of 22
+   lines). The engine should give such glyphs their real letters (ActualText or a corrected ToUnicode).
 8. **A real browser walk-through.** The pages are tested with a mocked engine; a run of the Playwright tests
    against the live Docker stack in CI would catch a page and API that drift apart.
 
+9. **Word's joined letters read wrong.** **Done** (PR #33): in the CDTF agenda, Calibri's "ti" ligature had no
+   text map entry, so "Legislative" reached a screen reader as "LegislaƟve" on 16 of 22 lines. The engine now
+   maps Calibri's ligature glyphs to their letters where the file confirms them (README, "Joined letters").
 10. **No inventory of a town's PDFs.** From the competitor research ([competitors.md](competitors.md)): Code for
     America's open tool and Siteimprove start by listing every PDF on a town's site, sorted by kind and by the
     archive exception. A clerk needs that list before deciding what to send. Ours to build: an inventory from a
     sitemap or a list of links, with the free checker's score and date for each file.
 11. **No one-page summary to file.** Some competitors hand back a conformance summary per file. The client report
     holds the facts; a printable one-page summary per batch is a small addition.
+12. **Word's bullets read as private-use characters.** **Done**: in the second pilot every bullet of a list
+    printed with Microsoft Print to PDF reached a screen reader as U+F0B7. Symbol and Wingdings characters now get
+    their real characters in the text map (README, "Bullets from Symbol and Wingdings").
 
 ### Recommendation
 
@@ -142,7 +160,8 @@ Build next, in this order: finish and merge OCR (PR #22), including scans with a
 quarter of a clerk's files are scans and today they come back untouched; then headings inside author tags,
 because agendas are the files clerks publish most often; then "same picture, same description" in the
 review console, the cheapest way to shorten review. Ask the owner about the Claude key and an email
-service when the first client is close.
+service when the first client is close. All three have been built since: OCR (PR #22), same picture
+(PR #28, ADR 18) and headings inside author tags (ADR 19).
 
 ## Run it again
 

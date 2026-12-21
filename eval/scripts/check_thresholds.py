@@ -47,6 +47,20 @@ def main() -> int:
             problems.append(f"repair made new rules fail: {sorted(rt['rules_new_after'])}")
         if rt["clean_after"] < rt["clean_before"]:
             problems.append("fewer already-tagged files are clean after the engine than before")
+    headings_file = ROOT / "eval/results/headings.json"
+    if headings_file.exists():
+        hd = json.loads(headings_file.read_text())["summary"].get("all")
+        if hd is None:
+            problems.append("the heading evaluation ran on no file")
+        else:
+            if hd["pages_changed"] or hd["pages_rendering_differently"]:
+                problems.append("adding headings inside author tags changed a page")
+            if hd["recall_after"] < 0.90:
+                problems.append(f"headings found {hd['recall_after']:.1%} of the key, below 90%")
+            if hd["precision_added"] is not None and hd["precision_added"] < 0.90:
+                problems.append(f"headings added {hd['precision_added']:.1%} right, below 90%")
+            if hd["heading_rules_failing_after"]:
+                problems.append("a heading rule (7.4) fails after adding headings")
     fonts_file = ROOT / f"eval/results/fonts{sfx}.json"
     if fonts_file.exists():
         for part in json.loads(fonts_file.read_text())["parts"]:

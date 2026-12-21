@@ -16,6 +16,14 @@
    TrueType standard glyph order (the 258 Macintosh names) in the common Windows fonts,
    which gives each glyph its letter; this is a guess about the font, so the maps are kept
    only when the document's text then reads as words of a language and did not before.
+5. Word's joined letters in Calibri. Acrobat's PDF maker puts the "ti", "tt", "ft", "fl", "ff"
+   and "ffi" ligatures of Calibri in a font of their own with Identity-H codes (the glyph
+   number), often with no ToUnicode entry for them, because Unicode has no character for
+   "ti". A reader then takes the glyph number as the character: 0x019F, "Ɵ", so "Legislative"
+   is read "LegislaƟve". The glyph numbers of these ligatures are the same in every Calibri
+   style; each one is checked against the file itself (its width must match the letters'
+   widths in a Calibri font of the same style, or the font's own map must agree on another
+   ligature) before its letters are written into the map. Existing entries never change.
 
 Fonts that are not embedded (7.21.4.1-1) are not touched: embedding a substitute font
 would change how the page looks.
@@ -159,10 +167,23 @@ class FontReport:
     tounicode_skipped: list[dict[str, str]] = field(default_factory=list)
     cidtogid_added: list[str] = field(default_factory=list)
     cidset_removed: list[str] = field(default_factory=list)
+    ligatures_mapped: list[str] = field(default_factory=list)  # "font: ti, ff"
+    symbols_mapped: list[str] = field(default_factory=list)  # "font: •, ▪"
 
     @property
     def changed(self) -> bool:
-        return bool(self.tounicode_added or self.cidtogid_added or self.cidset_removed)
+        return bool(
+            self.tounicode_added
+            or self.cidtogid_added
+            or self.cidset_removed
+            or self.ligatures_mapped
+            or self.symbols_mapped
+        )
+
+    @property
+    def text_maps_changed(self) -> bool:
+        """Text extraction may now differ (better): the integrity check allows it."""
+        return bool(self.tounicode_added or self.ligatures_mapped or self.symbols_mapped)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -171,6 +192,8 @@ class FontReport:
             "tounicode_skipped": self.tounicode_skipped,
             "cidtogid_added": self.cidtogid_added,
             "cidset_removed": self.cidset_removed,
+            "ligatures_mapped": self.ligatures_mapped,
+            "symbols_mapped": self.symbols_mapped,
         }
 
 
@@ -290,6 +313,7 @@ def fix_fonts(src: Path, dst: Path) -> FontReport:
     miner = _miner_fonts(src)
     numbered: list[tuple[pikepdf.Dictionary, str, dict[int, str]]] = []
     with pikepdf.open(src) as pdf:
+        type0: list[tuple[pikepdf.Dictionary, str]] = []
         for obj in pdf.objects:
             if not isinstance(obj, pikepdf.Dictionary) or obj.get("/Type") != pikepdf.Name.Font:
                 continue
@@ -304,8 +328,11 @@ def fix_fonts(src: Path, dst: Path) -> FontReport:
                     _add_tounicode(pdf, font, name, miner.get(font.objgen[0]), report)
             if subtype == "/Type0":
                 _fix_cid(font, name, report)
+                type0.append((font, name))
         if numbered:
             _add_glyph_order_maps(pdf, src, numbered, report)
+        _map_calibri_ligatures(pdf, type0, report)
+        _map_symbol_characters(pdf, report)
         pdf.save(dst)
     return report
 
@@ -421,3 +448,260 @@ def _fix_cid(font: pikepdf.Dictionary, name: str, report: FontReport) -> None:
         if isinstance(fd, pikepdf.Dictionary) and "/CIDSet" in fd:
             del fd["/CIDSet"]
             report.cidset_removed.append(name)
+
+
+# ------------------------------------------------------------ Word's ligatures in Calibri
+
+# Glyph numbers of Calibri's ligatures (the same in regular, bold and italic), as Acrobat's PDF
+# maker writes them with Identity-H. Sources: the Unicode mailing list thread "Joined 'ti'
+# coded as 'Ɵ' in PDF" (March 2016: ti, tt, ft, fl, ff) and the ToUnicode maps of public
+# Word files that do map ff and ffi (docs/showcase, CDTF agenda).
+CALIBRI_LIGATURES = {0x12B: "ff", 0x138: "ffi", 0x147: "fl", 0x14C: "ft", 0x19F: "ti", 0x1A9: "tt"}
+_LIGATURE_WIDTH = (0.90, 1.02)  # ligature width / sum of its letters' widths
+
+
+def _family(name: str) -> tuple[str, str]:
+    """("Calibri", "Bold") from "/ABCDEF+Calibri-Bold"; style "" for the regular face."""
+    base = name.lstrip("/").split("+", 1)[-1]
+    family, _, style = base.partition("-")
+    family, _, style2 = family.partition(",")  # "Calibri,Bold"
+    return family, (style or style2)
+
+
+def _calibri_letter_widths(pdf: pikepdf.Pdf) -> dict[str, dict[str, float]]:
+    """Widths of f, i, l, t in each Calibri style's simple (WinAnsi) font, by style."""
+    out: dict[str, dict[str, float]] = {}
+    for obj in pdf.objects:
+        if not isinstance(obj, pikepdf.Dictionary) or obj.get("/Type") != pikepdf.Name.Font:
+            continue
+        if str(obj.get("/Subtype", "")) != "/TrueType":
+            continue
+        family, style = _family(str(obj.get("/BaseFont", "")))
+        widths, first = obj.get("/Widths"), obj.get("/FirstChar")
+        if family != "Calibri" or not isinstance(widths, pikepdf.Array) or first is None:
+            continue
+        got = out.setdefault(style, {})
+        for ch in "filt":
+            i = ord(ch) - int(first)
+            if 0 <= i < len(widths) and float(widths[i]) > 0:
+                got.setdefault(ch, float(widths[i]))
+    return out
+
+
+def _cid_widths(desc: pikepdf.Dictionary) -> dict[int, float]:
+    out: dict[int, float] = {}
+    w = desc.get("/W")
+    items = list(w) if isinstance(w, pikepdf.Array) else []
+    i = 0
+    while i + 1 < len(items):
+        start, nxt = items[i], items[i + 1]
+        if isinstance(nxt, pikepdf.Array):
+            for k, x in enumerate(nxt):
+                out[int(start) + k] = float(x)
+            i += 2
+        elif i + 2 < len(items):
+            for c in range(int(start), int(nxt) + 1):
+                out[c] = float(items[i + 2])
+            i += 3
+        else:
+            break
+    return out
+
+
+def _read_tounicode(stream: Any) -> dict[int, str]:
+    import io
+
+    from pdfminer.cmapdb import CMapParser, FileUnicodeMap
+
+    umap = FileUnicodeMap()
+    try:
+        CMapParser(umap, io.BytesIO(stream.read_bytes())).run()
+    except Exception:  # a broken map: treat as empty, and don't touch the font
+        return {-1: ""}
+    return {int(k): v for k, v in umap.cid2unichr.items()}
+
+
+def _cmap2(mapping: dict[int, str]) -> bytes:
+    """A ToUnicode map for two-byte codes (Identity-H)."""
+    lines = [
+        "/CIDInit /ProcSet findresource begin",
+        "12 dict begin",
+        "begincmap",
+        "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def",
+        "/CMapName /Adobe-Identity-UCS def",
+        "/CMapType 2 def",
+        "1 begincodespacerange",
+        "<0000> <FFFF>",
+        "endcodespacerange",
+    ]
+    items = sorted(mapping.items())
+    for start in range(0, len(items), 100):
+        chunk = items[start : start + 100]
+        lines.append(f"{len(chunk)} beginbfchar")
+        for code, text in chunk:
+            hexes = "".join(f"{b:02X}" for b in text.encode("utf-16-be"))
+            lines.append(f"<{code:04X}> <{hexes}>")
+        lines.append("endbfchar")
+    lines += ["endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end"]
+    return ("\n".join(lines) + "\n").encode("ascii")
+
+
+def _ligature_candidates(
+    font: pikepdf.Dictionary, name: str, letters: dict[str, dict[str, float]]
+) -> tuple[dict[int, str], dict[int, str]] | None:
+    """For a Calibri Identity-H font: its existing map, and each unmapped ligature glyph the
+    file shows with a verdict, "ok" (its width fits its letters, or the font's own map agrees
+    with the table on another ligature), "bad" (its width does not fit) or "unknown"."""
+    family, style = _family(name)
+    if family != "Calibri" or str(font.get("/Encoding", "")) != "/Identity-H":
+        return None
+    descs = font.get("/DescendantFonts")
+    desc = descs[0] if isinstance(descs, pikepdf.Array) and len(descs) else None
+    if not isinstance(desc, pikepdf.Dictionary):
+        return None
+    if str(desc.get("/Subtype", "")) != "/CIDFontType2":
+        return None
+    if str(desc.get("/CIDToGIDMap", "/Identity")) != "/Identity":
+        return None  # codes are not glyph numbers
+    widths = _cid_widths(desc)
+    existing = _read_tounicode(font.ToUnicode) if "/ToUnicode" in font else {}
+    if -1 in existing:
+        return None
+    agrees = any(
+        cid in existing and existing[cid] in (text, _LIGATURE_CHARS.get(text, text))
+        for cid, text in CALIBRI_LIGATURES.items()
+    )
+    sizes = letters.get(style) or {}
+    verdicts: dict[int, str] = {}
+    for cid, text in CALIBRI_LIGATURES.items():
+        if cid in existing or cid not in widths:
+            continue
+        if all(ch in sizes for ch in text):
+            ratio = widths[cid] / sum(sizes[ch] for ch in text)
+            ok = _LIGATURE_WIDTH[0] <= ratio <= _LIGATURE_WIDTH[1]
+            verdicts[cid] = "ok" if ok else "bad"
+        else:
+            verdicts[cid] = "ok" if agrees else "unknown"
+    return existing, verdicts
+
+
+def _map_calibri_ligatures(
+    pdf: pikepdf.Pdf, fonts: list[tuple[pikepdf.Dictionary, str]], report: FontReport
+) -> None:
+    """Map the ligature glyphs that the file confirms. A glyph number confirmed in one Calibri
+    style (by width) also counts in the others, whose glyph numbers are the same."""
+    letters = _calibri_letter_widths(pdf)
+    found = []
+    for font, name in fonts:
+        got = _ligature_candidates(font, name, letters)
+        if got is not None:
+            found.append((font, name, *got))
+    confirmed = {cid for *_, verdicts in found for cid, v in verdicts.items() if v == "ok"}
+    for font, name, existing, verdicts in found:
+        added = {
+            cid: CALIBRI_LIGATURES[cid]
+            for cid, v in verdicts.items()
+            if v == "ok" or (v == "unknown" and cid in confirmed)
+        }
+        if not added:
+            continue
+        font.ToUnicode = pdf.make_stream(_cmap2({**existing, **added}))
+        report.ligatures_mapped.append(f"{name.lstrip('/')}: " + ", ".join(sorted(added.values())))
+
+
+# Unicode's own ligature characters, as Acrobat maps the ones that have one
+_LIGATURE_CHARS = {"ff": "\ufb00", "fi": "\ufb01", "fl": "\ufb02", "ffi": "\ufb03", "ffl": "\ufb04"}
+
+
+# ---------------------------------------------------------------- symbol fonts
+
+# Windows gives the characters of its symbol fonts private-use code points, U+F020 to U+F0FF
+# (the font's own code plus F000), and Word writes those into the text map. A screen reader
+# then reads a bullet as nothing or as "private use". In the second pilot every bullet of
+# a Word list printed with Microsoft Print to PDF read as U+F0B7. These tables give each code
+# its standard character: Symbol from Adobe's Symbol encoding, Wingdings for the marks Word
+# offers as bullets.
+_SYMBOL_ROW = (
+    " !∀#∃%&∋()∗+,−./0123456789:;<=>?≅ΑΒΧ∆ΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_ αβχδεφγηιϕκλμνο"
+    "πθρστυϖωξψζ{|}∼                                 €ϒ′≤⁄∞ƒ♣♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…  ↵"
+    "ℵℑℜ℘⊗⊕∅∩∪⊃⊇⊄⊂⊆∈∉∠∇   ∏√⋅¬∧∨⇔⇐⇑⇒⇓◊〈   ∑           〉∫⌠ ⌡          "
+)
+SYMBOL_CHARS = {0x20: " "} | {0x20 + i: ch for i, ch in enumerate(_SYMBOL_ROW) if ch != " "}
+WINGDINGS_CHARS = {
+    0x6C: "●", 0x6D: "❍", 0x6E: "■", 0x6F: "□", 0x71: "❑", 0x75: "◆", 0x76: "❖",
+    0x77: "⬥", 0xA7: "▪", 0xA8: "◻", 0xD8: "➢", 0xE8: "➔", 0xF0: "⇨", 0xFB: "✗",
+    0xFC: "✓", 0xFE: "☑",
+}  # fmt: skip
+_SUBSET = re.compile(r"^[A-Z]{6}\+")
+
+
+def _program_name(desc: Any) -> str:
+    """The family name inside an embedded TrueType program, when the PDF hides it."""
+    if not isinstance(desc, pikepdf.Dictionary):
+        return ""
+    prog = desc.get("/FontFile2")
+    if not isinstance(prog, pikepdf.Stream):
+        return ""
+    try:
+        import io
+
+        from fontTools.ttLib import TTFont
+
+        names = TTFont(io.BytesIO(prog.read_bytes()), lazy=True)["name"]
+        return str(names.getDebugName(1) or "")
+    except Exception:
+        return ""
+
+
+def _symbol_family(font: pikepdf.Dictionary) -> str:
+    """ "symbol", "wingdings" or "" for any other font."""
+    descs = font.get("/DescendantFonts")
+    inner = descs[0] if isinstance(descs, pikepdf.Array) and len(descs) else font
+    desc = inner.get("/FontDescriptor") if isinstance(inner, pikepdf.Dictionary) else None
+    names = [str(font.get("/BaseFont", ""))]
+    if isinstance(desc, pikepdf.Dictionary):
+        names.append(str(desc.get("/FontName", "")))
+    names.append(_program_name(desc))
+    for raw in names:
+        n = _SUBSET.sub("", raw.lstrip("/")).lower().replace(" ", "")
+        if n.startswith("symbol"):
+            return "symbol"
+        if n.startswith("wingdings") and not n.startswith(("wingdings2", "wingdings3")):
+            return "wingdings"
+    return ""
+
+
+def _map_symbol_characters(pdf: pikepdf.Pdf, report: FontReport) -> None:
+    """Replace the private-use characters of Symbol and Wingdings in text maps."""
+    for obj in pdf.objects:
+        if not isinstance(obj, pikepdf.Dictionary) or obj.get("/Type") != pikepdf.Name.Font:
+            continue
+        if "/ToUnicode" not in obj:
+            continue
+        subtype = str(obj.get("/Subtype", ""))
+        two_byte = subtype == "/Type0"
+        if two_byte and str(obj.get("/Encoding", "")) not in ("/Identity-H", "/Identity-V"):
+            continue
+        if not two_byte and subtype not in _SIMPLE:
+            continue
+        existing = _read_tounicode(obj.ToUnicode)
+        if -1 in existing:
+            continue
+        private = {
+            code: ord(text) - 0xF000
+            for code, text in existing.items()
+            if len(text) == 1 and 0xF020 <= ord(text) <= 0xF0FF
+        }
+        if not private:
+            continue
+        family = _symbol_family(obj)
+        table = {"symbol": SYMBOL_CHARS, "wingdings": WINGDINGS_CHARS}.get(family)
+        if table is None:
+            continue
+        added = {code: table[c] for code, c in private.items() if c in table}
+        if not added:
+            continue
+        merged = {**existing, **added}
+        obj.ToUnicode = pdf.make_stream(_cmap2(merged) if two_byte else _cmap(merged))
+        name = str(obj.get("/BaseFont", "font")).lstrip("/")
+        report.symbols_mapped.append(f"{name}: " + " ".join(sorted(set(added.values()))))
