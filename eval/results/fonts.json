@@ -40,10 +40,10 @@
    "pages_with_new_letter_outlines": 392,
    "pages_looking_different": 0,
    "pages_with_changed_content": 0,
-   "settings_seconds_median": 0.61,
-   "settings_seconds_p90": 2.43,
-   "settings_seconds_max": 90.52,
-   "file_seconds_median": 18.28
+   "settings_seconds_median": 0.72,
+   "settings_seconds_p90": 2.9,
+   "settings_seconds_max": 98.83,
+   "file_seconds_median": 20.54
   },
   {
    "set": "untagged files",
@@ -70,10 +70,10 @@
    "pages_with_new_letter_outlines": 52,
    "pages_looking_different": 0,
    "pages_with_changed_content": 0,
-   "settings_seconds_median": 0.26,
-   "settings_seconds_p90": 0.88,
-   "settings_seconds_max": 6.24,
-   "file_seconds_median": 21.1
+   "settings_seconds_median": 0.29,
+   "settings_seconds_p90": 1.07,
+   "settings_seconds_max": 6.87,
+   "file_seconds_median": 24.55
   }
  ]
 }
