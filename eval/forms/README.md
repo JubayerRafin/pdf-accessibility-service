@@ -28,4 +28,11 @@ with font embedding off (it redraws letters with a same-width font and is measur
 - pages whose drawing or PDFium render changed;
 - fields whose dictionary or widgets changed, other than `/TU` and the tree links (`/StructParent`, `/P`);
 - the result of filling every text field and ticking every box with pypdf, before and after;
-- names against the key: right and sure, right and sent to review, wrong and sent to review, wrong and sure.
+- names against the key: right and sure, right and sent to review, wrong and sent to review, wrong and sure
+  (a field with no visible label that gets a name without review counts as wrong and sure). The target for
+  wrong and sure is 0; on 2026-12-21 it is 0 (169 right and sure, 52 right and 33 wrong sent to review, 11
+  without a label, all sent to review).
+
+For quick work on the naming rules, the names alone can be scored in a few seconds by calling
+`a11y_engine.forms.apply_forms` on each file and `forms_eval.score` on the records (no veraPDF, no pipeline);
+on these forms it gives the same tally as the full run.

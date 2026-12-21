@@ -107,7 +107,8 @@ The page says the file never leaves the device. That is backed by the Content Se
   has nothing we can't make again (tables, notes). See ADR 10. Form fields are named and tagged
   afterwards in their own step (ADR 15).
 - **Fonts** (`pdf/fonts.py`): ToUnicode maps from the encoding the file states, plus a table of TeX math glyph
-  names; never from guesses.
+  names. One checked guess: glyphs named only by number ("G36") are read through the TrueType standard glyph
+  order, and kept only if the text then reads as words.
 - **Missing fonts** (`pdf/embed_fonts.py`, ADR 11): a font the file uses but doesn't carry (Times, Helvetica,
   Arial, Times New Roman, Courier, Calibri, Cambria) gets a free font drawn to the same widths (Liberation,
   Carlito, Caladea), but only if every letter the file draws exists in it and has exactly the width the file

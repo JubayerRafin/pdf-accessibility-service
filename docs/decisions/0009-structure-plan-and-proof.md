@@ -17,7 +17,9 @@ Date: 2026-12-20 · Status: accepted
   except where the font step added Unicode maps (then extraction improves, and no page may lose its text).
 - **Fonts** (`pdf/fonts.py`): ToUnicode maps built only from what the file states (an explicit encoding or the
   embedded Type 1 program, via the Adobe Glyph List and a small table of TeX math names), CIDToGIDMap
-  `/Identity` written down where the spec already implies it, incomplete CIDSet removed. Non-embedded fonts are
+  `/Identity` written down where the spec already implies it, incomplete CIDSet removed. One guess is allowed and
+  checked: glyphs named only by number ("G36", MSTT31 fonts) are read through the TrueType standard glyph
+  order, and the maps are kept only when the text then reads as words (ADR 15, update of 2026-12-21). Non-embedded fonts are
   not touched, because embedding a substitute would change the look.
 - **PDF/UA identifier** (`pdf/uaid.py`): added only when veraPDF finds no other machine-checkable failure,
   then checked again. This is a statement about veraPDF's rules, never a claim of compliance.
