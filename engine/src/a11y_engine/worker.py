@@ -45,6 +45,22 @@ def pictures_key(job_id: str) -> str:
     return f"plans/{job_id.replace('-', '')}-pictures.json"
 
 
+def word_key(job_id: str) -> str:
+    """What the Word checks found and fixed (ADR 22); lives and expires with the plan."""
+    return f"plans/{job_id.replace('-', '')}-word.json"
+
+
+def docx_output_key(job_id: str) -> str:
+    """The fixed Word file, next to the tagged PDF made from it."""
+    return f"outputs/{job_id.replace('-', '')}.docx"
+
+
+def word_source_key(job_id: str) -> str:
+    """The PDF LibreOffice made from the fixed Word file: the "original" for the console's PDF
+    steps, deleted with the client's original once the review is done."""
+    return f"outputs/{job_id.replace('-', '')}-source.pdf"
+
+
 def report_key(job_id: str) -> str:
     return f"reports/{job_id.replace('-', '')}.json"
 
@@ -104,7 +120,16 @@ def _run_pipeline(
             str(failed.data.get("code", f"{failed.stage}_failed")) if failed is not None else None
         ),
     }
-    for key in ("output_path", "plan_path", "repair_path", "form_path", "ocr_text_path"):
+    for key in (
+        "output_path",
+        "plan_path",
+        "repair_path",
+        "form_path",
+        "ocr_text_path",
+        "docx_output_path",
+        "word_path",
+        "word_source_path",
+    ):
         if key in ctx.facts:
             out[key] = str(ctx.facts[key])
     return out
@@ -233,6 +258,12 @@ def _store_outcome(
         storage.put_file(forms_key(job_id), Path(str(facts["form_path"])))
     if "ocr_text_path" in facts:
         storage.put_file(ocr_key(job_id), Path(str(facts["ocr_text_path"])))
+    if "docx_output_path" in facts:
+        storage.put_file(docx_output_key(job_id), Path(str(facts["docx_output_path"])))
+    if "word_path" in facts:
+        storage.put_file(word_key(job_id), Path(str(facts["word_path"])))
+    if "word_source_path" in facts:
+        storage.put_file(word_source_key(job_id), Path(str(facts["word_source_path"])))
     store.update(
         job_id, status="awaiting_review", output_key=output_key, report_key=rkey, pages=pages
     )

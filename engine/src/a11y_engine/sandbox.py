@@ -42,6 +42,7 @@ ALLOWED = {
     "a11y_engine.review:rewrite_in_child",
     "a11y_engine.review:rewrite_repair_in_child",
     "a11y_engine.review:rewrite_forms_in_child",
+    "a11y_engine.word.edit:edit_word_in_child",
     "a11y_engine.structure.verify:render_png_in_child",
     "a11y_engine.pictures:fingerprints_in_child",
     "a11y_engine.pictures:crop_in_child",

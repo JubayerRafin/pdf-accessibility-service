@@ -108,6 +108,11 @@ class Settings(BaseSettings):
     verapdf_cmd: str = "verapdf"
     verapdf_timeout_s: int = 180
 
+    # Word files (ADR 22): LibreOffice turns the fixed .docx into a tagged PDF. Empty: found
+    # on PATH (soffice or libreoffice).
+    soffice_cmd: str = ""
+    word_timeout_s: int = 240
+
     # Claude: the model for each judgment step comes from here, never from code.
     # None: on when ANTHROPIC_API_KEY is set. Without Claude, files are still tagged and the
     # reviewer writes the alt text.

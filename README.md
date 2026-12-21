@@ -1,7 +1,7 @@
 # PDF accessibility service
 
-A free PDF accessibility checker that runs in the browser, and a fix engine that tags PDFs for screen readers
-with a person reviewing every fixed file.
+A free PDF accessibility checker that runs in the browser, and a fix engine that tags PDFs for screen readers,
+and checks and fixes Word files, with a person reviewing every fixed file.
 
 - **Checker:** 25 automated checks, each explained in plain words with how to fix it. The file is read on the
   visitor's device and never uploaded; the page's security policy blocks sending it anywhere.
@@ -13,7 +13,11 @@ with a person reviewing every fixed file.
   maps, embeds free fonts with the same letter widths for fonts a file doesn't carry, proves that no page looks
   different, and validates every output with veraPDF. A review console walks a person through each file before it
   goes back, with the reason for every rule that still fails.
-- **Online flow for pilots:** a client opens an access link, sends PDFs or a ZIP of PDFs, follows each file
+- **Word files:** a .docx is checked with the rules of Word's Accessibility Checker, fixed where that is safe
+  without changing the look (typed headings, skipped heading levels, table header rows, title, language, picture
+  descriptions), and turned into a tagged PDF with LibreOffice on the CPU; the client gets both files
+  ([ADR 22](docs/decisions/0022-word-files.md)).
+- **Online flow for pilots:** a client opens an access link, sends PDFs, Word files or a ZIP of them, follows each file
   through the queue and the review, and downloads the fixed files with a plain-language report. Files are
   deleted by date (7 days by default). The whole service runs on one CPU server with Docker Compose.
 - **Safe with clients' files:** every file runs in a child process with a time and a memory limit, intake
@@ -465,6 +469,38 @@ appearances are never changed ([ADR 15](docs/decisions/0015-forms.md)).
 - **Speed:** a median of 16 s per form on a CI runner for the whole pipeline with Docling and three veraPDF
   runs; the forms step itself takes a median of 0.1 s (longest 2.9 s).
 
+### Word files (2,178 public files and a 120-file answer key)
+
+Measured 2026-12-21 with LibreOffice 24.2 and veraPDF 1.30.4 PDF/UA-1, no Claude (`eval/scripts/word_eval.py`,
+results in `eval/results/word.json`, [ADR 22](docs/decisions/0022-word-files.md)). The public files are
+LibreOffice's Writer test files, mostly from real bug reports (1,759), and the Open XML SDK's test documents (419),
+pinned by commit in `eval/word/manifest.json`.
+
+| | Result |
+|---|---:|
+| Opened, checked and fixed | 2,094 |
+| Refused with a clear message (Strict Open XML 67, macros 7, password 6, OpenDocument named .docx 2, damaged 2) | 84 |
+| Crashes | **0** |
+| Words changed by the fixes | **0** (2,093 files compared) |
+| Files with an error-level finding (no alt text, no header row, no title, no language, unnamed form control) | 1,917 → 626 |
+| Tagged PDFs passing every machine-checkable veraPDF rule, sample of 192: Word file exported as it came → after the fixes | **15 → 135** |
+| PDFs that look exactly the same with and without the fixes | 189 of 192 |
+| Check and fix / LibreOffice per file (median) | 0.01 s / 1.6 s |
+
+- **What is left** needs a person or Claude: pictures without a description (365 files; the Claude step drafts
+  them when a key is set, and 47 of the 57 PDFs that still fail do so mainly for that), tables whose first row
+  doesn't read as a header (129), text too short to guess its language (113), unnamed form controls (58).
+- **The 3 PDFs that look different:** a table that runs onto the next page now repeats its header row there, as
+  Word does, which moves the lines after it.
+- **Answer key (120 files made here):** every check right on every file (precision and recall 1.0 per rule),
+  with look-alikes that are not problems (bold form labels, a one-row layout table, a first row of numbers,
+  decorative pictures); fixes right in every file (100 tables, 55 titles, 53 languages, 56 sets of typed
+  headings at the right levels). CI runs this set on every push.
+- **Look unchanged:** headings get an outline level on the paragraph, not a new style, so they look as before;
+  colours, link words, floating objects, tracked changes and typed lists are listed for the author, never
+  changed. The PDF is LibreOffice's drawing of the Word file, so fonts and page breaks can differ a little from
+  Word; the client's report says so.
+
 ### Engine settings fixes (352 files)
 
 | Fix | Failing before | Passing after | Share |
@@ -554,7 +590,10 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 
 ### Tests
 
-- Engine: 439 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
+- Engine: 471 pytest tests, ruff, mypy strict. 20 are for Word files: refused files (macros, entities, old and
+  password-protected files, OpenDocument), each check and its look-alikes, fixes that keep every word and every
+  untouched part, schema order, header rows, headings, drafted descriptions, reviewer edits, the tagged PDF from
+  LibreOffice, the pipeline, and the online flow from upload to both downloads. 10 are for repeated pictures: sizes, colours, shapes, words inside,
   another client's file, decoration and the reviewer's picks; 5 for fair turns between clients in the queue; 3 for
   the read-aloud view. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
@@ -562,7 +601,7 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
   and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
   tags and review notes on scanned pages, another tool's text layer kept, a reviewed plan put back without
   reading again, and real OCR on a scanned sample, a sideways page and a noisy fax.
-- Checker and website: 131 Vitest tests, among them the prototype samples, the built-in samples, the honest score and regression files
+- Checker and website: 133 Vitest tests, among them the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
 - Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
@@ -677,7 +716,7 @@ pdf.js 6.5 (the prototype used 3.11), pdf-lib 1.17, FastAPI 0.168, RQ 3.1, pikep
 anthropic 2.23, pdfminer.six 20260107, pypdfium2 5.15, Pillow 13, veraPDF 1.30.4, Docling 2.159 with
 docling-ibm-models 4.0, PyTorch 2.16 (CPU build), ONNX Runtime 1.32, Tesseract 5.5 through tesserocr 2.13 with
 the tessdata_fast 4.1.0 models, PaddleOCR PP-OCRv5 Latin recognition and PP-OCRv3 detection as ONNX run by
-RapidOCR 1.4.4. TypeScript stays on 5.9
+RapidOCR 1.4.4, LibreOffice 24.2 (Word to tagged PDF). TypeScript stays on 5.9
 because the Next.js toolchain doesn't support the TypeScript 7 native compiler yet. Layout comes from the PDF's
 own text instead of PaddleOCR for born-digital files ([ADR 8](docs/decisions/0008-layout-from-the-pdf-text.md));
 tables use Docling and SLANet-plus ([ADR 11](docs/decisions/0011-tables-on-cpu.md)); scanned pages are read by
@@ -729,7 +768,8 @@ that already have tags but none for their tables, Form tags on files that can't 
 and comment annotations, same-width fonts for symbol fonts (and Arial's bullet), letters for math fonts with
 private glyph names (a person names them for now), alt text quality measured by a person, accounts and Supabase (the online flow
 uses access links and local storage behind interfaces Supabase can fill), fair turns between clients in the
-queue (one worker takes files in the order they came), a live server and domain, prices (the pricing page waits for them), payments,
+queue (one worker takes files in the order they came), .doc, Excel and PowerPoint files, descriptions for EMF
+and WMF pictures in Word files, a live server and domain, prices (the pricing page waits for them), payments,
 a "paste your website" box for clients (the crawl is an owner's command for now) and a first crawl of a real town site.
 
 ## License

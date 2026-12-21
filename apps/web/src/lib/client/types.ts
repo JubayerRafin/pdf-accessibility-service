@@ -29,6 +29,13 @@ export interface FileReport {
   still_to_check: string[];
   remaining_checks: string[];
   disclaimer: string;
+  /** For a Word file: its own checks before and after, what was fixed, what is left for the author. */
+  word?: {
+    before: Record<string, number>;
+    after: Record<string, number>;
+    fixed: string[];
+    left: string[];
+  } | null;
 }
 
 export interface ClientFile {
@@ -40,6 +47,8 @@ export interface ClientFile {
   queue_position: number | null;
   step: string | null;
   report: FileReport | null;
+  /** A fixed Word file can be downloaded too. */
+  word?: boolean;
   created_at: string;
   updated_at: string;
 }

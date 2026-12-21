@@ -47,6 +47,18 @@ def main() -> int:
             problems.append(f"repair made new rules fail: {sorted(rt['rules_new_after'])}")
         if rt["clean_after"] < rt["clean_before"]:
             problems.append("fewer already-tagged files are clean after the engine than before")
+    word_file = ROOT / "eval/results/word.json"
+    if word_file.exists() and "labeled" in json.loads(word_file.read_text()):
+        wd = json.loads(word_file.read_text())["labeled"]
+        for rule, sc in wd["checks"].items():
+            if (sc["precision"] or 0) < 0.95 or (sc["recall"] or 0) < 0.95:
+                problems.append(f"Word check {rule} is below 95% precision or recall on the key")
+        fx = wd["fixes"]
+        for what in ("table", "language", "title", "headings"):
+            if fx.get(f"{what}_right", 0) != fx.get(f"{what}_total", 0):
+                problems.append(f"Word fixes: {what} right in fewer files than the key")
+        if fx.get("table_wrongly_marked") or fx.get("labels_made_headings") or fx.get("skips_left"):
+            problems.append("Word fixes marked a header row or heading that the key says is not one")
     headings_file = ROOT / "eval/results/headings.json"
     if headings_file.exists():
         hd = json.loads(headings_file.read_text())["summary"].get("all")

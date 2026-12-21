@@ -222,6 +222,8 @@ export interface ReviewPayload {
     text_identical: boolean;
   } | null;
   identifier: string | null;
+  /** Set when the client sent a Word file. */
+  word?: WordReport | null;
   stages: StageSummary[];
 }
 
@@ -264,4 +266,56 @@ export interface PlanEdits {
   title?: string;
   lang?: string;
   confirm_all?: boolean;
+}
+
+/** One finding of the Word checks (engine/src/a11y_engine/word/check.py). */
+export interface WordFinding {
+  id: string;
+  rule: string;
+  severity: "error" | "warning" | "tip";
+  words: string;
+  where: string;
+  detail: string;
+  fixed: boolean;
+  needs_review: boolean;
+  fix: string;
+  confirmed: boolean;
+}
+
+export interface WordPicture {
+  index: number;
+  kind: string;
+  alt: string;
+  decorative: boolean;
+  needs_alt: boolean;
+  image_part: string | null;
+  near_text: string;
+}
+
+export interface WordTable {
+  index: number;
+  rows: number;
+  cols: number;
+  header: boolean;
+  first_row: string[];
+}
+
+/** A file that came as a Word document (ADR 22): what its checks found and what was fixed. */
+export interface WordReport {
+  before: WordFinding[];
+  counts_before: Record<"error" | "warning" | "tip", number>;
+  counts_after: Record<"error" | "warning" | "tip", number>;
+  title: string;
+  language: string;
+  pictures: WordPicture[];
+  tables: WordTable[];
+  notes: string[];
+}
+
+export interface WordEdits {
+  title?: string;
+  language?: string;
+  pictures?: { index: number; alt?: string; decorative?: boolean }[];
+  tables?: { index: number; header: boolean }[];
+  confirm?: string[];
 }

@@ -28,8 +28,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Free fonts with the same widths (as in the engine image)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35
+      - name: Free fonts with the same widths, and LibreOffice for Word files (as in the engine image)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35 libreoffice-writer-nogui
       - run: uv sync --frozen
       # Docling's table models (about 500 MB), cached between runs
       - uses: actions/cache@v4
@@ -62,6 +62,7 @@ jobs:
       - run: uv run pytest -q --cov=a11y_engine --cov-report=term
         env:
           A11Y_REQUIRE_FONTS: "1"  # font tests fail, not skip, when the free fonts are missing
+          A11Y_REQUIRE_LIBREOFFICE: "1"  # Word tests fail, not skip, without LibreOffice
 
   audit:
     name: Dependencies (known vulnerabilities)
@@ -270,6 +271,21 @@ jobs:
           "
           docker image ls a11y-engine
           docker run --rm a11y-engine /app/.venv/bin/python -c "from a11y_engine.pdf.embed_fonts import available_fonts as f; n = len(f()); print(n, 'free fonts'); assert n == 36"
+      - name: Word files become tagged PDFs inside the image, offline and read-only (ADR 22)
+        run: |
+          docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/engine/tests:/src/tests:ro" \
+            a11y-engine /app/.venv/bin/python -c "
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, '/src')
+          import pikepdf
+          from tests.word_docs import messy_docx
+          from a11y_engine.word import run_word
+          res = run_word(messy_docx(Path('/tmp/m.docx')), Path('/tmp/w'), 'm.docx')
+          with pikepdf.open(res.pdf) as pdf:
+              assert '/StructTreeRoot' in pdf.Root and str(pdf.Root.Lang).startswith('en')
+          print('tagged PDF from Word:', res.report.as_dict()['counts_after'])
+          "
       - name: Website image builds
         run: docker build -f apps/web/Dockerfile -t pdf-a11y-web .
       # The single-server stack (deploy/compose.yaml) with Postgres, Redis, the API, one worker and

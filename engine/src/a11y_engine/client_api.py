@@ -20,7 +20,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 
 from a11y_engine import client_report
 from a11y_engine.clients import ClientAuth
@@ -49,7 +49,8 @@ from a11y_engine.uploads import (
     expand_zip,
     sniff,
 )
-from a11y_engine.worker import plan_key, repair_key
+from a11y_engine.word.package import ole_kind, sniff_word
+from a11y_engine.worker import docx_output_key, plan_key, repair_key, word_key
 
 Enqueue = Callable[[str, str], None]
 
@@ -89,6 +90,21 @@ _FAILED_WORDS = {
     "We will look at it and contact you.",
     "too_slow": "The PDF took too long to fix automatically. We will look at it and contact you.",
     "unreadable": "The PDF could not be read safely. We will look at it and contact you.",
+    # Word files (ADR 22)
+    "macros": "The Word file contains macros. Save it as a regular Word Document (.docx) and "
+    "send it again.",
+    "old_word_format": "This is an older Word file (.doc). Save it as a Word Document (.docx) "
+    "and send it again.",
+    "strict_format": "The Word file is saved as Strict Open XML. Save it as a Word Document "
+    "(.docx) and send it again.",
+    "odt": "This is an OpenDocument file named .docx. Save it as a Word Document (.docx).",
+    "not_word": "The file is not a Word document.",
+    "convert_failed": "The Word file could not be turned into a PDF. We will look at it and "
+    "contact you.",
+    "word_damaged": "The Word file is damaged and could not be opened.",
+    "word_password": "The Word file needs a password to open. Please send it without one.",
+    "too_complex_word": "The Word file is too complex to fix automatically. We will look at it "
+    "and contact you.",
 }
 
 
@@ -122,6 +138,7 @@ def report_data(storage: Storage, job: Job) -> dict[str, Any]:
         read_json(storage, job.report_key) or {},
         read_json(storage, plan_key(job.id)),
         read_json(storage, repair_key(job.id)),
+        read_json(storage, word_key(job.id)),
     )
 
 
@@ -187,7 +204,9 @@ def client_router(
                     "contact you.",
                 )
         report = report_data(storage, job) if with_report and job.status == "approved" else None
+        word = job.status == "approved" and storage.exists(docx_output_key(job.id))
         return ClientFile(
+            word=word,
             id=job.id,
             name=job.file_name or "document.pdf",
             status=status,  # type: ignore[arg-type]
@@ -254,10 +273,20 @@ def client_router(
         lower = body.file_name.lower()
         if lower.endswith(".pdf"):
             ext, cap = "pdf", settings.max_upload_bytes
+        elif lower.endswith(".docx"):
+            ext, cap = "docx", settings.max_upload_bytes
         elif lower.endswith(".zip"):
             ext, cap = "zip", settings.max_zip_bytes
+        elif lower.endswith(".doc"):
+            raise HTTPException(
+                415,
+                "This is an older Word file (.doc). Save it as a Word Document (.docx) and send "
+                "it again.",
+            )
         else:
-            raise HTTPException(415, "Only PDF files, or a ZIP of PDF files, are accepted.")
+            raise HTTPException(
+                415, "Only PDF and Word (.docx) files, or a ZIP of them, are accepted."
+            )
         if body.size_bytes > cap:
             raise HTTPException(413, f"The file is larger than {cap // (1024 * 1024)} MB.")
         if len(store.in_batch(batch.id)) >= settings.max_files_per_batch:
@@ -283,7 +312,8 @@ def client_router(
         if not store.take_slot(key, batch.id):
             raise HTTPException(404, "Upload not found")
         path = storage.path(key)
-        kind = sniff(path)
+        word = sniff_word(path)
+        kind = "docx" if word == "docx" else sniff(path)
         name = display_name(body.file_name)
         room = settings.max_files_per_batch - len(store.in_batch(batch.id))
         per_day = client.files_per_day or settings.files_per_day
@@ -306,6 +336,23 @@ def client_router(
                 storage.delete(key)
                 raise HTTPException(429, "You have reached the number of files allowed for now.")
             add(key, name if name.lower().endswith(".pdf") else f"{name}.pdf")
+        elif kind == "docx":
+            if room <= 0:
+                storage.delete(key)
+                raise HTTPException(429, "You have reached the number of files allowed for now.")
+            add(key, name if name.lower().endswith(".docx") else f"{name}.docx")
+        elif word == "ole":
+            locked = ole_kind(path) == "password"
+            storage.delete(key)
+            if locked:
+                raise HTTPException(
+                    415, "The Word file needs a password to open. Please send it without one."
+                )
+            raise HTTPException(
+                415,
+                "This is an older Word file (.doc). Save it as a Word Document (.docx) and send "
+                "it again.",
+            )
         elif kind == "zip":
             work = Path(tempfile.mkdtemp(prefix="zip-", dir=settings.data_dir))
             try:
@@ -321,7 +368,7 @@ def client_router(
                     ),
                 )
                 for entry_name, entry_path in res.pdfs:
-                    new_key = f"uploads/{secrets.token_urlsafe(18)}.pdf"
+                    new_key = f"uploads/{secrets.token_urlsafe(18)}{entry_path.suffix}"
                     storage.put_file(new_key, entry_path)
                     add(new_key, entry_name)
                 skipped = [Skipped(name=n, reason=r) for n, r in res.skipped]
@@ -331,7 +378,9 @@ def client_router(
                 shutil.rmtree(work, ignore_errors=True)
                 storage.delete(key)
             if not created and not skipped:
-                skipped.append(Skipped(name=name, reason="The ZIP holds no PDF files."))
+                skipped.append(
+                    Skipped(name=name, reason="The ZIP holds no PDF or Word (.docx) files.")
+                )
         else:
             head = path.read_bytes()[:2048]
             storage.delete(key)
@@ -342,7 +391,7 @@ def client_router(
                     "This file is a web page saved with a .pdf name, not a PDF. Open the "
                     "document on the website again and use its download or Save as PDF button.",
                 )
-            raise HTTPException(415, "The file is not a PDF or a ZIP of PDF files.")
+            raise HTTPException(415, "The file is not a PDF, a Word file (.docx) or a ZIP of them.")
 
         for job in created:
             enqueue(job.id, job.file_name or "document.pdf")
@@ -366,10 +415,18 @@ def client_router(
         return key
 
     @router.get("/files/{job_id}/download", response_model=LinkResponse)
-    def download(job: Job = Depends(own_job)) -> LinkResponse:  # noqa: B008
+    def download(
+        job: Job = Depends(own_job),  # noqa: B008
+        format: str = Query("pdf", pattern="^(pdf|docx)$"),
+    ) -> LinkResponse:
         ready(job)
         assert job.output_key
-        url, expires = storage.signed_url(job.output_key, "GET", settings.download_url_ttl_s)
+        key = job.output_key
+        if format == "docx":
+            key = docx_output_key(job.id)
+            if not storage.exists(key):
+                raise HTTPException(404, "This file has no Word version.")
+        url, expires = storage.signed_url(key, "GET", settings.download_url_ttl_s)
         return LinkResponse(url=url, expires_at=expires)
 
     @router.get("/files/{job_id}/report", response_model=LinkResponse)
@@ -406,6 +463,12 @@ def client_router(
                     assert job.output_key
                     pdf_name = unique(download_name(job.file_name, "-accessible.pdf"))
                     zf.write(storage.path(job.output_key), pdf_name, zipfile.ZIP_STORED)
+                    if storage.exists(docx_output_key(job.id)):
+                        zf.write(
+                            storage.path(docx_output_key(job.id)),
+                            unique(download_name(job.file_name, "-accessible.docx")),
+                            zipfile.ZIP_STORED,
+                        )
                     data = report_data(storage, job)
                     rows.append(data)
                     zf.writestr(

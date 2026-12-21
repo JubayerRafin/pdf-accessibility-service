@@ -77,6 +77,12 @@ flowchart LR
   time budget used up) leaves the file untagged with the reason, and it still gets the settings fixes.
 - The job table stores status, counts and stage summaries only. Before/after values (such as a derived title)
   live in a per-job report object that follows the file retention rules.
+- **Word files** ([ADR 22](decisions/0022-word-files.md), `engine/src/a11y_engine/word/`): intake opens a .docx
+  with limits (no macros, no DTDs), checks it with the rules of Microsoft's Accessibility Checker, fixes what is
+  safe without changing the look (outline levels for typed headings and skipped levels, header rows, title,
+  language, picture descriptions from the Claude step when a key is set), and turns the fixed file into a tagged
+  PDF with LibreOffice in the job's sandbox. That PDF then runs through every stage above. The reviewer's Word
+  edits go into the .docx and the PDF is made again from it; the client gets both files.
 - Downloads unlock only after a person approves the job. Originals are deleted when the review is recorded;
   outputs and reports expire after 7 days (`a11y-engine purge`).
 - `llm/client.py` wraps the Claude API: model per step from settings (default `claude-opus-5-5`), PDF text
@@ -88,12 +94,15 @@ flowchart LR
 
 ## Online flow for pilot clients
 
-- **Upload page** (`apps/web/src/app/upload`): signs in with an access link, sends PDFs or a ZIP straight to
+- **Upload page** (`apps/web/src/app/upload`): signs in with an access link, sends PDFs, Word files (.docx) or a
+  ZIP of them straight to
   signed upload links with progress, then follows the batch every 5 seconds and announces changes to screen
   readers. Its security policy allows connections only to its own site and the engine.
 - **Client routes** (`engine/src/a11y_engine/client_api.py`, `/v1/client/*`): batches, upload links,
-  registering an upload (a PDF becomes one job; a ZIP is opened with limits and each PDF in it becomes a job),
-  status with the place in the queue, and links to the fixed file, its report and a ZIP of the batch. Every
+  registering an upload (a PDF or a Word file becomes one job; a ZIP is opened with limits and each PDF or Word
+  file in it becomes a job),
+  status with the place in the queue, and links to the fixed file (for a Word file also the fixed .docx), its
+  report and a ZIP of the batch. Every
   route checks that the batch or file belongs to the caller.
 - **Report** (`client_report.py`): what changed, the automated checks before and after, that the pages look
   the same, what a person still has to check, and the deletion date; HTML served with a policy that runs

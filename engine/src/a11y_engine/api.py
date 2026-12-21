@@ -9,6 +9,7 @@ import secrets
 import shutil
 import tempfile
 import uuid
+import zipfile
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -68,16 +69,22 @@ from a11y_engine.structure.readaloud import read_aloud
 from a11y_engine.structure.retag import RepairPlan
 from a11y_engine.structure.verify import render_png
 from a11y_engine.uploads import download_name
+from a11y_engine.word.check import open_items_of
+from a11y_engine.word.edit import WordEdits, edit_word_in_child
 from a11y_engine.worker import (
+    docx_output_key,
     forms_key,
     ocr_key,
     pictures_key,
     plan_key,
     repair_key,
     report_key,
+    word_key,
+    word_source_key,
 )
 
 Enqueue = Callable[[str, str], None]
+DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 ANONYMOUS_SLOT = "anonymous"  # upload slots of the plain /v1/uploads route (local use only)
 
 
@@ -125,6 +132,22 @@ def create_app(
         if not hmac.compare_digest(x_reviewer_token.encode(), settings.reviewer_token.encode()):
             raise HTTPException(401, "Reviewer token missing or wrong")
 
+    def source(job: Job) -> Path:
+        """The PDF the console's PDF steps start from: the client's PDF, or for a Word file the
+        PDF made from the fixed Word file (ADR 22)."""
+        key = word_source_key(job.id)
+        return storage.path(key if storage.exists(key) else job.upload_key)
+
+    def has_source(job: Job) -> bool:
+        return storage.exists(word_source_key(job.id)) or storage.exists(job.upload_key)
+
+    def load_word(job: Job) -> dict[str, Any] | None:
+        key = word_key(job.id)
+        if not storage.exists(key):
+            return None
+        data: dict[str, Any] = json.loads(storage.path(key).read_text())
+        return data
+
     def load_plan(job: Job) -> StructurePlan | None:
         key = plan_key(job.id)
         if not storage.exists(key):
@@ -159,7 +182,8 @@ def create_app(
         rp = load_repair(job)
         fp = load_forms(job)
         return (
-            (plan.open_items() if plan else [])
+            open_items_of(load_word(job))
+            + (plan.open_items() if plan else [])
             + (rp.open_items() if rp else [])
             + (fp.open_items() if fp else [])
         )
@@ -219,7 +243,7 @@ def create_app(
     def do_rewrite(job: Job, plan: StructurePlan) -> tuple[list[Any], Path | None, Path]:
         if not settings.sandbox:
             return rewrite(
-                storage.path(job.upload_key),
+                source(job),
                 "document.pdf",
                 plan,
                 settings,
@@ -229,7 +253,7 @@ def create_app(
         v = in_sandbox(
             "a11y_engine.review:rewrite_in_child",
             {
-                "original": str(storage.path(job.upload_key)),
+                "original": str(source(job)),
                 "original_name": "document.pdf",
                 "plan_json": plan.model_dump_json(),
                 "settings_json": child_settings(),
@@ -246,13 +270,11 @@ def create_app(
         job: Job, rp: RepairPlan
     ) -> tuple[list[Any], Path | None, Path, RepairPlan | None]:
         if not settings.sandbox:
-            return rewrite_repair(
-                storage.path(job.upload_key), "document.pdf", rp, settings, load_forms(job)
-            )
+            return rewrite_repair(source(job), "document.pdf", rp, settings, load_forms(job))
         v = in_sandbox(
             "a11y_engine.review:rewrite_repair_in_child",
             {
-                "original": str(storage.path(job.upload_key)),
+                "original": str(source(job)),
                 "original_name": "document.pdf",
                 "plan_json": rp.model_dump_json(),
                 "settings_json": child_settings(),
@@ -269,7 +291,7 @@ def create_app(
         plan, rp = load_plan(job), load_repair(job)
         if not settings.sandbox:
             return rewrite_forms(
-                storage.path(job.upload_key),
+                source(job),
                 "document.pdf",
                 fp,
                 settings,
@@ -280,7 +302,7 @@ def create_app(
         v = in_sandbox(
             "a11y_engine.review:rewrite_forms_in_child",
             {
-                "original": str(storage.path(job.upload_key)),
+                "original": str(source(job)),
                 "original_name": "document.pdf",
                 "forms_json": fp.model_dump_json(),
                 "settings_json": child_settings(),
@@ -460,8 +482,10 @@ def create_app(
         }
         store.update(job.id, status=decision["decision"], review=decision)
         storage.delete(job.upload_key)  # originals are deleted once the review is done
+        storage.delete(word_source_key(job.id))
         if not body.approved and job.output_key:
             storage.delete(job.output_key)
+            storage.delete(docx_output_key(job.id))
         fresh = store.get(job.id)
         assert fresh is not None
         return to_response(fresh)
@@ -584,7 +608,7 @@ def create_app(
     def pictures_of(job: Job) -> list[Picture]:
         """The pictures of a file under review, with fingerprints from its original (cached)."""
         pics = plan_pictures(load_plan(job), load_repair(job))
-        if not pics or not storage.exists(job.upload_key):
+        if not pics or not has_source(job):
             return pics
         key = pictures_key(job.id)
         cached: dict[str, str] = {}
@@ -595,7 +619,7 @@ def create_app(
                 cached = {}
         todo = [p for p in pics if f"{p.kind}:{p.id}" not in cached]
         if todo:
-            prints = picture_prints(storage.path(job.upload_key), todo)
+            prints = picture_prints(source(job), todo)
             cached.update({f"{p.kind}:{p.id}": fp for p, fp in zip(todo, prints, strict=True)})
             work = Path(settings.data_dir) / f"pictures-{uuid.uuid4().hex}.json"
             try:
@@ -673,6 +697,7 @@ def create_app(
                 for s in stages.values()
             ],
             same_pictures=same_pictures(job) if job.status == "awaiting_review" else [],
+            word=load_word(job),
         )
 
     @app.get(
@@ -687,7 +712,10 @@ def create_app(
         version: str = Query("fixed", pattern="^(fixed|original)$"),
         job: Job = Depends(get_job),  # noqa: B008
     ) -> Response:
-        key = job.output_key if version == "fixed" else job.upload_key
+        if version == "original" and storage.exists(word_source_key(job.id)):
+            key: str | None = word_source_key(job.id)
+        else:
+            key = job.output_key if version == "fixed" else job.upload_key
         if not key or not storage.exists(key):
             raise HTTPException(404, "File not available")
         if not 1 <= page <= (job.pages or 0):
@@ -703,10 +731,12 @@ def create_app(
         )
         if pic is None:
             raise HTTPException(404, "No such picture")
-        key = job.upload_key if storage.exists(job.upload_key) else job.output_key
-        if not key or not storage.exists(key):
+        path = source(job) if has_source(job) else None
+        if path is None and job.output_key and storage.exists(job.output_key):
+            path = storage.path(job.output_key)
+        if path is None:
             raise HTTPException(404, "File not available")
-        png = picture_png(storage.path(key), pic)
+        png = picture_png(path, pic)
         return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
 
     @app.get(
@@ -895,6 +925,120 @@ def create_app(
         assert fresh is not None
         return payload(fresh)
 
+    @app.put(
+        "/v1/review/jobs/{job_id}/word",
+        response_model=ReviewPayload,
+        dependencies=[Depends(reviewer)],
+    )
+    def edit_word(edits: WordEdits, job: Job = Depends(get_job)) -> ReviewPayload:  # noqa: B008
+        """Reviewer edits to a Word file (ADR 22): they go into the fixed .docx, and the tagged
+        PDF is made again from it, so both files say the same. Confirmations only touch the
+        stored report."""
+        if job.status != "awaiting_review":
+            raise HTTPException(409, f"Job is {job.status}, not awaiting review")
+        data = load_word(job)
+        dkey = docx_output_key(job.id)
+        if data is None or not storage.exists(dkey):
+            raise HTTPException(409, "This file did not come from a Word file")
+        args = {
+            "docx": str(storage.path(dkey)),
+            "word_json": json.dumps(data),
+            "edits_json": edits.model_dump_json(),
+            "settings_json": child_settings(),
+        }
+        if settings.sandbox:
+            v = in_sandbox(
+                "a11y_engine.word.edit:edit_word_in_child",
+                args,
+                settings.review_timeout_s + settings.word_timeout_s,
+                settings.review_memory_mb,
+            )
+        else:
+            v = edit_word_in_child(**args)
+        works = [str(w) for w in (v.get("work"), (v.get("rewrite") or {}).get("work")) if w]
+        try:
+            if "error" in v:
+                raise HTTPException(422, str(v["error"]))
+            rw = v.get("rewrite")
+            if rw:
+                results = results_in(rw["results"])
+                if not rw.get("output"):
+                    failed = next((r for r in results if r.status.value == "failed"), None)
+                    why = failed.summary if failed else "the file could not be made again"
+                    raise HTTPException(422, f"The edited file did not pass: {why}")
+                rwork = Path(rw["work"])
+                report_file = rwork / "report.json"
+                report_file.write_text(
+                    json.dumps(
+                        {"job_id": job.id, "stages": [r.__dict__ for r in results]}, default=str
+                    )
+                )
+                assert job.output_key
+                storage.put_file(job.output_key, Path(rw["output"]))
+                storage.put_file(job.report_key or report_key(job.id), report_file)
+                if rw.get("source"):
+                    storage.put_file(word_source_key(job.id), Path(rw["source"]))
+                for name, key in (
+                    ("plan.json", plan_key(job.id)),
+                    ("repair.json", repair_key(job.id)),
+                    ("forms.json", forms_key(job.id)),
+                ):
+                    if (rwork / name).exists():
+                        storage.put_file(key, rwork / name)
+                    else:
+                        storage.delete(key)
+                storage.delete(pictures_key(job.id))
+                pages = next(
+                    (r.data.get("pages") for r in results if r.stage == "intake"), job.pages
+                )
+                store.update(job.id, pages=pages if isinstance(pages, int) else job.pages)
+            storage.put_file(dkey, Path(str(v["docx"])))
+            word_file = Path(works[0]) / "word.json"
+            word_file.write_text(json.dumps(v["word"], indent=1))
+            storage.put_file(word_key(job.id), word_file)
+        finally:
+            for w in works:
+                shutil.rmtree(w, ignore_errors=True)
+        fresh = store.get(job.id)
+        assert fresh is not None
+        return payload(fresh)
+
+    @app.get("/v1/review/jobs/{job_id}/word/pictures/{index}", dependencies=[Depends(reviewer)])
+    def review_word_picture(index: int, job: Job = Depends(get_job)) -> Response:  # noqa: B008
+        """A picture of a Word file as the author put it in, for writing its description. Only
+        PNG, JPEG and GIF are sent; other kinds (EMF, SVG) are seen on the page instead."""
+        data = load_word(job)
+        dkey = docx_output_key(job.id)
+        pics = (data or {}).get("pictures") or []
+        pic = next((p for p in pics if p.get("index") == index), None)
+        part = pic.get("image_part") if pic else None
+        if not part or not storage.exists(dkey):
+            raise HTTPException(404, "No such picture")
+        try:
+            with zipfile.ZipFile(storage.path(dkey)) as zf:
+                info = zf.getinfo(str(part))
+                if info.file_size > 20 * 1024 * 1024:
+                    raise HTTPException(404, "The picture is too large to show")
+                raw = zf.read(info)
+        except (KeyError, zipfile.BadZipFile, OSError) as exc:
+            raise HTTPException(404, "No such picture") from exc
+        kind = (
+            "image/png"
+            if raw.startswith(b"\x89PNG\r\n\x1a\n")
+            else "image/jpeg"
+            if raw.startswith(b"\xff\xd8\xff")
+            else "image/gif"
+            if raw[:6] in (b"GIF87a", b"GIF89a")
+            else None
+        )
+        if kind is None:
+            raise HTTPException(415, "This kind of picture is shown on the page only")
+        return Response(
+            raw,
+            media_type=kind,
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
     @app.get("/v1/jobs/{job_id}/download", response_model=DownloadResponse)
     def download(job: Job = Depends(anonymous_job)) -> DownloadResponse:  # noqa: B008
         if job.status != "approved" or not job.output_key:
@@ -914,10 +1058,10 @@ def create_app(
         prefix: str, name: str, expires: int = Query(), sig: str = Query()
     ) -> FileResponse:
         key = f"{prefix}/{name}"
-        # Only what a client may take away: fixed PDFs, client reports and batch ZIPs.
-        # Plans and internal reports are never served through a link.
+        # Only what a client may take away: fixed PDFs and Word files, client reports and batch
+        # ZIPs. Plans, internal reports and the PDF made for the console are never served.
         servable = (
-            (prefix == "outputs" and name.endswith(".pdf"))
+            (prefix == "outputs" and name.endswith((".pdf", ".docx")) and "-source" not in name)
             or (prefix == "reports" and name.endswith("-summary.html"))
             or (prefix == "bundles" and name.endswith(".zip"))
         )
@@ -942,6 +1086,13 @@ def create_app(
                 storage.path(key),
                 media_type="text/html; charset=utf-8",
                 filename=download_name(file_name, "-report.html"),
+                headers=headers,
+            )
+        if name.endswith(".docx"):
+            return FileResponse(
+                storage.path(key),
+                media_type=DOCX_TYPE,
+                filename=download_name(file_name, "-accessible.docx") if job else "accessible.docx",
                 headers=headers,
             )
         return FileResponse(

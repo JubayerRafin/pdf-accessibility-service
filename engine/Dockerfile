@@ -12,8 +12,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     A11Y_DATA_DIR=/data
 # fonts-*: free fonts with the same letter widths as Arial/Helvetica, Times, Courier, Calibri
 # and Cambria, embedded in files that do not carry their fonts (docs/decisions/0011).
+# libreoffice-writer-nogui: turns fixed Word files into tagged PDFs (docs/decisions/0022-word-files.md), headless,
+# with no GUI libraries.
 RUN apt-get update && apt-get install -y --no-install-recommends default-jre-headless \
     fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35 \
+    libreoffice-writer-nogui \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --uid 10001 engine && mkdir -p /data && chown engine /data
 COPY --from=verapdf /opt/verapdf /opt/verapdf

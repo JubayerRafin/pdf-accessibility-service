@@ -6,9 +6,10 @@ export function tokenFromHash(hash: string): string {
   return m ? m[1] : "";
 }
 
-export function isUploadable(name: string): "pdf" | "zip" | null {
+export function isUploadable(name: string): "pdf" | "docx" | "zip" | null {
   const lower = name.toLowerCase();
   if (lower.endsWith(".pdf")) return "pdf";
+  if (lower.endsWith(".docx")) return "docx";
   if (lower.endsWith(".zip")) return "zip";
   return null;
 }

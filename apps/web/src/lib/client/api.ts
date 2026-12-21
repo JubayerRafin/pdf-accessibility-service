@@ -37,14 +37,17 @@ async function call<T>(token: string, path: string, init: RequestInit = {}): Pro
   return (await res.json()) as T;
 }
 
+const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
 /** PUT the bytes to a signed upload link, reporting progress (fetch has no upload progress). */
 export function putFile(url: string, file: File, onProgress: (share: number) => void): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", url);
+    const lower = file.name.toLowerCase();
     xhr.setRequestHeader(
       "Content-Type",
-      file.name.toLowerCase().endsWith(".zip") ? "application/zip" : "application/pdf",
+      lower.endsWith(".zip") ? "application/zip" : lower.endsWith(".docx") ? DOCX_TYPE : "application/pdf",
     );
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total);
@@ -73,7 +76,10 @@ export const clientApi = {
       method: "POST",
       body: JSON.stringify({ upload_key: key, file_name: name }),
     }),
-  fileLink: (t: string, id: string, what: "download" | "report") =>
-    call<{ url: string }>(t, `/v1/client/files/${id}/${what}`),
+  fileLink: (t: string, id: string, what: "download" | "report" | "word") =>
+    call<{ url: string }>(
+      t,
+      what === "word" ? `/v1/client/files/${id}/download?format=docx` : `/v1/client/files/${id}/${what}`,
+    ),
   archiveLink: (t: string, batch: string) => call<{ url: string }>(t, `/v1/client/batches/${batch}/archive`),
 };
