@@ -930,6 +930,30 @@ const FORM_SOURCE: Record<FormField["source"], string> = {
   none: "nothing found",
 };
 
+// why a name was sent to a person, in the words of FLAG_TEXT in engine/src/a11y_engine/forms/plan.py
+const FORM_FLAG: Record<string, string> = {
+  ambiguous: "two labels are about as close",
+  far: "the nearest label is far away",
+  shared: "other fields have the same label",
+  long: "the label is long; check it is the field's name and not an instruction",
+  from_name: "no visible label; the name comes from the field's internal name",
+  no_label: "no label found",
+  no_question: "the question for this group was not found",
+  no_options: "the choices of this group have no visible labels",
+  push_button: "a button: check its name says what it does",
+  partial: "the label may be cut from a longer line; check it reads as a whole name",
+  several: "several numbered labels or a list of codes were read together; check which is this field's",
+  heading: "the label looks like a section heading, not this field's name",
+  between: "the label is under this field and may belong to the field below it",
+  under: "the label is under this field while this page puts labels above; check it",
+  prefix: "a short code beside the box was joined to the question above it; check the name",
+  unreadable: "the page's text does not read as words (a font without a text map); type the name you see",
+};
+
+function formFlags(flags: string[]): string {
+  return flags.map((x) => FORM_FLAG[x] ?? x).join("; ");
+}
+
 function FormFields(props: {
   forms: FormPlan;
   busy: boolean;
@@ -995,7 +1019,7 @@ function FormFieldEditor(props: {
         Name from {FORM_SOURCE[f.source]}. Internal name: {f.name}
         {options.length > 1 && `. Choices: ${options.join(", ")}`}
       </p>
-      {f.flags.length > 0 && !f.confirmed && <p className="mt-1 text-xs text-warn">{f.flags.join("; ")}</p>}
+      {f.flags.length > 0 && !f.confirmed && <p className="mt-1 text-xs text-warn">{formFlags(f.flags)}</p>}
       <form
         className="mt-2 flex flex-col gap-2"
         onSubmit={(e) => {
