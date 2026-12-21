@@ -352,6 +352,17 @@ class JobStore:
             ).mappings()
             return [self._job(dict(r)) for r in rows]
 
+    def of_client(self, client_id: str, statuses: tuple[str, ...], limit: int = 300) -> list[Job]:
+        """A client's newest files in these states, newest first."""
+        with self.engine.connect() as conn:
+            rows = conn.execute(
+                select(jobs_table)
+                .where(jobs_table.c.client_id == client_id, jobs_table.c.status.in_(statuses))
+                .order_by(jobs_table.c.created_at.desc())
+                .limit(limit)
+            ).mappings()
+            return [self._job(dict(r)) for r in rows]
+
     def files_since(self, client_id: str, since: datetime) -> int:
         with self.engine.connect() as conn:
             n = conn.execute(

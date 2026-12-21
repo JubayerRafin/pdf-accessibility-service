@@ -1,4 +1,13 @@
-import type { AttentionItem, FormEdits, PlanEdits, QueueItem, RepairEdits, ReviewPayload } from "./types";
+import type {
+  AttentionItem,
+  FormEdits,
+  PlanEdits,
+  QueueItem,
+  RepairEdits,
+  ReviewPayload,
+  SamePictureCopied,
+  SamePictureTarget,
+} from "./types";
 
 export const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000";
 
@@ -60,6 +69,18 @@ export const reviewApi = {
       method: "POST",
       body: JSON.stringify({ approved, reviewer, note }),
     }),
+  copyDescription: (token: string, id: string, picture: string, targets: SamePictureTarget[]) =>
+    call<SamePictureCopied>(token, `/v1/review/jobs/${id}/same-pictures`, {
+      method: "POST",
+      body: JSON.stringify({ id: picture, targets }),
+    }),
+  async pictureImage(token: string, id: string, picture: string) {
+    const res = await fetch(`${ENGINE_URL}/v1/review/jobs/${id}/pictures/${encodeURIComponent(picture)}`, {
+      headers: { "X-Reviewer-Token": token },
+    });
+    if (!res.ok) throw new ReviewError("Picture not available.", res.status);
+    return URL.createObjectURL(await res.blob());
+  },
   async pageImage(token: string, id: string, page: number, version: "fixed" | "original") {
     const res = await fetch(`${ENGINE_URL}/v1/review/jobs/${id}/pages/${page}?version=${version}`, {
       headers: { "X-Reviewer-Token": token },

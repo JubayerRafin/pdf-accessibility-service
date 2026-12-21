@@ -1,0 +1,52 @@
+{
+ "files": 159,
+ "files_with_pictures": 141,
+ "pictures": 2378,
+ "pictures_with_fingerprint": 2285,
+ "fingerprint_seconds": 37.1,
+ "pairs_same_stream": 6951,
+ "pairs_same_stream_found": 4244,
+ "recall": 0.6106,
+ "cross_file_pairs_same_stream": 4367,
+ "cross_file_found": 2670,
+ "pairs_called_same": 12323,
+ "called_same_and_same_stream": 4244,
+ "called_same_reencoded_copy": 5423,
+ "called_same_but_different": 2656,
+ "distinct_picture_pairs_called_same_but_different": 275,
+ "distinct_pictures_missed": 86,
+ "precision_lower_bound": 0.7845,
+ "hash_bits": 6,
+ "sweep": {
+  "4": {
+   "called": 10653,
+   "same_stream": 3949,
+   "reencoded": 4937,
+   "found": 3949
+  },
+  "6": {
+   "called": 12323,
+   "same_stream": 4244,
+   "reencoded": 5423,
+   "found": 4244
+  },
+  "8": {
+   "called": 13818,
+   "same_stream": 4311,
+   "reencoded": 6208,
+   "found": 4311
+  },
+  "10": {
+   "called": 14685,
+   "same_stream": 4445,
+   "reencoded": 6507,
+   "found": 4445
+  },
+  "12": {
+   "called": 15154,
+   "same_stream": 4532,
+   "reencoded": 6711,
+   "found": 4532
+  }
+ }
+}

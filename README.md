@@ -201,6 +201,17 @@ cap. Draft quality needs a person to grade a live run (`--live --max-usd 2`).
 
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
 
+### Same picture, same description
+
+A picture that appears again, in the same file or in the client's other files under review, is described once:
+the console shows every copy with its own picture, the reviewer unticks any that differs, and the description is
+used for the rest. Copies are found by how the picture looks (shape, light and dark pattern, colours), so a logo
+encoded again or placed at another size still matches; nothing is copied without the reviewer, and other
+clients' files are never compared ([ADR 18](docs/decisions/0018-same-picture.md)).
+
+On 159 government PDFs (2,378 pictures, 37 s on one core), about 96% of suggested copies were the same picture
+by a person's check of a random sample; the rest looked alike from afar (two letterheads naming other people).
+
 ### Scanned pages (OCR)
 
 A page with almost no real text and a picture over half of it is a scan. The engine reads it on CPU with
@@ -436,7 +447,8 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 
 ### Tests
 
-- Engine: 327 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: 336 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
+  another client's file, decoration and the reviewer's picks. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after). 23 tests are for scans: what counts as a scan, the text layer changing no pixel
   and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
@@ -447,7 +459,8 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
 - Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
-  sideways scrolling, 44 px tap targets, and a full walk through the review console with axe on every step.
+  sideways scrolling, 44 px tap targets, a full walk through the review console with axe on every step, and
+  using one picture's description for its copies, in the same file and in another.
 - Safety and recovery: 53 engine tests on files built by `engine/tests/hostile.py` (bombs, nesting, loops,
   scripts, damage), the child-process limits, crash recovery, a lost queue, upload links, cleanup and unsafe
   settings, and 6 checker tests on the same kinds of file. CI also audits every locked package for known
