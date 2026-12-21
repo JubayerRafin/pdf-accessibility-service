@@ -139,7 +139,8 @@ services:
     restart: unless-stopped
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in deploy/.env}
-    ports: ["80:80", "443:443", "443:443/udp"]
+    # HTTP_PORT and HTTPS_PORT only for tests on a machine where 80 or 443 is taken
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443", "${HTTPS_PORT:-443}:443/udp"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
