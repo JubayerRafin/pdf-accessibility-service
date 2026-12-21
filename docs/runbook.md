@@ -143,6 +143,13 @@ queue every `--recover-every` 60 seconds) puts the file back in line once RQ sho
 (`A11Y_JOB_ATTEMPTS`, 2). Files Redis lost go back in line after `A11Y_LOST_AFTER_S` (600). To see what it did:
 `docker compose -f deploy/compose.yaml logs janitor`.
 
+Clients take turns: every file puts one RQ job in line, and whichever RQ job a worker picks up runs the file whose
+turn it is, one file per client in turn, the client served longest ago first, each client's files oldest first
+(`fair_order` in [`jobs.py`](../engine/src/a11y_engine/jobs.py)). A town that sends 200 files at once can't hold
+back another town's single file, and the position a client sees on the upload page counts in that order. A file
+records which RQ job carried it, so the janitor asks about that RQ job when it looks for a dead worker. An RQ job
+that finds nothing left in line ends at once ("skipped" in the worker log).
+
 Load test a running stack (several clients at once, standard library only; `--watch` samples memory when run on
 the server):
 

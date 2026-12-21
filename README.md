@@ -424,6 +424,10 @@ held to 3 cores, Postgres, Redis, RQ and the real veraPDF, where tables used SLA
 be installed there. Without Docling, most of each file's time goes to veraPDF (before and after) and the
 page-by-page comparison that proves nothing looks different. CI runs the stack check on every pull request.
 
+Clients take turns in the queue: one file per client in turn, the client served longest ago first, so a town that
+sends 200 files can't hold back another town's single file; the place in line a client sees counts the same way
+([runbook](docs/runbook.md#limits-crashes-and-load)).
+
 ### Safety, crashes and load (one machine)
 
 Measured 2026-12-20 on a 4-core, 15 GB CPU-only machine running the services of `deploy/compose.yaml` directly:
@@ -447,8 +451,9 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 
 ### Tests
 
-- Engine: 336 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
-  another client's file, decoration and the reviewer's picks. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: 341 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
+  another client's file, decoration and the reviewer's picks; 5 for fair turns between clients in the queue. Tests
+  that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after). 23 tests are for scans: what counts as a scan, the text layer changing no pixel
   and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
