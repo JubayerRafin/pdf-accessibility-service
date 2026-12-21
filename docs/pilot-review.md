@@ -192,7 +192,7 @@ Acrobat (3), and one "agenda" that is a web page saved with a `.pdf` name.
 | Files accepted | 17 of 18; the web page refused as "not a PDF or a ZIP of PDF files" | 17 of 18; refused as "a web page saved with a .pdf name", with what to do |
 | Time to the last file waiting for review | 190 s | 193 s |
 | Files with no machine check failing | 14 of 17 | 15 of 17 |
-| Items for the reviewer | 1,247 | 166 |
+| Items for the reviewer | 1,247 | 146 |
 | Pictures to describe | 1,256 | 175 |
 | Blank lines a screen reader announces | 855 in 11 files | 1 |
 | Lines with a character a screen reader can't read | 11 | 7 (map labels in a picture's own text layer) |
@@ -223,7 +223,7 @@ Acrobat (3), and one "agenda" that is a web page saved with a `.pdf` name.
   Acrobat-tag repairs of the work on remaining veraPDF failures (PR #25).
 - **Two fonts can't be embedded** (Times New Roman Italic in one Word file, one font in the 73-page packet):
   no same-width free font. The client report says so.
-- **Pictures are still most of the review:** 166 items, almost all pictures. Claude's drafts (the key on the
+- **Pictures are still most of the review:** 146 items, almost all pictures. Claude's drafts (the key on the
   server, at the owner's cost) are the remaining lever.
 - **Headings in Word-tagged packets:** the 8 tagged council items have no headings; that is the work on
   headings inside author tags.
