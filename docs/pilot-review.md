@@ -104,9 +104,15 @@ any file.
    progress (PR #22) is the biggest single gain for a pilot. It must also take scans that already have a
    hidden text layer: those are refused today as "scanned page (invisible text layer)".
 2. **Author tags with no structure.** Acrobat-tagged agendas kept the author's tags: dozens of paragraphs and
-   not one heading, so a screen reader user can't jump to an item. The repair keeps tags by design; it needs
-   a step that turns heading-like paragraphs into headings inside the author's tags (also in "Not done yet"
-   in the README).
+   not one heading, so a screen reader user can't jump to an item. **Done** ([ADR 19](decisions/0019-headings-inside-author-tags.md)):
+   the repair now turns the author's paragraphs that look like headings on the page into headings, in place,
+   keeping every author tag; list items stay list items with the heading inside them, and the unsure ones go
+   to the reviewer, who can keep or turn back each one. Most bold on these agendas is drawn by Word with a
+   stroke on a regular font, which a font-name test never saw. On five of the batch's files (the two agendas,
+   the staff report and the two notices) and one more council agenda from the same city, keyed by hand
+   (`eval/scripts/heading_eval.py`): 84 of the 85 headings a reader sees are now headings (3 before), none of
+   the 101 added is wrong, 98.8% are at the key's level, no page changed and no heading rule fails. The one missed ("Additional Meeting
+   Procedures" on the December 2025 agenda) is text the author left out of the tags.
 3. **Machine checks left on Acrobat-tagged files.** The staff reports and the resolution still fail 2 to 6
    rules: artifacts inside tagged content and the reverse (491 checks on the resolution), table rows holding
    other elements, and content outside the tags (19 checks on each agenda). The work in progress on the
@@ -147,7 +153,8 @@ Build next, in this order: finish and merge OCR (PR #22), including scans with a
 quarter of a clerk's files are scans and today they come back untouched; then headings inside author tags,
 because agendas are the files clerks publish most often; then "same picture, same description" in the
 review console, the cheapest way to shorten review. Ask the owner about the Claude key and an email
-service when the first client is close.
+service when the first client is close. All three have been built since: OCR (PR #22), same picture
+(PR #28, ADR 18) and headings inside author tags (ADR 19).
 
 ## Run it again
 
