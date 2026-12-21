@@ -132,7 +132,9 @@ any file.
    Calibri's "ti" ligature to "Ɵ", so "Legislative" reaches a screen reader as "LegislaƟve" (16 of 22
    lines). The engine should give such glyphs their real letters (ActualText or a corrected ToUnicode).
 8. **A real browser walk-through.** The pages are tested with a mocked engine; a run of the Playwright tests
-   against the live Docker stack in CI would catch a page and API that drift apart.
+   against the live Docker stack in CI would catch a page and API that drift apart. **Done**: CI now runs the
+   upload page and the review console in Chromium against the whole stack behind Caddy, a client uploading
+   and a reviewer opening the read-aloud view, marking items checked and releasing the file.
 
 10. **No inventory of a town's PDFs.** From the competitor research ([competitors.md](competitors.md)): Code for
     America's open tool and Siteimprove start by listing every PDF on a town's site, sorted by kind and by the
