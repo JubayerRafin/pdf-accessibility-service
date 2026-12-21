@@ -560,6 +560,13 @@ no longer fail the run, the client report lists title and language fixes and exp
 words, Word ordinances keep their list labels, hanging lines and centred capital titles, and titles that Word
 wrote by itself are replaced. The ranked backlog and what to build next are at the end of that page.
 
+### Competitors
+
+[docs/competitors.md](docs/competitors.md) compares the service with Acrobat, Adobe's auto-tag API, the AWS and
+Code for America open-source tools, Allyant (CommonLook), Equidox, PREP, TabNav, SecureScan, EqualWeb,
+accessiBe and manual vendors: how each works, public prices, speed and claims, and the gaps they show (a site
+inventory of a town's PDFs is next on the backlog).
+
 ## Not done yet
 
 Turning heading-like styles that authors mapped to paragraphs into headings, handwriting on scans, a description

@@ -129,6 +129,13 @@ any file.
 8. **A real browser walk-through.** The pages are tested with a mocked engine; a run of the Playwright tests
    against the live Docker stack in CI would catch a page and API that drift apart.
 
+10. **No inventory of a town's PDFs.** From the competitor research ([competitors.md](competitors.md)): Code for
+    America's open tool and Siteimprove start by listing every PDF on a town's site, sorted by kind and by the
+    archive exception. A clerk needs that list before deciding what to send. Ours to build: an inventory from a
+    sitemap or a list of links, with the free checker's score and date for each file.
+11. **No one-page summary to file.** Some competitors hand back a conformance summary per file. The client report
+    holds the facts; a printable one-page summary per batch is a small addition.
+
 ### Recommendation
 
 Build next, in this order: finish and merge OCR (PR #22), including scans with a hidden text layer, because a
