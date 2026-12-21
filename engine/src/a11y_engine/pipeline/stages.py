@@ -582,6 +582,9 @@ class SettingsStage:
             summary += (
                 f"; joined letters given their letters in {len(fonts.ligatures_mapped)} font(s)"
             )
+        if fonts.symbols_mapped:
+            n_sym = len(fonts.symbols_mapped)
+            summary += f"; bullets and symbols given real characters in {n_sym} font(s)"
         # form fields before font embedding, so undoing the embedding keeps the field names
         forms = run_forms(ctx)
         if forms is not None:

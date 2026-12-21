@@ -320,6 +320,16 @@ Measured 2026-12-21 with `eval/scripts/ligature_eval.py` on the 159 government P
 in `eval/results/ligatures.json`): 4 files had such fonts; 42 words read with a wrong character before, 0 after;
 the 12 words the fix made are all real words ("legislative", "organizational", "participants", ...).
 
+### Bullets from Symbol and Wingdings
+
+Windows gives the characters of its symbol fonts private-use code points (U+F020 to U+F0FF), and Word writes
+them into the text map, so a screen reader skips a list's bullets or reads "private use". The engine replaces
+them with the real characters (•, ▪, ➢, ✓ ...) in the text map of fonts named Symbol or Wingdings, from the PDF
+or from the font program itself when the PDF hides the name (Microsoft Print to PDF). Other icon fonts are left
+alone. Measured 2026-12-21 with `eval/scripts/symbol_eval.py` on usgpo/innovation and the second pilot's batch
+(`eval/results/symbols.json`): 29 of 177 files had such characters, 514 before and 10 after; the 10 left are
+FontAwesome icons in two files.
+
 ### Fonts that are not embedded
 
 Measured 2026-12-20 by the full evaluation in CI (`.github/workflows/eval-full.yml`: `retag_eval.py`,
