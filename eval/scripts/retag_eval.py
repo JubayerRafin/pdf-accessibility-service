@@ -175,6 +175,11 @@ def evaluate(item: dict[str, str], verapdf: str) -> dict[str, object]:
         before_c = structure_census(src)
         after_c = structure_census(ctx.current_path)
         bt, at = before_c["types"], after_c["types"]
+        # elements the repair takes out on purpose: blank paragraphs, pieces of one picture
+        plan = ctx.facts.get("repair_plan")
+        for k, n in (getattr(plan, "removed", None) or {}).items():
+            key = "H" if k in {"H1", "H2", "H3", "H4", "H5", "H6", "H"} else k
+            bt[key] = int(bt.get(key, 0)) - int(n)  # type: ignore[index,union-attr]
         lost = {k: int(bt.get(k, 0)) - int(at.get(k, 0)) for k in KEPT  # type: ignore[union-attr]
                 if int(at.get(k, 0)) < int(bt.get(k, 0))}  # type: ignore[union-attr]
         row["structure_lost"] = lost

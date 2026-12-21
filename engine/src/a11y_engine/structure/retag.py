@@ -175,6 +175,8 @@ class RepairPlan(BaseModel):
     coverage: float | None = None  # share of visible text the author's tree held
     changes: dict[str, int] = Field(default_factory=dict)
     kept: dict[str, int] = Field(default_factory=dict)  # author structure kept, by type
+    # author elements taken out on purpose (blank paragraphs, picture pieces joined), by type
+    removed: dict[str, int] = Field(default_factory=dict)
     items: list[RepairItem] = Field(default_factory=list)
     reviewed_alts: dict[str, str] = Field(default_factory=dict)  # item id -> reviewer's text
     # item id -> AI draft and its note, used until a reviewer saves their own text (ADR 14)
@@ -569,6 +571,7 @@ class _Ctx:
     forms_done: set[tuple[int, int]] = field(default_factory=set)
     item_elems: dict[str, Dictionary] = field(default_factory=dict)  # figure item -> element
     removed: set[tuple[int, int]] = field(default_factory=set)  # elements taken out of the tree
+    removed_types: Counter[str] = field(default_factory=Counter)
     n_items: int = 0
 
     def item(self, kind: ItemKind, **kw: Any) -> RepairItem:
@@ -766,8 +769,9 @@ def repair(
             mark.Marked = True
         after = read_from(pdf)
         after_types = Counter(e.std or e.s for e in after.elements)
+        plan.removed = dict(sorted(ctx.removed_types.items()))
         plan.kept = {
-            k: min(v, after_types.get(k, 0))
+            k: min(v - ctx.removed_types.get(k, 0), after_types.get(k, 0))
             for k, v in sorted(before_types.items())
             if k in {"Table", "TH", "TD", "L", "LI", "Figure", "Link", "Note", *HEADINGS}
         }
@@ -1593,6 +1597,7 @@ def _detach(ctx: _Ctx, el: Element) -> bool:
         if kids.objgen == el.obj.objgen:
             parent.K = Array()
             ctx.removed.add(el.obj.objgen)
+            ctx.removed_types[el.std] += 1
             return True
         return False
     if not isinstance(kids, Array):
@@ -1601,6 +1606,7 @@ def _detach(ctx: _Ctx, el: Element) -> bool:
         if isinstance(kid, Dictionary) and kid.objgen == el.obj.objgen:
             del kids[i]
             ctx.removed.add(el.obj.objgen)
+            ctx.removed_types[el.std] += 1
             return True
     return False
 
