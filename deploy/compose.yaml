@@ -91,12 +91,28 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       A11Y_CLAUDE_MAX_USD_PER_FILE: ${CLAUDE_MAX_USD_PER_FILE:-1.00}
       A11Y_CLAUDE_MAX_USD_PER_DAY: ${CLAUDE_MAX_USD_PER_DAY:-20.00}
+      # set CLAUDE_PROXY=http://egress:3128 and start with --profile claude (see `egress`)
+      HTTPS_PROXY: ${CLAUDE_PROXY:-}
+      NO_PROXY: localhost,127.0.0.1,redis,postgres,api
     mem_limit: 4g
     cpus: 3
     pids_limit: 256
-    # No internet: the models are inside the image. To use picture descriptions from the
-    # Claude API, see docs/deploy-hetzner.md (an egress proxy that allows only api.anthropic.com).
+    # No internet: the models are inside the image. Picture descriptions from the Claude API go
+    # through the `egress` proxy, which reaches api.anthropic.com and nothing else.
     networks: [internal]
+
+  egress:
+    <<: *engine
+    # The worker's one way out: a CONNECT proxy that reaches only api.anthropic.com:443, on
+    # public addresses, and passes the encrypted bytes through (a11y_engine/egress.py).
+    command: ["/app/.venv/bin/python", "-m", "a11y_engine.egress", "--port", "3128"]
+    environment:
+      A11Y_EGRESS_ALLOW: api.anthropic.com:443
+    depends_on: []
+    mem_limit: 128m
+    pids_limit: 32
+    networks: [internal, claude_out]
+    profiles: [claude]
 
   janitor:
     <<: *engine
@@ -160,3 +176,4 @@ networks:
     internal: true
   edge: {}
   mail: {}  # the janitor's way out, to the SMTP server
+  claude_out: {}  # the egress proxy's way out, to the Claude API
