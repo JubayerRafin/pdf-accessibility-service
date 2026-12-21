@@ -45,8 +45,9 @@ log = logging.getLogger(__name__)
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 
 # Free fonts drawn to the same widths as the fonts on the left. Files come from the system
-# (Debian/Ubuntu packages fonts-liberation2, fonts-crosextra-carlito, fonts-crosextra-caladea)
-# or A11Y_FONT_DIRS. Each style: regular, bold, italic, bold italic.
+# (Debian/Ubuntu packages fonts-liberation2, fonts-crosextra-carlito, fonts-crosextra-caladea,
+# fonts-urw-base35), from A11Y_FONT_DIRS, or ship with the engine (Gelasio). Each style:
+# regular, bold, italic, bold italic.
 SUBSTITUTES: dict[str, tuple[str, str, str, str]] = {
     "sans": (
         "LiberationSans-Regular",
@@ -68,6 +69,28 @@ SUBSTITUTES: dict[str, tuple[str, str, str, str]] = {
     ),
     "calibri": ("Carlito-Regular", "Carlito-Bold", "Carlito-Italic", "Carlito-BoldItalic"),
     "cambria": ("Caladea-Regular", "Caladea-Bold", "Caladea-Italic", "Caladea-BoldItalic"),
+    # Gelasio (OFL) is drawn to Georgia's widths; it ships with the engine (a11y_engine/fonts).
+    "georgia": ("Gelasio-Regular", "Gelasio-Bold", "Gelasio-Italic", "Gelasio-BoldItalic"),
+}
+# Second choices, tried when the first has a letter of another width or whose letters look
+# different: URW's fonts drawn to Adobe's Times, Helvetica and Courier widths (package
+# fonts-urw-base35, AGPL with the font exception), for example Times-Roman's µ, which is
+# narrower than in Liberation Serif, or Helvetica-Oblique, whose slanted letters Liberation
+# Sans Italic draws in Arial's italic shapes. They are CFF fonts and are embedded as such.
+ALTERNATES: dict[str, tuple[str, str, str, str]] = {
+    "sans": ("NimbusSans-Regular", "NimbusSans-Bold", "NimbusSans-Italic", "NimbusSans-BoldItalic"),
+    "serif": (
+        "NimbusRoman-Regular",
+        "NimbusRoman-Bold",
+        "NimbusRoman-Italic",
+        "NimbusRoman-BoldItalic",
+    ),
+    "mono": (
+        "NimbusMonoPS-Regular",
+        "NimbusMonoPS-Bold",
+        "NimbusMonoPS-Italic",
+        "NimbusMonoPS-BoldItalic",
+    ),
 }
 # Family names (lower case, no spaces, PostScript suffixes PS/MT removed) and their free
 # font. Exact names only: "Arial Narrow" or "Helvetica Neue" have other widths.
@@ -81,6 +104,7 @@ FAMILIES: dict[str, str] = {
     "couriernew": "mono",
     "calibri": "calibri",
     "cambria": "cambria",
+    "georgia": "georgia",
 }
 WIDTH_TOLERANCE = 1.0  # in 1/1000 of the font size, as veraPDF 7.21.5-1
 _SIMPLE = {"/Type1", "/MMType1", "/TrueType"}
@@ -114,6 +138,7 @@ class FontDecision:
     base_font: str = ""  # the new /BaseFont (subset tag + name), when embedded
     reason: str = ""  # why it was left alone (empty when embedded)
     letters: int = 0  # distinct letters drawn
+    stem: str = ""  # the free font's file name, when embedded
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -177,23 +202,36 @@ class EmbedReport:
 # ---------------------------------------------------------------- font files
 
 
+BUNDLED_FONTS = Path(__file__).resolve().parent.parent / "fonts"  # fonts the engine ships
+
+
 def font_dirs() -> list[Path]:
     env = os.environ.get("A11Y_FONT_DIRS", "")
     dirs = [Path(p) for p in env.split(os.pathsep) if p]
-    return dirs or [Path("/usr/share/fonts"), Path("/usr/local/share/fonts")]
+    return [BUNDLED_FONTS, *(dirs or [Path("/usr/share/fonts"), Path("/usr/local/share/fonts")])]
 
 
 @lru_cache(maxsize=8)
 def _find_files(dirs: tuple[Path, ...]) -> dict[str, Path]:
-    wanted = {stem for styles in SUBSTITUTES.values() for stem in styles}
+    wanted = {
+        stem for table in (SUBSTITUTES, ALTERNATES) for styles in table.values() for stem in styles
+    }
     found: dict[str, Path] = {}
     for root in dirs:
         if not root.is_dir():
             continue
-        for path in sorted(root.rglob("*.ttf")):
+        for path in sorted([*root.rglob("*.ttf"), *root.rglob("*.otf")]):
             if path.stem in wanted and path.stem not in found:
                 found[path.stem] = path
     return found
+
+
+def candidates(family: str, style: int) -> list[str]:
+    """Free fonts to try for a family and style, best first."""
+    out = [SUBSTITUTES[family][style]]
+    if family in ALTERNATES:
+        out.append(ALTERNATES[family][style])
+    return out
 
 
 def available_fonts() -> dict[str, Path]:
@@ -215,6 +253,7 @@ class _Program:
     weight: int
     fixed: bool
     fs_type: int  # OS/2 embedding permissions: 0 installable; 0x2 restricted; 0x100 no subsets
+    cff: bool = False  # PostScript outlines (OpenType CFF): embedded as a Type 1 (CFF) font
 
     def width(self, glyph: str) -> float:
         return self.advance[glyph] * 1000.0 / self.upm
@@ -242,6 +281,7 @@ def _program(path: Path) -> _Program:
             weight=int(os2.usWeightClass),
             fixed=bool(tt["post"].isFixedPitch),
             fs_type=int(os2.fsType),
+            cff="CFF " in tt,
         )
     finally:
         tt.close()
@@ -365,6 +405,114 @@ def _walk(
             _walk(xo, xo.get("/Resources", resources), page, uses, seen, depth + 1, current)
 
 
+def _annotation_streams(page: pikepdf.Page) -> Iterator[pikepdf.Stream]:
+    for annot in page.obj.get("/Annots", pikepdf.Array()):
+        ap = annot.get("/AP") if isinstance(annot, pikepdf.Dictionary) else None
+        if not isinstance(ap, pikepdf.Dictionary):
+            continue
+        for state in ap.values():
+            if isinstance(state, pikepdf.Stream):
+                yield state
+            elif isinstance(state, pikepdf.Dictionary):
+                yield from (v for v in state.values() if isinstance(v, pikepdf.Stream))
+
+
+def _form_default_fonts(pdf: pikepdf.Pdf) -> tuple[set[tuple[int, int]], set[tuple[int, int]]]:
+    """Fonts in the form's default resources (/DR), which viewers use to draw what a person
+    types into a field, and the dictionaries that hold them. They stay exactly as they are,
+    so typing works as before."""
+    out: set[tuple[int, int]] = set()
+    holders_seen: set[tuple[int, int]] = set()
+    form = pdf.Root.get("/AcroForm")
+    holders = [form] if isinstance(form, pikepdf.Dictionary) else []
+    fields = form.get("/Fields") if isinstance(form, pikepdf.Dictionary) else None
+    stack = list(fields) if isinstance(fields, pikepdf.Array) else []
+    seen: set[Any] = set()
+    while stack and len(seen) < 20000:
+        f = stack.pop()
+        if not isinstance(f, pikepdf.Dictionary) or (f.is_indirect and f.objgen in seen):
+            continue
+        if f.is_indirect:
+            seen.add(f.objgen)
+        holders.append(f)
+        kids = f.get("/Kids")
+        if isinstance(kids, pikepdf.Array):
+            stack.extend(kids)
+    for h in holders:
+        dr = h.get("/DR")
+        fonts = dr.get("/Font") if isinstance(dr, pikepdf.Dictionary) else None
+        for d in (dr, fonts):
+            if isinstance(d, pikepdf.Dictionary) and d.is_indirect:
+                holders_seen.add(d.objgen)
+        if isinstance(fonts, pikepdf.Dictionary):
+            out.update(v.objgen for v in fonts.values() if v.is_indirect)
+    return out, holders_seen
+
+
+def _separate_fonts(pdf: pikepdf.Pdf) -> int:
+    """Give each font the pages and appearances draw with an object of its own where needed.
+
+    Fonts written straight into a resource dictionary (often an empty form field's appearance)
+    get an object, so they can be found and embedded like any other; identical ones share
+    one. Fonts that are also the form's default fonts get a copy, so embedding never touches
+    the fonts used for typing. Nothing on the page changes."""
+    shared: dict[bytes, pikepdf.Object] = {}
+    copies: dict[tuple[int, int], pikepdf.Object] = {}
+    defaults, default_dicts = _form_default_fonts(pdf)
+    seen: set[Any] = set()
+    moved = 0
+
+    def own(font: pikepdf.Dictionary) -> pikepdf.Object:
+        return pdf.make_indirect(pikepdf.Dictionary({str(k): v for k, v in font.items()}))
+
+    def visit(resources: Any, depth: int) -> None:
+        nonlocal moved
+        if depth > 12 or not isinstance(resources, pikepdf.Dictionary):
+            return
+        key = resources.objgen if resources.is_indirect else id(resources)
+        if key in seen or key in default_dicts:
+            return
+        seen.add(key)
+        fonts = resources.get("/Font")
+        if (
+            isinstance(fonts, pikepdf.Dictionary)
+            and fonts.is_indirect
+            and fonts.objgen in default_dicts
+        ):  # shared with /DR: work on a copy of the list
+            resources.Font = pikepdf.Dictionary({str(k): v for k, v in fonts.items()})
+            fonts = resources.Font
+        if isinstance(fonts, pikepdf.Dictionary):
+            for name, font in list(fonts.items()):
+                if (
+                    not isinstance(font, pikepdf.Dictionary)
+                    or str(font.get("/Subtype", "")) not in _SIMPLE
+                    or _is_embedded(font)
+                ):
+                    continue
+                if not font.is_indirect:
+                    raw = bytes(font.unparse())
+                    if raw not in shared:
+                        shared[raw] = own(font)
+                    fonts[name] = shared[raw]
+                    moved += 1
+                elif font.objgen in defaults:
+                    if font.objgen not in copies:
+                        copies[font.objgen] = own(font)
+                    fonts[name] = copies[font.objgen]
+                    moved += 1
+        xobjects = resources.get("/XObject")
+        if isinstance(xobjects, pikepdf.Dictionary):
+            for xo in xobjects.values():
+                if isinstance(xo, pikepdf.Stream) and str(xo.get("/Subtype", "")) == "/Form":
+                    visit(xo.get("/Resources"), depth + 1)
+
+    for page in pdf.pages:
+        visit(page.obj.get("/Resources"), 0)
+        for st in _annotation_streams(page):
+            visit(st.get("/Resources"), 0)
+    return moved
+
+
 def font_uses(pdf: pikepdf.Pdf) -> dict[tuple[int, int], _Use]:
     """Letters drawn with each font (by object number) and the pages, forms and annotations
     that draw them."""
@@ -373,20 +521,8 @@ def font_uses(pdf: pikepdf.Pdf) -> dict[tuple[int, int], _Use]:
     for i, page in enumerate(pdf.pages):
         res = page.obj.get("/Resources")
         _walk(page, res, i + 1, uses, seen)
-        for annot in page.obj.get("/Annots", pikepdf.Array()):
-            ap = annot.get("/AP") if isinstance(annot, pikepdf.Dictionary) else None
-            if not isinstance(ap, pikepdf.Dictionary):
-                continue
-            for state in ap.values():
-                streams = (
-                    [state]
-                    if isinstance(state, pikepdf.Stream)
-                    else [v for v in state.values() if isinstance(v, pikepdf.Stream)]
-                    if isinstance(state, pikepdf.Dictionary)
-                    else []
-                )
-                for st in streams:
-                    _walk(st, st.get("/Resources"), i + 1, uses, seen)
+        for st in _annotation_streams(page):
+            _walk(st, st.get("/Resources"), i + 1, uses, seen)
     return uses
 
 
@@ -483,12 +619,19 @@ class _Plan:
     names: dict[int, str]  # used code -> glyph name
     unicodes: dict[int, int]  # used code -> Unicode the free font maps to the glyph
     afm: dict[str, float] | None
+    stem: str = ""  # the free font's file name, without the extension
 
 
 def plan_font(
-    font: pikepdf.Dictionary, codes: set[int], files: dict[str, Path]
+    font: pikepdf.Dictionary,
+    codes: set[int],
+    files: dict[str, Path],
+    avoid: set[str] | frozenset[str] = frozenset(),
 ) -> tuple[_Plan | None, str]:
-    """Decide whether one font can take a same-width free font. Returns (plan, reason)."""
+    """Decide whether one font can take a same-width free font. Returns (plan, reason).
+
+    The free fonts for its family are tried in order (`avoid` names ones already put back by
+    the letter check); the reason, when none fits, is the first one's."""
     base = str(font.get("/BaseFont", ""))
     subtype = str(font.get("/Subtype", ""))
     if subtype not in _SIMPLE:
@@ -497,20 +640,38 @@ def plan_font(
     choice = substitute_for(base)
     if choice is None:
         return None, "no free font with the same letter widths is known for it"
-    family, style = choice
-    stem = SUBSTITUTES[family][style]
-    path = files.get(stem)
-    if path is None:
-        return None, f"the free font {stem} is not installed on the server"
     names = code_names(font)
     if names is None:
         return None, "its letters are chosen by the original font program (symbol font)"
-    program = _program(path)
-    if program.fs_type & 0x0302:  # restricted, or no subsetting / bitmap only
-        return None, f"the license flags in {stem} do not allow embedding a subset"
     afm = None if isinstance(font.get("/Widths"), pikepdf.Array) else _afm_widths(base)
     if afm is None and not isinstance(font.get("/Widths"), pikepdf.Array):
         return None, "the file states no letter widths for it"
+    reasons: list[str] = []
+    for stem in candidates(*choice):
+        if stem in avoid:
+            continue
+        path = files.get(stem)
+        if path is None:
+            if not reasons:
+                reasons.append(f"the free font {stem} is not installed on the server")
+            continue
+        plan, reason = _plan_with(font, codes, _program(path), names, afm, stem)
+        if plan is not None:
+            return plan, ""
+        reasons.append(reason)
+    return None, "; ".join(reasons) if reasons else "every free font for it looked different"
+
+
+def _plan_with(
+    font: pikepdf.Dictionary,
+    codes: set[int],
+    program: _Program,
+    names: dict[int, str],
+    afm: dict[str, float] | None,
+    stem: str,
+) -> tuple[_Plan | None, str]:
+    if program.fs_type & 0x0302:  # restricted, or no subsetting / bitmap only
+        return None, f"the license flags in {stem} do not allow embedding a subset"
     used: dict[int, str] = {}
     unicodes: dict[int, int] = {}
     for code in sorted(codes):
@@ -531,7 +692,7 @@ def plan_font(
             )
         used[code] = glyph
         unicodes[code] = uv
-    return _Plan(font, program, used, unicodes, afm), ""
+    return _Plan(font, program, used, unicodes, afm, stem), ""
 
 
 def _subset(plan: _Plan) -> bytes:
@@ -591,6 +752,27 @@ def _encoding(plan: _Plan) -> pikepdf.Object:
     )
 
 
+def _cff_encoding(plan: _Plan) -> pikepdf.Object:
+    """Every used code named after the free font's own glyph, so the program's names (not
+    the Adobe Glyph List) decide which letter is drawn."""
+    diffs: list[Any] = []
+    last = -2
+    for code in sorted(plan.names):
+        uv = plan.unicodes.get(code)
+        glyph = plan.program.cmap.get(uv) if uv is not None else None
+        if glyph is None:
+            continue  # draws .notdef (nothing); the letter check sees the missing letter
+        if code != last + 1:
+            diffs.append(code)
+        diffs.append(pikepdf.Name("/" + glyph))
+        last = code
+    return pikepdf.Dictionary(
+        Type=pikepdf.Name.Encoding,
+        BaseEncoding=pikepdf.Name.WinAnsiEncoding,
+        Differences=pikepdf.Array(diffs),
+    )
+
+
 def _apply(pdf: pikepdf.Pdf, plan: _Plan) -> tuple[str, str]:
     font, prog = plan.font, plan.program
     data = _subset(plan)
@@ -622,9 +804,21 @@ def _apply(pdf: pikepdf.Pdf, plan: _Plan) -> tuple[str, str]:
     ):
         if key not in fd:
             fd[key] = value
-    stream = pdf.make_stream(data)
-    stream.Length1 = len(data)
-    fd.FontFile2 = stream
+    if prog.cff:
+        # PostScript outlines: the bare CFF program as a Type 1 font (FontFile3 /Type1C),
+        # whose letters the encoding picks by glyph name.
+        tt = TTFont(io.BytesIO(data))
+        try:
+            cff = tt["CFF "].compile(tt)
+        finally:
+            tt.close()
+        stream = pdf.make_stream(cff)
+        stream.Subtype = pikepdf.Name.Type1C
+        fd.FontFile3 = stream
+    else:
+        stream = pdf.make_stream(data)
+        stream.Length1 = len(data)
+        fd.FontFile2 = stream
 
     if not isinstance(font.get("/Widths"), pikepdf.Array):
         # A standard font without widths: write the standard widths it was drawn with.
@@ -636,8 +830,8 @@ def _apply(pdf: pikepdf.Pdf, plan: _Plan) -> tuple[str, str]:
         font.Widths = pikepdf.Array(
             [round(afm.get(names.get(c, ""), 0.0)) for c in range(first, last + 1)]
         )
-    font.Encoding = _encoding(plan)
-    font.Subtype = pikepdf.Name.TrueType
+    font.Encoding = _cff_encoding(plan) if prog.cff else _encoding(plan)
+    font.Subtype = pikepdf.Name.Type1 if prog.cff else pikepdf.Name.TrueType
     font.BaseFont = pikepdf.Name("/" + name)
     font.FontDescriptor = pdf.make_indirect(fd)
     return prog.name, name
@@ -647,20 +841,28 @@ def _label(font: pikepdf.Dictionary) -> str:
     return _clean_name(str(font.get("/BaseFont", "unnamed")))
 
 
-def embed_fonts(src: Path, dst: Path, skip: dict[str, str] | None = None) -> EmbedReport:
+def embed_fonts(
+    src: Path,
+    dst: Path,
+    skip: dict[str, str] | None = None,
+    avoid: dict[str, set[str]] | None = None,
+    put_back: dict[str, str] | None = None,
+) -> EmbedReport:
     """Embed same-width free fonts for the non-embedded simple fonts the file draws with.
 
     `skip` maps object references ("12 0") to leave alone to the reason, for example a
     render check that found more than letter-shape differences on their pages.
     """
     skip = skip or {}
+    avoid = avoid or {}
     report = EmbedReport()
     files = available_fonts()
     with pikepdf.open(src) as pdf:
+        _separate_fonts(pdf)
         uses = font_uses(pdf)
         for objgen, use in sorted(uses.items()):
             font = pdf.get_object(objgen)
-            if not isinstance(font, pikepdf.Dictionary) or not use.codes:
+            if not isinstance(font, pikepdf.Dictionary):
                 continue
             if str(font.get("/Subtype", "")) == "/Type3" or _is_embedded(font):
                 continue
@@ -679,13 +881,22 @@ def embed_fonts(src: Path, dst: Path, skip: dict[str, str] | None = None) -> Emb
                 )
                 report.left.append(decision)
                 continue
-            plan, reason = plan_font(font, use.codes, files)
+            if use.codes:
+                plan, reason = plan_font(font, use.codes, files, avoid.get(ref, set()))
+            else:
+                plan, reason = _plan_blank(font, files, avoid.get(ref, set()))
             if plan is None:
-                decision.reason = reason
-                report.left.append(decision)
+                if put_back and ref in put_back:
+                    # every free font that fits was tried and looked different: say so
+                    decision.reason = put_back[ref]
+                    report.undone.append(decision)
+                else:
+                    decision.reason = reason
+                    report.left.append(decision)
                 continue
             try:
                 decision.embedded_as, decision.base_font = _apply(pdf, plan)
+                decision.stem = plan.stem
             except Exception as exc:  # a font file we cannot subset: leave the font alone
                 log.info("embedding %s failed: %s", decision.font, type(exc).__name__)
                 decision.reason = "the free font could not be prepared"
@@ -696,7 +907,28 @@ def embed_fonts(src: Path, dst: Path, skip: dict[str, str] | None = None) -> Emb
     return report
 
 
-def embed_fonts_checked(src: Path, dst: Path, max_rounds: int = 3) -> EmbedReport:
+def _plan_blank(
+    font: pikepdf.Dictionary, files: dict[str, Path], avoid: set[str]
+) -> tuple[_Plan | None, str]:
+    """A font that is chosen but draws nothing yet, such as an empty form field's: embed the
+    plain letters the field could show, or at least the space, so the font is embedded."""
+    names = code_names(font) or {}
+    plain = {c for c in range(32, 127) if names.get(c) not in (None, ".notdef")}
+    plan, reason = plan_font(font, plain, files, avoid) if plain else (None, "")
+    if plan is None and 32 in plain:
+        plan, reason = plan_font(font, {32}, files, avoid)
+    return plan, reason or "it has no letters that a free font can take"
+
+
+def _has_untried(d: FontDecision, tried: set[str]) -> bool:
+    choice = substitute_for(d.font)
+    if choice is None:
+        return False
+    files = available_fonts()
+    return any(stem not in tried and stem in files for stem in candidates(*choice))
+
+
+def embed_fonts_checked(src: Path, dst: Path, max_rounds: int = 4) -> EmbedReport:
     """Embed, then render every changed page before and after and compare letter by letter.
 
     A font whose letters look different on a page (missing, another letter, heavier,
@@ -707,8 +939,10 @@ def embed_fonts_checked(src: Path, dst: Path, max_rounds: int = 3) -> EmbedRepor
     from a11y_engine.structure.verify import letter_check
 
     undo: dict[str, str] = {}
+    avoid: dict[str, set[str]] = {}  # free fonts put back, by font object; the next is tried
+    first_reason: dict[str, str] = {}
     for _ in range(max_rounds):
-        report = embed_fonts(src, dst, undo)
+        report = embed_fonts(src, dst, undo, avoid, first_reason)
         if not report.embedded:
             return report
         check = letter_check(src, dst, report.pages_changed(), report.font_names())
@@ -719,9 +953,18 @@ def embed_fonts_checked(src: Path, dst: Path, max_rounds: int = 3) -> EmbedRepor
         for (page, name), reason in sorted(failed.items()):
             for d in report.embedded:
                 if page in d.pages and name in (d.base_font, d.embedded_as):
-                    undo.setdefault(d.object, f"with {d.embedded_as}, on page {page} {reason}")
+                    first_reason.setdefault(
+                        d.object, f"with {d.embedded_as}, on page {page} {reason}"
+                    )
+                    avoid.setdefault(d.object, set()).add(d.stem)
+        for d in report.embedded:
+            # no other free font left to try: put it back, with the first font's reason
+            if d.object in avoid and not _has_untried(d, avoid[d.object]):
+                undo.setdefault(d.object, first_reason[d.object])
     # Still failing after the last round: put every font back.
+    for ref, reason in first_reason.items():
+        undo.setdefault(ref, reason)
     for d in report.embedded:
         undo.setdefault(d.object, "the check could not confirm an unchanged page")
-    report = embed_fonts(src, dst, undo)
+    report = embed_fonts(src, dst, undo, avoid, first_reason)
     return report

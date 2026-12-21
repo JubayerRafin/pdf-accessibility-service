@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Free fonts with the same widths (as in the engine image)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35
       - run: uv sync --frozen
       # Docling's table models (about 500 MB), cached between runs
       - uses: actions/cache@v4
@@ -159,7 +159,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Free fonts with the same widths (as in the engine image)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35
       - run: cd engine && uv sync --frozen
       # Docling's table models (about 500 MB), cached between runs
       - uses: actions/cache@v4
@@ -254,7 +254,7 @@ jobs:
           _engine('paddle', '', 3)  # PaddleOCR's models load too
           "
           docker image ls a11y-engine
-          docker run --rm a11y-engine /app/.venv/bin/python -c "from a11y_engine.pdf.embed_fonts import available_fonts as f; n = len(f()); print(n, 'free fonts'); assert n == 20"
+          docker run --rm a11y-engine /app/.venv/bin/python -c "from a11y_engine.pdf.embed_fonts import available_fonts as f; n = len(f()); print(n, 'free fonts'); assert n == 36"
       - name: Website image builds
         run: docker build -f apps/web/Dockerfile -t pdf-a11y-web .
       # The single-server stack (deploy/compose.yaml) with Postgres, Redis, the API, one worker and
@@ -289,11 +289,13 @@ jobs:
       # log after the whole run, and Caddy's in front of it (the site profile, with a local cert).
       - name: No signed link in any log
         run: |
+          # ports above 1024: on some runners another program already holds 443
+          export HTTP_PORT=18080 HTTPS_PORT=18443
           C="docker compose -f deploy/compose.yaml --env-file /tmp/stack.env"
           $C up -d --no-deps caddy
-          for i in $(seq 1 30); do curl -sk -o /dev/null https://localhost/healthz && break; sleep 1; done
-          curl -sk -o /dev/null "https://localhost/v1/files/outputs/x.pdf?expires=1&sig=c1signedlinkcheck"
-          curl -sk -o /dev/null -X PUT "https://localhost/v1/uploads/uploads/x.pdf?expires=1&sig=c1signedlinkcheck"
+          for i in $(seq 1 30); do curl -sk -o /dev/null https://localhost:18443/healthz && break; sleep 1; done
+          curl -sk -o /dev/null "https://localhost:18443/v1/files/outputs/x.pdf?expires=1&sig=c1signedlinkcheck"
+          curl -sk -o /dev/null -X PUT "https://localhost:18443/v1/uploads/uploads/x.pdf?expires=1&sig=c1signedlinkcheck"
           $C logs caddy > /tmp/caddy.log 2>&1; $C logs api > /tmp/api.log 2>&1
           grep -c 'x.pdf' /tmp/caddy.log  # the requests were logged
           if grep -E 'c1signedlinkcheck|sig=[0-9a-f]{16}' /tmp/caddy.log /tmp/api.log; then
@@ -321,6 +323,35 @@ jobs:
           PY
           $C run --rm --no-deps -v /tmp/egress_check.py:/tmp/egress_check.py:ro worker \
             /app/.venv/bin/python /tmp/egress_check.py
+      # The pages against the live stack, not a stand-in: the site and the API behind Caddy on one
+      # address (as on the server, plain HTTP here), a client uploading on the upload page, and a
+      # reviewer checking and releasing a file in the review console.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Live site, API and review console in a browser
+        run: |
+          export HTTP_PORT=18080 HTTPS_PORT=18443
+          SITE=http://localhost:18080
+          sed -e 's|^SITE_DOMAIN=.*|SITE_DOMAIN=http://localhost|' -e "s|^PUBLIC_URL=.*|PUBLIC_URL=$SITE|" \
+            /tmp/stack.env > /tmp/live.env
+          set -a; . /tmp/live.env; set +a
+          C="docker compose -f deploy/compose.yaml --env-file /tmp/live.env --profile site"
+          $C up -d --build --wait api worker web caddy
+          for i in $(seq 1 60); do curl -sf -o /dev/null $SITE/healthz && curl -sf -o /dev/null $SITE/ && break; sleep 2; done
+          CODE=$($C exec -T api /app/.venv/bin/a11y-engine pilot add "CI live" | awk '/Access code/ {print $3}')
+          pnpm install --frozen-lockfile
+          pnpm --filter web exec playwright install --with-deps chromium
+          cd apps/web
+          BASE_URL=$SITE NEXT_PUBLIC_ENGINE_URL=$SITE LIVE_ACCESS_CODE="$CODE" \
+            LIVE_REVIEWER_TOKEN="$A11Y_REVIEWER_TOKEN" pnpm exec playwright test e2e/live.spec.ts --project desktop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-browser
+          path: apps/web/test-results
       - name: Stack logs
         if: failure()
         run: docker compose -f deploy/compose.yaml --env-file /tmp/stack.env logs --tail 200

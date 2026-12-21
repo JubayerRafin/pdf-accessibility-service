@@ -30,7 +30,18 @@ class IntakeInfo:
     producer: str
     # qpdf had to rebuild a damaged cross-reference table to open the file
     repaired: bool = False
+    # qpdf only met small faults that lose nothing (a key written twice): a clean copy is
+    # used, without warning the reviewer that the file was damaged
+    tidied: bool = False
     safety: SafetyReport = field(default_factory=SafetyReport)
+
+
+# qpdf warnings about faults that lose nothing when the file is written again
+_MINOR = ("dictionary has duplicated key",)
+
+
+def _minor(warning: str) -> bool:
+    return any(m in warning for m in _MINOR)
 
 
 def inspect(
@@ -76,8 +87,10 @@ def inspect(
                 raise IntakeError(exc.code, exc.message) from exc
             except (pikepdf.PdfError, RecursionError) as exc:
                 raise IntakeError("damaged", "The PDF is damaged and could not be opened.") from exc
-        repaired = bool(pdf.get_warnings())
-        if repaired and repaired_out is not None:
+        warnings = pdf.get_warnings()
+        repaired = any(not _minor(w) for w in warnings)
+        tidied = bool(warnings) and not repaired
+        if (repaired or tidied) and repaired_out is not None:
             try:
                 if "/Size" not in pdf.trailer:
                     # a trailer rebuilt from scratch can lack /Size; qpdf then writes none,
@@ -105,5 +118,6 @@ def inspect(
             has_forms="/AcroForm" in root,
             producer=producer,
             repaired=repaired,
+            tidied=tidied,
             safety=report,
         )

@@ -13,7 +13,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
 # fonts-*: free fonts with the same letter widths as Arial/Helvetica, Times, Courier, Calibri
 # and Cambria, embedded in files that do not carry their fonts (docs/decisions/0011).
 RUN apt-get update && apt-get install -y --no-install-recommends default-jre-headless \
-    fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea \
+    fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35 \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --create-home --uid 10001 engine && mkdir -p /data && chown engine /data
 COPY --from=verapdf /opt/verapdf /opt/verapdf

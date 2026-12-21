@@ -17,7 +17,7 @@ The important ones:
 | `A11Y_DATABASE_URL` | `sqlite:///./var/jobs.db` locally; a Supabase Postgres URL in production (`uv sync --extra postgres`) |
 | `A11Y_REDIS_URL` | Redis for the RQ queue |
 | `A11Y_VERAPDF_CMD` | the veraPDF command, for example `eval/.cache/verapdf/verapdf` |
-| `A11Y_EMBED_FONTS` | `true` (default): embed same-width free fonts for fonts a file doesn't carry. Needs the packages `fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea` (in the engine image; `sudo apt-get install` them on Debian or Ubuntu). Without them the step only reports the fonts it couldn't embed |
+| `A11Y_EMBED_FONTS` | `true` (default): embed same-width free fonts for fonts a file doesn't carry. Needs the packages `fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35` (Gelasio, for Georgia, ships with the engine) (in the engine image; `sudo apt-get install` them on Debian or Ubuntu). Without them the step only reports the fonts it couldn't embed |
 | `A11Y_FONT_DIRS` | where to look for those fonts (default `/usr/share/fonts` and `/usr/local/share/fonts`; separate several with `:`) |
 | `ANTHROPIC_API_KEY` | turns on the judgment steps (alt text drafts, reading-order check). Without it files are still tagged and the reviewer writes the alt text. Keep it in the worker's environment or a secret store, never in the repo |
 | `A11Y_CLAUDE_ENABLED` | force the judgment steps on or off; unset means "on when the key is set" |

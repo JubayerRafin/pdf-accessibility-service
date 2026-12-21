@@ -109,7 +109,12 @@ export function ReadAloud(props: { token: string; jobId: string }) {
                 font&apos;s private characters. A screen reader may skip them or say something else.
               </p>
             )}
-            <ol className="max-h-[32rem] space-y-1 overflow-y-auto rounded-md border border-line p-2">
+            {/* scrolls on its own: focusable so keyboard users can scroll it (WCAG 2.1.1) */}
+            <ol
+              className="max-h-[32rem] space-y-1 overflow-y-auto rounded-md border border-line p-2"
+              tabIndex={0}
+              aria-label="The fixed file in reading order"
+            >
               {data.lines.map((l, i) => (
                 <li key={i} className="flex gap-2" style={{ paddingLeft: `${l.depth * 1.25}rem` }}>
                   <span className="w-28 shrink-0 text-muted">

@@ -104,9 +104,15 @@ any file.
    progress (PR #22) is the biggest single gain for a pilot. It must also take scans that already have a
    hidden text layer: those are refused today as "scanned page (invisible text layer)".
 2. **Author tags with no structure.** Acrobat-tagged agendas kept the author's tags: dozens of paragraphs and
-   not one heading, so a screen reader user can't jump to an item. The repair keeps tags by design; it needs
-   a step that turns heading-like paragraphs into headings inside the author's tags (also in "Not done yet"
-   in the README).
+   not one heading, so a screen reader user can't jump to an item. **Done** ([ADR 19](decisions/0019-headings-inside-author-tags.md)):
+   the repair now turns the author's paragraphs that look like headings on the page into headings, in place,
+   keeping every author tag; list items stay list items with the heading inside them, and the unsure ones go
+   to the reviewer, who can keep or turn back each one. Most bold on these agendas is drawn by Word with a
+   stroke on a regular font, which a font-name test never saw. On five of the batch's files (the two agendas,
+   the staff report and the two notices) and one more council agenda from the same city, keyed by hand
+   (`eval/scripts/heading_eval.py`): 84 of the 85 headings a reader sees are now headings (3 before), none of
+   the 101 added is wrong, 98.8% are at the key's level, no page changed and no heading rule fails. The one missed ("Additional Meeting
+   Procedures" on the December 2025 agenda) is text the author left out of the tags.
 3. **Machine checks left on Acrobat-tagged files.** The staff reports and the resolution still fail 2 to 6
    rules: artifacts inside tagged content and the reverse (491 checks on the resolution), table rows holding
    other elements, and content outside the tags (19 checks on each agenda). The work in progress on the
@@ -133,7 +139,9 @@ any file.
    Calibri's "ti" ligature to "Ɵ", so "Legislative" reaches a screen reader as "LegislaƟve" (16 of 22
    lines). The engine should give such glyphs their real letters (ActualText or a corrected ToUnicode).
 8. **A real browser walk-through.** The pages are tested with a mocked engine; a run of the Playwright tests
-   against the live Docker stack in CI would catch a page and API that drift apart.
+   against the live Docker stack in CI would catch a page and API that drift apart. **Done**: CI now runs the
+   upload page and the review console in Chromium against the whole stack behind Caddy, a client uploading
+   and a reviewer opening the read-aloud view, marking items checked and releasing the file.
 
 9. **Word's joined letters read wrong.** **Done** (PR #33): in the CDTF agenda, Calibri's "ti" ligature had no
    text map entry, so "Legislative" reached a screen reader as "LegislaƟve" on 16 of 22 lines. The engine now
@@ -154,7 +162,8 @@ Build next, in this order: finish and merge OCR (PR #22), including scans with a
 quarter of a clerk's files are scans and today they come back untouched; then headings inside author tags,
 because agendas are the files clerks publish most often; then "same picture, same description" in the
 review console, the cheapest way to shorten review. Ask the owner about the Claude key and an email
-service when the first client is close.
+service when the first client is close. All three have been built since: OCR (PR #22), same picture
+(PR #28, ADR 18) and headings inside author tags (ADR 19).
 
 ## Run it again
 
@@ -167,3 +176,63 @@ python3 deploy/smoke_test.py --api http://127.0.0.1:8000 --access-link "<link>" 
 
 The smoke test approves every file with placeholder descriptions; for a review like this one, stop before
 approval and open each file in the console.
+
+# Second pilot review: Cheyenne and Laramie County, Wyoming
+
+Done on 2026-12-21 with files from towns and tools the first review didn't use, after OCR, forms, same-picture,
+fair turns in the queue, signed links kept out of logs, the read-aloud view and Word's joined letters had
+landed. Same method and machine as the first review (the stack outside Docker, one worker, CPU only, veraPDF
+1.30.4), with one pilot client sending one batch.
+
+## The batch
+
+18 public records of the City of Cheyenne and Laramie County, from the archive
+[therealwindycity/cheyenne-archives-2025-2026](https://github.com/therealwindycity/cheyenne-archives-2025-2026):
+county commission agendas and minutes and planning commission files exported by Crystal Reports (4), council
+packet items from Word, tagged (8) and printed with Microsoft Print to PDF (1), a 73-page council packet with
+maps and an audit report, a 34-page PowerPoint presentation with engineering drawings, a scanned committee
+minutes with the scanner's own text layer (Xerox AltaLink), utility board and committee agendas from Word and
+Acrobat (3), and one "agenda" that is a web page saved with a `.pdf` name.
+
+## What it found, and what was fixed
+
+| | Before the fixes | After |
+|---|---:|---:|
+| Files accepted | 17 of 18; the web page refused as "not a PDF or a ZIP of PDF files" | 17 of 18; refused as "a web page saved with a .pdf name", with what to do |
+| Time to the last file waiting for review | 190 s | 193 s |
+| Files with no machine check failing | 14 of 17 | 15 of 17 |
+| Items for the reviewer | 1,247 | 146 |
+| Pictures to describe | 1,256 | 175 |
+| Blank lines a screen reader announces | 855 in 11 files | 1 |
+| Lines with a character a screen reader can't read | 11 | 7 (map labels in a picture's own text layer) |
+| Files the reviewer was told "arrived damaged" | 4 | 0 |
+
+1. **Word's blank lines.** Every empty line of a tagged Word file is a tagged paragraph: 308 of 680 lines of
+   one ordinance were "blank". They are now artifacts (README, "Blank lines and drawings in pieces").
+2. **Drawings in pieces.** The PowerPoint presentation's CAD drawings arrived with each stroke as its own
+   figure: 1,142 pictures to describe, 984 on one slide. Pieces of one picture are now joined: 62 left.
+3. **A false "damaged" warning.** Crystal Reports writes link annotations with a key twice. qpdf warns, and
+   the reviewer and client were told the file arrived damaged. Faults that lose nothing are now tidied
+   quietly; real repairs still warn.
+4. **A title veraPDF couldn't see.** The Xerox scanner writes its metadata with `about` instead of
+   `rdf:about`; the title written into it was invisible to veraPDF (rule 7.1-9). The metadata is tidied before
+   the title is written, and that file is now clean.
+5. **The web page refused with a generic message.** It began with a tracking `<script>`, which the check for
+   HTML didn't know. Any page that starts with an HTML tag is now named as a web page.
+6. **One item per block when a page's reading order was unclear.** The audit letter's three-column
+   letterhead made the order of page 1 uncertain, and each of its 22 blocks became its own review item. It is
+   now one item for the page; checking it still confirms every block.
+7. **Bullets as private-use characters.** Word's Symbol bullets, printed with Microsoft Print to PDF, read as
+   U+F0B7 (item 12 above, and README, "Bullets from Symbol and Wingdings").
+
+## Still open
+
+- **The 73-page council packet** still fails 6 rules: artifacts inside tagged content and the reverse (14
+  checks each), links outside their Link tags (18), table rows of unequal length (12) and fonts. These are the
+  Acrobat-tag repairs of the work on remaining veraPDF failures (PR #25).
+- **Two fonts can't be embedded** (Times New Roman Italic in one Word file, one font in the 73-page packet):
+  no same-width free font. The client report says so.
+- **Pictures are still most of the review:** 146 items, almost all pictures. Claude's drafts (the key on the
+  server, at the owner's cost) are the remaining lever.
+- **Headings in Word-tagged packets:** the 8 tagged council items have no headings; that is the work on
+  headings inside author tags.

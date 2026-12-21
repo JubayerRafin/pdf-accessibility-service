@@ -54,16 +54,20 @@ flowchart LR
   CPU by Docling, each grid checked against SLANet-plus, and filled with the page's own text,
   [ADR 11](decisions/0011-tables-on-cpu.md)), **judgment**
   (Claude alt text drafts and reading-order check, only when a key is set), **structure** (the tag writer;
-  [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (font Unicode maps first, then title,
-  language, DisplayDocTitle, MarkInfo, tab order, same-width free fonts for fonts the file doesn't carry;
-  [ADR 11](decisions/0011-embed-free-fonts.md)), **validate** (drawing operators unchanged, pixels unchanged
+  [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (font Unicode maps first, then empty glyphs
+  for letters a subset font lacks, title, language, DisplayDocTitle, MarkInfo, tab order, layer names, same-width
+  free fonts for fonts the file doesn't carry; [ADR 11](decisions/0011-embed-free-fonts.md),
+  [ADR 18](decisions/0018-remaining-verapdf-failures.md)), **validate** (drawing operators unchanged, pixels unchanged
   except letter outlines of embedded fonts, checked letter by letter, text unchanged or improved by font maps,
   veraPDF again, no newly failing rules, PDF/UA identifier only when nothing else
   fails), **review** and **deliver**.
 - Files that already have tags are **repaired**: the author's tree is kept and what is missing is added
   (content outside the tree, links, standard meanings for custom types, description placeholders, heading
-  levels, note IDs), or **rebuilt** from scratch when the tree holds under half of the text and has no tables
-  or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). If a repair would make a check fail, the
+  levels, note IDs, table rows that don't line up, cells and list bodies PDF/UA asks for; ADR 18), or **rebuilt** from scratch when the tree holds under half of the text and has no tables
+  or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). Paragraphs the author left plain that look like
+  headings on the page (bigger type, bold or underlined numbered or capital lines) become headings inside the
+  author's tags, the unsure ones for the reviewer to keep or turn back
+  ([ADR 19](decisions/0019-headings-inside-author-tags.md)). If a repair would make a check fail, the
   file goes out with settings fixes only and says why.
 - Fillable form fields are named and tagged in the settings stage, after the font maps
   ([ADR 15](decisions/0015-forms.md)): each field gets a name from its visible label (or keeps a meaningful one
@@ -110,5 +114,6 @@ flowchart LR
 | Tagging: zero visual change | operator diff and PDFium pixel diff on every page | 0 pages changed |
 | Repair of existing tags: zero visual change, no author structure or description lost, no new failing rule | `eval/scripts/retag_eval.py` | see README |
 | Heading F1 ≥ 0.85, reading order tau ≥ 0.90 | synthetic Word-style set with known structure | 1.0 and 1.0 |
+| Headings added inside author tags: recall and precision against a hand key, no page changed | `eval/scripts/heading_eval.py` (6 city files) | see README |
 | Lighthouse accessibility 100, axe 0 violations on every page | `lighthouserc.json`, `e2e/site.spec.ts` | see README |
 | LCP < 2.5 s, CLS < 0.1, landing JS ≤ 150 KiB gzipped | Lighthouse in CI (mobile, simulated and applied slow 4G), `scripts/landing-weight.mjs` | see README |

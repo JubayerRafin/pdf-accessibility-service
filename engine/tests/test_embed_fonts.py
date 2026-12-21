@@ -52,12 +52,14 @@ def free_fonts() -> None:
         ("/Courier-Oblique", ("mono", 2)),
         ("/Calibri-Bold", ("calibri", 1)),
         ("/Cambria", ("cambria", 0)),
+        ("/Georgia", ("georgia", 0)),
+        ("/Georgia-BoldItalic", ("georgia", 3)),
         # other widths, or fonts without a same-width free font
         ("/ArialNarrow", None),
         ("/Arial-Black", None),
         ("/HelveticaNeue", None),
         ("/Times-Semibold", None),
-        ("/Georgia", None),
+        ("/Georgia-Narrow", None),
         ("/ZapfDingbats", None),
         ("/Symbol", None),
         ("/Cambria Math", None),
@@ -235,6 +237,7 @@ def test_letter_check_puts_back_a_bolder_font(
     """A deliberately wrong swap (bold for regular, widths ignored) must be caught and undone."""
     sans = ef.SUBSTITUTES["sans"]
     monkeypatch.setitem(ef.SUBSTITUTES, "sans", (sans[1], sans[0], sans[3], sans[2]))
+    monkeypatch.setattr(ef, "ALTERNATES", {})  # no second choice to fall back to
     monkeypatch.setattr(ef, "WIDTH_TOLERANCE", 1e9)
     src = make_text_pdf(
         tmp_path / "in.pdf", [[(72, 700, 12, "The quick brown fox jumps over the lazy dog")]]
@@ -300,3 +303,69 @@ def test_embedding_can_be_turned_off(tmp_path: Path, settings, free_fonts: None)
     by = {r.stage: r for r in run_pipeline(ctx)}
     assert "embedded_fonts" not in by["settings"].data
     assert by["validate"].data["integrity"]["pages_with_new_letter_outlines"] == []
+
+
+def _field_pdf(path: Path, shared_with_dr: bool) -> None:
+    pdf = pikepdf.new()
+    pdf.add_blank_page(page_size=(300, 200))
+    page = pdf.pages[0]
+    ap = pdf.make_stream(b"/Tx BMC q BT 0 0 0 rg /Helvetica 12 Tf 2 5 Td <> Tj ET Q EMC")
+    ap.Type = pikepdf.Name.XObject
+    ap.Subtype = pikepdf.Name.Form
+    ap.BBox = [0, 0, 200, 20]
+    helv = pikepdf.Dictionary(
+        Type=pikepdf.Name.Font,
+        Subtype=pikepdf.Name.Type1,
+        BaseFont=pikepdf.Name.Helvetica,
+        Encoding=pikepdf.Name.WinAnsiEncoding,
+    )
+    if shared_with_dr:
+        helv = pdf.make_indirect(helv)
+    ap.Resources = pikepdf.Dictionary(Font=pikepdf.Dictionary(Helvetica=helv))
+    field = pdf.make_indirect(
+        pikepdf.Dictionary(
+            Type=pikepdf.Name.Annot,
+            Subtype=pikepdf.Name.Widget,
+            FT=pikepdf.Name.Tx,
+            T=pikepdf.String("name"),
+            Rect=[50, 100, 250, 120],
+            AP=pikepdf.Dictionary(N=ap),
+            P=page.obj,
+        )
+    )
+    page.obj.Annots = pdf.make_indirect(pikepdf.Array([field]))
+    pdf.Root.AcroForm = pikepdf.Dictionary(Fields=pikepdf.Array([field]))
+    if shared_with_dr:
+        pdf.Root.AcroForm.DR = pikepdf.Dictionary(Font=pikepdf.Dictionary(Helv=helv))
+        pdf.Root.AcroForm.DA = pikepdf.String("/Helv 0 Tf 0 g")
+    pdf.save(path)
+
+
+@pytest.mark.parametrize("shared_with_dr", [False, True])
+def test_empty_form_field_font_is_embedded(
+    tmp_path: Path, free_fonts: None, shared_with_dr: bool
+) -> None:
+    """An empty text field's appearance selects Helvetica and shows an empty string; veraPDF
+    still asks for the font to be embedded. The form's default font, which viewers use for
+    what a person types, stays as it was."""
+    src = tmp_path / "field.pdf"
+    _field_pdf(src, shared_with_dr)
+    with pikepdf.open(src) as pdf:
+        ap_bytes = pdf.pages[0].obj.Annots[0].AP.N.read_bytes()
+        dr_before = pdf.Root.AcroForm.DR.Font.Helv.unparse(resolved=True) if shared_with_dr else b""
+
+    out = tmp_path / "out.pdf"
+    report = embed_fonts_checked(src, out)
+    assert [d.font for d in report.embedded] == ["Helvetica"]
+    assert report.embedded[0].letters == 0
+    with pikepdf.open(out) as done:
+        stream = done.pages[0].obj.Annots[0].AP.N
+        font = stream.Resources.Font.Helvetica
+        assert font.is_indirect
+        assert "/FontFile2" in font.FontDescriptor
+        assert stream.read_bytes() == ap_bytes
+        assert done.Root.AcroForm.Fields[0].T == "name"
+        if shared_with_dr:
+            assert done.Root.AcroForm.DR.Font.Helv.unparse(resolved=True) == dr_before
+            assert "/FontDescriptor" not in done.Root.AcroForm.DR.Font.Helv
+    assert not compare(src, out)["pages_rendering_differently"]

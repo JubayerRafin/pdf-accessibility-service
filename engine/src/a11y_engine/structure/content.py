@@ -73,6 +73,9 @@ class ContentOp:
     path_start: int | None = None  # for paths: list index of the first construction operator
     xobject_subtype: str = ""
     invisible: bool = False  # text drawn with render mode 3
+    # text render mode in force, with the graphics state saved and restored by q and Q
+    # (2 and 6 fill and stroke the letters: Word's way of drawing bold with a regular font)
+    render_mode: int = 0
 
 
 @dataclass
@@ -121,6 +124,8 @@ def read_ops(page: Any) -> tuple[list[Any], list[ContentOp]]:
     marked: list[str] = []  # "artifact" | "tagged" | "other"
     path_start: int | None = None
     render_mode = 0
+    mode = 0  # render mode with q/Q state saving (render_mode above keeps its old meaning)
+    saved: list[int] = []
     xobjects = page.obj.get("/Resources", pikepdf.Dictionary()).get(
         "/XObject", pikepdf.Dictionary()
     )
@@ -136,11 +141,18 @@ def read_ops(page: Any) -> tuple[list[Any], list[ContentOp]]:
         if op == "ET":
             in_bt = False
             continue
+        if op == "q":
+            saved.append(mode)
+            continue
+        if op == "Q":
+            mode = saved.pop() if saved else 0
+            continue
         if op == "Tr" and item.operands:
             try:
                 render_mode = int(item.operands[0])
             except (TypeError, ValueError):
                 render_mode = 0
+            mode = render_mode
             continue
         if op in ("BMC", "BDC"):
             tag = str(item.operands[0]) if item.operands else ""
@@ -194,6 +206,7 @@ def read_ops(page: Any) -> tuple[list[Any], list[ContentOp]]:
                 path_start=start,
                 xobject_subtype=subtype,
                 invisible=kind == "text" and render_mode == 3,
+                render_mode=mode if kind == "text" else 0,
             )
         )
         counted += 1

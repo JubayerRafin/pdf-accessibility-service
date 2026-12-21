@@ -106,6 +106,10 @@ The page says the file never leaves the device. That is backed by the Content Se
   pictures without a description get the placeholder. Rebuild only when the tree holds under half of the text and
   has nothing we can't make again (tables, notes). See ADR 10. Form fields are named and tagged
   afterwards in their own step (ADR 15).
+- **Headings inside author tags** (`tag_headings.py`): Acrobat-tagged agendas come with every line a `P`. The
+  engine reads how each of the author's paragraphs looks (size, bold by font or by Word's fill-and-stroke trick,
+  underline, italics, numbering, capitals), decides which are headings and at what level, and retypes them in
+  place (`P` to `H3`, or an `H3` inside a list item body). Unsure ones go to the reviewer. See ADR 19.
 - **Fonts** (`pdf/fonts.py`): ToUnicode maps from the encoding the file states, plus a table of TeX math glyph
   names. One checked guess: glyphs named only by number ("G36") are read through the TrueType standard glyph
   order, and kept only if the text then reads as words.
@@ -115,6 +119,16 @@ The page says the file never leaves the device. That is backed by the Content Se
   states, so no letter can move. Then `letter_check` in `structure/verify.py` renders each changed page before
   and after and compares every letter at its own size (ink, shape, lean); a font whose letters look different
   is put back. Try it: `eval/scripts/letter_check_eval.py real` shows what the engine embeds and gives up on.
+- **What is left after that** (ADR 18): every remaining veraPDF failure on the benchmark was grouped by rule and
+  cause, and each cause got a fix only if the page stays pixel-identical and nothing of the author's is lost.
+  Subset fonts missing a space glyph get an empty one with the stated width (`pdf/font_programs.py`; a missing
+  glyph draws an empty .notdef anyway). Standard fonts fall back to URW's Nimbus fonts, which have Adobe's exact
+  Times and Helvetica widths, and Georgia gets Gelasio. Author tables whose rows don't line up get a ColSpan
+  for one-cell rows and empty cells placed by position for short rows; stray children of rows and list items
+  get the TD or LBody PDF/UA asks for (`structure/repair_rules.py`). Whatever still fails gets a plain reason in
+  the review console (`pipeline/explain.py`).
+  **Say it:** "I measured what was left, grouped it by cause, and fixed only the causes I could prove don't
+  change the page. For the rest, the reviewer gets the reason instead of a red number."
 - **Scanned pages** (`ocr/`, ADR 16): a page with almost no real text and a picture over half of it is a
   scan. It is rendered at 300 dpi and read by Tesseract; if Tesseract's confidence is low (noisy faxes, forms),
   PaddleOCR reads it again. The words go in as an invisible text layer: text render mode 3, a one-glyph font
