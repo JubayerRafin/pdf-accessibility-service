@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-20T23:45:02Z",
- "seconds": 232.7,
+ "generated_at": "2026-12-21T01:18:41Z",
+ "seconds": 230.5,
  "summary": {
   "files": 46,
   "errors": [
@@ -8,11 +8,11 @@
    "pdfjs/prefilled_f1040.pdf: no output"
   ],
   "form_rules_clean_before": 6,
-  "form_rules_clean_after": 37,
+  "form_rules_clean_after": 38,
   "form_rule_failures_after": {
-   "7.18.4-1": 5,
    "7.18.1-1": 1,
-   "7.18.1-2": 2
+   "7.18.1-2": 2,
+   "7.18.4-1": 4
   },
   "files_with_rules_newly_failing": [],
   "pages_changed": 0,
@@ -45,7 +45,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -55,7 +55,7 @@
     "deliver": "done"
    },
    "validate": "0 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 10.9,
+   "seconds": 10.3,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -113,7 +113,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -123,7 +123,7 @@
     "deliver": "done"
    },
    "validate": "0 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 10.8,
+   "seconds": 10.7,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -197,7 +197,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -207,7 +207,7 @@
     "deliver": "done"
    },
    "validate": "10 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 17.5,
+   "seconds": 17.8,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.3-1"
@@ -452,7 +452,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -462,7 +462,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 12.6,
+   "seconds": 12.3,
    "form_rules_before": [
     "7.18.3-1"
    ],
@@ -962,7 +962,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -972,7 +972,7 @@
     "deliver": "done"
    },
    "validate": "2 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 15.5,
+   "seconds": 14.6,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -1102,7 +1102,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -1112,7 +1112,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 32.6,
+   "seconds": 31.8,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -1268,7 +1268,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -1278,7 +1278,7 @@
     "deliver": "done"
    },
    "validate": "1 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 8.6,
+   "seconds": 9.3,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -1344,7 +1344,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -1354,7 +1354,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 14.1,
+   "seconds": 14.3,
    "form_rules_before": [
     "7.18.3-1"
    ],
@@ -1646,7 +1646,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -1656,7 +1656,7 @@
     "deliver": "done"
    },
    "validate": "1 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 9.4,
+   "seconds": 9.3,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -1810,7 +1810,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -1820,7 +1820,7 @@
     "deliver": "done"
    },
    "validate": "5 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 26.8,
+   "seconds": 24.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -1977,7 +1977,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -1987,7 +1987,7 @@
     "deliver": "done"
    },
    "validate": "9 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 25.1,
+   "seconds": 26.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -2113,7 +2113,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -2197,7 +2197,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -2207,7 +2207,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 18.9,
+   "seconds": 17.7,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.1-3",
@@ -2461,7 +2461,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -2471,7 +2471,7 @@
     "deliver": "done"
    },
    "validate": "10 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 17.6,
+   "seconds": 17.0,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.3-1"
@@ -3132,7 +3132,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -3142,7 +3142,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 15.0,
+   "seconds": 17.0,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.3-1"
@@ -3699,7 +3699,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -3709,7 +3709,7 @@
     "deliver": "done"
    },
    "validate": "5 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 30.6,
+   "seconds": 31.4,
    "form_rules_before": [
     "7.18.4-2"
    ],
@@ -3993,7 +3993,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -4003,7 +4003,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 71.1,
+   "seconds": 66.4,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -4306,7 +4306,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -4314,7 +4314,7 @@
     "validate": "failed"
    },
    "validate": "1 rule(s) newly failing",
-   "seconds": 18.4,
+   "seconds": 18.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -4328,7 +4328,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -4338,7 +4338,7 @@
     "deliver": "done"
    },
    "validate": "10 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 21.3,
+   "seconds": 22.4,
    "form_rules_before": [
     "7.18.3-1",
     "7.18.4-1",
@@ -8016,7 +8016,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "done",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -8402,24 +8402,22 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
-    "layout": "skipped",
+    "text_layer": "done",
+    "layout": "done",
     "judgment": "skipped",
-    "structure": "skipped",
+    "structure": "done",
     "settings": "done",
     "validate": "done",
     "review": "done",
     "deliver": "done"
    },
-   "validate": "4 veraPDF rule(s) went from fail to pass; 7 still fail",
-   "seconds": 23.2,
+   "validate": "8 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 22.5,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
    ],
-   "form_rules_after": [
-    "7.18.4-1"
-   ],
+   "form_rules_after": [],
    "rules_newly_failing": [],
    "drawing_changed": false,
    "pixels_changed_pages": [],
@@ -8865,7 +8863,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -8875,7 +8873,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 37.1,
+   "seconds": 35.5,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.4-2"
@@ -12528,7 +12526,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -12538,7 +12536,7 @@
     "deliver": "done"
    },
    "validate": "5 veraPDF rule(s) went from fail to pass; 4 still fail",
-   "seconds": 15.7,
+   "seconds": 12.2,
    "form_rules_before": [
     "7.18.4-1"
    ],
@@ -12838,7 +12836,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -12848,7 +12846,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 25.5,
+   "seconds": 30.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -13167,7 +13165,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -13177,7 +13175,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 23.9,
+   "seconds": 24.9,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -14095,7 +14093,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -14105,7 +14103,7 @@
     "deliver": "done"
    },
    "validate": "10 veraPDF rule(s) went from fail to pass; 5 still fail",
-   "seconds": 36.2,
+   "seconds": 40.6,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -14363,7 +14361,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -14373,7 +14371,7 @@
     "deliver": "done"
    },
    "validate": "9 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 29.2,
+   "seconds": 28.2,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -14575,7 +14573,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -14585,7 +14583,7 @@
     "deliver": "done"
    },
    "validate": "6 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 23.9,
+   "seconds": 23.6,
    "form_rules_before": [
     "7.18.4-1",
     "7.18.4-2"
@@ -16310,7 +16308,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -16320,7 +16318,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 16.2,
+   "seconds": 15.5,
    "form_rules_before": [
     "7.18.3-1"
    ],
@@ -17180,7 +17178,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -17190,7 +17188,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 4 still fail",
-   "seconds": 11.7,
+   "seconds": 14.1,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -17358,7 +17356,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "skipped",
     "judgment": "skipped",
     "structure": "skipped",
@@ -17368,7 +17366,7 @@
     "deliver": "done"
    },
    "validate": "3 veraPDF rule(s) went from fail to pass; 9 still fail",
-   "seconds": 8.5,
+   "seconds": 7.4,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -17492,7 +17490,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -17502,7 +17500,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 6 still fail",
-   "seconds": 13.3,
+   "seconds": 13.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -17625,7 +17623,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -17635,7 +17633,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 4 still fail",
-   "seconds": 15.0,
+   "seconds": 13.4,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-3",
@@ -17766,7 +17764,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -17776,7 +17774,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 4 still fail",
-   "seconds": 11.3,
+   "seconds": 12.0,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -17933,7 +17931,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -17943,7 +17941,7 @@
     "deliver": "done"
    },
    "validate": "11 veraPDF rule(s) went from fail to pass; 5 still fail",
-   "seconds": 39.6,
+   "seconds": 38.4,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18392,7 +18390,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -18402,7 +18400,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 8 still fail",
-   "seconds": 13.3,
+   "seconds": 12.8,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18524,7 +18522,7 @@
     "baseline": "failed"
    },
    "validate": "",
-   "seconds": 3.0,
+   "seconds": 3.7,
    "error": "no output"
   },
   {
@@ -18533,7 +18531,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "skipped",
     "judgment": "skipped",
     "structure": "skipped",
@@ -18543,7 +18541,7 @@
     "deliver": "done"
    },
    "validate": "3 veraPDF rule(s) went from fail to pass; 9 still fail",
-   "seconds": 8.5,
+   "seconds": 9.6,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18715,7 +18713,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "skipped",
     "judgment": "skipped",
     "structure": "skipped",
@@ -18725,7 +18723,7 @@
     "deliver": "done"
    },
    "validate": "3 veraPDF rule(s) went from fail to pass; 6 still fail",
-   "seconds": 8.9,
+   "seconds": 8.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18985,7 +18983,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "skipped",
     "judgment": "skipped",
     "structure": "skipped",
@@ -18995,7 +18993,7 @@
     "deliver": "done"
    },
    "validate": "3 veraPDF rule(s) went from fail to pass; 7 still fail",
-   "seconds": 8.2,
+   "seconds": 7.0,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19109,7 +19107,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -19119,7 +19117,7 @@
     "deliver": "done"
    },
    "validate": "11 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 11.2,
+   "seconds": 9.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19261,7 +19259,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -19271,7 +19269,7 @@
     "deliver": "done"
    },
    "validate": "11 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 11.8,
+   "seconds": 12.8,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19433,7 +19431,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -19443,7 +19441,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 8 still fail",
-   "seconds": 8.9,
+   "seconds": 10.7,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19559,7 +19557,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -19569,7 +19567,7 @@
     "deliver": "done"
    },
    "validate": "14 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 13.1,
+   "seconds": 12.6,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -19828,7 +19826,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -19838,7 +19836,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 14.1,
+   "seconds": 15.0,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19919,7 +19917,7 @@
    "stages": {
     "intake": "done",
     "baseline": "done",
-    "text_layer": "not_implemented",
+    "text_layer": "skipped",
     "layout": "done",
     "judgment": "skipped",
     "structure": "done",
@@ -19929,7 +19927,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 12.3,
+   "seconds": 10.6,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",

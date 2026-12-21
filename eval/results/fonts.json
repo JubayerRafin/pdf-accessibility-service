@@ -40,21 +40,21 @@
    "pages_with_new_letter_outlines": 392,
    "pages_looking_different": 0,
    "pages_with_changed_content": 0,
-   "settings_seconds_median": 0.65,
-   "settings_seconds_p90": 2.53,
-   "settings_seconds_max": 92.96,
-   "file_seconds_median": 18.34
+   "settings_seconds_median": 0.61,
+   "settings_seconds_p90": 2.43,
+   "settings_seconds_max": 90.52,
+   "file_seconds_median": 18.28
   },
   {
    "set": "untagged files",
    "files": 377,
-   "files_with_results": 123,
+   "files_with_results": 124,
    "fonts_not_embedded_before": 26,
    "fonts_not_embedded_after": 0,
    "files_now_passing_the_font_rule": 26,
    "now_clean_of_those": 26,
    "clean_before": 82,
-   "clean_after": 109,
+   "clean_after": 110,
    "new_font_rule_failures": {},
    "fonts_embedded": 31,
    "files_with_a_font_embedded": 27,
@@ -70,10 +70,10 @@
    "pages_with_new_letter_outlines": 52,
    "pages_looking_different": 0,
    "pages_with_changed_content": 0,
-   "settings_seconds_median": 0.28,
-   "settings_seconds_p90": 1.16,
-   "settings_seconds_max": 6.52,
-   "file_seconds_median": 20.7
+   "settings_seconds_median": 0.26,
+   "settings_seconds_p90": 0.88,
+   "settings_seconds_max": 6.24,
+   "file_seconds_median": 21.1
   }
  ]
 }

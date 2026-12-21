@@ -81,7 +81,7 @@ engine embeds, every letter checked), text identical or better, no rule newly fa
 - *Times-Roman drawing ≤ at Adobe's Symbol width (549)*: no free Times has that width for ≤.
 
 **Consequences.** Measured by the full evaluation in CI on 2026-12-20: 347 of the 370 already-tagged files pass
-every machine-checkable veraPDF rule (294 before), and 109 of the 123 untagged files the engine tags (107 before),
+every machine-checkable veraPDF rule (294 before), and 110 of the 124 untagged files the engine tags (107 before),
 with no page that looks or draws differently and none of the author's structure or descriptions lost. The 23 + 14
 files that still fail are the "not done" cases above, each explained in the review console. The engine image grows by the
 URW fonts (about 10 MB) and Gelasio (430 KB). Passing veraPDF is still not a claim that a file is accessible:

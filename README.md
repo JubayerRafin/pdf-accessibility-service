@@ -133,14 +133,14 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 | Synthetic Word-style documents (agendas, minutes, policies, reports, notices, newsletters) | 24 | 24 | 24 | 24 / 24 | 0 |
 | Benchmark: papers with links | 66 | 66 | 60 | 45 / 51 | 0 |
 | Benchmark: papers with tables | 27 | 27 | 19 | 9 / 17 | 0 |
-| Prototype samples (one scanned, read with OCR) | 4 | 3 | 2 | 1 / 1 | 0 |
+| Prototype samples (one scanned, read with OCR) | 4 | 3 | 3 | 1 / 1 | 0 |
 | Benchmark: semantic tagging | 4 | 4 | 4 | 3 / 3 | 0 |
-| **All of the above** | 125 | 123 | 109 | **82 / 96 (85.4%)** | **0** |
+| **All of the above** | 125 | 124 | 110 | **82 / 96 (85.4%)** | **0** |
 
 - **Zero visual change, proven per page:** drawing operators with the added tags taken out are byte-identical
   to the original, and PDFium renders are pixel-identical, on every page of every tagged file. Text is identical,
   or better where the engine added font text maps.
-- **Median failing veraPDF rules per file: 12 before, 0 after.** Of the 123 untagged files the engine tags, 109
+- **Median failing veraPDF rules per file: 12 before, 0 after.** Of the 124 untagged files the engine tags, 110
   pass every machine-checkable rule (107 before ADR 18; the last font that wasn't embedded, a Helvetica-Oblique,
   now gets URW's Nimbus Sans Italic, and the font of an empty form field's appearance is embedded too). What still fails, each with its reason in the review console: math fonts
   whose glyph names have no standard Unicode meaning on 13 files, and the language of one file with no readable
@@ -311,7 +311,7 @@ font whose letters look different is put back ([ADR 11](docs/decisions/0011-embe
 | Set | Fonts not embedded (files) | Clean files | Fonts embedded | Pages that look different | Pages with new letter outlines |
 |---|---:|---:|---:|---:|---:|
 | Already tagged (370) | 213 → 12 | 143 → 347 | 541 in 212 files | 0 | 392 |
-| Untagged, tagged by the engine (123) | 26 → 0 | 82 → 109 | 31 in 27 files | 0 | 52 |
+| Untagged, tagged by the engine (124) | 26 → 0 | 82 → 110 | 31 in 27 files | 0 | 52 |
 
 - **No new font rule failures** (TrueType encoding, widths, Unicode maps), no page with changed drawing
   operators, text identical.
@@ -333,7 +333,7 @@ font whose letters look different is put back ([ADR 11](docs/decisions/0011-embe
 
 ### Fillable forms (46 public forms)
 
-Measured 2026-12-20 by the full evaluation in CI with the shipped table reader (`eval/scripts/forms_eval.py`, test
+Measured 2026-12-21 by the full evaluation in CI with the shipped table reader (`eval/scripts/forms_eval.py`, test
 set and answer key in [eval/forms](eval/forms/README.md)), veraPDF 1.30.4 PDF/UA-1, no Claude. Each field gets a name from the label a
 sighted person reads next to it (or keeps a meaningful name the author gave), each widget its own Form tag read
 right after its label, and every page reads in structure order. The fields' values, flags, actions and
@@ -342,11 +342,11 @@ appearances are never changed ([ADR 15](docs/decisions/0015-forms.md)).
 | Set | Files | No form rule failing: before → after | Fields | Sent to a person |
 |---|---:|---:|---:|---:|
 | US federal forms (VA and OPM; 20 tagged, 6 also with an XFA form) | 24 | 6 → 22 | 1,870 | 3 |
-| The same kind of forms with tags and names stripped | 5 | 0 → 4 | 143 | 55 |
+| The same kind of forms with tags and names stripped | 5 | 0 → 5 | 143 | 55 |
 | pdf.js test forms | 11 | 0 → 5 | 171 | 96 |
 | pdf-lib test forms | 4 | 0 → 4 | 67 | 21 |
 | LibreOffice forms from the corpus | 2 | 0 → 2 | 15 | 3 |
-| **All** | **46** | **6 → 37** | **2,266** | **178** |
+| **All** | **46** | **6 → 38** | **2,266** | **178** |
 
 - **Names checked by hand on 265 fields from 15 forms:** 167 right and sent out without review, 51 right and
   sent to a person, 32 wrong and sent to a person, 4 wrong without review (words run together in a file's text
@@ -354,8 +354,8 @@ appearances are never changed ([ADR 15](docs/decisions/0015-forms.md)).
 - **The form still works exactly as before:** 0 pages changed (drawing and pixels), 0 field dictionaries
   changed other than the name and the tree link, and filling every field with pypdf gives the same result before
   and after. No veraPDF rule newly fails on any file that comes out (SF-52, below, stops at the final check).
-- **What still fails:** 5 files the engine can't tag (one scan, four pdf.js test files with no text) get names
-  but no Form tags; 2 have comment annotations (sticky notes, ink), which are not form fields; one pdf.js file
+- **What still fails:** 4 files the engine can't tag (pdf.js test files with no text) get names but no Form
+  tags (the scanned form is now read with OCR and tagged); 2 have comment annotations (sticky notes, ink), which are not form fields; one pdf.js file
   veraPDF can't read; and one federal form (SF-52) fails the engine's final check with Docling reading its
   tables, as it already did before this change (with SLANet-plus it passes, form rules included).
 - **Required fields:** when the page explains that an asterisk means required, or the label says "required",
