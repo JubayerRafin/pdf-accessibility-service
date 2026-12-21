@@ -221,3 +221,22 @@ def test_a_bold_body_text_is_not_a_heading() -> None:
     elems = [_elem(f"{i}. ITEM {i}", bold=True, key=i) for i in range(1, 4)]
     elems += [_elem(LONG, bold=True, key=10 + i) for i in range(6)]
     assert find_headings(elems) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["e-mail: pip@ed.ac.uk", "api.govinfo.gov", "https://example.org/agenda", "olivier@ulb.be"],
+)
+def test_addresses_are_not_headings(text: str) -> None:
+    assert classify(_elem(text, size=18), 12) is None
+
+
+def test_numbers_and_repeats() -> None:
+    pm = classify(_elem("2 pm to 4 pm", bold=True), 12)
+    assert pm is not None and pm.depth == 0 and not pm.sure  # a bold line, not a numbered item
+    assert classify(_elem("12. ADJOURNMENT", bold=True), 12).depth == 1  # type: ignore[union-attr]
+    assert classify(_elem("5.1.2 Development Fees", bold=True), 12).depth == 3  # type: ignore[union-attr]
+    # the same big word on every slide is part of a picture, not a section
+    body = [_elem(LONG, key=10 + i) for i in range(6)]
+    words = [_elem("ACCESSIBLE", size=24, key=i) for i in range(3)]
+    assert find_headings([*words, *body]) == []

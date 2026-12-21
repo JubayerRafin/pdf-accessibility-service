@@ -20,7 +20,9 @@ contents; text that repeats at the top or bottom of several pages (a running hea
 author tagged); a caption
 ("Figure 1. ..."); a sentence (ends with a full stop and has no number); a label that ends
 with a colon unless it is short, bold and in capitals ("STAFF RECOMMENDATION:"), and even
-then not in a run of labels ("NOES:", "ABSENT:", "ATTEST:"); a line that starts with a dash;
+then not in a run of labels ("NOES:", "ABSENT:", "ATTEST:"); a line that starts with a dash; an
+e-mail or web address; an unnumbered line of more than 20 words, or one that comes back
+three times or more (the words of a diagram on every slide);
 a style that holds so much of the text that it is the body text.
 
 Levels: when the author tagged no headings (or only one or two), styles are ranked: bigger
@@ -65,15 +67,22 @@ MAX_CHARS_NUMBERED = 250
 MAX_LINES_NUMBERED = 3
 LABEL_MAX = 40  # "STAFF RECOMMENDATION:" is a heading; a longer line ending in ":" is not
 LABEL_RUN_GAP = 40  # labels with less text than this between them are a form, not sections
+REPEATS = 3  # the same unnumbered line this many times: a label in a graphic, not a section
+MAX_WORDS = 20  # unnumbered headings are short; a longer line in big type is a pull quote
 REPEAT_PAGES = 3  # the same text on this many pages, in the top or bottom band: a running
 MARGIN = 0.1  # header or footer the author tagged (the band is this share of the page)
 TITLE_GAP = 1.6  # stacked title lines: gap between them at most this many line heights
 
-_NUMBER = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){0,3})[.)]?\s+\S")
+# "5." "5)" "5.1" "5.1.2": a lone number needs its dot or bracket ("2 pm to 4 pm" is no item)
+_NUMBER = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){1,3})\.?\s+\S|^(\d{1,2})[.)]\s+\S")
 _ROMAN_OR_LETTER = re.compile(r"^(?:[IVX]{1,5}|[A-Z])[.)]\s+\S")
 _CAPTION = re.compile(r"^(figure|fig\.|table|chart|exhibit|graph|map|photo)\s*[\dIVX]+", re.I)
 _PAGE = re.compile(r"^(page\s*)?\d{1,4}(\s*(of|/)\s*\d{1,4})?$|^-\s*\d{1,4}\s*-$", re.I)
 _DIGITS = re.compile(r"\d+")
+# an address, not a title: e-mail, web address or a bare domain ("api.govinfo.gov")
+_CONTACT = re.compile(
+    r"@|https?://|www\.|^(e-?mail|tel|phone|fax)\b|^\S+\.(com|org|gov|edu|net|io|int)(/\S*)?$", re.I
+)
 
 
 @dataclass
@@ -177,7 +186,7 @@ def body_size(elems: list[TextElem]) -> float:
 def _depth(text: str) -> int:
     m = _NUMBER.match(text)
     if m:
-        return m.group(1).count(".") + 1
+        return m.group(1).count(".") + 1 if m.group(1) else 1
     return 1 if _ROMAN_OR_LETTER.match(text) else 0
 
 
@@ -225,6 +234,8 @@ def classify(e: TextElem, body: float) -> _Cand | None:
         return None
     if text[0] in "-–—•*_=":
         return None  # "- END -", a bullet or a rule drawn with characters
+    if _CONTACT.search(text) or (not depth and len(text.split()) > MAX_WORDS):
+        return None
     caps = len(letters) >= 4 and not any(ch.islower() for ch in letters)
     label = text.endswith(":")
     bold = e.bold >= BOLD_SHARE or (depth > 0 and e.bold_lead >= LEAD_BOLD)
@@ -292,6 +303,8 @@ def find_headings(
             if after is not None and (after.sure or after.em >= c.em):
                 continue  # or a smaller heading: less marked out, never a sure one
         found.append((i, c))
+    seen = Counter(_norm(c.e.text) for _, c in found if not c.depth and not c.label)
+    found = [(i, c) for i, c in found if c.depth or c.label or seen[_norm(c.e.text)] < REPEATS]
     cands = _drop_label_runs(elems, found)
 
     if len(author) > 2:
