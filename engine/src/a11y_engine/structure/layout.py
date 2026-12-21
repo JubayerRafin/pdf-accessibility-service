@@ -863,7 +863,9 @@ def _order(page: PageContent, pp: PagePlan) -> None:
         if pp.order_agreement < 0.8:
             pp.flags.append("order_unclear")
             for b in tagged:
-                b.needs_review = b.needs_review or b.role != "figure"
+                if b.role != "figure" and not b.needs_review:
+                    b.needs_review = True
+                    b.flags.append("order_unclear")  # one item for the page, not one per block
 
 
 def _flag_no_headings(plan: StructurePlan) -> None:

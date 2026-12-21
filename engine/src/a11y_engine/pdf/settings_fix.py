@@ -17,6 +17,7 @@ import pikepdf
 
 from a11y_engine.pdf.language import guess_between, guess_language
 from a11y_engine.pdf.text import extract_text
+from a11y_engine.pdf.xmp import tidy_xmp
 
 _FILE_LIKE = re.compile(r"\.(pdf|docx?|pptx?|xlsx?|indd|tmp)$", re.I)
 _CODE_LIKE = re.compile(r"^[\w.-]+$")
@@ -189,6 +190,7 @@ def apply_settings_fixes(
         xmp_title = _xmp_title(pdf)
         xmp_changed = xmp_title != new_title and (known_lang or bool(xmp_title))
         if xmp_changed:
+            tidy_xmp(pdf)
             with pdf.open_metadata(set_pikepdf_as_editor=False) as meta:
                 meta["dc:title"] = new_title
         if info_title != new_title:

@@ -10,6 +10,7 @@ API uses), so a Supabase Storage backend can take over without changing these ro
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import shutil
 import tempfile
@@ -89,6 +90,15 @@ _FAILED_WORDS = {
     "too_slow": "The PDF took too long to fix automatically. We will look at it and contact you.",
     "unreadable": "The PDF could not be read safely. We will look at it and contact you.",
 }
+
+
+_WEB_TAG = re.compile(rb"<(?:!doctype\s+html|html|head|body|script|meta|title|link|style|div)\b")
+
+
+def looks_like_web_page(head: bytes) -> bool:
+    """A web page (often a site's error, login or tracking page) saved with a .pdf name."""
+    text = head.lstrip(b"\xef\xbb\xbf \t\r\n").lower()
+    return text.startswith(b"<?xml") or (text.startswith(b"<") and bool(_WEB_TAG.search(text)))
 
 
 def client_report_key(job_id: str) -> str:
@@ -323,9 +333,9 @@ def client_router(
             if not created and not skipped:
                 skipped.append(Skipped(name=name, reason="The ZIP holds no PDF files."))
         else:
-            head = path.read_bytes()[:512].lstrip().lower()
+            head = path.read_bytes()[:2048]
             storage.delete(key)
-            if head.startswith((b"<!doctype html", b"<html", b"<?xml", b"<head")):
+            if looks_like_web_page(head):
                 # a web page saved with a .pdf name, often a website's error or login page
                 raise HTTPException(
                     415,

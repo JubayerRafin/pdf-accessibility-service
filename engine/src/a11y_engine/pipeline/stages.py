@@ -91,11 +91,15 @@ class IntakeStage:
             f"{info.pages} page(s), PDF {info.pdf_version}, "
             f"{'tagged' if info.tagged else 'not tagged'}"
         )
-        if info.repaired and repaired_path.is_file():
+        if (info.repaired or info.tidied) and repaired_path.is_file():
             # every later stage, and the proof that no page changed, start from the repaired copy
             ctx.input_path = repaired_path
             ctx.current_path = repaired_path
-            summary += "; damaged structure repaired first"
+            summary += (
+                "; damaged structure repaired first"
+                if info.repaired
+                else "; small faults in the file's structure tidied"
+            )
         if info.safety.active_content:
             summary += "; holds " + ", ".join(info.safety.active_content) + " (left as they are)"
         return StageResult(
@@ -109,6 +113,7 @@ class IntakeStage:
                 "encrypted": info.encrypted,
                 "has_forms": info.has_forms,
                 "repaired": info.repaired,
+                "tidied": info.tidied,
                 "safety": info.safety.as_dict(),
             },
         )

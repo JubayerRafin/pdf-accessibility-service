@@ -13,12 +13,15 @@ from pathlib import Path
 
 import pikepdf
 
+from a11y_engine.pdf.xmp import tidy_xmp
+
 IDENTIFIER_RULE = "5-1"
 
 
 def add_pdfua_identifier(src: Path, dst: Path) -> None:
     warnings.filterwarnings("ignore", message="The metadata field", category=UserWarning)
     with pikepdf.open(src) as pdf:
+        tidy_xmp(pdf)
         with pdf.open_metadata(set_pikepdf_as_editor=False) as meta:
             meta["pdfuaid:part"] = "1"
         pdf.save(dst)

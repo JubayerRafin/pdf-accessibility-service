@@ -1,0 +1,3469 @@
+{
+ "generated_at": "2026-12-21",
+ "method": "eval/scripts/repair_compare.py, before = main at fcb58b1, after = this change; repair only (before settings and fonts), veraPDF 1.30.4 PDF/UA-1; drawing and pixel checks against the original",
+ "summary": {
+  "files": 131,
+  "files_with_new_failing_rules": 0,
+  "files_with_fewer_failing_rules": 5,
+  "pages_differing": 0,
+  "blank_paragraphs_made_artifacts": 2216,
+  "files_with_blank_paragraphs": 118,
+  "picture_pieces_joined": 1194,
+  "files_with_pieces": 17,
+  "review_items": [
+   4028,
+   2833
+  ],
+  "picture_items": [
+   1865,
+   671
+  ]
+ },
+ "files": [
+  {
+   "file": "2018-11-01-BDTF-Agenda.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "7.1-10",
+    "7.1-8",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "7.1-10",
+    "7.1-8",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    3,
+    3
+   ],
+   "picture_items": [
+    3,
+    3
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 8
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "2019-07-09-BDTF-Agenda.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9"
+   ],
+   "review_items": [
+    4,
+    4
+   ],
+   "picture_items": [
+    3,
+    3
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 4
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "2019-legislative-status-steps.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "BDTF-GPO-Update-2019-07-09.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "review_items": [
+    21,
+    12
+   ],
+   "picture_items": [
+    21,
+    12
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 1,
+    "picture pieces joined into one figure": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "BDTF-HouseClerk-Update-2019-07-09.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    18,
+    16
+   ],
+   "picture_items": [
+    18,
+    16
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 3,
+    "picture pieces joined into one figure": 2
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "BulkDataTaskForce-July-14-2021-PublicMeeting-RELEASED.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    65,
+    42
+   ],
+   "picture_items": [
+    65,
+    42
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 11,
+    "picture pieces joined into one figure": 23
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-GPO-GovInfo-20220621.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-GPO-USLM-XPub-20220621.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 1
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "PublicAPIPresentationBDTF-RB-Version-3.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "review_items": [
+    3,
+    3
+   ],
+   "picture_items": [
+    2,
+    2
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-External-GPO-20220929-Lisa.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    13,
+    9
+   ],
+   "picture_items": [
+    12,
+    8
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 43,
+    "picture pieces joined into one figure": 4
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-External-GPO-20221213-LaPlant.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    41,
+    33
+   ],
+   "picture_items": [
+    41,
+    33
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 24,
+    "picture pieces joined into one figure": 8
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-External-GPO-20221213-Landgraf.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    11,
+    11
+   ],
+   "picture_items": [
+    10,
+    10
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-External-GPO-20230314-LaPlant.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    37,
+    33
+   ],
+   "picture_items": [
+    37,
+    33
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 33,
+    "picture pieces joined into one figure": 4
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-External-GPO-20230314-Landgraf.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    10,
+    10
+   ],
+   "picture_items": [
+    9,
+    9
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "Excerpt-DataGovernance.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    2,
+    1
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 4
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "FY23UpdateStudyExcerptPages4to7.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    2,
+    2
+   ],
+   "picture_items": [
+    2,
+    2
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 15
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "SlideDeck-CongressionalDataTaskForce-CDTF-2024-June-PublicMeeting-released.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-3",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-3",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    60,
+    39
+   ],
+   "picture_items": [
+    60,
+    39
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9,
+    "picture pieces joined into one figure": 21
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "agenda-december-cdtf.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 10
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-Agenda-December-9-2025.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CongressionalDataTaskForce-CDTF-2025-December-9-2025-PublicMeeting.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-3",
+    "7.1-9",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-3",
+    "7.1-9",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    41,
+    28
+   ],
+   "picture_items": [
+    41,
+    28
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9,
+    "picture pieces joined into one figure": 13
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-agenda-March-26-2026.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-agenda-June-11-2026.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CDTF-agenda-September-10-2026.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 10
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "2026-11-30-Letter-on-Service-Interruptions.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "7.1-8"
+   ],
+   "rules_failing_after_change": [
+    "7.1-8"
+   ],
+   "review_items": [
+    3,
+    3
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 3
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CVPF20200910_Data_Modernization_Panel_GPO-16x9.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "review_items": [
+    29,
+    29
+   ],
+   "picture_items": [
+    29,
+    29
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 6
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Gullickson-BDTF-Feb-8-2018-Intro-Background.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-3",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-3",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    20,
+    13
+   ],
+   "picture_items": [
+    20,
+    13
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 3,
+    "picture pieces joined into one figure": 7
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Gullickson-LDTC2018-AfternoonPanel.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    16,
+    15
+   ],
+   "picture_items": [
+    16,
+    15
+   ],
+   "changes": {
+    "picture pieces joined into one figure": 1
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Gullickson_BDTF-Feb2018_ComparativePrintProject.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 1
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Gullickson-Kirsten-Clerk.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-1",
+    "7.1-10",
+    "7.1-2",
+    "7.2-42",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-1",
+    "7.1-10",
+    "7.1-2",
+    "7.2-42",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    106,
+    93
+   ],
+   "picture_items": [
+    93,
+    80
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 3,
+    "picture pieces joined into one figure": 13
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Gullickson-Kirsten-Posey.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "review_items": [
+    13,
+    8
+   ],
+   "picture_items": [
+    13,
+    8
+   ],
+   "changes": {
+    "picture pieces joined into one figure": 5
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "LaPlant-Lisa-GPO.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "review_items": [
+    28,
+    28
+   ],
+   "picture_items": [
+    28,
+    28
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 2
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "McCumber-Kevin-Calendars.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    12,
+    12
+   ],
+   "picture_items": [
+    11,
+    11
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "Modernization-Committee.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "review_items": [
+    3,
+    3
+   ],
+   "picture_items": [
+    3,
+    3
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "Noveck-Beth-CrowdLaw.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "review_items": [
+    28,
+    28
+   ],
+   "picture_items": [
+    28,
+    28
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "Shapiro-Arin-Senate.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 1
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Washington-Anne-Overview.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-3",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-3",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    11,
+    11
+   ],
+   "picture_items": [
+    11,
+    11
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "Weber-Andrew-LOC.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    52,
+    51
+   ],
+   "picture_items": [
+    52,
+    51
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 3,
+    "picture pieces joined into one figure": 1
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Annual-2021-Program-Authorization.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    697,
+    697
+   ],
+   "picture_items": [
+    4,
+    4
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 34
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Annual-2022-Program-Authorization.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    325,
+    324
+   ],
+   "picture_items": [
+    4,
+    3
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 22,
+    "picture pieces joined into one figure": 1
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Annual-2023-Program-Authorization.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    188,
+    187
+   ],
+   "picture_items": [
+    5,
+    4
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 32,
+    "picture pieces joined into one figure": 1
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Annual-2024-Program-Authorization.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Annual-2025-Program-Authorization.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    30,
+    30
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 16
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Initial-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-21",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 14
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Initial-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-21",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    2,
+    2
+   ],
+   "picture_items": [
+    2,
+    2
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 26
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Initial-Program-Authorization.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.18.3-1",
+    "7.2-2",
+    "7.2-21",
+    "7.2-22",
+    "7.2-24",
+    "7.2-30",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.18.3-1",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-30",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    696,
+    696
+   ],
+   "picture_items": [
+    3,
+    3
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 24
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Initial-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.2-43",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.2-43",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 25
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-Initial-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-21",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 11
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR1-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    3,
+    3
+   ],
+   "picture_items": [
+    2,
+    2
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 24
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR1-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.2-2",
+    "7.2-22",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.2-2",
+    "7.2-22",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    13,
+    13
+   ],
+   "picture_items": [
+    13,
+    13
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 45
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR1-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.2-2",
+    "7.2-22",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.2-2",
+    "7.2-22",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR1-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.2-2",
+    "7.2-22",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.2-2",
+    "7.2-22",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 8
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR10-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR10-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.2-10",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.2-43",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.2-10",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.2-43",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    157,
+    157
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 55
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR10-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.2-10",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.2-10",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 43
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR10-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR11-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR11-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.2-10",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.2-43",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.2-10",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.2-43",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 46
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR11-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 21
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR11-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 24
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR12-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 13
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR12-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-3"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-3"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR12-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    6,
+    6
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 19
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR12-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR13-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 19
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR13-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    6,
+    6
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 14
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR13-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.2-20",
+    "7.21.4.1-1",
+    "7.21.7-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.2-20",
+    "7.21.4.1-1",
+    "7.21.7-2"
+   ],
+   "review_items": [
+    18,
+    18
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 17
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR13-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR14-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 19
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR14-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 14
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR14-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.2-20",
+    "7.21.4.1-1",
+    "7.21.7-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.2-20",
+    "7.21.4.1-1",
+    "7.21.7-2"
+   ],
+   "review_items": [
+    18,
+    18
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 11
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR14-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 10
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR15-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-3"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-3"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 15
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR15-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 10
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR15-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-3"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-3"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 14
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR15-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 10
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR16-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 15
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR16-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 8
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR16-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 15
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR16-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 10
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR17-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 10
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR17-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 8
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR17-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 14
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR17-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR18-Committee-Votes-Tools.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR18-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 7
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR18-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 24
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR18-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.5-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.5-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 8
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR19-Comparative-Print.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 8
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR2-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 13
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR2-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-1",
+    "7.1-10",
+    "7.1-2",
+    "7.2-10",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 60
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR2-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    3,
+    3
+   ],
+   "picture_items": [
+    2,
+    2
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 19
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR2-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    3,
+    3
+   ],
+   "picture_items": [
+    2,
+    2
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 17
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR3-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 29
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR3-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    13,
+    13
+   ],
+   "picture_items": [
+    13,
+    13
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 79
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR3-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 20
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR3-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 6
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR4-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-3",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-3",
+    "7.18.3-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 21
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR4-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 28
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR4-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    2,
+    2
+   ],
+   "picture_items": [
+    2,
+    2
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 13
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR4-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 11
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR5-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 23
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR5-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 20
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR5-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    2,
+    2
+   ],
+   "picture_items": [
+    2,
+    2
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 13
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR5-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.18.3-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 21
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR6-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 10
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR6-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    2,
+    1
+   ],
+   "picture_items": [
+    2,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9,
+    "picture pieces joined into one figure": 1
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR6-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR6-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 23
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR7-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 10
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR7-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 8
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR7-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34",
+    "7.21.4.1-1",
+    "7.21.4.2-2"
+   ],
+   "review_items": [
+    3,
+    3
+   ],
+   "picture_items": [
+    3,
+    3
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 35
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR7-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    2,
+    2
+   ],
+   "picture_items": [
+    2,
+    2
+   ],
+   "changes": {},
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR8-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 11
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR8-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 8
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR8-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 13
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR8-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR9-Committee-Votes.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    2,
+    2
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR9-Comparative-Print-Project.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 6
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR9-Standardized-Formats.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 13
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Clerk-QR9-Unique-ID.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "Exchange-of-Letters-CHA-and-Clerk-Name-Change-DataTaskForce-June2022.pdf",
+   "set": "usgpo/innovation",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.2-22",
+    "7.2-33",
+    "7.2-34"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.2-22",
+    "7.2-33",
+    "7.2-34"
+   ],
+   "review_items": [
+    3,
+    3
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 9
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CHEY-2025-01-07_packet-9.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 310
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CHEY-2025-06-02_packet-11.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-9",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 33
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CHEY-2025-06-02_packet-36.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-22",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34"
+   ],
+   "review_items": [
+    2,
+    2
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 31
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CHEY-2026-01-06_packet-20.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-9"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-9"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 28
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CHEY-2026-02-02_Minutes.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-9"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-9"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 12
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "CHEY-2026-04-07_packet-39.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-10",
+    "7.1-9",
+    "7.2-2",
+    "7.2-24",
+    "7.2-33",
+    "7.2-34"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 18
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "2025.10.10_reed-ave-corridor-6th-pennypresentation.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1"
+   ],
+   "review_items": [
+    1143,
+    63
+   ],
+   "picture_items": [
+    1142,
+    62
+   ],
+   "changes": {
+    "picture pieces joined into one figure": 1080
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "bopu-budget-fy-2026-agenda.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.21.4.1-1"
+   ],
+   "review_items": [
+    0,
+    0
+   ],
+   "picture_items": [
+    0,
+    0
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 18
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "fc-08-05-25-agenda.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-9"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-9"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 45
+   },
+   "pages_differing": 0
+  },
+  {
+   "file": "ws-10-24-25-agenda.pdf",
+   "set": "cheyenne-archives",
+   "rules_failing_before_change": [
+    "5-1",
+    "7.1-9"
+   ],
+   "rules_failing_after_change": [
+    "5-1",
+    "7.1-9"
+   ],
+   "review_items": [
+    1,
+    1
+   ],
+   "picture_items": [
+    1,
+    1
+   ],
+   "changes": {
+    "blank paragraphs made artifacts": 4
+   },
+   "pages_differing": 0
+  }
+ ]
+}

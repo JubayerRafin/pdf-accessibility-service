@@ -180,6 +180,8 @@ class RepairPlan(BaseModel):
     coverage: float | None = None  # share of visible text the author's tree held
     changes: dict[str, int] = Field(default_factory=dict)
     kept: dict[str, int] = Field(default_factory=dict)  # author structure kept, by type
+    # author elements taken out on purpose (blank paragraphs, picture pieces joined), by type
+    removed: dict[str, int] = Field(default_factory=dict)
     items: list[RepairItem] = Field(default_factory=list)
     reviewed_alts: dict[str, str] = Field(default_factory=dict)  # item id -> reviewer's text
     # item id -> AI draft and its note, used until a reviewer saves their own text (ADR 14)
@@ -575,6 +577,8 @@ class _Ctx:
     form_owner: dict[tuple[int, int], Dictionary] = field(default_factory=dict)  # form -> el
     forms_done: set[tuple[int, int]] = field(default_factory=set)
     item_elems: dict[str, Dictionary] = field(default_factory=dict)  # figure item -> element
+    removed: set[tuple[int, int]] = field(default_factory=set)  # elements taken out of the tree
+    removed_types: Counter[str] = field(default_factory=Counter)
     n_items: int = 0
     in_tree: set[tuple[int, int]] = field(default_factory=set)  # elements reachable from root
     new_heads: dict[tuple[int, int], RepairItem] = field(default_factory=dict)  # element -> item
@@ -757,6 +761,8 @@ def repair(
         for page, info in zip(pdf.pages, infos, strict=False):
             _fix_page(ctx, page, info)
         _fix_annotations(ctx, infos)
+        _drop_blank_elements(ctx, infos, page_ids)
+        _join_picture_pieces(ctx, infos, page_ids)
         _fix_figures(ctx, infos, page_ids)
         _add_headings(ctx, infos, page_ids)
         _fix_headings(ctx, infos, page_ids)
@@ -783,8 +789,9 @@ def repair(
             mark.Marked = True
         after = read_from(pdf)
         after_types = Counter(e.std or e.s for e in after.elements)
+        plan.removed = dict(sorted(ctx.removed_types.items()))
         plan.kept = {
-            k: min(v, after_types.get(k, 0))
+            k: min(v - ctx.removed_types.get(k, 0), after_types.get(k, 0))
             for k, v in sorted(before_types.items())
             if k in {"Table", "TH", "TD", "L", "LI", "Figure", "Link", "Note", *HEADINGS}
         }
@@ -1444,7 +1451,7 @@ def _fix_figures(ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, in
     index = {pid: i for i, pid in enumerate(page_ids)}
     texts: dict[int, dict[int, str]] = {}
     for el in ctx.tree.elements:
-        if el.std not in ("Figure", "Formula"):
+        if el.std not in ("Figure", "Formula") or el.obj.objgen in ctx.removed:
             continue
         if (el.alt or el.actual_text).strip():
             continue
@@ -1611,7 +1618,7 @@ def _fix_headings(ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, i
     prev = 0
     texts: dict[int, dict[int, str]] = {}
     for el in ctx.tree.elements:  # tree order is reading order
-        if el.std not in HEADINGS:
+        if el.std not in HEADINGS or el.obj.objgen in ctx.removed:
             continue
         level = int(el.std[1])
         new = 1 if prev == 0 else min(level, prev + 1)
@@ -1683,6 +1690,259 @@ def _fix_layers(ctx: _Ctx) -> None:
         if not str(conf.get("/Name", "")).strip():
             conf.Name = String("Default" if n == 0 else f"Layers {n}")
             ctx.changes["layer configurations named"] += 1
+
+
+# ------------------------------------------------- blank elements and picture pieces
+
+# Text elements a screen reader announces even when they hold nothing: Word writes one for
+# every empty line, so a reader hears "blank" between paragraphs.
+_BLANK_TYPES = frozenset({"P", "H", *HEADINGS, "Span", "Div"})
+_BLANK_KINDS = frozenset({"text", "path", "shading"})  # no picture, no form group
+PIECE_SIDE = 12.0  # a figure narrower than this (points) is a piece of a drawing...
+PIECE_AREA = 400.0  # ...or one this small (square points)
+PIECE_GAP = 6.0  # pieces this close count as touching
+
+
+def _leaf_mcids(obj: Dictionary, page: Any) -> list[int] | None:
+    """The MCIDs an element holds on `page`, or None when it holds anything else (child
+    elements, annotations, marked content in a group or on another page)."""
+    k = obj.get("/K")
+    kids = list(k) if isinstance(k, Array) else ([] if k is None else [k])
+    out: list[int] = []
+    own_page = obj.get("/Pg")
+    for kid in kids:
+        if isinstance(kid, Dictionary):
+            if str(kid.get("/Type", "")) != "/MCR" or "/Stm" in kid or "/MCID" not in kid:
+                return None
+            pg = kid.get("/Pg", own_page)
+            if pg is None or pg.objgen != page.objgen:
+                return None
+            out.append(int(kid.MCID))
+            continue
+        try:
+            mcid = int(kid)
+        except (TypeError, ValueError):
+            return None
+        if own_page is None or own_page.objgen != page.objgen:
+            return None
+        out.append(mcid)
+    return out
+
+
+def _page_parents(ctx: _Ctx, page: pikepdf.Page) -> Array | None:
+    key = page.obj.get("/StructParents")
+    found = ctx.parents.map.get(int(key)) if key is not None else None
+    return found if isinstance(found, Array) else None
+
+
+def _detach(ctx: _Ctx, el: Element) -> bool:
+    """Take an element out of its parent's kids."""
+    parent = el.obj.get("/P")
+    if not isinstance(parent, Dictionary):
+        return False
+    kids = parent.get("/K")
+    if isinstance(kids, Dictionary):
+        if kids.objgen == el.obj.objgen:
+            parent.K = Array()
+            ctx.removed.add(el.obj.objgen)
+            ctx.removed_types[el.std] += 1
+            return True
+        return False
+    if not isinstance(kids, Array):
+        return False
+    for i, kid in enumerate(kids):
+        if isinstance(kid, Dictionary) and kid.objgen == el.obj.objgen:
+            del kids[i]
+            ctx.removed.add(el.obj.objgen)
+            ctx.removed_types[el.std] += 1
+            return True
+    return False
+
+
+def _bdc_mcid(item: Any) -> int | None:
+    if isinstance(item, pikepdf.ContentStreamInlineImage) or str(item.operator) != "BDC":
+        return None
+    if len(item.operands) < 2 or not isinstance(item.operands[1], Dictionary):
+        return None
+    try:
+        return int(item.operands[1].MCID) if "/MCID" in item.operands[1] else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _drop_blank_elements(
+    ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, int]]
+) -> None:
+    """Paragraphs and headings that hold nothing, or only spaces, leave the tree.
+
+    The page is not changed: only the mark around the spaces changes from a tag to an
+    artifact, so nothing a reader can see or select is lost.
+    """
+    index = {pid: i for i, pid in enumerate(page_ids)}
+    by_page: dict[int, list[tuple[Element, list[int]]]] = {}
+    pages = list(ctx.pdf.pages)
+    for el in ctx.tree.elements:
+        if el.std not in _BLANK_TYPES or el.children or el.objrs:
+            continue
+        if (el.alt or el.actual_text).strip() or el.obj.objgen in ctx.removed:
+            continue
+        k = el.obj.get("/K")
+        if k is None or (isinstance(k, Array) and len(k) == 0):
+            if _detach(ctx, el):  # an element with nothing in it at all
+                ctx.changes["blank paragraphs made artifacts"] += 1
+            continue
+        if not el.mcrs or len({r.page for r in el.mcrs}) != 1:
+            continue
+        pidx = index.get(el.mcrs[0].page)
+        if pidx is None or pidx >= len(infos) or not infos[pidx].reliable:
+            continue
+        mcids = _leaf_mcids(el.obj, pages[pidx].obj)
+        if mcids:
+            by_page.setdefault(pidx, []).append((el, mcids))
+    for pidx, found in sorted(by_page.items()):
+        info = infos[pidx]
+        page = pages[pidx]
+        arr = _page_parents(ctx, page)
+        if arr is None:
+            continue
+        raw = list(pikepdf.parse_content_stream(page))
+        once = Counter(m for m in map(_bdc_mcid, raw) if m is not None)
+        text = _page_text_by_mcid(info)
+        kinds: dict[int, set[str]] = {}
+        for o in info.content.ops:
+            mark = info.marks.get(o.index)
+            if mark is not None and mark.mcid is not None:
+                kinds.setdefault(mark.mcid, set()).add(o.kind)
+        blank = [
+            (el, mcids)
+            for el, mcids in found
+            if all(
+                once.get(m) == 1
+                and not text.get(m, "").strip()
+                and kinds.get(m, set()) <= _BLANK_KINDS
+                for m in mcids
+            )
+        ]
+        if not blank:
+            continue
+        wanted = {m for _, mcids in blank for m in mcids}
+        ops = [_artifact_open("layout") if _bdc_mcid(item) in wanted else item for item in raw]
+        page.obj.Contents = ctx.pdf.make_stream(pikepdf.unparse_content_stream(ops))
+        for el, mcids in blank:
+            for m in mcids:
+                if m < len(arr):
+                    arr[m] = None
+            if _detach(ctx, el):
+                ctx.changes["blank paragraphs made artifacts"] += 1
+
+
+def _boxes_by_mcid(info: _PageInfo) -> dict[int, list[tuple[float, float, float, float]]]:
+    boxes = _op_boxes(info)
+    out: dict[int, list[tuple[float, float, float, float]]] = {}
+    for op, mark in info.marks.items():
+        if mark.mcid is not None:
+            out.setdefault(mark.mcid, []).extend(boxes.get(op, []))
+    return out
+
+
+def _is_piece(b: tuple[float, float, float, float]) -> bool:
+    w, h = b[2] - b[0], b[3] - b[1]
+    return min(w, h) < PIECE_SIDE or w * h < PIECE_AREA
+
+
+def _belongs_together(a: tuple[float, ...], b: tuple[float, ...]) -> bool:
+    """One picture: one lies inside the other, or a small piece touches the other."""
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    inter = max(w, 0) * max(h, 0)
+    for x in (a, b):
+        area = (x[2] - x[0]) * (x[3] - x[1])
+        if area > 0 and inter >= 0.9 * area:
+            return True
+    if not (_is_piece(a) or _is_piece(b)):  # type: ignore[arg-type]
+        return False
+    g = PIECE_GAP
+    return a[0] - g <= b[2] and b[0] - g <= a[2] and a[1] - g <= b[3] and b[1] - g <= a[3]
+
+
+def _root(up: list[int], i: int) -> int:
+    while up[i] != i:
+        up[i] = up[up[i]]
+        i = up[i]
+    return i
+
+
+def _join_picture_pieces(
+    ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, int]]
+) -> None:
+    """Figures that are pieces of one picture become one figure.
+
+    Drawings pasted from design programs often arrive with every line as its own figure: a
+    reviewer would be asked to describe hundreds of strokes. Sibling figures on one page that
+    lie inside each other, or small pieces that touch, are joined into the first of them.
+    """
+    index = {pid: i for i, pid in enumerate(page_ids)}
+    pages = list(ctx.pdf.pages)
+    boxes: dict[int, dict[int, list[tuple[float, float, float, float]]]] = {}
+    groups: dict[tuple[tuple[int, int], int], list[tuple[Element, tuple[float, ...], bool]]] = {}
+    for el in ctx.tree.elements:
+        if el.std != "Figure" or el.children or el.objrs or el.obj.objgen in ctx.removed:
+            continue
+        if not el.mcrs or len({r.page for r in el.mcrs}) != 1:
+            continue
+        pidx = index.get(el.mcrs[0].page)
+        if pidx is None or pidx >= len(infos) or not infos[pidx].reliable:
+            continue
+        parent = el.obj.get("/P")
+        if not isinstance(parent, Dictionary) or not parent.is_indirect:
+            continue
+        mcids = _leaf_mcids(el.obj, pages[pidx].obj)
+        if not mcids:
+            continue
+        if pidx not in boxes:
+            boxes[pidx] = _boxes_by_mcid(infos[pidx])
+        own = [b for m in mcids for b in boxes[pidx].get(m, [])]
+        if not own:
+            continue
+        described = bool((el.alt or el.actual_text).strip())
+        groups.setdefault((parent.objgen, pidx), []).append((el, _union(own), described))
+    for (_, pidx), figs in groups.items():
+        if len(figs) < 2:
+            continue
+        up = list(range(len(figs)))
+        for i in range(len(figs)):
+            for j in range(i + 1, len(figs)):
+                a, b = _root(up, i), _root(up, j)
+                if a != b and _belongs_together(figs[i][1], figs[j][1]):
+                    up[b] = a
+        parts: dict[int, list[int]] = {}
+        for i in range(len(figs)):
+            parts.setdefault(_root(up, i), []).append(i)
+        page = pages[pidx]
+        arr = _page_parents(ctx, page)
+        if arr is None:
+            continue
+        for members in parts.values():
+            if len(members) < 2:
+                continue
+            with_alt = [i for i in members if figs[i][2]]
+            if len(with_alt) > 1:
+                continue  # two descriptions: two pictures, as the author said
+            keep = figs[with_alt[0] if with_alt else members[0]][0]
+            target = _kids(keep.obj)
+            own_pg = keep.obj.get("/Pg")
+            plain = isinstance(own_pg, Dictionary) and own_pg.objgen == page.obj.objgen
+            for i in members:
+                el = figs[i][0]
+                if el is keep:
+                    continue
+                for m in _leaf_mcids(el.obj, page.obj) or []:
+                    target.append(m if plain else Dictionary(Type=Name.MCR, Pg=page.obj, MCID=m))
+                    while len(arr) <= m:
+                        arr.append(None)
+                    arr[m] = keep.obj
+                if _detach(ctx, el):
+                    ctx.changes["picture pieces joined into one figure"] += 1
 
 
 def has_tag_marks(path: Path, max_pages: int = 20) -> bool:
