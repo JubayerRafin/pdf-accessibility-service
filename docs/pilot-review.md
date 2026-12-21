@@ -147,7 +147,9 @@ any file.
     America's open tool and Siteimprove start by listing every PDF on a town's site, sorted by kind and by the
     archive exception. A clerk needs that list before deciding what to send. **Done** (PR #35):
     `a11y-engine inventory` lists a town's PDFs from a sitemap, pages or links, checks each safely, and writes
-    an accessible HTML report, a CSV and JSON (runbook, "Inventory of a town's PDFs").
+    an accessible HTML report, a CSV and JSON (runbook, "Inventory of a town's PDFs"). **Since then**: the
+    crawler finds them from the site's address alone, links without `.pdf` included, and turns the list into
+    ZIPs or a pilot client's batches (ADR 21, runbook "Every PDF on a client's website").
 11. **No one-page summary to file.** Some competitors hand back a conformance summary per file. **Already
     there**: every batch ZIP holds `summary.html`, one accessible page with each file's result, and each file
     has its own report.

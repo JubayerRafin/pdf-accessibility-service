@@ -103,21 +103,55 @@ def _public(host: str) -> None:
 
 
 class Fetcher:
-    """Polite HTTP: robots.txt, one request at a time with a delay, public addresses only."""
+    """Polite HTTP: robots.txt (RFC 9309, with its Crawl-delay), one request at a time with a
+    delay per site, a pause when the site says it is busy, public addresses only, only GET."""
 
-    def __init__(self, limits: Limits, allow_private: bool = False) -> None:
+    def __init__(
+        self, limits: Limits, allow_private: bool = False, user_agent: str = USER_AGENT
+    ) -> None:
         self.limits = limits
         self.allow_private = allow_private
+        self.user_agent = user_agent
         self.client = httpx.Client(
-            headers={"User-Agent": USER_AGENT},
+            headers={"User-Agent": user_agent},
             timeout=limits.timeout_s,
             follow_redirects=False,
         )
-        self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
-        self._last = 0.0
+        self._robots: dict[str, urllib.robotparser.RobotFileParser] = {}
+        self._last: dict[str, float] = {}
+        self.requests = 0  # every request sent, robots.txt included
+        self.sleep: Callable[[float], None] = time.sleep  # tests replace it
 
     def close(self) -> None:
         self.client.close()
+
+    def robots(self, origin: str) -> urllib.robotparser.RobotFileParser:
+        """The site's rules. RFC 9309: a 4xx answer means no rules; a 5xx answer or no answer
+        means the site can't say, so nothing is read there."""
+        if origin not in self._robots:
+            rp = urllib.robotparser.RobotFileParser()
+            try:
+                r = self._get(f"{origin}/robots.txt", check=False)
+                if 200 <= r.status_code < 300:
+                    rp.parse(r.text[:500_000].splitlines())
+                elif 400 <= r.status_code < 500:
+                    rp.parse([])
+                else:
+                    rp.parse(["User-agent: *", "Disallow: /"])
+            except Refused:
+                rp.parse([])  # the page itself is refused for the same reason
+            except httpx.HTTPError:
+                rp.parse(["User-agent: *", "Disallow: /"])
+            self._robots[origin] = rp
+        return self._robots[origin]
+
+    def delay(self, origin: str) -> float:
+        """Seconds between requests to one site: ours, or the site's Crawl-delay if longer."""
+        asked = self._robots[origin].crawl_delay(self.user_agent) if origin in self._robots else 0
+        try:
+            return max(self.limits.delay_s, float(asked or 0))
+        except (TypeError, ValueError):
+            return self.limits.delay_s
 
     def _check(self, url: str) -> None:
         u = urlparse(url)
@@ -125,36 +159,47 @@ class Fetcher:
             raise Refused(f"only web addresses are read: {url}")
         if not self.allow_private:
             _public(u.hostname)
-        origin = f"{u.scheme}://{u.netloc}"
-        if origin not in self._robots:
-            rp: urllib.robotparser.RobotFileParser | None = urllib.robotparser.RobotFileParser()
-            try:
-                r = self._get(f"{origin}/robots.txt", check=False)
-                assert rp is not None
-                rp.parse(r.text.splitlines() if r.status_code == 200 else [])
-            except (httpx.HTTPError, Refused):
-                rp = None
-            self._robots[origin] = rp
-        rp = self._robots[origin]
-        if rp is not None and not rp.can_fetch(USER_AGENT, url):
+        rp = self.robots(f"{u.scheme}://{u.netloc}")
+        if not rp.can_fetch(self.user_agent, url):
             raise Refused(f"the site's robots.txt asks tools not to read {u.path}")
 
-    def _wait(self) -> None:
-        gap = self.limits.delay_s - (time.monotonic() - self._last)
+    def _wait(self, url: str) -> None:
+        u = urlparse(url)
+        origin = f"{u.scheme}://{u.netloc}"
+        gap = self.delay(origin) - (time.monotonic() - self._last.get(origin, -1e9))
         if gap > 0:
-            time.sleep(gap)
-        self._last = time.monotonic()
+            self.sleep(gap)
+        self._last[origin] = time.monotonic()
+        self.requests += 1
+
+    def _busy_pause(self, r: httpx.Response) -> float | None:
+        """How long to wait when the site says it is busy (429 or 503), at most two minutes."""
+        if r.status_code not in (429, 503):
+            return None
+        value = r.headers.get("retry-after", "").strip()
+        if value.isdigit():
+            return min(float(value), 120.0)
+        when = _http_date_time(value)
+        if when is not None:
+            return min(max((when - datetime.now(UTC)).total_seconds(), 0.0), 120.0)
+        return 30.0
 
     def _get(self, url: str, check: bool = True) -> httpx.Response:
-        for _ in range(5):  # follow redirects ourselves, checking each address
+        paused = False
+        for _ in range(6):  # follow redirects ourselves, checking each address
             if check:
                 self._check(url)
             elif not self.allow_private:
                 _public(urlparse(url).hostname or "")
-            self._wait()
+            self._wait(url)
             r = self.client.get(url)
             if r.is_redirect and "location" in r.headers:
                 url = urljoin(url, r.headers["location"])
+                continue
+            pause = self._busy_pause(r)
+            if pause is not None and not paused:
+                paused = True
+                self.sleep(pause)
                 continue
             return r
         raise Refused(f"too many redirects: {url}")
@@ -164,15 +209,77 @@ class Fetcher:
         r.raise_for_status()
         return r.text[:5_000_000]
 
-    def download(self, url: str, dest: Path) -> tuple[int, str]:
-        """Save a file, stopping at the size limit. Returns (bytes, Last-Modified date)."""
-        cap = self.limits.max_mb * 1024 * 1024
-        for _ in range(5):
+    def open(
+        self,
+        url: str,
+        read_text: Callable[[str], bool],
+        max_bytes: int = 5_000_000,
+        known: Callable[[str], bool] | None = None,
+    ) -> Opened:
+        """One GET. The body is read only when `read_text(content type)` says so (a page or a
+        sitemap), up to `max_bytes`; for anything else only its first kilobyte is read, which
+        is enough to tell a PDF, and the connection is closed. A redirect to an address that
+        `known` says was already read is not followed (status 0)."""
+        paused = False
+        for _ in range(6):
             self._check(url)
-            self._wait()
+            self._wait(url)
             with self.client.stream("GET", url) as r:
                 if r.is_redirect and "location" in r.headers:
                     url = urljoin(url, r.headers["location"])
+                    if known is not None and known(url):
+                        return Opened(url=url, status=0, content_type="")
+                    continue
+                pause = self._busy_pause(r)
+                if pause is not None and not paused:
+                    paused = True
+                    self.sleep(pause)
+                    continue
+                ctype = r.headers.get("content-type", "").split(";")[0].strip().lower()
+                length = r.headers.get("content-length", "")
+                out = Opened(
+                    url=url,
+                    status=r.status_code,
+                    content_type=ctype,
+                    length=int(length) if length.isdigit() else None,
+                    file_name=_disposition_name(r.headers.get("content-disposition", "")),
+                    last_modified=_http_date(r.headers.get("last-modified", "")),
+                )
+                if r.status_code >= 400:
+                    return out
+                body = bytearray()
+                cap = max_bytes if read_text(ctype) else 1024
+                for chunk in r.iter_bytes():
+                    body += chunk
+                    if len(body) >= cap:
+                        break
+                out.head = bytes(body[:1024])
+                if read_text(ctype):
+                    out.body = bytes(body[:max_bytes])
+                    out.text = bytes(body[:max_bytes]).decode(r.encoding or "utf-8", "replace")
+                return out
+        raise Refused(f"too many redirects: {url}")
+
+    def download(self, url: str, dest: Path) -> tuple[int, str]:
+        """Save a file, stopping at the size limit. Returns (bytes, Last-Modified date)."""
+        size, modified, _ = self.download_named(url, dest)
+        return size, modified
+
+    def download_named(self, url: str, dest: Path) -> tuple[int, str, str]:
+        """Like `download`, also returning the file name the server gives, if any."""
+        cap = self.limits.max_mb * 1024 * 1024
+        paused = False
+        for _ in range(6):
+            self._check(url)
+            self._wait(url)
+            with self.client.stream("GET", url) as r:
+                if r.is_redirect and "location" in r.headers:
+                    url = urljoin(url, r.headers["location"])
+                    continue
+                pause = self._busy_pause(r)
+                if pause is not None and not paused:
+                    paused = True
+                    self.sleep(pause)
                     continue
                 r.raise_for_status()
                 size = 0
@@ -182,8 +289,52 @@ class Fetcher:
                         if size > cap:
                             raise Refused(f"larger than {self.limits.max_mb} MB")
                         fh.write(chunk)
-                return size, _http_date(r.headers.get("last-modified", ""))
+                return (
+                    size,
+                    _http_date(r.headers.get("last-modified", "")),
+                    _disposition_name(r.headers.get("content-disposition", "")),
+                )
         raise Refused(f"too many redirects: {url}")
+
+
+@dataclass
+class Opened:
+    """What one GET answered: where it ended, what it is, and the page text if one was read."""
+
+    url: str
+    status: int
+    content_type: str
+    length: int | None = None
+    file_name: str = ""
+    last_modified: str = ""
+    head: bytes = b""
+    body: bytes = b""  # what was read, when the text was asked for
+    text: str | None = None
+
+
+def _disposition_name(value: str) -> str:
+    """The file name in a Content-Disposition header (filename* first), or ""."""
+    m = re.search(r"filename\*\s*=\s*[^']*'[^']*'([^;]+)", value, re.I)
+    if m:
+        from urllib.parse import unquote
+
+        return unquote(m.group(1).strip().strip('"'))
+    m = re.search(r'filename\s*=\s*"([^"]*)"', value, re.I) or re.search(
+        r"filename\s*=\s*([^;]+)", value, re.I
+    )
+    return m.group(1).strip() if m else ""
+
+
+def _http_date_time(value: str) -> datetime | None:
+    from email.utils import parsedate_to_datetime
+
+    try:
+        when = parsedate_to_datetime(value) if value else None
+    except (TypeError, ValueError):
+        return None
+    if when is not None and when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    return when
 
 
 def _http_date(value: str) -> str:

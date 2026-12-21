@@ -210,6 +210,41 @@ area marked as archived, they may fall under the ADA Title II archive exception,
 It never calls a file "compliant". Limits: `--max-files` (500), `--max-mb` (50), `--delay` (1 s). Each file is
 read in a limited child process; addresses on private networks are refused.
 
+## Every PDF on a client's website
+
+`crawl` finds the PDFs a website links to from its address alone (ADR 21): robots.txt and its sitemaps, then the
+site's own pages from the home page, one request a second or slower if the site asks. Links without `.pdf` (a
+CivicPlus `/DocumentCenter/View/123/Name`) are asked once what they are. Nothing is signed in to and no form is
+sent.
+
+```bash
+uv run a11y-engine crawl www.example-town.gov --out crawl/example-town
+```
+
+It writes `pdfs.txt` (one address a line), `pdfs.csv` (the page that links each file, the link's words, how it
+was recognised), `other-documents.csv` (Word, Excel, PowerPoint) and `crawl.json` (the summary, the limit that
+stopped it, errors). PDFs on other sites are listed but left out; the summary names their hosts. If one is the
+town's own agenda system, crawl again with `--pdfs-from agendas.vendor.com`. Limits: `--max-pages` (2,000),
+`--max-pdfs` (2,000), `--max-depth` (20 clicks), `--max-minutes` (60), `--delay` (1 s); `--also-host` for
+another host that is the same site, `--subdomains` to walk them too, `--contact` to tell site owners how to
+reach you.
+
+Then, with the town's agreement on what to fix:
+
+```bash
+# the inventory report from the same list
+uv run a11y-engine inventory --urls-file crawl/example-town/pdfs.txt --out inventory/example-town
+# ZIPs for the upload page, one per batch (50 files, 200 MB)
+uv run a11y-engine batch-from-list crawl/example-town/pdfs.txt --out crawl/example-town --zip
+# or straight into a pilot client's batches on the server (run where the engine's settings are)
+uv run a11y-engine batch-from-list crawl/example-town/pdfs.txt --out crawl/example-town --client CLIENT_ID
+```
+
+Cut `pdfs.txt` down first to send only some files. The fetch keeps only real PDFs, drops copies of a file
+already kept, and writes `fetched.csv` with each address's result. With `--client`, files over the client's
+daily limits go to `left-over.txt`; run `batch-from-list` on it another day. `inventory --crawl SITE` does the
+crawl and the inventory in one run.
+
 ## Evaluation
 
 ```bash
