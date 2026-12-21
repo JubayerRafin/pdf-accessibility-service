@@ -54,15 +54,16 @@ flowchart LR
   CPU by Docling, each grid checked against SLANet-plus, and filled with the page's own text,
   [ADR 11](decisions/0011-tables-on-cpu.md)), **judgment**
   (Claude alt text drafts and reading-order check, only when a key is set), **structure** (the tag writer;
-  [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (font Unicode maps first, then title,
-  language, DisplayDocTitle, MarkInfo, tab order, same-width free fonts for fonts the file doesn't carry;
-  [ADR 11](decisions/0011-embed-free-fonts.md)), **validate** (drawing operators unchanged, pixels unchanged
+  [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (font Unicode maps first, then empty glyphs
+  for letters a subset font lacks, title, language, DisplayDocTitle, MarkInfo, tab order, layer names, same-width
+  free fonts for fonts the file doesn't carry; [ADR 11](decisions/0011-embed-free-fonts.md),
+  [ADR 18](decisions/0018-remaining-verapdf-failures.md)), **validate** (drawing operators unchanged, pixels unchanged
   except letter outlines of embedded fonts, checked letter by letter, text unchanged or improved by font maps,
   veraPDF again, no newly failing rules, PDF/UA identifier only when nothing else
   fails), **review** and **deliver**.
 - Files that already have tags are **repaired**: the author's tree is kept and what is missing is added
   (content outside the tree, links, standard meanings for custom types, description placeholders, heading
-  levels, note IDs), or **rebuilt** from scratch when the tree holds under half of the text and has no tables
+  levels, note IDs, table rows that don't line up, cells and list bodies PDF/UA asks for; ADR 18), or **rebuilt** from scratch when the tree holds under half of the text and has no tables
   or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). Paragraphs the author left plain that look like
   headings on the page (bigger type, bold or underlined numbered or capital lines) become headings inside the
   author's tags, the unsure ones for the reviewer to keep or turn back

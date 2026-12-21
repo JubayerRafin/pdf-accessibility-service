@@ -41,6 +41,7 @@ import pikepdf
 from pikepdf import Array, Dictionary, Name, Operator, String
 from pydantic import BaseModel, Field
 
+from a11y_engine.structure import repair_rules
 from a11y_engine.structure.content import TEXT_OPS, PageContent, read_ops, read_pages
 from a11y_engine.structure.plan import PLACEHOLDER_ALT, StructurePlan
 from a11y_engine.structure.tag_headings import TextElem, find_headings, underline_rules
@@ -58,7 +59,7 @@ from a11y_engine.structure.tree import (
 Route = Literal["repair", "rebuild"]
 ItemKind = Literal[
     "figure_alt", "new_paragraph", "new_figure", "role_guess", "heading_level", "drawing",
-    "unreadable_page", "form_fields", "new_heading",
+    "unreadable_page", "form_fields", "structure_fix", "new_heading",
 ]  # fmt: skip
 
 REBUILD_COVERAGE = 0.5  # rebuild when the tree holds less than half of the visible text
@@ -161,6 +162,7 @@ class RepairItem(BaseModel):
             "drawing": "a large drawing had no tag and is now decoration; check it is not a chart",
             "unreadable_page": "this page could not be read in full; check its tags by hand",
             "form_fields": "form fields are named and tagged in the forms step",
+            "structure_fix": "the author's table or list was completed; check it reads right",
             "new_heading": "a paragraph that looks like a heading is now one; check it is",
             "new_figure": "a picture had no tag and is now a figure",
             "figure_alt": "",
@@ -574,6 +576,7 @@ class _Ctx:
     forms_done: set[tuple[int, int]] = field(default_factory=set)
     item_elems: dict[str, Dictionary] = field(default_factory=dict)  # figure item -> element
     n_items: int = 0
+    in_tree: set[tuple[int, int]] = field(default_factory=set)  # elements reachable from root
     new_heads: dict[tuple[int, int], RepairItem] = field(default_factory=dict)  # element -> item
 
     def item(self, kind: ItemKind, **kw: Any) -> RepairItem:
@@ -592,7 +595,9 @@ def _new_elem(ctx: _Ctx, role: str, parent: Any, page: Any, **extra: Any) -> Dic
     d = Dictionary(Type=Name.StructElem, S=Name("/" + role), P=parent, K=Array(), **extra)
     if page is not None:
         d.Pg = page
-    return ctx.pdf.make_indirect(d)
+    d = ctx.pdf.make_indirect(d)
+    ctx.in_tree.add(d.objgen)
+    return d
 
 
 def _container(ctx: _Ctx) -> Dictionary:
@@ -736,6 +741,7 @@ def repair(
             pdf.Root.StructTreeRoot = root
         assert isinstance(root, Dictionary)
         ctx = _Ctx(pdf, tree, root, _ParentTree(root), plan)
+        ctx.in_tree = {e.obj.objgen for e in tree.elements if e.obj.is_indirect}
         if made_root:
             ctx.changes["structure tree built from existing marks"] += 1
             _container(ctx)
@@ -756,6 +762,12 @@ def repair(
         _fix_headings(ctx, infos, page_ids)
         _fix_notes(ctx)
         _fix_layers(ctx)
+        repair_rules.drop_artifact_elements(ctx, infos, page_ids)
+        repair_rules.fix_children(ctx)
+        repair_rules.fix_link_parents(ctx)
+        repair_rules.fix_table_rows(ctx, infos, page_ids)
+        repair_rules.tag_nested_blank_marks(ctx)
+        repair_rules.sync_parent_tree(ctx)
         if ctx.rolemap_add:
             rm = root.get("/RoleMap")
             if not isinstance(rm, Dictionary):
@@ -930,7 +942,14 @@ def _fix_page(ctx: _Ctx, page: pikepdf.Page, info: _PageInfo) -> None:
     # 1. marked content the tree lost track of: attach it again, no page change needed
     for mcid, ops in sorted(dangling.items(), key=lambda kv: min(kv[1])):
         known = arr[mcid] if mcid < len(arr) else None
-        if isinstance(known, Dictionary) and "/S" in known:
+        # The parent tree may point at an element the tree itself no longer reaches (an
+        # orphan left by the authoring tool): that one doesn't count, a new element does.
+        if (
+            isinstance(known, Dictionary)
+            and "/S" in known
+            and known.is_indirect
+            and known.objgen in ctx.in_tree
+        ):
             _kids(known).append(mcid)
             ctx.changes["lost marked content attached again"] += 1
             for i in ops:

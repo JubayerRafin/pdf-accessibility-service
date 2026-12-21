@@ -79,6 +79,7 @@ export interface RepairItem {
     | "heading_level"
     | "drawing"
     | "unreadable_page"
+    | "structure_fix"
     | "new_heading";
   page: number | null;
   text: string;

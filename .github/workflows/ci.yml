@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Free fonts with the same widths (as in the engine image)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35
       - run: uv sync --frozen
       # Docling's table models (about 500 MB), cached between runs
       - uses: actions/cache@v4
@@ -159,7 +159,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Free fonts with the same widths (as in the engine image)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-urw-base35
       - run: cd engine && uv sync --frozen
       # Docling's table models (about 500 MB), cached between runs
       - uses: actions/cache@v4
@@ -254,7 +254,7 @@ jobs:
           _engine('paddle', '', 3)  # PaddleOCR's models load too
           "
           docker image ls a11y-engine
-          docker run --rm a11y-engine /app/.venv/bin/python -c "from a11y_engine.pdf.embed_fonts import available_fonts as f; n = len(f()); print(n, 'free fonts'); assert n == 20"
+          docker run --rm a11y-engine /app/.venv/bin/python -c "from a11y_engine.pdf.embed_fonts import available_fonts as f; n = len(f()); print(n, 'free fonts'); assert n == 36"
       - name: Website image builds
         run: docker build -f apps/web/Dockerfile -t pdf-a11y-web .
       # The single-server stack (deploy/compose.yaml) with Postgres, Redis, the API, one worker and

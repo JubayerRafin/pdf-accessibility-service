@@ -119,6 +119,16 @@ The page says the file never leaves the device. That is backed by the Content Se
   states, so no letter can move. Then `letter_check` in `structure/verify.py` renders each changed page before
   and after and compares every letter at its own size (ink, shape, lean); a font whose letters look different
   is put back. Try it: `eval/scripts/letter_check_eval.py real` shows what the engine embeds and gives up on.
+- **What is left after that** (ADR 18): every remaining veraPDF failure on the benchmark was grouped by rule and
+  cause, and each cause got a fix only if the page stays pixel-identical and nothing of the author's is lost.
+  Subset fonts missing a space glyph get an empty one with the stated width (`pdf/font_programs.py`; a missing
+  glyph draws an empty .notdef anyway). Standard fonts fall back to URW's Nimbus fonts, which have Adobe's exact
+  Times and Helvetica widths, and Georgia gets Gelasio. Author tables whose rows don't line up get a ColSpan
+  for one-cell rows and empty cells placed by position for short rows; stray children of rows and list items
+  get the TD or LBody PDF/UA asks for (`structure/repair_rules.py`). Whatever still fails gets a plain reason in
+  the review console (`pipeline/explain.py`).
+  **Say it:** "I measured what was left, grouped it by cause, and fixed only the causes I could prove don't
+  change the page. For the rest, the reviewer gets the reason instead of a red number."
 - **Scanned pages** (`ocr/`, ADR 16): a page with almost no real text and a picture over half of it is a
   scan. It is rendered at 300 dpi and read by Tesseract; if Tesseract's confidence is low (noisy faxes, forms),
   PaddleOCR reads it again. The words go in as an invisible text layer: text render mode 3, a one-glyph font

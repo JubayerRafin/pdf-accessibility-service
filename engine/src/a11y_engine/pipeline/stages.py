@@ -24,12 +24,14 @@ from a11y_engine.forms import FormPlan, apply_forms
 from a11y_engine.llm.client import JudgmentClient
 from a11y_engine.pdf import integrity
 from a11y_engine.pdf.embed_fonts import EmbedReport, embed_fonts_checked
+from a11y_engine.pdf.font_programs import GlyphReport, add_missing_glyphs
 from a11y_engine.pdf.fonts import fix_fonts
 from a11y_engine.pdf.intake import IntakeError, inspect
 from a11y_engine.pdf.safety import SafetyLimits
 from a11y_engine.pdf.settings_fix import apply_settings_fixes
 from a11y_engine.pdf.uaid import IDENTIFIER_RULE, add_pdfua_identifier
 from a11y_engine.pipeline.base import JobContext, StageResult, StageStatus
+from a11y_engine.pipeline.explain import explain
 from a11y_engine.sandbox import memory_room_mb, trim_memory
 from a11y_engine.structure.content import read_pages
 from a11y_engine.structure.judgment import draft_repair_alts, run_judgment
@@ -569,15 +571,23 @@ class SettingsStage:
         fonts_out = ctx.next_path("fonts")
         fonts = fix_fonts(ctx.current_path, fonts_out)
         ctx.facts["fonts"] = fonts
+        glyphs_out = ctx.next_path("glyphs")
+        glyphs = add_missing_glyphs(fonts_out, glyphs_out)
+        ctx.facts["glyphs"] = glyphs
+        if glyphs.changed:
+            fonts_out = glyphs_out
         report = apply_settings_fixes(fonts_out, out, ctx.original_name, title, lang, choose_from)
         ctx.facts["settings"] = report
         ctx.current_path = out
         n = len(report.changes)
         data = report.as_dict()
         data["fonts"] = fonts.as_dict()
+        data["glyphs"] = glyphs.as_dict()
         summary = f"{n} setting(s) changed"
         if fonts.tounicode_added:
             summary += f"; text maps added or completed for {len(fonts.tounicode_added)} font(s)"
+        if glyphs.changed:
+            summary += f"; empty letters added to {len(glyphs.fixed)} embedded font(s)"
         if fonts.ligatures_mapped:
             summary += (
                 f"; joined letters given their letters in {len(fonts.ligatures_mapped)} font(s)"
@@ -746,6 +756,11 @@ class ReviewStage:
             summary += f" {len(items)} item(s) to check before approval."
         emb = ctx.facts.get("embedded_fonts")
         notes = emb.open_items() if isinstance(emb, EmbedReport) else []
+        glyphs = ctx.facts.get("glyphs")
+        if isinstance(glyphs, GlyphReport):
+            notes += glyphs.open_items()
+        after = ctx.facts.get("after")
+        notes += explain(after if isinstance(after, VeraReport) else None, ctx.current_path)
         return StageResult(
             self.name, StageStatus.DONE, summary, {"open_items": items, "notes": notes}
         )
