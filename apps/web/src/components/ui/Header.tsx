@@ -1,4 +1,5 @@
 import { ReduceMotionToggle } from "@/components/motion/ReduceMotionToggle";
+import { PRICING_LIVE } from "@/lib/pricing-page";
 
 export function Header() {
   return (
@@ -28,6 +29,13 @@ export function Header() {
                 Guides
               </a>
             </li>
+            {PRICING_LIVE && (
+              <li>
+                <a className="inline-block py-2 hover:text-text" href="/pricing">
+                  Pricing
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
         <ReduceMotionToggle />

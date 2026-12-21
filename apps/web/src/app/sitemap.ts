@@ -1,12 +1,17 @@
 import type { MetadataRoute } from "next";
 
 import { GUIDES, guidePath } from "@/lib/guides";
+import { PRICING_LIVE } from "@/lib/pricing-page";
 import { absolute } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absolute("/"), changeFrequency: "monthly", priority: 1 },
     { url: absolute("/guides"), changeFrequency: "monthly", priority: 0.8 },
+    // listed only once the owner has set prices and published them (src/content/pricing.ts)
+    ...(PRICING_LIVE
+      ? [{ url: absolute("/pricing"), changeFrequency: "monthly" as const, priority: 0.8 }]
+      : []),
     ...GUIDES.map((g) => ({
       url: absolute(guidePath(g.slug)),
       lastModified: g.checked,

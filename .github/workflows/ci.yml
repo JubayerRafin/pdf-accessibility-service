@@ -130,6 +130,20 @@ jobs:
               --output=json --output-path=".lighthouse-devtools/run-$i.json" --quiet
           done
           node scripts/lighthouse-summary.mjs --dir .lighthouse-devtools
+      # The pricing page stays a 404 until the owner sets prices (apps/web/src/content/pricing.ts).
+      # This rebuild shows it with example values (or the owner's draft) so axe, the browser tests
+      # and Lighthouse still check it on every change. Runs last: it replaces the build above.
+      - name: Pricing page (preview build with example values)
+        working-directory: apps/web
+        env:
+          PRICING_PREVIEW: "1"
+        run: |
+          pkill -f "next start" || true
+          pkill -f next-server || true
+          pnpm build
+          pnpm test:e2e e2e/pricing.spec.ts
+          npx --yes @lhci/cli@0.18.0 autorun --config=lighthouserc.pricing.json
+          node scripts/lighthouse-summary.mjs --dir .lighthouseci-pricing
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -138,6 +152,7 @@ jobs:
           path: |
             apps/web/test-results
             apps/web/.lighthouseci
+            apps/web/.lighthouseci-pricing
             apps/web/.lighthouse-devtools
 
   eval-small:
