@@ -42,6 +42,14 @@ FLAG_TEXT = {
     "no_options": "the choices of this group have no visible labels",
     "push_button": "a button: check its name says what it does",
     "partial": "the label may be cut from a longer line; check it reads as a whole name",
+    "several": "several numbered labels or a list of codes were read together; "
+    "check which is this field's",
+    "heading": "the label looks like a section heading, not this field's name",
+    "between": "the label is under this field and may belong to the field below it",
+    "under": "the label is under this field while this page puts labels above; check it",
+    "prefix": "a short code beside the box was joined to the question above it; check the name",
+    "unreadable": "the page's text does not read as words (a font without a text map); "
+    "type the name you see",
 }
 
 

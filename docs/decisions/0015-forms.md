@@ -60,18 +60,46 @@ Form elements holding several widgets or placeholder objects (6), and 40 of them
 
 **Results** (`eval/results/forms.json`, full evaluation in CI; method in `eval/forms/README.md`). 46 public
 forms, CPU only, no Claude:
-- Files with no PDF/UA form rule failing: 6 before, 37 after. What still fails: 5 files the engine can't tag
-  (one scan, four pdf.js test files with no text), where fields get names but no Form elements, and comment
-  annotations (sticky notes, ink) on 2 files, which are not form fields. One federal form (SF-52) fails the
-  engine's final check with Docling reading its tables, as it did before this change.
-- Names on 265 hand-checked fields from 15 forms: 167 right and sent out without review, 51 right and sent to a
-  person, 32 wrong and sent to a person, 4 wrong without review, and of 11 fields with no visible label, 9 sent
-  to a person. The 4 wrong ones come from text layers with words run together or a field reading a nearby form
-  number.
+- Files with no PDF/UA form rule failing: 6 before, 39 after (37 in the first version; SF-52 and one
+  stripped federal form now pass). What still fails: 4 pdf.js test files the engine can't tag (no text),
+  where fields get names but no Form elements, and comment annotations (sticky notes, ink) on 2 files, which
+  are not form fields. One pdf.js test file (a prefilled 1040) gives no output, as in the first version.
+- Names on 265 hand-checked fields from 15 forms: 169 right and sent out without review, 52 right and sent to
+  a person, 33 wrong and sent to a person, **0 wrong without review**, and all 11 fields with no visible
+  label sent to a person.
 - Pages that changed: 0. Field dictionaries changed (other than the name and the tree link): 0. Fill results
   that differ: 0. No veraPDF rule newly failing on any file that comes out.
 
-**Not done.** Files the engine can't tag (scans, pages with no text) get names but no Form elements. Comment
+**Update 2026-12-21: no wrong name without review.** The first version sent 4 wrong names and 2 names for
+fields with no label out unchecked. Each had its own cause, and each is now fixed or sent to a person:
+
+| Field | Was named | Cause | Now |
+|---|---|---|---|
+| SF-1152 Location | "Location (City,stateandZIPcode)" | the font's glyph boxes overlap, so every gap was negative and the space glyphs were dropped | space glyphs are word breaks, and gaps are measured against each font's usual letter spacing: right |
+| SF 144 mask1, Clear | "STANDARD FORM 144 (Rev. 10/95)", "Previous Edition Usable" | the form's number and edition read as labels | form numbers, editions, stock and page numbers are never labels: no label, to a person |
+| SF 144 "Yes" (item 8) | "...: Yes - Spouse of a disabled veteran" | "Yes —" was cut from the rest of its line, then took the next choice's line | a choice ending on a dash reads on along its line; a line starting at another box is that box's choice: right |
+| SF 2808 Claim Number | "CSA" | a short code beside the box, not the question above it | the question and the code together, to a person |
+| SF 2808 Share 4 | "Shares desig" | a note under the box, cut at a hyphen | a label cut by a hyphen goes to a person |
+
+New reasons a name goes to a person (shown in plain words in the review console): a label cut by a hyphen or
+a slash, or the last line of a label that wraps; several numbered labels or a legend of codes read together
+("13. Pay Basis 16. Pay", "1 - Permanent 3 - Indefinite"); a PART or Section heading; text under a field on a
+page whose labels sit above or beside their fields (signature and date lines excepted); and a page whose text
+does not read as words of any language. A group's question is also never text printed over another field's
+box. Across all 2,614 fields of the 46 forms, 11 more names go to a person than before (531 against 520).
+
+**SF-52** failed the final check because its four fonts name every glyph by number ("G36", the TrueType glyph
+index, as the Windows PostScript driver writes them) with no text map: its text read as letters shifted by a
+constant ("6WDQGDUG" for "Standard"). The document's language could not be found, so the placeholder
+descriptions of its pictures had no language (rule 7.2-22), and every label read from its pages was gibberish
+("&RGH"). The font step now maps such glyphs through the TrueType standard glyph order and keeps the maps only
+when the text then reads as words (`pdf/fonts.py`); the settings stage adds text maps before it reads the
+title and language. SF-52 now reads "Standard Form 52 ...", gets English, passes the final check, and 79
+items wait for the reviewer, most of them its 112 field names (a spot check of the names sent out unchecked
+against the page found them right). A form whose text still doesn't read as words gets no names from its
+pages: they come from the internal field names, and each goes to a person.
+
+**Not done.** SF-52 is not in the hand-checked key. Files the engine can't tag (scans, pages with no text) get names but no Form elements. Comment
 annotations are not tagged. Required is only read from the page; a field marked required by script is not.
 Labels drawn as pictures are not read. The Required flag, field order in the AcroForm and the XFA form are
 never changed.

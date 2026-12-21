@@ -46,3 +46,14 @@ def test_choice_between_ocr_languages_for_forms() -> None:
     assert guess_between(form_en, ["en", "es"]).confidence < 0.5
     assert guess_between("1234 5678 x y", ["en", "es"]) is None
     assert guess_between(form_en, ["fr"]) is None
+
+
+def test_reads_as_words() -> None:
+    from a11y_engine.pdf.language import reads_as_words
+
+    english = "Name of the employee and the date of the action, as shown on the form. " * 4
+    shifted = "".join(chr(ord(c) - 29) if c.isalpha() else c for c in english)
+    assert reads_as_words(english) is True
+    assert reads_as_words(shifted) is False
+    assert reads_as_words("Name") is None  # too little text to tell
+    assert reads_as_words("이름과 주소를 적어 주십시오. " * 20) is True

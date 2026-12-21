@@ -366,3 +366,202 @@ def test_sf2819_radio_questions_and_check_boxes(tmp_path: Path) -> None:
     assert f["Basic-Option"].label.endswith(": Basic")
     assert f["Filer_addr"].label.startswith("4. Full name and address of person completing")
     assert f["Fam_member_a"].label == "7. Eligible family members"
+
+
+def test_sf52_unreadable_text_gets_a_text_map_and_readable_names(tmp_path: Path) -> None:
+    """SF-52's fonts name glyphs by number: without a text map every label read from the page
+    is gibberish ("&RGH"). The font step maps them; the names then come from the page."""
+    from a11y_engine.pdf.fonts import fix_fonts
+    from a11y_engine.pdf.language import reads_as_words
+    from a11y_engine.pdf.text import extract_text
+
+    src = FORMS / "SF-52.pdf"
+    plan, _ = apply_forms(src, tmp_path / "raw.pdf")
+    raw = {f.name: f for f in plan.fields}
+    # unreadable page: no label is read from it, every name goes to a person
+    assert "unreadable" in raw["ToGrade"].flags and raw["ToGrade"].needs_review
+    assert not any(
+        f.needs_review is False and f.source not in ("author", "name") for f in plan.fields
+    )
+
+    fixed = tmp_path / "fonts.pdf"
+    rep = fix_fonts(src, fixed)
+    assert len(rep.glyph_order_maps) == 4
+    assert reads_as_words("\n".join(extract_text(fixed))) is True
+    assert extract_text(fixed)[0].startswith("Standard Form 52")
+    plan, _ = apply_forms(fixed, tmp_path / "out.pdf")
+    f = {x.name: x for x in plan.fields}
+    assert f["SSN"].label == "2. Social Security Number" and not f["SSN"].needs_review
+    # the yes/no boxes of item 26 are not named by "25. Agency Use", printed over another box
+    assert f["RIFYes"].label == "26. Veterans Pref for RIF: YES"
+    # "12A. Basic Pay" under the "8. Pay Plan" box sits over the next box: a person checks it
+    assert f["FrmPayPl"].needs_review
+    # several numbered labels read as one, a legend of codes, a section heading
+    assert "several" in f["FrmPyBas"].flags and "several" in f["AgyUsCd"].flags
+    assert "heading" in f["Remarks"].flags
+    assert "partial" in f["ToPyBas"].flags  # "Basis", the second line of "21. Pay Basis"
+
+
+# ------------------------------------------------------- names a person must check
+
+
+def _line(
+    x: float,
+    y: float,
+    text: str,
+    size: float = 9.0,
+    font: str = "F",
+    step: float = 5.0,
+    overlap: float = 0.0,
+) -> list[Any]:
+    """Characters of one line: each letter `step` wide, its box drawn `overlap` wider."""
+    from a11y_engine.structure.content import Char
+
+    out = []
+    for i, ch in enumerate(text):
+        x0 = x + i * step
+        out.append(Char(ch, x0, y, x0 + step + overlap, y + size, size, font, 0))
+    return out
+
+
+def test_space_glyphs_break_words_where_letter_boxes_overlap() -> None:
+    from types import SimpleNamespace
+
+    from a11y_engine.forms.labels import phrases
+
+    # glyph boxes 1.5 pt wider than the letters (every gap negative), real space glyphs
+    chars = _line(100, 600, "(City, state and ZIP code)", overlap=1.5)
+    got = phrases(SimpleNamespace(chars=chars), [])  # type: ignore[arg-type]
+    assert [p.text for p in got] == ["(City, state and ZIP code)"]
+    # no space glyphs: a gap 2 pt wider than the usual (negative) one is still a break
+    chars = _line(100, 600, "stateand", overlap=1.5)
+    for c in chars[5:]:
+        c.x0 += 2.0
+        c.x1 += 2.0
+    got = phrases(SimpleNamespace(chars=chars), [])  # type: ignore[arg-type]
+    assert [p.text for p in got] == ["state and"]
+
+
+def test_a_space_drawn_over_a_letter_is_not_a_word_break() -> None:
+    from types import SimpleNamespace
+
+    from a11y_engine.forms.labels import phrases
+    from a11y_engine.structure.content import Char
+
+    chars = _line(100, 600, "immatriculation")
+    o = chars[-2]  # a stray space from other text, drawn over the "o"
+    chars.insert(-1, Char(" ", o.x0 + 1.0, 600.4, o.x0 + 3.5, 610, 9.0, "F", 0))
+    got = phrases(SimpleNamespace(chars=chars), [])  # type: ignore[arg-type]
+    assert [p.text for p in got] == ["immatriculation"]
+
+
+def test_form_furniture_is_not_a_label() -> None:
+    from a11y_engine.forms.labels import furniture
+
+    for t in (
+        "STANDARD FORM 144 (Rev. 10/95)",
+        "Previous Edition Usable",
+        "VA FORM 10-2409",
+        "NSN 7540-00-634-4101",
+        "OMB No. 3206-0172",
+        "Page 2 of 3",
+        "Rev. 7/91",
+    ):
+        assert furniture(t), t
+    for t in ("Form type", "Form number", "Name", "Page", "Revision date", "Department or agency"):
+        assert not furniture(t), t
+
+
+def test_doubtful_labels_are_flagged() -> None:
+    from a11y_engine.forms.labels import _doubts
+    from a11y_engine.forms.plan import FLAG_TEXT, FormField
+
+    def f(label: str) -> FormField:
+        return FormField(id="f1", name="x", kind="text", label=label, source="above")
+
+    assert _doubts(f("13.Pay Basis 16. Pay")) == ["several"]
+    assert _doubts(f("1 - Permanent 3 - Indefinite")) == ["several"]
+    assert _doubts(f("PART E - Employee Resignation/Retirement")) == ["heading"]
+    assert _doubts(f("12A. Basic Pay")) == [] and _doubts(f("1. Office/Function, row 1")) == []
+    for flag in ("several", "heading", "between", "under", "prefix", "unreadable", "partial"):
+        assert flag in FLAG_TEXT
+
+
+def _small_form(path: Path, texts: list[tuple], boxes: dict[str, tuple[list[float], Any]]) -> Path:
+    """One page with `texts` and fields: name -> (rect, field type)."""
+    make_text_pdf(path, [texts])
+    with pikepdf.open(path, allow_overwriting_input=True) as pdf:
+        page = pdf.pages[0]
+        fields, annots = Array(), Array()
+        for name, (rect, ft) in boxes.items():
+            w = pdf.make_indirect(
+                Dictionary(
+                    Type=Name.Annot, Subtype=Name.Widget, Rect=Array(rect), F=4, P=page.obj,
+                    FT=ft, T=String(name),
+                )
+            )  # fmt: skip
+            if ft == Name.Btn:
+                w.AS = Name.Off
+                w.AP = Dictionary(N=Dictionary(On=_ap(pdf), Off=_ap(pdf, b"")))
+            else:
+                w.AP = Dictionary(N=_ap(pdf))
+            annots.append(w)
+            fields.append(w)
+        page.obj.Annots = annots
+        pdf.Root.AcroForm = Dictionary(Fields=fields, DA=String("/Helv 0 Tf 0 g"))
+        pdf.save(path)
+    return path
+
+
+def test_a_short_code_beside_the_box_joins_the_question_above(tmp_path: Path) -> None:
+    src = _small_form(
+        tmp_path / "f.pdf",
+        [
+            (300, 664, 10, "If you are retired, give your claim"),
+            (300, 652, 10, "number."),
+            (302, 632, 10, "CSA", True),
+        ],
+        {"claim": ([330, 628, 450, 642], Name.Tx)},
+    )
+    plan, _ = apply_forms(src, tmp_path / "o.pdf")
+    f = plan.fields[0]
+    assert f.label == "If you are retired, give your claim number. CSA"
+    assert f.needs_review and "prefix" in f.flags
+
+
+def test_a_choice_ending_on_a_dash_reads_on_and_its_follow_ups_keep_the_question(
+    tmp_path: Path,
+) -> None:
+    src = _small_form(
+        tmp_path / "f.pdf",
+        [
+            (72, 640, 9, "8. Do you claim any type of veterans' preference?"),
+            (86, 620, 9, "No"),
+            (136, 620, 9, "Yes -"),
+            (170, 620, 9, "Check one of the statements. I claim preference as the:"),
+            (136, 608, 9, "Spouse of a disabled veteran"),
+            (300, 608, 9, "Mother of a deceased veteran"),
+        ],
+        {
+            "no8": ([72, 619, 82, 628], Name.Btn),
+            "yes8": ([122, 619, 132, 628], Name.Btn),
+            "spouse8": ([122, 607, 132, 616], Name.Btn),
+            "mother8": ([286, 607, 296, 616], Name.Btn),
+        },
+    )  # fmt: skip
+    plan, _ = apply_forms(src, tmp_path / "o.pdf")
+    f = {x.name: x for x in plan.fields}
+    assert f["yes8"].label.endswith("Yes - Check one of the statements. I claim preference as the")
+    assert "Spouse" not in f["yes8"].label
+    assert f["spouse8"].label.startswith("Check one of the statements")
+    assert f["spouse8"].label.endswith(": Spouse of a disabled veteran")
+
+
+def test_a_label_cut_by_a_hyphen_goes_to_a_person() -> None:
+    from a11y_engine.forms.labels import Candidate, Phrase, _finish
+    from a11y_engine.forms.plan import FormField
+
+    f = FormField(id="f1", name="Share4", kind="text")
+    p = Phrase("Shares desig-", (0, 0, 10, 10), 9.0)
+    _finish(f, Candidate("below", p.text, 12.0, True, [p]), False, False)
+    assert f.label == "Shares desig" and "partial" in f.flags

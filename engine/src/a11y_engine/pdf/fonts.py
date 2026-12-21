@@ -10,6 +10,13 @@
 3. Removing an incomplete /CIDSet from CID font descriptors (7.21.4.2-2). PDF/UA does not
    require a CIDSet, and viewers do not use it to draw.
 
+4. Fonts whose glyphs are named only by number ("G36", the TrueType glyph index, as the
+   Windows PostScript driver writes them into "MSTT31..." Type 1 fonts). Such text reads
+   as letters shifted by a constant ("6WDQGDUG" for "Standard"). The numbers follow the
+   TrueType standard glyph order (the 258 Macintosh names) in the common Windows fonts,
+   which gives each glyph its letter; this is a guess about the font, so the maps are kept
+   only when the document's text then reads as words of a language and did not before.
+
 Fonts that are not embedded (7.21.4.1-1) are not touched: embedding a substitute font
 would change how the page looks.
 """
@@ -141,9 +148,14 @@ _SIZE = ("display", "text", "Bigg", "bigg", "Big", "big", "bt", "tp", "ex", "mid
 _BAD_UNICODE = {"\x00", "\ufeff", "\ufffe", "\ufffd"}
 
 
+_GID_NAME = re.compile(r"^G([0-9A-Fa-f]{2,4})$")
+
+
 @dataclass
 class FontReport:
     tounicode_added: list[str] = field(default_factory=list)
+    # fonts named by glyph number whose text map comes from the standard glyph order
+    glyph_order_maps: list[str] = field(default_factory=list)
     tounicode_skipped: list[dict[str, str]] = field(default_factory=list)
     cidtogid_added: list[str] = field(default_factory=list)
     cidset_removed: list[str] = field(default_factory=list)
@@ -155,6 +167,7 @@ class FontReport:
     def as_dict(self) -> dict[str, Any]:
         return {
             "tounicode_added": self.tounicode_added,
+            "glyph_order_maps": self.glyph_order_maps,
             "tounicode_skipped": self.tounicode_skipped,
             "cidtogid_added": self.cidtogid_added,
             "cidset_removed": self.cidset_removed,
@@ -275,6 +288,7 @@ def _cmap(mapping: dict[int, str]) -> bytes:
 def fix_fonts(src: Path, dst: Path) -> FontReport:
     report = FontReport()
     miner = _miner_fonts(src)
+    numbered: list[tuple[pikepdf.Dictionary, str, dict[int, str]]] = []
     with pikepdf.open(src) as pdf:
         for obj in pdf.objects:
             if not isinstance(obj, pikepdf.Dictionary) or obj.get("/Type") != pikepdf.Name.Font:
@@ -283,11 +297,70 @@ def fix_fonts(src: Path, dst: Path) -> FontReport:
             name = str(font.get("/BaseFont", font.objgen))
             subtype = str(font.get("/Subtype", ""))
             if subtype in _SIMPLE:
-                _add_tounicode(pdf, font, name, miner.get(font.objgen[0]), report)
+                gmap = {} if "/ToUnicode" in font else glyph_order_map(font)
+                if gmap:  # names that are only numbers: no standard meaning to read
+                    numbered.append((font, name, gmap))
+                else:
+                    _add_tounicode(pdf, font, name, miner.get(font.objgen[0]), report)
             if subtype == "/Type0":
                 _fix_cid(font, name, report)
+        if numbered:
+            _add_glyph_order_maps(pdf, src, numbered, report)
         pdf.save(dst)
     return report
+
+
+def glyph_order_map(font: pikepdf.Dictionary) -> dict[int, str]:
+    """Code to text for a simple font whose glyphs are all named by number ("G36"), read
+    through the TrueType standard glyph order. Empty when any name is not a number."""
+    from fontTools.agl import toUnicode
+    from fontTools.ttLib.standardGlyphOrder import standardGlyphOrder
+
+    names = glyph_names(font)
+    if not names:
+        return {}
+    out: dict[int, str] = {}
+    for code, gname in names.items():
+        m = _GID_NAME.match(gname)
+        if m is None:
+            return {}
+        gid = int(m.group(1), 16)
+        if 3 <= gid < len(standardGlyphOrder) and 0 <= code <= 255:
+            text = toUnicode(standardGlyphOrder[gid])
+            if text and not (set(text) & _BAD_UNICODE):
+                out[code] = text
+    return out
+
+
+def _add_glyph_order_maps(
+    pdf: pikepdf.Pdf,
+    src: Path,
+    numbered: list[tuple[pikepdf.Dictionary, str, dict[int, str]]],
+    report: FontReport,
+) -> None:
+    """Try the glyph-order maps; keep them only if the text then reads as words."""
+    import tempfile
+
+    from a11y_engine.pdf.language import reads_as_words
+    from a11y_engine.pdf.text import extract_text
+
+    before = reads_as_words("\n".join(extract_text(src, max_pages=3)))
+    for font, _, gmap in numbered:
+        font.ToUnicode = pdf.make_stream(_cmap(gmap))
+    with tempfile.TemporaryDirectory() as tmp:
+        trial = Path(tmp) / "trial.pdf"
+        pdf.save(trial)
+        after = reads_as_words("\n".join(extract_text(trial, max_pages=3)))
+    keep = after is True and before is not True
+    for font, name, _ in numbered:
+        if keep:
+            report.tounicode_added.append(name)
+            report.glyph_order_maps.append(name)
+        else:
+            del font["/ToUnicode"]
+            report.tounicode_skipped.append(
+                {"font": name, "reason": "glyphs named by number; the text did not read as words"}
+            )
 
 
 def _add_tounicode(

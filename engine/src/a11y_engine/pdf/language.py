@@ -480,3 +480,22 @@ def guess_between(text: str, codes: list[str]) -> LanguageGuess | None:
     if top_n < 4 or top_n < 1.5 * second_n:
         return None
     return LanguageGuess(top, round(0.4 * (top_n - second_n) / top_n, 3), "form words")
+
+
+_ALL_STOPWORDS = frozenset(w for sw in _STOPWORDS.values() for w in sw if len(w) > 1)
+
+
+def reads_as_words(text: str, min_letters: int = 150) -> bool | None:
+    """Whether a page's text reads as words of some language: None when there is too little
+    text to tell. A text layer whose letters are glyph numbers shifted by a constant
+    ("6WDQGDUG" for "Standard", a font with no text map) has plenty of letters and none of
+    the small words every language uses. Used to send names read from such text to a person.
+    """
+    letters = [c for c in text if c.isalpha()]
+    if len(letters) < min_letters:
+        return None
+    sample = "".join(letters)
+    if any(len(rx.findall(sample)) > 0.3 * len(sample) for _, rx in _SCRIPTS):
+        return True
+    words = {w.lower() for w in _WORD.findall(text)}
+    return len(words & _ALL_STOPWORDS) >= 3

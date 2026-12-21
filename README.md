@@ -341,23 +341,25 @@ appearances are never changed ([ADR 15](docs/decisions/0015-forms.md)).
 
 | Set | Files | No form rule failing: before → after | Fields | Sent to a person |
 |---|---:|---:|---:|---:|
-| US federal forms (VA and OPM; 20 tagged, 6 also with an XFA form) | 24 | 6 → 22 | 1,870 | 3 |
-| The same kind of forms with tags and names stripped | 5 | 0 → 4 | 143 | 55 |
+| US federal forms (VA and OPM; 20 tagged, 6 also with an XFA form) | 24 | 6 → 23 | 1,982 | 83 |
+| The same kind of forms with tags and names stripped | 5 | 0 → 5 | 143 | 59 |
 | pdf.js test forms | 11 | 0 → 5 | 171 | 96 |
 | pdf-lib test forms | 4 | 0 → 4 | 67 | 21 |
 | LibreOffice forms from the corpus | 2 | 0 → 2 | 15 | 3 |
-| **All** | **46** | **6 → 37** | **2,266** | **178** |
+| **All** | **46** | **6 → 39** | **2,378** | **262** |
 
-- **Names checked by hand on 265 fields from 15 forms:** 167 right and sent out without review, 51 right and
-  sent to a person, 32 wrong and sent to a person, 4 wrong without review (words run together in a file's text
-  layer, a field next to a form number), and 2 of 11 fields with no visible label named without review.
+- **Names checked by hand on 265 fields from 15 forms:** 169 right and sent out without review, 52 right and
+  sent to a person, 33 wrong and sent to a person, **0 wrong without review**, and all 11 fields with no
+  visible label sent to a person. A name goes to a person when its label was far, two labels were about as
+  close, it looks cut short, several numbered labels or a list of codes were read together, it is a section
+  heading, it sits under the field on a page that puts labels above, or the page's text doesn't read as words.
 - **The form still works exactly as before:** 0 pages changed (drawing and pixels), 0 field dictionaries
   changed other than the name and the tree link, and filling every field with pypdf gives the same result before
-  and after. No veraPDF rule newly fails on any file that comes out (SF-52, below, stops at the final check).
-- **What still fails:** 5 files the engine can't tag (one scan, four pdf.js test files with no text) get names
-  but no Form tags; 2 have comment annotations (sticky notes, ink), which are not form fields; one pdf.js file
-  veraPDF can't read; and one federal form (SF-52) fails the engine's final check with Docling reading its
-  tables, as it already did before this change (with SLANet-plus it passes, form rules included).
+  and after. No veraPDF rule newly fails on any file that comes out.
+- **What still fails:** 4 pdf.js test files the engine can't tag (no text) get names but no Form tags; 2 have
+  comment annotations (sticky notes, ink), which are not form fields; one pdf.js file (a prefilled 1040) gives
+  no output. SF-52, whose fonts name every glyph by number, now gets a text map, reads as English and passes
+  the final check; its 112 fields account for most of the rise in names sent to a person (80 of them).
 - **Required fields:** when the page explains that an asterisk means required, or the label says "required",
   the name ends in "(required)". The field's own Required flag is never set, because it changes how the form
   submits.
