@@ -28,13 +28,21 @@ export const STD = new Set(
 export const NODE_LIMIT = 200_000;
 export const FONT_LIMIT = 2_000;
 
-export async function structureFromPdfLib(bytes: Uint8Array, PDFLib: PDFLibModule): Promise<StructureFacts> {
-  const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFNumber, PDFStream } = PDFLib;
-  const doc = await PDFDocument.load(bytes, {
+export function loadWithPdfLib(bytes: Uint8Array, PDFLib: PDFLibModule) {
+  return PDFLib.PDFDocument.load(bytes, {
     ignoreEncryption: true,
     updateMetadata: false,
     throwOnInvalidObject: false,
   });
+}
+
+export async function structureFromPdfLib(
+  bytes: Uint8Array,
+  PDFLib: PDFLibModule,
+  loaded?: import("pdf-lib").PDFDocument,
+): Promise<StructureFacts> {
+  const { PDFName, PDFDict, PDFArray, PDFRef, PDFNumber, PDFStream } = PDFLib;
+  const doc = loaded ?? (await loadWithPdfLib(bytes, PDFLib));
   const ctx = doc.context;
   const cat = doc.catalog;
   const N = (s: string) => PDFName.of(s);

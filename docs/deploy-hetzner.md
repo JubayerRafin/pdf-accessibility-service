@@ -78,6 +78,15 @@ $C exec postgres pg_dump -U a11y a11y | gzip > backup-$(date +%F).sql.gz   # dat
   ```
 
   The deletion log (`/data/deletion-log.jsonl` in the `data` volume) records it by job number, without names.
+- **A file failed with "too complex" or "took too long":** it was past a limit ([security.md](security.md)).
+  The client sees a plain message and nothing else waits on it. If a bigger limit is right for that client,
+  raise `A11Y_JOB_MEMORY_MB` (keep it under the worker's 4 GB) or `A11Y_JOB_TIMEOUT_S` in the worker's
+  environment and ask them to send it again.
+- **The worker crashed or the server restarted:** nothing to do. The janitor puts a file the worker was on back
+  in line within a few minutes (twice at most) and re-queues files Redis lost; `$C logs janitor` shows it.
+- **Load test before a busy day:** `python3 deploy/load_test.py --api http://127.0.0.1:8000 --access-link
+  "<link>" --reviewer-token "$A11Y_REVIEWER_TOKEN" --watch files/*.pdf` (make a test client with `pilot add`
+  and revoke it after).
 - **Rotate secrets:** change the value in `deploy/.env` and `$C up -d`. A new `A11Y_SIGNING_SECRET` only
   invalidates links that are open at that moment.
 

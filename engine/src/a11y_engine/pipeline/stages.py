@@ -11,20 +11,26 @@ fixes and goes to review with the reason, so nothing is silently skipped.
 from __future__ import annotations
 
 import json
+import pickle
 import shutil
 from pathlib import Path
+from typing import Any
 
 import pikepdf
 
+from a11y_engine import sandbox
+from a11y_engine.config import Settings
 from a11y_engine.forms import FormPlan, apply_forms
 from a11y_engine.llm.client import JudgmentClient
 from a11y_engine.pdf import integrity
 from a11y_engine.pdf.embed_fonts import EmbedReport, embed_fonts_checked
 from a11y_engine.pdf.fonts import fix_fonts
 from a11y_engine.pdf.intake import IntakeError, inspect
+from a11y_engine.pdf.safety import SafetyLimits
 from a11y_engine.pdf.settings_fix import apply_settings_fixes
 from a11y_engine.pdf.uaid import IDENTIFIER_RULE, add_pdfua_identifier
 from a11y_engine.pipeline.base import JobContext, StageResult, StageStatus
+from a11y_engine.sandbox import memory_room_mb, trim_memory
 from a11y_engine.structure.content import read_pages
 from a11y_engine.structure.judgment import draft_repair_alts, run_judgment
 from a11y_engine.structure.layout import analyse
@@ -60,22 +66,48 @@ class IntakeStage:
     name = "intake"
 
     def run(self, ctx: JobContext) -> StageResult:
+        s = ctx.settings
+        repaired_path = ctx.work_dir / "intake-repaired.pdf"
         try:
-            info = inspect(ctx.input_path, ctx.settings.max_pages, ctx.settings.max_upload_bytes)
+            info = inspect(
+                ctx.input_path,
+                s.max_pages,
+                s.max_upload_bytes,
+                limits=SafetyLimits(
+                    max_page_side_pt=s.max_page_side_pt,
+                    max_content_mb_per_page=s.max_content_mb_per_page,
+                    max_content_mb_total=s.max_content_mb_total,
+                    max_image_mb=s.max_image_mb,
+                    max_objects=s.max_objects,
+                ),
+                repaired_out=repaired_path,
+            )
         except IntakeError as exc:
             return StageResult(self.name, StageStatus.FAILED, exc.message, {"code": exc.code})
         ctx.facts["intake"] = info
+        summary = (
+            f"{info.pages} page(s), PDF {info.pdf_version}, "
+            f"{'tagged' if info.tagged else 'not tagged'}"
+        )
+        if info.repaired and repaired_path.is_file():
+            # every later stage, and the proof that no page changed, start from the repaired copy
+            ctx.input_path = repaired_path
+            ctx.current_path = repaired_path
+            summary += "; damaged structure repaired first"
+        if info.safety.active_content:
+            summary += "; holds " + ", ".join(info.safety.active_content) + " (left as they are)"
         return StageResult(
             self.name,
             StageStatus.DONE,
-            f"{info.pages} page(s), PDF {info.pdf_version}, "
-            f"{'tagged' if info.tagged else 'not tagged'}",
+            summary,
             {
                 "pages": info.pages,
                 "tagged": info.tagged,
                 "has_struct_tree": info.has_struct_tree,
                 "encrypted": info.encrypted,
                 "has_forms": info.has_forms,
+                "repaired": info.repaired,
+                "safety": info.safety.as_dict(),
             },
         )
 
@@ -187,18 +219,62 @@ def save_plan(ctx: JobContext, plan: StructurePlan) -> None:
 
 
 def analyse_file(ctx: JobContext, path: Path) -> tuple[StructurePlan, dict[str, object]]:
-    """Layout analysis with the tables the detector finds (when tables are switched on)."""
-    pages = read_pages(path)
+    """Layout analysis with the tables the detector finds (when tables are switched on).
+
+    Inside a sandbox child, this runs in a process of its own (in the same session, under the
+    same limits): the page readers and the table models hold about 2 GB on a 200-page file and
+    Python gives little of it back, so the later steps and veraPDF's Java would start from there.
+    When that process ends, all of it is returned (ADR 17)."""
+    ocr = ctx.facts.get("ocr")
+    if memory_room_mb() is None:
+        return _analyse_file(ctx.settings, path, ocr)
+    ocr_file = None
+    if ocr is not None:
+        # The OCR report is this job's own data (made a stage ago in this process), so it
+        # travels to the layout process as a pickle in the job's work folder.
+        ocr_file = ctx.work_dir / "ocr-report.pickle"
+        ocr_file.write_bytes(pickle.dumps(ocr))
+    v = sandbox.run(
+        "a11y_engine.pipeline.stages:analyse_in_child",
+        {
+            "path": str(path),
+            "settings_json": ctx.settings.model_dump_json(
+                exclude={"signing_secret", "reviewer_token"}
+            ),
+            "ocr_path": str(ocr_file) if ocr_file else None,
+        },
+        sandbox.Limits(wall_s=ctx.settings.job_timeout_s, memory_mb=ctx.settings.job_memory_mb),
+        ctx.work_dir / "layout",
+        own_session=False,
+    )
+    if not v.ok:
+        raise RuntimeError(f"layout stopped: {v.code}")
+    return StructurePlan.model_validate_json(v.value["plan"]), dict(v.value["info"])
+
+
+def analyse_in_child(
+    path: str, settings_json: str, ocr_path: str | None = None
+) -> dict[str, object]:
+    ocr = pickle.loads(Path(ocr_path).read_bytes()) if ocr_path else None  # noqa: S301 (ours)
+    plan, info = _analyse_file(Settings.model_validate_json(settings_json), Path(path), ocr)
+    return {"plan": plan.model_dump_json(), "info": info}
+
+
+def _analyse_file(
+    settings: Settings, path: Path, ocr: Any = None
+) -> tuple[StructurePlan, dict[str, object]]:
+    pages = read_pages(path, keep_raw=False)  # tagging untagged pages never rewrites operators
+    trim_memory()  # what the readers freed goes back before the table models load
     found = None
     info: dict[str, object] = {}
-    if ctx.settings.tables_enabled:
+    if settings.tables_enabled:
         found = find_tables(
             path,
             pages,
-            name=ctx.settings.table_detector,
-            threads=ctx.settings.table_threads,
-            budget_s=ctx.settings.table_docling_budget_s,
-            min_free_mb=ctx.settings.table_docling_min_free_mb,
+            name=settings.table_detector,
+            threads=settings.table_threads,
+            budget_s=settings.table_docling_budget_s,
+            min_free_mb=settings.table_docling_min_free_mb,
         )
         info = {
             "detector": found.detector,
@@ -209,7 +285,7 @@ def analyse_file(ctx: JobContext, path: Path) -> tuple[StructurePlan, dict[str, 
             info["unavailable"] = found.unavailable
         if found.fallback:
             info["fallback"] = found.fallback
-    plan = analyse(pages, found, ctx.facts.get("ocr"))
+    plan = analyse(pages, found, ocr)
     info["tables"] = sum(1 for b in plan.blocks() if b.role == "table")
     return plan, info
 
