@@ -20,7 +20,24 @@ money or decisions, so the code leaves them alone. Nothing here has to happen in
    files are kept, which law applies). The drafts in the open privacy-and-terms pull request are then finished
    and published.
 6. **Payments and prices.** Choose the payment provider and the prices when you are ready to take paid
-   orders.
+   orders. The pricing page is built and waits for your prices; until you publish them it is a 404 and nothing
+   links to it. To put it live:
+   1. Open `apps/web/src/content/pricing.ts` and fill in every `null`: `currency` (for example `"USD"`), the
+      price `steps` (one to four, each with a `name`, the last page it covers in `upToPages` and its
+      `pricePerPage`; the last step has `upToPages: null`), `minimumOrder`, `extraPerPage.scanned` and
+      `extraPerPage.forms`, `freeFirstFilePages`, `quoteAbovePages`, `turnaround` (as it reads after "Files are
+      ready", for example `"within 3 business days"`) and `contactEmail`. Use `0` for "none" (no minimum, no
+      extra, no free file, no quote limit). The research behind the choice is in [competitors.md](competitors.md).
+   2. Run `pnpm --filter web pricing:check`. It lists anything still missing or wrong.
+   3. Look at the page with your numbers: `PRICING_PREVIEW=1 pnpm --filter web dev`, then open
+      `http://localhost:3000/pricing` (a "Preview" banner shows).
+   4. Set `publish: true`, commit, and let CI pass. The page then appears in the menu, the footer and the
+      sitemap. On the server, update as usual: `git pull` and `up -d --build` ([deploy-hetzner.md](deploy-hetzner.md)).
+   5. If you ever use the engine's quote endpoint, set `A11Y_PRICE_PER_PAGE_USD` and `A11Y_MIN_ORDER_USD` in
+      `deploy/.env` to match (the site itself does not use it).
+
+   The page asks people to email you for a quote or a free first file. Payment buttons come only after you
+   choose a provider.
 7. **First clients.** Create each pilot's access link with `a11y-engine pilot add "Name"` and send it privately,
    and send the outreach messages that were drafted for you.
 8. **Review.** You (or someone you trust) approve each fixed file in `/review` before a client can download it.

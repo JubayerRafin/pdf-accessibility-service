@@ -242,3 +242,50 @@ html[data-motion="reduce"] .scan-line {
   font-size: 0.9em;
   color: var(--color-text);
 }
+
+/* Pricing page: cards rise into place once (translate and opacity only, so hover can still use transform). The heading and intro are
+   not animated, so the largest paint is never delayed. Off when motion is reduced. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+.rise {
+  animation: rise 640ms var(--ease-out-soft) both;
+}
+html[data-motion="reduce"] .rise {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+.price-card {
+  transition:
+    transform 200ms var(--ease-out-soft),
+    border-color 200ms var(--ease-out-soft);
+}
+.price-card::before {
+  /* a thin cyan line along the top edge, the page's one accent per card */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  opacity: 0.7;
+}
+@media (hover: hover) {
+  .price-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-subtle);
+  }
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}

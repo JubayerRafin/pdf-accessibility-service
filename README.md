@@ -579,6 +579,9 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 - Guides: Vitest checks every guide (metadata, table of contents against its headings, sources over https,
   links between guides, structured data, sitemap, no "compliant" or "guarantee"); Playwright checks each page's
   section links, structured data and canonical link, and that the sitemap and robots.txt list the guides.
+- Pricing page: 35 Vitest tests (the settings check, the estimate to the cent, hidden until published, no
+  payment wording, no "compliant" or "guarantee"); Playwright checks that it is a 404 and unlinked while hidden,
+  and, in a second build with example values, axe, the estimator and the email link.
 - Evaluation in CI: the samples, six synthetic documents and the two tagged showcase reports run through the
   engine on every push; CI fails if any page changes, the clean rate drops below 80%, or a repair loses any of
   the author's structure or descriptions or makes a rule fail.
@@ -607,6 +610,28 @@ How the topics were chosen and checked: [decision 13](docs/decisions/0013-guides
 title, description, canonical link and schema.org data, and is listed in `/sitemap.xml`. Set
 `NEXT_PUBLIC_SITE_URL` to the real domain before launch, so canonical links and the sitemap use it.
 
+## Pricing page
+
+`/pricing` is built and tested but **hidden until you set your prices**: until then it answers "not found", and
+no menu, footer link or sitemap entry points to it. Every price and plan detail is a setting in
+[`apps/web/src/content/pricing.ts`](apps/web/src/content/pricing.ts); nothing in the code holds a real price.
+
+- **What it shows:** a price per page in one to four steps (priced like tax brackets, so a bigger order never
+  costs more per page), the minimum order, extras for scanned pages and pages with form fields, a free first
+  file if you offer one, when files are ready, an estimator that works out an order's price as you type, what
+  every file gets, short answers to common questions, and an email link to ask for a quote. There are no payment
+  buttons and no payment provider.
+- **Set it up:** fill in every `null`, run `pnpm --filter web pricing:check` to see what is missing, preview it
+  with `PRICING_PREVIEW=1 pnpm --filter web dev`, then set `publish: true` ([launch checklist](docs/launch-checklist.md),
+  step 6).
+- **Tested on every change:** a check rejects missing values, unknown currencies, fractions of a cent, steps out
+  of order or getting dearer, bad email addresses and the words the site never uses; the estimate is tested to the
+  cent. CI also rebuilds the site with example values (`PRICING_PREVIEW=1`, marked "Example prices, not real
+  ones" and kept out of search) and runs axe, the browser tests (estimator by keyboard, no JavaScript, 44 px tap
+  targets, no sideways scrolling) and Lighthouse (accessibility 100, LCP under 2.5 s) on the page.
+
+Why it works this way: [decision 20](docs/decisions/0020-pricing-page.md).
+
 ## Run it
 
 ```bash
@@ -628,7 +653,8 @@ where the layout and the file disagree. The review console is at `/review` and n
 ## Layout
 
 ```
-apps/web     Next.js site: landing page, checker (Web Worker), ten guides, upload page, review console
+apps/web     Next.js site: landing page, checker (Web Worker), ten guides, pricing page (hidden until
+             prices are set), upload page, review console
 engine       FastAPI API, RQ worker, pipeline stages, structure engine, veraPDF and Claude wrappers
 eval         dataset scripts, results, thresholds checked in CI
 deploy       one-server stack (Docker Compose, Caddy), smoke test, load test
@@ -686,7 +712,7 @@ that already have tags but none for their tables, Form tags on files that can't 
 and comment annotations, same-width fonts for symbol fonts (and Arial's bullet), letters for math fonts with
 private glyph names (a person names them for now), alt text quality measured by a person, accounts and Supabase (the online flow
 uses access links and local storage behind interfaces Supabase can fill), fair turns between clients in the
-queue (one worker takes files in the order they came), a live server and domain, and payments.
+queue (one worker takes files in the order they came), a live server and domain, prices (the pricing page waits for them), and payments.
 
 ## License
 

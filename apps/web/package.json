@@ -15,7 +15,8 @@
     "eval:checker": "tsx scripts/eval-checker.ts",
     "postinstall": "node scripts/copy-pdfjs-assets.mjs",
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
-    "check:corpus": "tsx scripts/check-corpus.ts"
+    "check:corpus": "tsx scripts/check-corpus.ts",
+    "pricing:check": "tsx scripts/pricing-check.ts"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
