@@ -168,6 +168,7 @@ class FontReport:
     cidtogid_added: list[str] = field(default_factory=list)
     cidset_removed: list[str] = field(default_factory=list)
     ligatures_mapped: list[str] = field(default_factory=list)  # "font: ti, ff"
+    symbols_mapped: list[str] = field(default_factory=list)  # "font: •, ▪"
 
     @property
     def changed(self) -> bool:
@@ -176,12 +177,13 @@ class FontReport:
             or self.cidtogid_added
             or self.cidset_removed
             or self.ligatures_mapped
+            or self.symbols_mapped
         )
 
     @property
     def text_maps_changed(self) -> bool:
         """Text extraction may now differ (better): the integrity check allows it."""
-        return bool(self.tounicode_added or self.ligatures_mapped)
+        return bool(self.tounicode_added or self.ligatures_mapped or self.symbols_mapped)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -191,6 +193,7 @@ class FontReport:
             "cidtogid_added": self.cidtogid_added,
             "cidset_removed": self.cidset_removed,
             "ligatures_mapped": self.ligatures_mapped,
+            "symbols_mapped": self.symbols_mapped,
         }
 
 
@@ -329,6 +332,7 @@ def fix_fonts(src: Path, dst: Path) -> FontReport:
         if numbered:
             _add_glyph_order_maps(pdf, src, numbered, report)
         _map_calibri_ligatures(pdf, type0, report)
+        _map_symbol_characters(pdf, report)
         pdf.save(dst)
     return report
 
@@ -607,3 +611,97 @@ def _map_calibri_ligatures(
 
 # Unicode's own ligature characters, as Acrobat maps the ones that have one
 _LIGATURE_CHARS = {"ff": "\ufb00", "fi": "\ufb01", "fl": "\ufb02", "ffi": "\ufb03", "ffl": "\ufb04"}
+
+
+# ---------------------------------------------------------------- symbol fonts
+
+# Windows gives the characters of its symbol fonts private-use code points, U+F020 to U+F0FF
+# (the font's own code plus F000), and Word writes those into the text map. A screen reader
+# then reads a bullet as nothing or as "private use". In the second pilot every bullet of
+# a Word list printed with Microsoft Print to PDF read as U+F0B7. These tables give each code
+# its standard character: Symbol from Adobe's Symbol encoding, Wingdings for the marks Word
+# offers as bullets.
+_SYMBOL_ROW = (
+    " !∀#∃%&∋()∗+,−./0123456789:;<=>?≅ΑΒΧ∆ΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_ αβχδεφγηιϕκλμνο"
+    "πθρστυϖωξψζ{|}∼                                 €ϒ′≤⁄∞ƒ♣♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…  ↵"
+    "ℵℑℜ℘⊗⊕∅∩∪⊃⊇⊄⊂⊆∈∉∠∇   ∏√⋅¬∧∨⇔⇐⇑⇒⇓◊〈   ∑           〉∫⌠ ⌡          "
+)
+SYMBOL_CHARS = {0x20: " "} | {0x20 + i: ch for i, ch in enumerate(_SYMBOL_ROW) if ch != " "}
+WINGDINGS_CHARS = {
+    0x6C: "●", 0x6D: "❍", 0x6E: "■", 0x6F: "□", 0x71: "❑", 0x75: "◆", 0x76: "❖",
+    0x77: "⬥", 0xA7: "▪", 0xA8: "◻", 0xD8: "➢", 0xE8: "➔", 0xF0: "⇨", 0xFB: "✗",
+    0xFC: "✓", 0xFE: "☑",
+}  # fmt: skip
+_SUBSET = re.compile(r"^[A-Z]{6}\+")
+
+
+def _program_name(desc: Any) -> str:
+    """The family name inside an embedded TrueType program, when the PDF hides it."""
+    if not isinstance(desc, pikepdf.Dictionary):
+        return ""
+    prog = desc.get("/FontFile2")
+    if not isinstance(prog, pikepdf.Stream):
+        return ""
+    try:
+        import io
+
+        from fontTools.ttLib import TTFont
+
+        names = TTFont(io.BytesIO(prog.read_bytes()), lazy=True)["name"]
+        return str(names.getDebugName(1) or "")
+    except Exception:
+        return ""
+
+
+def _symbol_family(font: pikepdf.Dictionary) -> str:
+    """ "symbol", "wingdings" or "" for any other font."""
+    descs = font.get("/DescendantFonts")
+    inner = descs[0] if isinstance(descs, pikepdf.Array) and len(descs) else font
+    desc = inner.get("/FontDescriptor") if isinstance(inner, pikepdf.Dictionary) else None
+    names = [str(font.get("/BaseFont", ""))]
+    if isinstance(desc, pikepdf.Dictionary):
+        names.append(str(desc.get("/FontName", "")))
+    names.append(_program_name(desc))
+    for raw in names:
+        n = _SUBSET.sub("", raw.lstrip("/")).lower().replace(" ", "")
+        if n.startswith("symbol"):
+            return "symbol"
+        if n.startswith("wingdings") and not n.startswith(("wingdings2", "wingdings3")):
+            return "wingdings"
+    return ""
+
+
+def _map_symbol_characters(pdf: pikepdf.Pdf, report: FontReport) -> None:
+    """Replace the private-use characters of Symbol and Wingdings in text maps."""
+    for obj in pdf.objects:
+        if not isinstance(obj, pikepdf.Dictionary) or obj.get("/Type") != pikepdf.Name.Font:
+            continue
+        if "/ToUnicode" not in obj:
+            continue
+        subtype = str(obj.get("/Subtype", ""))
+        two_byte = subtype == "/Type0"
+        if two_byte and str(obj.get("/Encoding", "")) not in ("/Identity-H", "/Identity-V"):
+            continue
+        if not two_byte and subtype not in _SIMPLE:
+            continue
+        existing = _read_tounicode(obj.ToUnicode)
+        if -1 in existing:
+            continue
+        private = {
+            code: ord(text) - 0xF000
+            for code, text in existing.items()
+            if len(text) == 1 and 0xF020 <= ord(text) <= 0xF0FF
+        }
+        if not private:
+            continue
+        family = _symbol_family(obj)
+        table = {"symbol": SYMBOL_CHARS, "wingdings": WINGDINGS_CHARS}.get(family)
+        if table is None:
+            continue
+        added = {code: table[c] for code, c in private.items() if c in table}
+        if not added:
+            continue
+        merged = {**existing, **added}
+        obj.ToUnicode = pdf.make_stream(_cmap2(merged) if two_byte else _cmap(merged))
+        name = str(obj.get("/BaseFont", "font")).lstrip("/")
+        report.symbols_mapped.append(f"{name}: " + " ".join(sorted(set(added.values()))))

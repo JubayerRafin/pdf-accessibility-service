@@ -143,6 +143,9 @@ any file.
     sitemap or a list of links, with the free checker's score and date for each file.
 11. **No one-page summary to file.** Some competitors hand back a conformance summary per file. The client report
     holds the facts; a printable one-page summary per batch is a small addition.
+12. **Word's bullets read as private-use characters.** **Done**: in the second pilot every bullet of a list
+    printed with Microsoft Print to PDF reached a screen reader as U+F0B7. Symbol and Wingdings characters now get
+    their real characters in the text map (README, "Bullets from Symbol and Wingdings").
 
 ### Recommendation
 

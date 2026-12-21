@@ -175,6 +175,11 @@ def build(
             'Gave joined letters such as "ti" and "ff" their real letters, so a screen reader '
             'says "Legislative", not "LegislaƟve"'
         )
+    if fonts.get("symbols_mapped"):
+        changes.append(
+            "Gave bullets and symbols from the Symbol and Wingdings fonts their real characters, "
+            "so a screen reader reads a bullet instead of skipping it"
+        )
     forms = settings.get("forms") or {}
     if forms.get("fields"):
         named = int(forms["fields"]) - int((forms.get("changes") or {}).get("placeholder names", 0))
