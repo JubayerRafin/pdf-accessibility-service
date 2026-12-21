@@ -78,13 +78,15 @@ export interface RepairItem {
     | "role_guess"
     | "heading_level"
     | "drawing"
-    | "unreadable_page";
+    | "unreadable_page"
+    | "new_heading";
   page: number | null;
   text: string;
   alt: string;
   alt_source: "" | "author" | "reviewer" | "placeholder" | "claude";
   alt_note?: string;
   confirmed: boolean;
+  undone?: boolean; // new_heading: the reviewer kept the author's paragraph
 }
 
 // A file that already had tags: what the engine repaired (engine/src/a11y_engine/structure/retag.py).
@@ -96,10 +98,12 @@ export interface Repair {
   kept: Record<string, number>;
   items: RepairItem[];
   reviewed_alts: Record<string, string>;
+  kept_as_text?: string[];
 }
 
 export interface RepairEdits {
   alts?: Record<string, string>;
+  headings?: Record<string, boolean>; // item id -> keep it as a heading (false: a paragraph again)
   confirm_all?: boolean;
 }
 
