@@ -847,6 +847,7 @@ const ITEM_LABEL: Record<RepairItem["kind"], string> = {
   heading_level: "Heading level changed",
   drawing: "Large drawing marked as decoration",
   unreadable_page: "Page read only in part",
+  new_heading: "Paragraph that looks like a heading, now one",
 };
 
 function RepairSummary(props: {
@@ -857,7 +858,8 @@ function RepairSummary(props: {
 }) {
   const r = props.repair;
   const figures = r.items.filter((i) => i.kind === "figure_alt" || i.kind === "new_figure");
-  const others = r.items.filter((i) => !figures.includes(i));
+  const headings = r.items.filter((i) => i.kind === "new_heading");
+  const others = r.items.filter((i) => !figures.includes(i) && !headings.includes(i));
   const kept = Object.entries(r.kept).filter(([, n]) => n > 0);
   return (
     <div className="max-w-2xl space-y-5">
@@ -892,6 +894,7 @@ function RepairSummary(props: {
           </ul>
         </div>
       )}
+      {headings.length > 0 && <RepairHeadings items={headings} {...props} />}
       {others.length > 0 && (
         <div>
           <p className="font-semibold">Changes to look at in the file</p>
@@ -906,6 +909,64 @@ function RepairSummary(props: {
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+function RepairHeadings(props: {
+  items: RepairItem[];
+  busy: boolean;
+  save: (edits: RepairEdits, message: string) => Promise<void>;
+}) {
+  const open = props.items.filter((i) => !i.confirmed).length;
+  return (
+    <div>
+      <p className="font-semibold">Headings added from the author&apos;s paragraphs</p>
+      <p className="mt-1 text-sm text-muted">
+        These lines look like headings on the page but were tagged as plain text, so a screen reader user
+        couldn&apos;t jump to them.
+        {open > 0 && ` ${open} to check: keep each one that is a heading.`}
+      </p>
+      <ul className="mt-2 space-y-1 text-sm">
+        {props.items.map((i) => {
+          const [level, ...rest] = i.text.split(": ");
+          const text = rest.join(": ");
+          return (
+            <li key={i.id} className="flex flex-wrap items-center gap-2">
+              <span className={i.undone ? "text-muted line-through" : ""}>
+                {i.page !== null && `Page ${i.page + 1}, `}
+                {i.undone ? "kept as text" : level}: {text}
+                {!i.confirmed && " (check)"}
+              </span>
+              {!i.undone && !i.confirmed && (
+                <button
+                  type="button"
+                  aria-label={`Keep heading: “${text}”`}
+                  disabled={props.busy}
+                  onClick={() => void props.save({ headings: { [i.id]: true } }, "Heading kept.")}
+                  className="rounded-md border border-line px-2 py-0.5 disabled:opacity-40"
+                >
+                  Keep heading
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label={`${i.undone ? "Make it a heading" : "Not a heading"}: “${text}”`}
+                disabled={props.busy}
+                onClick={() =>
+                  void props.save(
+                    { headings: { [i.id]: Boolean(i.undone) } },
+                    i.undone ? "Heading restored." : "Kept as the author's paragraph.",
+                  )
+                }
+                className="rounded-md border border-line px-2 py-0.5 disabled:opacity-40"
+              >
+                {i.undone ? "Make it a heading" : "Not a heading"}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

@@ -8,7 +8,8 @@ with a person reviewing every fixed file.
 - **Engine:** FastAPI service with a fixed ten-stage pipeline. It tags untagged born-digital PDFs (headings,
   paragraphs, lists, figures, links, tables with header cells and merged cells, bookmarks, headers and footers
   as decoration), reads scanned pages with OCR on CPU and gives them an invisible text layer, repairs files that
-  already have tags while keeping the author's tables, lists and descriptions, fixes document settings and font text
+  already have tags while keeping the author's tables, lists and descriptions (and turns the lines an author left
+  as plain text that are headings on the page into headings), fixes document settings and font text
   maps, embeds free fonts with the same letter widths for fonts a file doesn't carry, proves that no page looks
   different, and validates every output with veraPDF. A review console
   walks a person through each file before it goes back.
@@ -305,8 +306,43 @@ where that is safe (next section), and 151 of them are clean.
   as regressions.
 - **Frozen test split:** 57 of 69 test files clean (82.6%).
 - **For the reviewer:** a median of 1 item per file (every new paragraph, guessed tag meaning, changed heading
-  level and picture without a description). InDesign heading styles that the author mapped to paragraphs stay
-  paragraphs: the engine flags its own guesses but doesn't turn them into headings yet.
+  level and picture without a description), plus each unsure heading added from the author's paragraphs (next
+  section).
+
+### Headings inside the author's tags (city agendas, reports and notices)
+
+Acrobat and Word tag many agendas and staff reports with every line as a paragraph, so a screen reader user can't
+jump from item to item ([pilot review](docs/pilot-review.md), gap 2). The repair now reads how each of the author's
+paragraphs looks (type size, bold by font or by Word's fill-and-stroke drawing, underline, italics, numbers,
+capitals) and turns the ones that are headings on the page into headings, in place: every author tag, attribute
+and description stays, list items stay list items with the heading inside them, and the unsure ones go to the
+reviewer, who can keep or turn back each one ([ADR 19](docs/decisions/0019-headings-inside-author-tags.md)).
+
+Measured 2026-12-21 with `eval/scripts/heading_eval.py` (results in `eval/results/headings.json`), veraPDF 1.30.4,
+no Claude, against a hand key (`eval/headings/key.json`) written from the rendered pages of six City of Dublin
+files: two planning commission agendas, a council agenda, a staff report and two notices, five of them from the
+pilot review. "Test" files were keyed before the engine ran on them; "STAFF RECOMMENDATION:" labels and the closing
+"Mission" line count neither for nor against.
+
+| Files | Headings in the key | Found before | Found after | Added | Added that are wrong | At the key's level | Pages changed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Dev (3) | 39 | 1 | 39 | 41 | 0 | 97.4% | 0 |
+| Test (3) | 46 | 2 | 45 | 60 | 0 | 100% | 0 |
+| **All (6)** | **85** | **3** | **84 (98.8%)** | **101** | **0** | **98.8%** | **0** |
+
+- **No heading rule fails** after the engine on these files, and veraPDF rules failing went from 43 to 11 (the rest
+  are the PDF/UA identifier, content outside the tags, and decoration and table rows inside the staff report's
+  tags, which the open change on the remaining veraPDF failures is fixing). The one heading
+  missed is text the author left out of the tags.
+- **On the 370 tagged benchmark and wide-set files**, rerun on the same machine before and after this change:
+  294 clean before and after, no file's failing rules changed, 0 pages changed and nothing of the author's lost.
+  131 files got 321 headings, 111 of them unsure (most in the government slide decks of the wide set), which is
+  what moves the wide set's median review items from 1 to 2. In a random sample of 60 of the 321, judged from
+  their text, about 55 are plainly headings, 4 are doubtful (a journal's "COMMENT" kicker, a word from a diagram)
+  and 1 is wrong (a date on a title slide).
+- **Where the author already tagged headings** (three or more), only paragraphs in a style they used for a heading
+  are added, at their level, plus a title in bigger type above their first one. Whole paragraphs an author tagged
+  as headings are left as they are.
 
 ### Joined letters from Word ("ti" read as "Ɵ")
 
@@ -614,7 +650,7 @@ in a limited child process ([runbook](docs/runbook.md#inventory-of-a-towns-pdfs)
 
 ## Not done yet
 
-Turning heading-like styles that authors mapped to paragraphs into headings, handwriting on scans, a description
+Body paragraphs that an author tagged as headings (left as they are), handwriting on scans, a description
 of its own for a picture inside a scanned page, bold text on scans (OCR gives no weight), table tags for files
 that already have tags but none for their tables, Form tags on files that can't be tagged (pages with no text)
 and comment annotations, same-width fonts for Georgia and

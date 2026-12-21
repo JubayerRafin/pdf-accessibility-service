@@ -249,6 +249,8 @@ class RepairEdits(BaseModel):
     """Reviewer edits for a file whose existing tags were repaired."""
 
     alts: dict[str, str] = Field(default_factory=dict, max_length=2000)  # item id -> text
+    # new_heading item id -> keep it as a heading (True) or as the author's paragraph (False)
+    headings: dict[str, bool] = Field(default_factory=dict, max_length=2000)
     confirm_all: bool = False  # the reviewer checked every remaining item on screen
 
 
@@ -266,6 +268,17 @@ def apply_repair_edits(plan: RepairPlan, edits: RepairEdits) -> RepairPlan:
             plan.reviewed_alts[item_id] = text
         else:
             plan.reviewed_alts.pop(item_id, None)
+    for item_id, keep in edits.headings.items():
+        item = items.get(item_id)
+        if item is None or item.kind != "new_heading":
+            raise EditError(f"{item_id}: not a heading the engine added")
+        back = set(plan.kept_as_text)
+        if keep:
+            back.discard(item_id)
+        else:
+            back.add(item_id)
+        plan.kept_as_text = sorted(back, key=lambda i: int(i[1:]) if i[1:].isdigit() else 0)
+        item.confirmed = True  # the reviewer decided
     if edits.confirm_all:
         for i in plan.items:
             i.confirmed = True

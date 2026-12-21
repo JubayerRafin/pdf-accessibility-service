@@ -43,6 +43,7 @@ from pydantic import BaseModel, Field
 
 from a11y_engine.structure.content import TEXT_OPS, PageContent, read_ops, read_pages
 from a11y_engine.structure.plan import PLACEHOLDER_ALT, StructurePlan
+from a11y_engine.structure.tag_headings import TextElem, find_headings, underline_rules
 from a11y_engine.structure.tree import (
     HEADINGS,
     STANDARD_TYPES,
@@ -57,7 +58,7 @@ from a11y_engine.structure.tree import (
 Route = Literal["repair", "rebuild"]
 ItemKind = Literal[
     "figure_alt", "new_paragraph", "new_figure", "role_guess", "heading_level", "drawing",
-    "unreadable_page", "form_fields",
+    "unreadable_page", "form_fields", "new_heading",
 ]  # fmt: skip
 
 REBUILD_COVERAGE = 0.5  # rebuild when the tree holds less than half of the visible text
@@ -139,6 +140,7 @@ class RepairItem(BaseModel):
     alt_source: Literal["", "author", "reviewer", "placeholder", "claude"] = ""
     alt_note: str = ""  # what the AI draft says the reviewer should check
     confirmed: bool = False
+    undone: bool = False  # new_heading: the reviewer kept the author's paragraph
 
     def open(self) -> str | None:
         where = f"page {self.page + 1}: " if self.page is not None else ""
@@ -159,6 +161,7 @@ class RepairItem(BaseModel):
             "drawing": "a large drawing had no tag and is now decoration; check it is not a chart",
             "unreadable_page": "this page could not be read in full; check its tags by hand",
             "form_fields": "form fields are named and tagged in the forms step",
+            "new_heading": "a paragraph that looks like a heading is now one; check it is",
             "new_figure": "a picture had no tag and is now a figure",
             "figure_alt": "",
         }
@@ -180,6 +183,8 @@ class RepairPlan(BaseModel):
     # item id -> AI draft and its note, used until a reviewer saves their own text (ADR 14)
     drafted_alts: dict[str, str] = Field(default_factory=dict)
     drafted_notes: dict[str, str] = Field(default_factory=dict)
+    # new_heading items the reviewer turned back into the author's paragraphs
+    kept_as_text: list[str] = Field(default_factory=list)
 
     def apply_alt(self, item: RepairItem) -> str:
         """The text for a figure item: the reviewer's, else the AI draft, else a placeholder."""
@@ -569,6 +574,7 @@ class _Ctx:
     forms_done: set[tuple[int, int]] = field(default_factory=set)
     item_elems: dict[str, Dictionary] = field(default_factory=dict)  # figure item -> element
     n_items: int = 0
+    new_heads: dict[tuple[int, int], RepairItem] = field(default_factory=dict)  # element -> item
 
     def item(self, kind: ItemKind, **kw: Any) -> RepairItem:
         self.n_items += 1
@@ -718,6 +724,7 @@ def repair(
         plan.reviewed_alts = dict(reviewed.reviewed_alts)
         plan.drafted_alts = dict(reviewed.drafted_alts)
         plan.drafted_notes = dict(reviewed.drafted_notes)
+        plan.kept_as_text = list(reviewed.kept_as_text)
     with pikepdf.open(src) as pdf:
         tree = read_from(pdf)
         root = pdf.Root.get("/StructTreeRoot")
@@ -745,6 +752,7 @@ def repair(
             _fix_page(ctx, page, info)
         _fix_annotations(ctx, infos)
         _fix_figures(ctx, infos, page_ids)
+        _add_headings(ctx, infos, page_ids)
         _fix_headings(ctx, infos, page_ids)
         _fix_notes(ctx)
         _fix_layers(ctx)
@@ -1462,6 +1470,122 @@ def _fix_figures(ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, in
                     target.Alt = String(text)
 
 
+def _add_headings(ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, int]]) -> None:
+    """Retype the author's paragraphs that are headings on the page (see tag_headings.py).
+
+    A paragraph becomes Hn in place, keeping its kids, attributes and descriptions. A list
+    item body that holds its text directly gets an Hn inside it, so the list stays as the
+    author made it. Unsure headings are open review items; the reviewer can turn any of
+    them back into the author's paragraph (plan.kept_as_text).
+    """
+    elements = ctx.tree.elements
+    if any(el.std == "H" for el in elements):
+        return  # generic H and numbered Hn can't be mixed (PDF/UA 7.4.4)
+    index = {pid: i for i, pid in enumerate(page_ids)}
+    by_mcid: dict[tuple[int, int], list[Any]] = {}
+    bold_ops: list[set[int]] = []
+    rules: list[list[tuple[float, float, float, float]]] = []
+    for pi, info in enumerate(infos):
+        bold_ops.append(
+            {o.index for o in info.content.ops if o.kind == "text" and o.render_mode in (2, 6)}
+        )
+        rules.append(underline_rules([pb.bbox for pb in info.content.paths]))
+        if not info.reliable:
+            continue
+        for ch in info.content.chars:
+            m = info.marks.get(ch.op)
+            if m is not None and m.mcid is not None and not m.artifact:
+                by_mcid.setdefault((pi, m.mcid), []).append(ch)
+    texts: list[TextElem] = []
+    author: list[tuple[TextElem, int]] = []
+    for n, el in enumerate(elements):
+        if el.std not in ("P", "LBody", *HEADINGS):
+            continue
+        if any(c.std not in _INLINE_STD for c in el.children):
+            continue  # holds blocks: its own children are the candidates
+        if el.std == "LBody" and (not el.mcrs or el.objrs):
+            continue
+        refs = [r for r in _all_mcrs(el) if r.stream is None]
+        pages = {index.get(r.page) for r in refs}
+        if len(pages) != 1 or None in pages:
+            continue
+        page = pages.pop()
+        assert page is not None
+        if page >= len(infos):
+            continue
+        chars = [c for r in refs for c in by_mcid.get((page, r.mcid), [])]
+        if not chars:
+            continue
+        inside: set[str] = set()
+        up = el.parent
+        while up is not None:
+            inside.add(up.std or up.s)
+            up = up.parent
+        te = TextElem(
+            n, el.std, page, chars, infos[page].content.width, infos[page].content.height,
+            bold_ops[page], rules[page], frozenset(inside),
+        )  # fmt: skip
+        if el.std in HEADINGS:
+            author.append((te, int(el.std[1])))
+        else:
+            texts.append(te)
+    found = find_headings(texts, author)
+    if not found:
+        return
+    targets = [(f, elements[f.key]) for f in found]
+    undone = set(ctx.plan.kept_as_text)
+    added = 0
+    for f, el in targets:
+        snippet = " ".join(f.text.split())[:80]
+        item = ctx.item(
+            "new_heading", page=f.page, text=f"H{f.level}, {f.why}: {snippet}", confirmed=f.sure
+        )
+        if item.id in undone:
+            item.undone = item.confirmed = True
+            continue
+        role = f"H{f.level}"
+        if el.std == "P":
+            el.obj.S = Name("/" + role)
+            el.std = role
+            ctx.new_heads[el.obj.objgen] = item
+        elif not _wrap_in_heading(ctx, el, role, item):
+            continue
+        added += 1
+    if added:
+        ctx.changes["headings added from the author's paragraphs"] += added
+
+
+def _wrap_in_heading(ctx: _Ctx, el: Element, role: str, item: RepairItem) -> bool:
+    """Put a list item body's text in a new heading inside it."""
+    page_ref = el.mcrs[0].page
+    page = next((p for p in ctx.pdf.pages if p.obj.objgen == page_ref), None)
+    key = page.obj.get("/StructParents") if page is not None else None
+    arr = ctx.parents.map.get(int(key)) if key is not None else None
+    if not isinstance(arr, Array) or not el.obj.is_indirect:
+        return False
+    kids = list(_kids(el.obj))
+    head = _new_elem(ctx, role, el.obj, el.obj.get("/Pg"))
+    head.K = Array(kids)
+    for kid in kids:
+        if isinstance(kid, Dictionary) and "/S" in kid:
+            kid.P = head
+    for ref in el.mcrs:
+        if ref.page == page_ref and ref.mcid < len(arr):
+            arr[ref.mcid] = head
+    el.obj.K = Array([head])
+    new = Element(obj=head, s=role, std=role, depth=el.depth + 1, parent=el)
+    new.mcrs, new.children = el.mcrs, el.children
+    for child in new.children:
+        child.parent = new
+    el.mcrs, el.children = [], [new]
+    for ref in new.mcrs:
+        ctx.tree.owner[(ref.page, ref.mcid)] = new
+    at = next(i for i, x in enumerate(ctx.tree.elements) if x is el)
+    ctx.tree.elements.insert(at + 1, new)
+    ctx.new_heads[head.objgen] = item
+    return True
+
+
 def _fix_headings(ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, int]]) -> None:
     """The first heading is H1 and no level is skipped (PDF/UA 7.4.2)."""
     index = {pid: i for i, pid in enumerate(page_ids)}
@@ -1472,7 +1596,12 @@ def _fix_headings(ctx: _Ctx, infos: list[_PageInfo], page_ids: list[tuple[int, i
             continue
         level = int(el.std[1])
         new = 1 if prev == 0 else min(level, prev + 1)
-        if new != level:
+        added = ctx.new_heads.get(el.obj.objgen) if el.obj.is_indirect else None
+        if new != level and added is not None:  # a heading this step added: no second item
+            el.obj.S = Name(f"/H{new}")
+            el.std = f"H{new}"
+            added.text = f"H{new}" + added.text[added.text.index(",") :]
+        elif new != level:
             el.obj.S = Name(f"/H{new}")
             el.std = f"H{new}"
             refs = _all_mcrs(el)
