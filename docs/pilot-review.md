@@ -134,6 +134,9 @@ any file.
 8. **A real browser walk-through.** The pages are tested with a mocked engine; a run of the Playwright tests
    against the live Docker stack in CI would catch a page and API that drift apart.
 
+9. **Word's joined letters read wrong.** **Done** (PR #33): in the CDTF agenda, Calibri's "ti" ligature had no
+   text map entry, so "Legislative" reached a screen reader as "LegislaƟve" on 16 of 22 lines. The engine now
+   maps Calibri's ligature glyphs to their letters where the file confirms them (README, "Joined letters").
 10. **No inventory of a town's PDFs.** From the competitor research ([competitors.md](competitors.md)): Code for
     America's open tool and Siteimprove start by listing every PDF on a town's site, sorted by kind and by the
     archive exception. A clerk needs that list before deciding what to send. Ours to build: an inventory from a
