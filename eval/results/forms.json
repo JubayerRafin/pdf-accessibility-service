@@ -1,14 +1,13 @@
 {
- "generated_at": "2026-12-21T01:18:41Z",
- "seconds": 230.5,
+ "generated_at": "2026-12-21T00:25:16Z",
+ "seconds": 160.2,
  "summary": {
   "files": 46,
   "errors": [
-   "va/SF-52.pdf: no output",
    "pdfjs/prefilled_f1040.pdf: no output"
   ],
   "form_rules_clean_before": 6,
-  "form_rules_clean_after": 38,
+  "form_rules_clean_after": 39,
   "form_rule_failures_after": {
    "7.18.1-1": 1,
    "7.18.1-2": 2,
@@ -21,21 +20,12 @@
   "names": {
    "tally": {
     "checked": 265,
-    "right, sent to review": 51,
-    "wrong, sent to review": 32,
-    "right, sure": 167,
-    "wrong, sure": 4,
-    "no label: named anyway": 2,
-    "no label: sent to review": 9
+    "right, sent to review": 52,
+    "wrong, sent to review": 33,
+    "right, sure": 169,
+    "no label: sent to review": 11
    },
-   "wrong_and_sure": [
-    "detagged/SF-1152.pdf Location: 'Location (City,stateandZIPcode)'",
-    "detagged/SF144.pdf mask1: 'STANDARD FORM 144 (Rev. 10/95)'",
-    "detagged/SF144.pdf Clear: 'Previous Edition Usable'",
-    "detagged/SF144.pdf yes8: \"8. Do you claim any type of veterans' preference which has not been verified?: Yes - Spouse of a disabled veteran\"",
-    "detagged/SF2808.pdf Claim Number: 'CSA'",
-    "detagged/SF2808.pdf Share4: 'Shares desig'"
-   ]
+   "wrong_and_sure": []
   }
  },
  "files": [
@@ -55,7 +45,7 @@
     "deliver": "done"
    },
    "validate": "0 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 10.3,
+   "seconds": 7.6,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -123,7 +113,7 @@
     "deliver": "done"
    },
    "validate": "0 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 10.7,
+   "seconds": 8.0,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -207,7 +197,7 @@
     "deliver": "done"
    },
    "validate": "10 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 17.8,
+   "seconds": 11.8,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.3-1"
@@ -462,7 +452,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 12.3,
+   "seconds": 8.7,
    "form_rules_before": [
     "7.18.3-1"
    ],
@@ -972,7 +962,7 @@
     "deliver": "done"
    },
    "validate": "2 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 14.6,
+   "seconds": 9.4,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -1112,7 +1102,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 31.8,
+   "seconds": 25.4,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -1278,7 +1268,7 @@
     "deliver": "done"
    },
    "validate": "1 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 9.3,
+   "seconds": 5.8,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -1354,7 +1344,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 14.3,
+   "seconds": 9.3,
    "form_rules_before": [
     "7.18.3-1"
    ],
@@ -1656,7 +1646,7 @@
     "deliver": "done"
    },
    "validate": "1 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 9.3,
+   "seconds": 6.2,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -1820,7 +1810,7 @@
     "deliver": "done"
    },
    "validate": "5 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 24.9,
+   "seconds": 17.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -1987,7 +1977,7 @@
     "deliver": "done"
    },
    "validate": "9 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 26.9,
+   "seconds": 16.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -2123,7 +2113,7 @@
     "deliver": "done"
    },
    "validate": "2 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 11.8,
+   "seconds": 7.9,
    "form_rules_before": [],
    "form_rules_after": [],
    "rules_newly_failing": [],
@@ -2207,7 +2197,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 17.7,
+   "seconds": 13.2,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.1-3",
@@ -2471,7 +2461,7 @@
     "deliver": "done"
    },
    "validate": "10 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 17.0,
+   "seconds": 12.0,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.3-1"
@@ -3142,7 +3132,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 17.0,
+   "seconds": 10.1,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.3-1"
@@ -3709,7 +3699,7 @@
     "deliver": "done"
    },
    "validate": "5 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 31.4,
+   "seconds": 19.3,
    "form_rules_before": [
     "7.18.4-2"
    ],
@@ -4003,7 +3993,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 66.4,
+   "seconds": 46.5,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -4034,7 +4024,7 @@
     {
      "key": "Name",
      "kind": "text",
-     "label": "Name (Last,first,middle)",
+     "label": "Name (Last, first, middle)",
      "source": "above",
      "review": false,
      "flags": []
@@ -4042,7 +4032,7 @@
     {
      "key": "Date of Birth",
      "kind": "text",
-     "label": "Date of birth (mm,dd,yyyy)",
+     "label": "Date of birth (mm, dd, yyyy)",
      "source": "above",
      "review": false,
      "flags": []
@@ -4082,7 +4072,7 @@
     {
      "key": "Location",
      "kind": "text",
-     "label": "Location (City,stateandZIPcode)",
+     "label": "Location (City, state and ZIP code)",
      "source": "above",
      "review": false,
      "flags": []
@@ -4224,7 +4214,7 @@
     {
      "key": "Date of Designation",
      "kind": "text",
-     "label": "Date of designation (mm,dd,yyyy)",
+     "label": "Date of designation (mm, dd, yyyy)",
      "source": "above",
      "review": false,
      "flags": []
@@ -4311,16 +4301,1151 @@
     "judgment": "skipped",
     "structure": "done",
     "settings": "done",
-    "validate": "failed"
+    "validate": "done",
+    "review": "done",
+    "deliver": "done"
    },
-   "validate": "1 rule(s) newly failing",
-   "seconds": 18.1,
+   "validate": "9 veraPDF rule(s) went from fail to pass; 4 still fail",
+   "seconds": 13.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
     "7.18.4-1"
    ],
-   "error": "no output"
+   "form_rules_after": [],
+   "rules_newly_failing": [],
+   "drawing_changed": false,
+   "pixels_changed_pages": [],
+   "fields_changed": [],
+   "fill_same": true,
+   "fields": [
+    {
+     "key": "ActsReq",
+     "kind": "text",
+     "label": "1. Actions Requested",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ReqNo",
+     "kind": "text",
+     "label": "2. Request Number",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "InfoName",
+     "kind": "text",
+     "label": "3. For Additional Information Call (Name and Telephone Number)",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "InfoPhon",
+     "kind": "text",
+     "label": "Info Phon",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "ProEfDat",
+     "kind": "text",
+     "label": "4. Proposed Effective Date",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ActReq",
+     "kind": "text",
+     "label": "5. Action Requested By (Typed Name, Title, Signature, and Request Date)",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ActDate",
+     "kind": "text",
+     "label": "Act Date",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "AuthBy",
+     "kind": "text",
+     "label": "6. Action Authorized by (Typed Name, Title, Signature, and Concurrence Date) (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "AuthDate",
+     "kind": "text",
+     "label": "6. Action Authorized by (Typed Name, Title, Signature, and Concurrence Date) (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "PrepName",
+     "kind": "text",
+     "label": "1. Name (Last, First, Middle)",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "SSN",
+     "kind": "text",
+     "label": "2. Social Security Number",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "DOB",
+     "kind": "text",
+     "label": "3. Date of Birth",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "EffDate",
+     "kind": "text",
+     "label": "4. Effective Date",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "CodeA",
+     "kind": "text",
+     "label": "5-A. Code 5-B. Nature of Action (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "CodeC",
+     "kind": "text",
+     "label": "5-C. Code 5-D. Legal Authority (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "ActionA",
+     "kind": "text",
+     "label": "5-A. Code 5-B. Nature of Action (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "AuthD",
+     "kind": "text",
+     "label": "5-C. Code 5-D. Legal Authority (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "CodeE",
+     "kind": "text",
+     "label": "5-E. Code 5-F. Legal Authority (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "AuthF",
+     "kind": "text",
+     "label": "5-E. Code 5-F. Legal Authority (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "CodeAA",
+     "kind": "text",
+     "label": "6-A. Code 6-B. Nature of Action (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "CodeCC",
+     "kind": "text",
+     "label": "6-C. Code 6-D. Legal Authority (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "CodeEE",
+     "kind": "text",
+     "label": "6-E. Code 6-F. Legal Authority (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "ActionBB",
+     "kind": "text",
+     "label": "6-A. Code 6-B. Nature of Action (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "AuthDD",
+     "kind": "text",
+     "label": "6-C. Code 6-D. Legal Authority (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "AuthFF",
+     "kind": "text",
+     "label": "6-E. Code 6-F. Legal Authority (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "FrmPayPl",
+     "kind": "text",
+     "label": "12A. Basic Pay",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "under"
+     ]
+    },
+    {
+     "key": "FrmBasPy",
+     "kind": "text",
+     "label": "Frm Bas Py",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "FromLoc",
+     "kind": "text",
+     "label": "EMPLOYEE DATA",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "under"
+     ]
+    },
+    {
+     "key": "FromName",
+     "kind": "text",
+     "label": "14. Name and Location of Position's Organization",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "FrmLocAj",
+     "kind": "text",
+     "label": "Frm Loc Aj",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "FrmAdjPy",
+     "kind": "text",
+     "label": "Frm Adj Py",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "FrmOthr",
+     "kind": "text",
+     "label": "Frm Othr",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "FrmOcCod",
+     "kind": "text",
+     "label": "Frm Oc Cod",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "FrmGrade",
+     "kind": "text",
+     "label": "12B. Locality Adj.",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "under"
+     ]
+    },
+    {
+     "key": "FrmStep",
+     "kind": "text",
+     "label": "12C. Adj. Basic Pay",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "under"
+     ]
+    },
+    {
+     "key": "FrmSalry",
+     "kind": "text",
+     "label": "12D. Other Pay",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "under"
+     ]
+    },
+    {
+     "key": "FrmPyBas",
+     "kind": "text",
+     "label": "13.Pay Basis 16. Pay",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "FrPosNo",
+     "kind": "text",
+     "label": "8. Pay Plan 9.Occ. Code 10.Grade or Level11.Step or Rate 12. Total Salary",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "between",
+      "several"
+     ]
+    },
+    {
+     "key": "FrPosTle",
+     "kind": "text",
+     "label": "7. FROM: Position Title and Number",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ToPosTle",
+     "kind": "text",
+     "label": "15. TO: Position Title and Number",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ToPosNo",
+     "kind": "text",
+     "label": "17. Occ.",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "under"
+     ]
+    },
+    {
+     "key": "ToPayPl",
+     "kind": "text",
+     "label": "lan",
+     "source": "inside",
+     "review": true,
+     "flags": [
+      "partial"
+     ]
+    },
+    {
+     "key": "ToOcCod",
+     "kind": "text",
+     "label": "17. Occ. Code",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ToGrade",
+     "kind": "text",
+     "label": "18.Grade or Level19.Step or Rate 20. Total Salary/Award 21. Pay (1 of 3)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "ToStep",
+     "kind": "text",
+     "label": "18.Grade or Level19.Step or Rate 20. Total Salary/Award 21. Pay (2 of 3)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "ToSalry",
+     "kind": "text",
+     "label": "18.Grade or Level19.Step or Rate 20. Total Salary/Award 21. Pay (3 of 3)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "ToPyBas",
+     "kind": "text",
+     "label": "Basis",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "partial"
+     ]
+    },
+    {
+     "key": "ToBasPy",
+     "kind": "text",
+     "label": "20A. Basic Pay",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ToLocAj",
+     "kind": "text",
+     "label": "20B. Locality Adj.",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ToAdjPy",
+     "kind": "text",
+     "label": "20C. Adj. Basic Pay",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ToOthr",
+     "kind": "text",
+     "label": "20D. Other Pay",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ToName",
+     "kind": "text",
+     "label": "22. Name and Location of Position's Organization",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "ToLoc",
+     "kind": "text",
+     "label": "24. Tenure",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "far",
+      "ambiguous",
+      "between"
+     ]
+    },
+    {
+     "key": "VetPref",
+     "kind": "text",
+     "label": "27. FEGLI",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "under"
+     ]
+    },
+    {
+     "key": "Tenure",
+     "kind": "text",
+     "label": "28. Annuitant Indicator",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "under"
+     ]
+    },
+    {
+     "key": "AgyUsCd",
+     "kind": "text",
+     "label": "1 - Permanent 3 - Indefinite",
+     "source": "left",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "AgyUse",
+     "kind": "text",
+     "label": "25. Agency Use",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "RIFYes",
+     "kind": "check",
+     "label": "26. Veterans Pref for RIF: YES",
+     "source": "right",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "RIFNo",
+     "kind": "check",
+     "label": "26. Veterans Pref for RIF: NO",
+     "source": "right",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "FEGLICod",
+     "kind": "text",
+     "label": "30. Retirement Plan",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "under"
+     ]
+    },
+    {
+     "key": "FEGLI",
+     "kind": "text",
+     "label": "31. Service Comp. Date (Leave) 32. Work Schedule",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "under",
+      "several"
+     ]
+    },
+    {
+     "key": "AnnCode",
+     "kind": "text",
+     "label": "Ann Code",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "AnnIndic",
+     "kind": "text",
+     "label": "Ann Indic",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "PRDCode",
+     "kind": "text",
+     "label": "33. Part-Time Hours Per",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "under"
+     ]
+    },
+    {
+     "key": "PyRatDet",
+     "kind": "text",
+     "label": "29. Pay Rate Determinant",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "RetireCd",
+     "kind": "text",
+     "label": "POSITION DATA",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "under"
+     ]
+    },
+    {
+     "key": "RetirePl",
+     "kind": "text",
+     "label": "Retire Pl",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "SrvCmDat",
+     "kind": "text",
+     "label": "Srv Cm Dat",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "WrkSchCd",
+     "kind": "text",
+     "label": "Wrk Sch Cd",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "WrkSched",
+     "kind": "text",
+     "label": "Wrk Sched",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "PTHours",
+     "kind": "text",
+     "label": "PTHours",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "PosOccCd",
+     "kind": "text",
+     "label": "34. Position Occupied",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "ambiguous"
+     ]
+    },
+    {
+     "key": "FLSACode",
+     "kind": "text",
+     "label": "35. FLSA Category",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "ambiguous"
+     ]
+    },
+    {
+     "key": "Approp",
+     "kind": "text",
+     "label": "36. Appropriation Code",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "BargUnit",
+     "kind": "text",
+     "label": "37. Bargaining Unit Status",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "DyStaCd",
+     "kind": "text",
+     "label": "38. Duty Station Code",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "DutyStat",
+     "kind": "text",
+     "label": "39. Duty Station (City - County - State or Overseas Location)",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "AgyData",
+     "kind": "text",
+     "label": "38. Duty Station Code 40. Agency Data",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "DataA",
+     "kind": "text",
+     "label": "38. Duty Station Code 41.",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "DataB",
+     "kind": "text",
+     "label": "38. Duty Station Code 42.",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "DataC",
+     "kind": "text",
+     "label": "38. Duty Station Code 43.",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "DataD",
+     "kind": "text",
+     "label": "49. Citizenship",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "under"
+     ]
+    },
+    {
+     "key": "EdLevel",
+     "kind": "text",
+     "label": "45. Educational Level",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "DegAttan",
+     "kind": "text",
+     "label": "46. Year Degree Attained 47. Academic Discipline 48. Functional Class (1 of 3)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "AcdDiscp",
+     "kind": "text",
+     "label": "46. Year Degree Attained 47. Academic Discipline 48. Functional Class (2 of 3)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "funcClas",
+     "kind": "text",
+     "label": "46. Year Degree Attained 47. Academic Discipline 48. Functional Class (3 of 3)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "Citzship",
+     "kind": "text",
+     "label": "Citzship",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    },
+    {
+     "key": "VetStaCd",
+     "kind": "text",
+     "label": "1 - USA 8 - Other",
+     "source": "left",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "VetStatu",
+     "kind": "text",
+     "label": "50. Veterans Status",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "SupvStCd",
+     "kind": "text",
+     "label": "51. Supervisory Status (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "SupvStat",
+     "kind": "text",
+     "label": "51. Supervisory Status (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "OfcA",
+     "kind": "text",
+     "label": "1. Office/Function, row 1",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "OfcB",
+     "kind": "text",
+     "label": "1. Office/Function, row 2",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "OfcC",
+     "kind": "text",
+     "label": "1. Office/Function, row 3",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "DateA",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Date, row 1 (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "DateB",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Date, row 2 (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "DateC",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Date, row 3 (1 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "OfcD",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Office/Function, row 1",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "OfcE",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Office/Function, row 2",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "OfcF",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Office/Function, row 3",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "DateD",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Date, row 1 (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "DateE",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Date, row 2 (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "DateF",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Date, row 3 (2 of 2)",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "shared",
+      "partial",
+      "several"
+     ]
+    },
+    {
+     "key": "AppvDate",
+     "kind": "text",
+     "label": "1 - USA 8 - Other Date, row 4",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "several"
+     ]
+    },
+    {
+     "key": "ResYes",
+     "kind": "check",
+     "label": "Do you know of additional or conflicting reasons for the employee's resignation/: YES",
+     "source": "right",
+     "review": true,
+     "flags": [
+      "partial"
+     ]
+    },
+    {
+     "key": "ResNo",
+     "kind": "check",
+     "label": "Do you know of additional or conflicting reasons for the employee's resignation/: NO",
+     "source": "right",
+     "review": true,
+     "flags": [
+      "partial"
+     ]
+    },
+    {
+     "key": "Remarks",
+     "kind": "text",
+     "label": "PART E - Employee Resignation/Retirement",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "heading"
+     ]
+    },
+    {
+     "key": "Reason",
+     "kind": "text",
+     "label": "1. Reasons for Resignation/Retirement (NOTE: Your reasons are used in determining possible unemployment benefits.",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "long"
+     ]
+    },
+    {
+     "key": "ResgnDat",
+     "kind": "text",
+     "label": "PART F - Remarks for SF 50",
+     "source": "below",
+     "review": true,
+     "flags": [
+      "ambiguous",
+      "heading"
+     ]
+    },
+    {
+     "key": "SignDate",
+     "kind": "text",
+     "label": "4. Date Signed",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "FrwdAdd",
+     "kind": "text",
+     "label": "5. Forwarding Address (Number, Street, City, State, ZIP Code)",
+     "source": "above",
+     "review": false,
+     "flags": []
+    },
+    {
+     "key": "RemarkSF",
+     "kind": "text",
+     "label": "Remark SF",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
+    }
+   ],
+   "open_items": 79
   },
   {
    "set": "va",
@@ -4338,7 +5463,7 @@
     "deliver": "done"
    },
    "validate": "10 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 22.4,
+   "seconds": 12.5,
    "form_rules_before": [
     "7.18.3-1",
     "7.18.4-1",
@@ -8026,7 +9151,7 @@
     "deliver": "done"
    },
    "validate": "11 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 12.6,
+   "seconds": 8.0,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1",
@@ -8042,10 +9167,12 @@
     {
      "key": "mask1",
      "kind": "text",
-     "label": "STANDARD FORM 144 (Rev. 10/95)",
-     "source": "left",
-     "review": false,
-     "flags": []
+     "label": "Mask1",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
     },
     {
      "key": "mask2",
@@ -8394,7 +9521,7 @@
      "flags": []
     }
    ],
-   "open_items": 1
+   "open_items": 2
   },
   {
    "set": "detagged",
@@ -8412,7 +9539,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 22.5,
+   "seconds": 16.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -8427,10 +9554,12 @@
     {
      "key": "mask1",
      "kind": "text",
-     "label": "STANDARD FORM 144 (Rev. 10/95)",
-     "source": "left",
-     "review": false,
-     "flags": []
+     "label": "Mask1",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
     },
     {
      "key": "mask2",
@@ -8510,7 +9639,7 @@
     {
      "key": "yes6",
      "kind": "radio",
-     "label": "year?: Yes",
+     "label": "year?: Yes - If \"Yes\", list the following information.",
      "source": "right",
      "review": true,
      "flags": [
@@ -8665,7 +9794,8 @@
      "source": "below",
      "review": true,
      "flags": [
-      "ambiguous"
+      "ambiguous",
+      "under"
      ]
     },
     {
@@ -8771,7 +9901,7 @@
     {
      "key": "yes4",
      "kind": "radio",
-     "label": "civilian and uniformed service, including beginning and ending dates, as well as: Yes",
+     "label": "civilian and uniformed service, including beginning and ending dates, as well as: Yes - If \"Yes\", check this block and skip to Item 8.",
      "source": "right",
      "review": true,
      "flags": [
@@ -8791,10 +9921,12 @@
     {
      "key": "Clear",
      "kind": "text",
-     "label": "Previous Edition Usable",
-     "source": "above",
-     "review": false,
-     "flags": []
+     "label": "Clear",
+     "source": "name",
+     "review": true,
+     "flags": [
+      "from_name"
+     ]
     },
     {
      "key": "Save",
@@ -8809,7 +9941,7 @@
     {
      "key": "No4",
      "kind": "radio",
-     "label": "civilian and uniformed service, including beginning and ending dates, as well as: No",
+     "label": "civilian and uniformed service, including beginning and ending dates, as well as: No - If \"No\", check this block and complete Items 5 - 9.",
      "source": "right",
      "review": true,
      "flags": [
@@ -8819,7 +9951,7 @@
     {
      "key": "no6",
      "kind": "radio",
-     "label": "year?: No",
+     "label": "year?: No - If \"No\", go to Item 7.",
      "source": "right",
      "review": true,
      "flags": [
@@ -8829,7 +9961,7 @@
     {
      "key": "yes8",
      "kind": "radio",
-     "label": "8. Do you claim any type of veterans' preference which has not been verified?: Yes - Spouse of a disabled veteran",
+     "label": "8. Do you claim any type of veterans' preference which has not been verified?: Yes - Check one of the statements, if it applies to you. I claim preference as the",
      "source": "right",
      "review": false,
      "flags": []
@@ -8855,7 +9987,7 @@
      ]
     }
    ],
-   "open_items": 30
+   "open_items": 32
   },
   {
    "set": "va",
@@ -8872,8 +10004,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "validate": "8 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 35.5,
+   "validate": "7 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 23.7,
    "form_rules_before": [
     "7.18.1-2",
     "7.18.4-2"
@@ -12535,8 +13667,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "validate": "5 veraPDF rule(s) went from fail to pass; 4 still fail",
-   "seconds": 12.2,
+   "validate": "Repair undone (1 rule(s) newly failing); settings fixes only. 3 veraPDF rule(s) went from fail to pass; 6 still fail",
+   "seconds": 11.7,
    "form_rules_before": [
     "7.18.4-1"
    ],
@@ -12846,7 +13978,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 30.9,
+   "seconds": 21.5,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.4-1"
@@ -12885,10 +14017,12 @@
     {
      "key": "Claim Number",
      "kind": "text",
-     "label": "CSA",
-     "source": "left",
-     "review": false,
-     "flags": []
+     "label": "If you are retired, give your claim number. CSA",
+     "source": "above",
+     "review": true,
+     "flags": [
+      "prefix"
+     ]
     },
     {
      "key": "Agency Name",
@@ -13043,8 +14177,11 @@
      "kind": "text",
      "label": "Shares desig",
      "source": "below",
-     "review": false,
-     "flags": []
+     "review": true,
+     "flags": [
+      "partial",
+      "under"
+     ]
     },
     {
      "key": "Date of Designation",
@@ -13157,7 +14294,7 @@
      ]
     }
    ],
-   "open_items": 8
+   "open_items": 10
   },
   {
    "set": "va",
@@ -13174,8 +14311,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "validate": "7 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 24.9,
+   "validate": "6 veraPDF rule(s) went from fail to pass; 3 still fail",
+   "seconds": 15.0,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -14103,7 +15240,7 @@
     "deliver": "done"
    },
    "validate": "10 veraPDF rule(s) went from fail to pass; 5 still fail",
-   "seconds": 40.6,
+   "seconds": 24.5,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -14371,7 +15508,7 @@
     "deliver": "done"
    },
    "validate": "9 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 28.2,
+   "seconds": 18.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -14582,8 +15719,8 @@
     "review": "done",
     "deliver": "done"
    },
-   "validate": "6 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 23.6,
+   "validate": "Repair undone (1 rule(s) newly failing); settings fixes only. 4 veraPDF rule(s) went from fail to pass; 4 still fail",
+   "seconds": 23.8,
    "form_rules_before": [
     "7.18.4-1",
     "7.18.4-2"
@@ -16318,7 +17455,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 15.5,
+   "seconds": 10.3,
    "form_rules_before": [
     "7.18.3-1"
    ],
@@ -17188,7 +18325,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 4 still fail",
-   "seconds": 14.1,
+   "seconds": 9.2,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -17236,6 +18373,7 @@
      "source": "below",
      "review": true,
      "flags": [
+      "under",
       "shared",
       "partial"
      ]
@@ -17366,7 +18504,7 @@
     "deliver": "done"
    },
    "validate": "3 veraPDF rule(s) went from fail to pass; 9 still fail",
-   "seconds": 7.4,
+   "seconds": 5.5,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -17500,7 +18638,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 6 still fail",
-   "seconds": 13.1,
+   "seconds": 9.0,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -17633,7 +18771,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 4 still fail",
-   "seconds": 13.4,
+   "seconds": 9.0,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-3",
@@ -17774,7 +18912,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 4 still fail",
-   "seconds": 12.0,
+   "seconds": 8.4,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -17941,7 +19079,7 @@
     "deliver": "done"
    },
    "validate": "11 veraPDF rule(s) went from fail to pass; 5 still fail",
-   "seconds": 38.4,
+   "seconds": 25.4,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18400,7 +19538,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 8 still fail",
-   "seconds": 12.8,
+   "seconds": 10.4,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18522,7 +19660,7 @@
     "baseline": "failed"
    },
    "validate": "",
-   "seconds": 3.7,
+   "seconds": 2.1,
    "error": "no output"
   },
   {
@@ -18541,7 +19679,7 @@
     "deliver": "done"
    },
    "validate": "3 veraPDF rule(s) went from fail to pass; 9 still fail",
-   "seconds": 9.6,
+   "seconds": 6.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18723,7 +19861,7 @@
     "deliver": "done"
    },
    "validate": "3 veraPDF rule(s) went from fail to pass; 6 still fail",
-   "seconds": 8.1,
+   "seconds": 6.4,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -18993,7 +20131,7 @@
     "deliver": "done"
    },
    "validate": "3 veraPDF rule(s) went from fail to pass; 7 still fail",
-   "seconds": 7.0,
+   "seconds": 6.0,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19117,7 +20255,7 @@
     "deliver": "done"
    },
    "validate": "11 veraPDF rule(s) went from fail to pass; 2 still fail",
-   "seconds": 9.9,
+   "seconds": 7.2,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19269,7 +20407,7 @@
     "deliver": "done"
    },
    "validate": "11 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 12.8,
+   "seconds": 10.0,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19441,7 +20579,7 @@
     "deliver": "done"
    },
    "validate": "7 veraPDF rule(s) went from fail to pass; 8 still fail",
-   "seconds": 10.7,
+   "seconds": 7.1,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19567,7 +20705,7 @@
     "deliver": "done"
    },
    "validate": "14 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 12.6,
+   "seconds": 9.6,
    "form_rules_before": [
     "7.18.1-1",
     "7.18.1-2",
@@ -19836,7 +20974,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 3 still fail",
-   "seconds": 15.0,
+   "seconds": 9.8,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19927,7 +21065,7 @@
     "deliver": "done"
    },
    "validate": "8 veraPDF rule(s) went from fail to pass; 0 still fail",
-   "seconds": 10.6,
+   "seconds": 7.9,
    "form_rules_before": [
     "7.18.1-3",
     "7.18.3-1",
@@ -19999,8 +21137,8 @@
      "review": true,
      "flags": [
       "far",
-      "shared",
-      "partial"
+      "partial",
+      "shared"
      ]
     },
     {

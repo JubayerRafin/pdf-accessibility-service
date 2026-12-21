@@ -43,6 +43,8 @@ ALLOWED = {
     "a11y_engine.review:rewrite_repair_in_child",
     "a11y_engine.review:rewrite_forms_in_child",
     "a11y_engine.structure.verify:render_png_in_child",
+    "a11y_engine.pictures:fingerprints_in_child",
+    "a11y_engine.pictures:crop_in_child",
     "a11y_engine.pipeline.stages:analyse_in_child",
     "a11y_engine.sandbox:_selftest",
 }

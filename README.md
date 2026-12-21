@@ -202,6 +202,17 @@ cap. Draft quality needs a person to grade a live run (`--live --max-usd 2`).
 
 Run it on one file: `make verapdf`, then `make fix PDF=path/to/file.pdf`.
 
+### Same picture, same description
+
+A picture that appears again, in the same file or in the client's other files under review, is described once:
+the console shows every copy with its own picture, the reviewer unticks any that differs, and the description is
+used for the rest. Copies are found by how the picture looks (shape, light and dark pattern, colours), so a logo
+encoded again or placed at another size still matches; nothing is copied without the reviewer, and other
+clients' files are never compared ([ADR 18](docs/decisions/0018-same-picture.md)).
+
+On 159 government PDFs (2,378 pictures, 37 s on one core), about 96% of suggested copies were the same picture
+by a person's check of a random sample; the rest looked alike from afar (two letterheads naming other people).
+
 ### Scanned pages (OCR)
 
 A page with almost no real text and a picture over half of it is a scan. The engine reads it on CPU with
@@ -341,23 +352,25 @@ appearances are never changed ([ADR 15](docs/decisions/0015-forms.md)).
 
 | Set | Files | No form rule failing: before → after | Fields | Sent to a person |
 |---|---:|---:|---:|---:|
-| US federal forms (VA and OPM; 20 tagged, 6 also with an XFA form) | 24 | 6 → 22 | 1,870 | 3 |
-| The same kind of forms with tags and names stripped | 5 | 0 → 5 | 143 | 55 |
+| US federal forms (VA and OPM; 20 tagged, 6 also with an XFA form) | 24 | 6 → 23 | 1,982 | 83 |
+| The same kind of forms with tags and names stripped | 5 | 0 → 5 | 143 | 59 |
 | pdf.js test forms | 11 | 0 → 5 | 171 | 96 |
 | pdf-lib test forms | 4 | 0 → 4 | 67 | 21 |
 | LibreOffice forms from the corpus | 2 | 0 → 2 | 15 | 3 |
-| **All** | **46** | **6 → 38** | **2,266** | **178** |
+| **All** | **46** | **6 → 39** | **2,378** | **262** |
 
-- **Names checked by hand on 265 fields from 15 forms:** 167 right and sent out without review, 51 right and
-  sent to a person, 32 wrong and sent to a person, 4 wrong without review (words run together in a file's text
-  layer, a field next to a form number), and 2 of 11 fields with no visible label named without review.
+- **Names checked by hand on 265 fields from 15 forms:** 169 right and sent out without review, 52 right and
+  sent to a person, 33 wrong and sent to a person, **0 wrong without review**, and all 11 fields with no
+  visible label sent to a person. A name goes to a person when its label was far, two labels were about as
+  close, it looks cut short, several numbered labels or a list of codes were read together, it is a section
+  heading, it sits under the field on a page that puts labels above, or the page's text doesn't read as words.
 - **The form still works exactly as before:** 0 pages changed (drawing and pixels), 0 field dictionaries
   changed other than the name and the tree link, and filling every field with pypdf gives the same result before
-  and after. No veraPDF rule newly fails on any file that comes out (SF-52, below, stops at the final check).
-- **What still fails:** 4 files the engine can't tag (pdf.js test files with no text) get names but no Form
-  tags (the scanned form is now read with OCR and tagged); 2 have comment annotations (sticky notes, ink), which are not form fields; one pdf.js file
-  veraPDF can't read; and one federal form (SF-52) fails the engine's final check with Docling reading its
-  tables, as it already did before this change (with SLANet-plus it passes, form rules included).
+  and after. No veraPDF rule newly fails on any file that comes out.
+- **What still fails:** 4 pdf.js test files the engine can't tag (no text) get names but no Form tags; 2 have
+  comment annotations (sticky notes, ink), which are not form fields; one pdf.js file (a prefilled 1040) gives
+  no output. SF-52, whose fonts name every glyph by number, now gets a text map, reads as English and passes
+  the final check; its 112 fields account for most of the rise in names sent to a person (80 of them).
 - **Required fields:** when the page explains that an asterisk means required, or the label says "required",
   the name ends in "(required)". The field's own Required flag is never set, because it changes how the form
   submits.
@@ -424,6 +437,10 @@ held to 3 cores, Postgres, Redis, RQ and the real veraPDF, where tables used SLA
 be installed there. Without Docling, most of each file's time goes to veraPDF (before and after) and the
 page-by-page comparison that proves nothing looks different. CI runs the stack check on every pull request.
 
+Clients take turns in the queue: one file per client in turn, the client served longest ago first, so a town that
+sends 200 files can't hold back another town's single file; the place in line a client sees counts the same way
+([runbook](docs/runbook.md#limits-crashes-and-load)).
+
 ### Safety, crashes and load (one machine)
 
 Measured 2026-12-20 on a 4-core, 15 GB CPU-only machine running the services of `deploy/compose.yaml` directly:
@@ -447,7 +464,9 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 
 ### Tests
 
-- Engine: 327 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: 341 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
+  another client's file, decoration and the reviewer's picks; 5 for fair turns between clients in the queue. Tests
+  that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after). 23 tests are for scans: what counts as a scan, the text layer changing no pixel
   and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
@@ -458,7 +477,8 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
 - Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
-  sideways scrolling, 44 px tap targets, and a full walk through the review console with axe on every step.
+  sideways scrolling, 44 px tap targets, a full walk through the review console with axe on every step, and
+  using one picture's description for its copies, in the same file and in another.
 - Safety and recovery: 53 engine tests on files built by `engine/tests/hostile.py` (bombs, nesting, loops,
   scripts, damage), the child-process limits, crash recovery, a lost queue, upload links, cleanup and unsafe
   settings, and 6 checker tests on the same kinds of file. CI also audits every locked package for known
@@ -552,6 +572,13 @@ pilot. Fixed from it: failed files now reach the reviewer ("Clients waiting to h
 no longer fail the run, the client report lists title and language fixes and explains what still fails in plain
 words, Word ordinances keep their list labels, hanging lines and centred capital titles, and titles that Word
 wrote by itself are replaced. The ranked backlog and what to build next are at the end of that page.
+
+### Competitors
+
+[docs/competitors.md](docs/competitors.md) compares the service with Acrobat, Adobe's auto-tag API, the AWS and
+Code for America open-source tools, Allyant (CommonLook), Equidox, PREP, TabNav, SecureScan, EqualWeb,
+accessiBe and manual vendors: how each works, public prices, speed and claims, and the gaps they show (a site
+inventory of a town's PDFs is next on the backlog).
 
 ## Not done yet
 

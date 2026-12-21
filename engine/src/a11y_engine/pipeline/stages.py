@@ -566,19 +566,19 @@ class SettingsStage:
 
             models = ctx.settings.ocr_languages.split("+")
             choose_from = tuple(OCR_LANG_CODES[m] for m in models if m in OCR_LANG_CODES)
-        report = apply_settings_fixes(
-            ctx.current_path, out, ctx.original_name, title, lang, choose_from
-        )
-        ctx.facts["settings"] = report
+        # text maps first: the title and language are then read from the text a screen
+        # reader will get (a font that had no map reads as glyph numbers before)
         fonts_out = ctx.next_path("fonts")
-        fonts = fix_fonts(out, fonts_out)
+        fonts = fix_fonts(ctx.current_path, fonts_out)
         ctx.facts["fonts"] = fonts
         glyphs_out = ctx.next_path("glyphs")
         glyphs = add_missing_glyphs(fonts_out, glyphs_out)
         ctx.facts["glyphs"] = glyphs
         if glyphs.changed:
             fonts_out = glyphs_out
-        ctx.current_path = fonts_out
+        report = apply_settings_fixes(fonts_out, out, ctx.original_name, title, lang, choose_from)
+        ctx.facts["settings"] = report
+        ctx.current_path = out
         n = len(report.changes)
         data = report.as_dict()
         data["fonts"] = fonts.as_dict()

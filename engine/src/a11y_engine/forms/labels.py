@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 
 from a11y_engine.forms.fields import FieldRef, meaningful
 from a11y_engine.forms.plan import PLACEHOLDER_NAME, FormField, FormWidget, LabelSource
+from a11y_engine.pdf.language import reads_as_words
 from a11y_engine.structure.content import Char, PageContent
 
 Box = tuple[float, float, float, float]
@@ -36,6 +37,19 @@ BOX_KINDS = ("check", "radio")
 # box and bullet glyphs drawn with symbol fonts read as letters ("J", "o"): not label text
 _SYMBOL_FONT = re.compile(r"dingbat|wingding|webding|symbol", re.I)
 MAX_LABEL = 150
+# the form's own furniture, printed in its margins: its number and edition, stock and
+# clearance numbers, page numbers. Never the name of a field next to it.
+_FURNITURE = re.compile(
+    r"^(?:(?:standard|optional)\s+form\s+\S+|(?:[a-z]{1,4}\s+)?form\s+[\w\-]*\d[\w\-]*)"
+    r"(?:\s*\(\s*rev(?:ised)?\.?[^)]*\))?(?:\s+page\s+\d+(?:\s+of\s+\d+)?)?$"
+    r"|^\(?\s*rev(?:ised)?\.?\s*\d{1,2}[/\-.]\d{2,4}\s*\)?$"
+    r"|^previous\s+editions?\s+(?:are\s+|is\s+)?(?:usable|obsolete|not\s+usable|may\s+be\s+used)"
+    r"|^nsn[\s:]*\d"
+    r"|^omb\s+(?:no|number|control)\b"
+    r"|^page\s+\d+(?:\s+of\s+\d+)?$"
+    r"|government\s+printing\s+office",
+    re.I,
+)
 
 
 @dataclass
@@ -63,6 +77,7 @@ class Candidate:
     near: bool
     phrases: list[Phrase]
     dist: float = -1.0  # distance from the field, for labels two fields compete for
+    cut: bool = False  # more text sits right on top of it that was not read with it
 
 
 def _v_overlap(a: Box, b: Box) -> float:
@@ -185,14 +200,31 @@ def _make(chars: list[Char]) -> list[Phrase]:
     if len(run) < 3:
         groups[-1].extend(run)
     out = []
-    for g in groups:
-        g = [c for c in g if c.text.strip()]
+    for group in groups:
+        # a space glyph between two letters is a word break wherever their boxes are drawn
+        g: list[Char] = []
+        between: list[list[Char]] = []  # space glyphs met before each letter
+        pending: list[Char] = []
+        for c in group:
+            if not c.text.strip():
+                pending.append(c)
+                continue
+            between.append(pending)
+            g.append(c)
+            pending = []
         if not g:
             continue
+        gaps = [g[i].x0 - g[i - 1].x1 for i in range(1, len(g))]
+        base = _letter_spacing(g, gaps)
         text = ""
         for i, c in enumerate(g):
-            if i and c.x0 - g[i - 1].x1 > 0.18 * max(c.size, 1.0) and not text.endswith(" "):
-                text += " "
+            if i and not text.endswith(" "):
+                prev, em = g[i - 1], max(c.size, 1.0)
+                slack = base.get(prev.font, 0.0) - 0.25 * em
+                # a space drawn over the previous letter belongs to other text
+                spaced = any(s.x0 >= prev.x1 + slack for s in between[i])
+                if spaced or gaps[i - 1] - base.get(c.font, 0.0) > 0.18 * em:
+                    text += " "
             text += c.text
         starred = "*" in text
         stars = [c for c in g if c.text == "*"]
@@ -206,6 +238,27 @@ def _make(chars: list[Char]) -> list[Phrase]:
                 starred or bool(stars),
             )
         )
+    return out
+
+
+def _letter_spacing(g: list[Char], gaps: list[float]) -> dict[str, float]:
+    """The usual gap between letters of a word, per font. Some fonts state glyph boxes wider
+    than the letters, so neighbours overlap and every gap is clearly negative; a word break
+    is then a gap clearly wider than that, not a positive one. Only such fonts get a value
+    (below zero), so the plain rule (a gap of 0.18 em) still holds for every other font and
+    this only finds breaks it missed."""
+    by_font: dict[str, list[float]] = defaultdict(list)
+    for i, gap in enumerate(gaps, 1):
+        if g[i].font == g[i - 1].font:
+            by_font[g[i].font].append(gap)
+    out: dict[str, float] = {}
+    for font, fg in by_font.items():
+        if len(fg) < 4:
+            continue
+        mid = sorted(fg)[len(fg) // 2]
+        size = max(next(c.size for c in g if c.font == font), 1.0)
+        if mid < -0.1 * size:
+            out[font] = mid
     return out
 
 
@@ -301,12 +354,44 @@ def _text_candidates(
             more.sort(key=lambda q: q.bbox[0])
             c.phrases = [p, *more]
             c.text = " ".join(q.text for q in c.phrases)
+    # a choice that ends on a dash goes on along its line ("Yes —" "Check one of ...")
+    for c in out:
+        p = c.phrases[-1]
+        if c.source != "right" or not p.text.rstrip().endswith(("-", "\u2014", "\u2013")):
+            continue
+        more = [
+            q
+            for q in free
+            if q is not p
+            and abs(q.yc - p.yc) < 0.4 * max(p.h, 1.0)
+            and 0 <= q.bbox[0] - p.bbox[2] < 3 * max(p.size, 1.0)
+            and not _blocked_h(p.bbox, q.bbox, others)
+        ]
+        if more:
+            q = min(more, key=lambda q: q.bbox[0])
+            c.phrases.append(q)
+            c.text = f"{c.text} {q.text}"
     for c in out:
         _continue_lines(c, free, others)
         if c.source == "above":
             _spanning_header(c, free)
+            head = c.phrases[0]
+            c.cut = len(c.phrases) == 1 and any(
+                q is not head
+                and -0.35 * max(head.size, 1.0)
+                <= q.bbox[1] - head.bbox[3]
+                <= 0.6 * max(head.size, 1.0)
+                and _h_overlap(q.bbox, head.bbox) >= 0.6 * (head.bbox[2] - head.bbox[0])
+                and not q.text.rstrip().endswith((".", ":", "?"))
+                for q in free
+            )
     need = 1 if allow[0] == "right" else 2  # box choices can be short: "C#", "A"
-    return [c for c in out if _labelish(c.text, need)]
+    return [c for c in out if _labelish(c.text, need) and not furniture(c.text)]
+
+
+def furniture(text: str) -> bool:
+    """The form's number, edition or page number, not a label (see _FURNITURE)."""
+    return bool(_FURNITURE.search(clean(text)))
 
 
 def _spanning_header(c: Candidate, free: list[Phrase]) -> None:
@@ -388,7 +473,8 @@ def _continue_lines(c: Candidate, free: list[Phrase], others: list[Box]) -> None
                 and abs(q.size - edge.size) < 1.5
                 # the next choice of a list of boxes is not a continuation
                 and not any(
-                    _v_overlap(o, q.bbox) > 0 and 0 <= q.bbox[0] - o[2] <= 30 for o in others
+                    _v_overlap(o, q.bbox) > 0 and -0.5 * (o[2] - o[0]) <= q.bbox[0] - o[2] <= 30
+                    for o in others
                 )
             ]
             if not nxt or edge.text.rstrip().endswith((".", ":", "?")):
@@ -463,6 +549,90 @@ def _pick(cands: list[Candidate]) -> tuple[Candidate | None, bool]:
     return best, ambiguous
 
 
+_SIGN_LINE = re.compile(
+    r"^\(?\s*(?:signature|date|initials?|printed name|print name|name|title)\b", re.I
+)
+
+
+def _below_doubts(
+    refs: list[FieldRef], best_of: dict[str, Candidate], cands: dict[str, list[Candidate]]
+) -> None:
+    """On a page whose labels mostly sit over or beside their fields, text found under a
+    field is often the next field's label ("12A. Basic Pay" under the "8. Pay Plan" box) or
+    a section heading: a person checks it. Forms that print labels under the line
+    (signature blocks, character sheets) have mostly such labels and are left as they are."""
+    count: dict[int, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    page_of: dict[str, int] = {}
+    for r in refs:
+        f = r.info
+        assert f is not None
+        b = best_of.get(f.id)
+        vis = [w for w in f.widgets if not w.hidden]
+        if b is not None and vis:
+            page_of[f.id] = vis[0].page
+            count[vis[0].page][b.source] += 1
+    over: dict[int, set[int]] = defaultdict(set)  # phrases over some field, by page
+    for fid, cs in cands.items():
+        for c in cs:
+            if c.source == "above" and fid in page_of:
+                over[page_of[fid]].add(id(_core(c)))
+    for r in refs:
+        f = r.info
+        assert f is not None
+        b = best_of.get(f.id)
+        if b is None or b.source != "below" or f.source != "below":
+            continue
+        n = count[page_of[f.id]]
+        if n["above"] + n["left"] + n["inside"] < 2 * n["below"]:
+            continue
+        if _SIGN_LINE.match(f.label):
+            continue  # "Signature", "Date" under a line: the usual place for them
+        f.flags.append("between" if id(_core(b)) in over[page_of[f.id]] else "under")
+
+
+def _with_cell_question(
+    best: Candidate | None, w: Box, ps: list[Phrase], others: list[Box]
+) -> tuple[Candidate | None, bool]:
+    """A short code in capitals just left of the box ("CSA", "$") is a prefix of what is
+    typed, not the field's name: the question printed above both in the same cell ("If you
+    are retired, give your claim number.") is. Returns the question and the code together,
+    to be checked by a person."""
+    if best is None or best.source != "left":
+        return best, False
+    words = clean(best.text).split()
+    if len(words) != 1 or sum(ch.isalpha() for ch in words[0]) > 4:
+        return best, False
+    if any(ch.islower() for ch in words[0]):
+        return best, False  # a short word ("Le", "To", "At") is a label; codes are capitals
+    code = best.phrases[0]
+    rest = [p for p in ps if p is not code]
+    above = [
+        c
+        for c in _text_candidates(_union([code.bbox, w]), rest, others, ("above",))
+        if c.near and abs(c.phrases[-1].bbox[0] - code.bbox[0]) <= 2 * max(code.size, 1.0)
+    ]
+    if not above:
+        return best, False
+    q = min(above, key=lambda c: c.score)
+    lines = list(q.phrases)
+    for _ in range(3):  # the question's earlier lines, flush left in the same cell
+        top = lines[0]
+        up = [
+            r
+            for r in rest
+            if r not in lines
+            and abs(r.bbox[0] - top.bbox[0]) <= 2
+            and 0 <= r.bbox[1] - top.bbox[3] <= 0.6 * max(top.size, 1.0)
+            and abs(r.size - top.size) < 1.0
+            and not r.text.rstrip().endswith((".", ":", "?"))
+        ]
+        if not up:
+            break
+        lines.insert(0, min(up, key=lambda r: r.bbox[1]))
+    text = " ".join(r.text for r in lines)
+    return Candidate("above", f"{text} {best.text}", q.score, True, [*lines, code]), True
+
+
 # ------------------------------------------------------------------ labelling
 
 
@@ -494,6 +664,10 @@ def _finish(f: FormField, cand: Candidate | None, ambiguous: bool, legend: bool)
         f.required = True
     if not cand.near:
         f.flags.append("far")
+    if cand.cut and len(label.split()) <= 2:
+        f.flags.append("partial")  # the last line of a label that wraps ("Basis")
+    if re.search(r"[^\W\d_]-$", raw.rstrip()):
+        f.flags.append("partial")  # a word broken over lines ("Shares desig-"): cut short
     if ambiguous:
         f.flags.append("ambiguous")
 
@@ -514,6 +688,15 @@ def label_fields(refs: list[FieldRef], pages: list[PageContent]) -> dict[str, li
         if pi < len(pages):
             boxes = [w.bbox for _, _, w in items if not w.hidden]
             page_phrases[pi] = phrases(pages[pi], boxes)
+    # a page whose text doesn't read as words (glyph numbers from a font with no text map)
+    # gives no labels: names come from the internal names instead, and a person checks them
+    unreadable = {
+        pi
+        for pi, ps in page_phrases.items()
+        if reads_as_words("\n".join(p.text for p in ps)) is False
+    }
+    for pi in unreadable:
+        page_phrases[pi] = []
     legend = any(_LEGEND.search(p.text) for ps in page_phrases.values() for p in ps)
     chosen: dict[str, list[Phrase]] = {}
 
@@ -567,7 +750,13 @@ def label_fields(refs: list[FieldRef], pages: list[PageContent]) -> dict[str, li
             _boxes(f, options, groups, widget_of, page_phrases, legend, chosen)
         elif visible:
             best, ambiguous = _pick(text_cands.get(f.id, []))
+            w = visible[0]
+            best, prefixed = _with_cell_question(
+                best, w.bbox, page_phrases.get(w.page, []), others_of(w.page, w)
+            )
             _finish(f, best, ambiguous, legend)
+            if prefixed and f.label:
+                f.flags.append("prefix")
             if best is not None and f.label:
                 chosen[f.id] = best.phrases
                 best_of[f.id] = best
@@ -584,10 +773,13 @@ def label_fields(refs: list[FieldRef], pages: list[PageContent]) -> dict[str, li
             else:
                 f.source = "none"
                 f.flags.append("no_label")
+        if f.source != "author" and any(w.page in unreadable for w in f.widgets):
+            f.flags.append("unreadable")
         if all(w.hidden for w in f.widgets):
             f.flags = []
             if not f.label:
                 f.label, f.source = "Hidden field", "name"
+    _below_doubts(refs, best_of, text_cands)
     _columns(refs, best_of)
     _disambiguate(refs, page_phrases)
     for r in refs:
@@ -598,8 +790,13 @@ def label_fields(refs: list[FieldRef], pages: list[PageContent]) -> dict[str, li
             not hidden
             and f.source not in ("author", "name", "none")
             and _partial(f.group or f.label)
+            and "partial" not in f.flags
         ):
             f.flags.append("partial")
+        if not hidden and f.source not in ("author", "name", "none"):
+            for flag in _doubts(f):
+                if flag not in f.flags:
+                    f.flags.append(flag)
         if hidden or f.source == "author":
             f.needs_review = False
         else:
@@ -638,10 +835,34 @@ _LOOSE_END = frozenset(
 
 def _partial(text: str) -> bool:
     """A label that starts mid-sentence or stops on a small word was likely cut from a longer
-    line: 'year?', 'Place an "X" in the'."""
+    line: 'year?', 'Place an "X" in the', 'resignation/'."""
     first = next((c for c in text if c.isalpha()), "")
     words = re.findall(r"[A-Za-z]+", text)
-    return bool(first and first.islower()) or bool(words and words[-1].lower() in _LOOSE_END)
+    return (
+        bool(first and first.islower())
+        or bool(words and words[-1].lower() in _LOOSE_END)
+        or text.rstrip().endswith(("/", "&", "+"))
+    )
+
+
+# an item number in front of a label: "13.", "5-A.", "12B.", "1)"
+_ITEM_NO = re.compile(r"(?:^|(?<=\s)|(?<=[a-z\)]))\d{1,3}(?:-?[A-Z])?\s?[\.\)](?=\s?[A-Z]|\s*$)")
+# a legend of codes: "1 - Permanent 3 - Indefinite", "1 = Yes 2 = No"
+_CODE_LEGEND = re.compile(r"\b\d{1,2}\s*[-=\u2013]\s*[A-Za-z].*\b\d{1,2}\s*[-=\u2013]\s*[A-Za-z]")
+_PART_HEADING = re.compile(r"^(?:part|section)\s+[A-Z0-9]{1,3}\b", re.I)
+
+
+def _doubts(f: FormField) -> list[str]:
+    """Signs that a label found near a field is not that field's name: several numbered
+    items read together, a legend of codes, or a section heading."""
+    out = []
+    text = f.group or f.label
+    own = text.split(": ", 1)[0] if f.group else text
+    if len(_ITEM_NO.findall(own)) >= 2 or _CODE_LEGEND.search(own):
+        out.append("several")
+    if _PART_HEADING.match(own):
+        out.append("heading")
+    return out
 
 
 def _push(r: FieldRef, f: FormField) -> None:
@@ -791,7 +1012,10 @@ def _question(
     page = ws[0].page
     boxes = [w.bbox for w in ws if w.page == page]
     ps = page_phrases.get(page, [])
-    taken = {id(p) for c in options.values() for p in c.phrases}
+    # the group's own choices are not its question; another box's choice can be: a choice
+    # that asks a follow-up ("Yes — Check one of the statements ...") over a row of boxes
+    own = set(members)
+    taken = {id(p) for k, c in options.items() for p in (c.phrases if k in own else c.phrases[:1])}
     foreign = [
         w.bbox for k, w in widget_of.items() if k not in members and w.page == page and not w.hidden
     ]
@@ -799,20 +1023,40 @@ def _question(
     first = min(boxes, key=lambda b: (-round(b[3]), b[0]))
     best: Candidate | None = None
     for p in ps:
-        if id(p) in taken or not _labelish(p.text):
+        if id(p) in taken or not _labelish(p.text) or furniture(p.text):
             continue
         ph = max(p.h, 1.0)
         level = _v_overlap(p.bbox, first) >= 0.35 * min(ph, first[3] - first[1])
         if level and p.bbox[2] <= first[0] + 2:
             d = first[0] - p.bbox[2]
             between = (p.bbox[2], first[1], first[0], first[3])
-            if d <= 260 and not any(_h_overlap(between, b) > 1 for b in boxes if b != first):
+            blocked = any(
+                _h_overlap(between, b) > 1 and _v_overlap(between, b) > 1 for b in foreign
+            )
+            if (
+                d <= 260
+                and not blocked
+                and not any(_h_overlap(between, b) > 1 for b in boxes if b != first)
+            ):
                 c = Candidate("left", p.text, 0.25 * d, d <= 80, [p])
                 if best is None or c.score < best.score:
                     best = c
         elif p.bbox[1] >= u[3] - 0.3 * ph and _h_overlap(p.bbox, (u[0] - 40, 0, u[2], 1)) > 0:
             gap = p.bbox[1] - u[3]
-            if gap <= max(3 * p.size, 22) and not _blocked_v(p.bbox, u, foreign, []):
+            pw = p.bbox[2] - p.bbox[0]
+            # text over another field's box is that field's label ("25. Agency Use" beside
+            # the "26. Veterans Pref for RIF" boxes)
+            labels_other = any(
+                _h_overlap(p.bbox, b) > 0.3 * pw
+                and _h_overlap(p.bbox, u) < 0.3 * pw
+                and -1 <= p.bbox[1] - b[3] <= max(3 * p.size, 22)
+                for b in foreign
+            )
+            if (
+                gap <= max(3 * p.size, 22)
+                and not labels_other
+                and not _blocked_v(p.bbox, u, foreign, [])
+            ):
                 c = Candidate("above", p.text, 10 + 1.5 * gap, gap <= 2 * p.size + 4, [p])
                 if best is None or c.score < best.score:
                     best = c

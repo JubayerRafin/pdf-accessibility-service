@@ -54,8 +54,8 @@ flowchart LR
   CPU by Docling, each grid checked against SLANet-plus, and filled with the page's own text,
   [ADR 11](decisions/0011-tables-on-cpu.md)), **judgment**
   (Claude alt text drafts and reading-order check, only when a key is set), **structure** (the tag writer;
-  [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (title, language, DisplayDocTitle,
-  MarkInfo, tab order, layer names, font Unicode maps, empty glyphs for letters a subset font lacks, same-width
+  [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (font Unicode maps first, then empty glyphs
+  for letters a subset font lacks, title, language, DisplayDocTitle, MarkInfo, tab order, layer names, same-width
   free fonts for fonts the file doesn't carry; [ADR 11](decisions/0011-embed-free-fonts.md),
   [ADR 18](decisions/0018-remaining-verapdf-failures.md)), **validate** (drawing operators unchanged, pixels unchanged
   except letter outlines of embedded fonts, checked letter by letter, text unchanged or improved by font maps,
