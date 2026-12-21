@@ -941,15 +941,17 @@ function RepairHeadings(props: {
               {!i.undone && !i.confirmed && (
                 <button
                   type="button"
+                  aria-label={`Keep heading: “${text}”`}
                   disabled={props.busy}
                   onClick={() => void props.save({ headings: { [i.id]: true } }, "Heading kept.")}
                   className="rounded-md border border-line px-2 py-0.5 disabled:opacity-40"
                 >
-                  Keep heading<span className="sr-only">: {text}</span>
+                  Keep heading
                 </button>
               )}
               <button
                 type="button"
+                aria-label={`${i.undone ? "Make it a heading" : "Not a heading"}: “${text}”`}
                 disabled={props.busy}
                 onClick={() =>
                   void props.save(
@@ -960,7 +962,6 @@ function RepairHeadings(props: {
                 className="rounded-md border border-line px-2 py-0.5 disabled:opacity-40"
               >
                 {i.undone ? "Make it a heading" : "Not a heading"}
-                <span className="sr-only">: {text}</span>
               </button>
             </li>
           );

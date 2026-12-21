@@ -368,8 +368,8 @@ test("headings added inside the author's tags can be kept or turned back", async
   await expect(page.getByText("Headings added from the author's paragraphs", { exact: true })).toBeVisible();
   await expect(page.getByText("1 to check: keep each one that is a heading.")).toBeVisible();
   expect(await axe(page)).toEqual([]);
-  await page.getByRole("button", { name: "Not a heading: Background" }).click();
+  await page.getByRole("button", { name: "Not a heading: “Background”" }).click();
   await expect.poll(() => puts.length).toBe(1);
   expect(puts[0]).toEqual({ headings: { r2: false } });
-  await expect(page.getByRole("button", { name: "Make it a heading: Background" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Make it a heading: “Background”" })).toBeVisible();
 });
