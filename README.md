@@ -308,6 +308,18 @@ where that is safe (next section), and 151 of them are clean.
   level and picture without a description). InDesign heading styles that the author mapped to paragraphs stay
   paragraphs: the engine flags its own guesses but doesn't turn them into headings yet.
 
+### Joined letters from Word ("ti" read as "Ɵ")
+
+Acrobat's PDF maker puts Calibri's joined letters ("ti", "tt", "ft", "fl", "ff", "ffi") in a font of their own,
+often with no entry in its text map, because Unicode has no character for "ti". A screen reader then takes the
+glyph number as the character, and "Legislative" is read "LegislaƟve". The engine gives these glyphs their letters
+in the text map, only where the file confirms the glyph: its width must fit its letters' widths in a Calibri font
+of the same document (or the font's own map must agree on another joined letter). No glyph on the page changes.
+
+Measured 2026-12-21 with `eval/scripts/ligature_eval.py` on the 159 government PDFs of usgpo/innovation (results
+in `eval/results/ligatures.json`): 4 files had such fonts; 42 words read with a wrong character before, 0 after;
+the 12 words the fix made are all real words ("legislative", "organizational", "participants", ...).
+
 ### Fonts that are not embedded
 
 Measured 2026-12-20 by the full evaluation in CI (`.github/workflows/eval-full.yml`: `retag_eval.py`,

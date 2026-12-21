@@ -1,0 +1,30 @@
+{
+ "files": 159,
+ "fixed": 4,
+ "fonts": 6,
+ "by_ligature": {
+  "ti": 4,
+  "fl": 2,
+  "ft": 2,
+  "tt": 2
+ },
+ "odd_before": 42,
+ "odd_after": 0,
+ "errors": 0,
+ "seconds": 5.6,
+ "distinct_new_words": 12,
+ "new_words": [
+  "administrative",
+  "collaborative",
+  "continued",
+  "digitization",
+  "initiatives",
+  "legislative",
+  "organizational",
+  "organizations",
+  "participants",
+  "preservation",
+  "qualities",
+  "representatives"
+ ]
+}

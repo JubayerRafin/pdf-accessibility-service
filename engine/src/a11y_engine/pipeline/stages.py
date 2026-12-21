@@ -576,8 +576,12 @@ class SettingsStage:
         data = report.as_dict()
         data["fonts"] = fonts.as_dict()
         summary = f"{n} setting(s) changed"
-        if fonts.changed:
+        if fonts.tounicode_added:
             summary += f"; text maps added or completed for {len(fonts.tounicode_added)} font(s)"
+        if fonts.ligatures_mapped:
+            summary += (
+                f"; joined letters given their letters in {len(fonts.ligatures_mapped)} font(s)"
+            )
         # form fields before font embedding, so undoing the embedding keeps the field names
         forms = run_forms(ctx)
         if forms is not None:
@@ -640,7 +644,7 @@ class ValidateStage:
         check = integrity.compare(
             ctx.input_path,
             ctx.current_path,
-            allow_text_change=bool(fonts is not None and fonts.tounicode_added)
+            allow_text_change=bool(fonts is not None and fonts.text_maps_changed)
             or bool(ctx.facts.get("ocr_pages")),
             letter_fonts=emb.font_names() if isinstance(emb, EmbedReport) else None,
         )

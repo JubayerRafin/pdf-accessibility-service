@@ -170,6 +170,11 @@ def build(
             f"Added text maps for {_count(n, ('font', 'fonts'))}, so the words can be read "
             "aloud, searched and copied"
         )
+    if fonts.get("ligatures_mapped"):
+        changes.append(
+            'Gave joined letters such as "ti" and "ff" their real letters, so a screen reader '
+            'says "Legislative", not "LegislaƟve"'
+        )
     forms = settings.get("forms") or {}
     if forms.get("fields"):
         named = int(forms["fields"]) - int((forms.get("changes") or {}).get("placeholder names", 0))
