@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -60,6 +61,9 @@ jobs_table = Table(
     Column("expires_at", DateTime(timezone=True)),
     # how many times a worker has taken the job (a worker that dies mid-job leaves it running)
     Column("attempts", Integer),
+    # fair turns between clients: when a worker took the job, and which RQ job carried it
+    Column("started_at", DateTime(timezone=True)),
+    Column("runner", String(36)),
 )
 
 clients_table = Table(
@@ -127,6 +131,35 @@ class Job:
     file_name: str | None = None
     expires_at: datetime | None = None
     attempts: int | None = None
+    started_at: datetime | None = None
+    runner: str | None = None  # the RQ job that carried it (its own id unless lines were swapped)
+
+
+def fair_order(
+    queued: list[tuple[str, str | None, datetime]],
+    last_start: dict[str | None, datetime | None],
+) -> list[str]:
+    """Queued job ids in the order workers take them: one file per client in turn.
+
+    Clients take turns, the one served longest ago first (never served counts as earliest;
+    a tie goes to the client whose file has waited longest); each client's files go oldest
+    first. One client's batch of 200 files can't hold back another client's single file.
+    Files sent without an access link count as one client.
+    """
+    by_client: dict[str | None, list[tuple[datetime, str]]] = {}
+    for job_id, client, created in queued:
+        by_client.setdefault(client, []).append((created, job_id))
+    for jobs in by_client.values():
+        jobs.sort()
+    floor = datetime.min.replace(tzinfo=UTC)
+    turn = sorted(
+        by_client,
+        key=lambda c: (_aware(last_start.get(c)) or floor, by_client[c][0][0]),
+    )
+    out: list[str] = []
+    for i in range(max((len(v) for v in by_client.values()), default=0)):
+        out.extend(by_client[c][i][1] for c in turn if i < len(by_client[c]))
+    return out
 
 
 @dataclass
@@ -229,7 +262,7 @@ class JobStore:
         review = r["review"]
         if isinstance(review, str):
             review = json.loads(review)
-        for k in ("created_at", "updated_at", "expires_at"):
+        for k in ("created_at", "updated_at", "expires_at", "started_at"):
             r[k] = _aware(r[k])
         return Job(**{**r, "stages": stages or [], "review": review})
 
@@ -240,19 +273,59 @@ class JobStore:
         with self.engine.begin() as conn:
             conn.execute(update(jobs_table).where(jobs_table.c.id == job_id).values(**values))
 
-    def claim(self, job_id: str) -> bool:
+    def claim(self, job_id: str, runner: str | None = None) -> bool:
         """Move a queued job to running, once: two workers can't both take it."""
+        now = _now()
         with self.engine.begin() as conn:
             res = conn.execute(
                 update(jobs_table)
                 .where(jobs_table.c.id == job_id, jobs_table.c.status == "queued")
                 .values(
                     status="running",
-                    updated_at=_now(),
+                    updated_at=now,
+                    started_at=now,
+                    runner=runner or job_id,
                     attempts=func.coalesce(jobs_table.c.attempts, 0) + 1,
                 )
             )
         return bool(res.rowcount)
+
+    def _line(self, limit: int = 5000) -> list[str]:
+        with self.engine.connect() as conn:
+            queued = [
+                (r.id, r.client_id, _aware(r.created_at) or _now())
+                for r in conn.execute(
+                    select(jobs_table.c.id, jobs_table.c.client_id, jobs_table.c.created_at)
+                    .where(jobs_table.c.status == "queued")
+                    .order_by(jobs_table.c.created_at)
+                    .limit(limit)
+                )
+            ]
+            clients = {c for _, c, _ in queued}
+            last: dict[str | None, datetime | None] = dict.fromkeys(clients)
+            for r in conn.execute(
+                select(jobs_table.c.client_id, func.max(jobs_table.c.started_at))
+                .where(jobs_table.c.started_at.is_not(None))
+                .group_by(jobs_table.c.client_id)
+            ):
+                if r[0] in clients:
+                    last[r[0]] = _aware(r[1])
+        return fair_order(queued, last)
+
+    def claim_next(self, runner: str, ready: Callable[[Job], bool] | None = None) -> Job | None:
+        """Take the next file in fair order (see `fair_order`) for the RQ job `runner`.
+
+        Each file puts one RQ job in line, so there are as many RQ jobs as files; whichever RQ
+        job a worker picks up runs the file whose turn it is. A file whose upload is gone (the
+        purge took it while it waited) is passed over.
+        """
+        for job_id in self._line():
+            job = self.get(job_id)
+            if job is None or (ready is not None and not ready(job)):
+                continue
+            if self.claim(job_id, runner):
+                return self.get(job_id)
+        return None
 
     def requeue(self, job_id: str) -> bool:
         """Put a job a dead worker left running back in line (its stage list starts again)."""
@@ -332,16 +405,11 @@ class JobStore:
         return [j for j in (self.get(i) for i in id_list) if j is not None]
 
     def queue_position(self, job: Job) -> int | None:
-        """1 for the next file the worker takes (one job runs at a time)."""
+        """1 for the next file a worker takes, in fair order between clients."""
         if job.status != "queued":
             return None
-        with self.engine.connect() as conn:
-            ahead = conn.execute(
-                select(func.count())
-                .select_from(jobs_table)
-                .where(jobs_table.c.status == "queued", jobs_table.c.created_at < job.created_at)
-            ).scalar_one()
-        return int(ahead) + 1
+        line = self._line()
+        return line.index(job.id) + 1 if job.id in line else len(line) + 1
 
     def in_batch(self, batch_id: str) -> list[Job]:
         with self.engine.connect() as conn:

@@ -129,7 +129,7 @@ def recover_once(
     requeued = failed = relined = 0
     stuck_cutoff = now - timedelta(seconds=settings.stuck_after_s)
     for job in store.untouched_since("running", stuck_cutoff):
-        if waiting(job.id):
+        if waiting(job.runner or job.id):
             continue  # RQ still has it started: the worker is alive, the job just slow
         if (job.attempts or 1) < settings.job_attempts and storage.exists(job.upload_key):
             if store.requeue(job.id):

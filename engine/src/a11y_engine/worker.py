@@ -151,13 +151,15 @@ def process_job(
     storage = storage or LocalStorage(
         settings.data_dir, settings.signing_secret, settings.public_base_url
     )
-    job = store.get(job_id)
-    if job is None:
-        raise LookupError(job_id)
-    if not storage.exists(job.upload_key) or not store.claim(job_id):
-        # deleted by the purge while it waited, or already taken by another worker
-        log.info("skip job %s (%s)", job_id, job.status)
+    # The RQ job `job_id` runs whichever file's turn it is (fair turns between clients); each
+    # file put one RQ job in line, so every file gets one. Files the purge took are passed over.
+    picked = store.claim_next(job_id, ready=lambda j: storage.exists(j.upload_key))
+    if picked is None:
+        # nothing left in line: another RQ job already ran the file this one was made for
+        log.info("skip RQ job %s: no file waiting", job_id)
         return "skipped"
+    job, job_id = picked, picked.id
+    original_name = picked.file_name or original_name
     work = Path(tempfile.mkdtemp(prefix="job-", dir=settings.data_dir))
     try:
         local_in = work / "input.pdf"
