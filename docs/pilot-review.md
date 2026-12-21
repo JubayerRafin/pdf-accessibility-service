@@ -117,6 +117,7 @@ any file.
    rules: artifacts inside tagged content and the reverse (491 checks on the resolution), table rows holding
    other elements, and content outside the tags (19 checks on each agenda). The work in progress on the
    remaining veraPDF failures (PR #25) covers these; until it lands, the reviewer can only pass them on.
+   **Done** (PR #25): 347 of 370 tagged files and 110 of 124 untagged files now pass every machine check.
 4. **Forms.** Merged since this run (PR #21). In a hand check of 265 fields, 4 got a wrong name with no
    review, mostly where the file's text runs words together, and the SF-52 form still stops at the final
    check. In this batch's form, the reviewer had 12 pictures to describe on the first page, and its other
@@ -135,23 +136,21 @@ any file.
    picture descriptions, and counts of what a screen reader user would trip over (no headings, pictures with no
    description, empty items, characters that can't be read as letters). It reads the fixed file, so it shows
    what the client gets whichever way the tags were made.
-9. **Word's joined letters read wrong.** Found with the read-aloud view: in the CDTF agenda, Word mapped
-   Calibri's "ti" ligature to "Ɵ", so "Legislative" reaches a screen reader as "LegislaƟve" (16 of 22
-   lines). The engine should give such glyphs their real letters (ActualText or a corrected ToUnicode).
 8. **A real browser walk-through.** The pages are tested with a mocked engine; a run of the Playwright tests
    against the live Docker stack in CI would catch a page and API that drift apart. **Done**: CI now runs the
    upload page and the review console in Chromium against the whole stack behind Caddy, a client uploading
    and a reviewer opening the read-aloud view, marking items checked and releasing the file.
-
 9. **Word's joined letters read wrong.** **Done** (PR #33): in the CDTF agenda, Calibri's "ti" ligature had no
    text map entry, so "Legislative" reached a screen reader as "LegislaƟve" on 16 of 22 lines. The engine now
    maps Calibri's ligature glyphs to their letters where the file confirms them (README, "Joined letters").
 10. **No inventory of a town's PDFs.** From the competitor research ([competitors.md](competitors.md)): Code for
     America's open tool and Siteimprove start by listing every PDF on a town's site, sorted by kind and by the
-    archive exception. A clerk needs that list before deciding what to send. Ours to build: an inventory from a
-    sitemap or a list of links, with the free checker's score and date for each file.
-11. **No one-page summary to file.** Some competitors hand back a conformance summary per file. The client report
-    holds the facts; a printable one-page summary per batch is a small addition.
+    archive exception. A clerk needs that list before deciding what to send. **Done** (PR #35):
+    `a11y-engine inventory` lists a town's PDFs from a sitemap, pages or links, checks each safely, and writes
+    an accessible HTML report, a CSV and JSON (runbook, "Inventory of a town's PDFs").
+11. **No one-page summary to file.** Some competitors hand back a conformance summary per file. **Already
+    there**: every batch ZIP holds `summary.html`, one accessible page with each file's result, and each file
+    has its own report.
 12. **Word's bullets read as private-use characters.** **Done**: in the second pilot every bullet of a list
     printed with Microsoft Print to PDF reached a screen reader as U+F0B7. Symbol and Wingdings characters now get
     their real characters in the text map (README, "Bullets from Symbol and Wingdings").
