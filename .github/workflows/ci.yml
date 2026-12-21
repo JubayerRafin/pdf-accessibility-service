@@ -63,6 +63,31 @@ jobs:
         env:
           A11Y_REQUIRE_FONTS: "1"  # font tests fail, not skip, when the free fonts are missing
 
+  audit:
+    name: Dependencies (known vulnerabilities)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Engine packages (pip-audit, the PyPI advisory database)
+        working-directory: engine
+        run: |
+          uv export --frozen --no-dev --extra postgres --no-hashes --no-emit-project \
+            | grep -v -E '^(#| +#|-e )' > /tmp/req.txt
+          # the CPU builds of PyTorch are not on PyPI; the same versions there are audited instead
+          grep -E '^torch(vision)?==' /tmp/req.txt | sed 's/+cpu//' > /tmp/req-torch.txt
+          grep -v -E '^torch(vision)?==' /tmp/req.txt > /tmp/req-rest.txt
+          uvx pip-audit -r /tmp/req-rest.txt --no-deps --disable-pip --progress-spinner off
+          uvx pip-audit -r /tmp/req-torch.txt --no-deps --disable-pip --progress-spinner off
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Website packages (pnpm audit)
+        run: pnpm audit --audit-level high
+
   web:
     name: Web (lint, types, unit, browser, Lighthouse)
     runs-on: ubuntu-latest

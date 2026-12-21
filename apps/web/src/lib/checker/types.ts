@@ -146,7 +146,7 @@ export interface Report {
 }
 
 export interface ReportError {
-  error: "password" | "unreadable" | "too_large";
+  error: "password" | "unreadable" | "too_large" | "too_complex";
   message: string;
   /** Technical reason, for the browser console only. */
   debug?: string;

@@ -114,7 +114,7 @@ The page says the file never leaves the device. That is backed by the Content Se
   states, so no letter can move. Then `letter_check` in `structure/verify.py` renders each changed page before
   and after and compares every letter at its own size (ink, shape, lean); a font whose letters look different
   is put back. Try it: `eval/scripts/letter_check_eval.py real` shows what the engine embeds and gives up on.
-- **What is left after that** (ADR 15): every remaining veraPDF failure on the benchmark was grouped by rule and
+- **What is left after that** (ADR 18): every remaining veraPDF failure on the benchmark was grouped by rule and
   cause, and each cause got a fix only if the page stays pixel-identical and nothing of the author's is lost.
   Subset fonts missing a space glyph get an empty one with the stated width (`pdf/font_programs.py`; a missing
   glyph draws an empty .notdef anyway). Standard fonts fall back to URW's Nimbus fonts, which have Adobe's exact

@@ -11,6 +11,7 @@ hash of it is stored), sends one or more files as a batch, and sees only its own
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -34,6 +35,7 @@ from sqlalchemy import (
     update,
 )
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 
 metadata = MetaData()
 
@@ -56,6 +58,8 @@ jobs_table = Table(
     Column("batch_id", String(36), index=True),
     Column("file_name", String(160)),
     Column("expires_at", DateTime(timezone=True)),
+    # how many times a worker has taken the job (a worker that dies mid-job leaves it running)
+    Column("attempts", Integer),
 )
 
 clients_table = Table(
@@ -122,6 +126,7 @@ class Job:
     batch_id: str | None = None
     file_name: str | None = None
     expires_at: datetime | None = None
+    attempts: int | None = None
 
 
 @dataclass
@@ -158,8 +163,18 @@ class JobStore:
             # the API, the worker and the purge may write at the same time
             kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
         self.engine: Engine = create_engine(url, **kwargs)
-        metadata.create_all(self.engine)
-        self._add_missing_columns()
+        # The API, the worker and the janitor start together on a fresh database; two of them
+        # creating the same table (or adding the same column) at once is an error for the loser,
+        # which then finds the work done on its next try.
+        for attempt in range(5):
+            try:
+                metadata.create_all(self.engine)
+                self._add_missing_columns()
+                break
+            except (IntegrityError, ProgrammingError, OperationalError):
+                if attempt == 4:
+                    raise
+                time.sleep(0.5 + attempt)
 
     def _add_missing_columns(self) -> None:
         """Databases made before the online flow get its columns (all nullable)."""
@@ -224,6 +239,60 @@ class JobStore:
         values["updated_at"] = _now()
         with self.engine.begin() as conn:
             conn.execute(update(jobs_table).where(jobs_table.c.id == job_id).values(**values))
+
+    def claim(self, job_id: str) -> bool:
+        """Move a queued job to running, once: two workers can't both take it."""
+        with self.engine.begin() as conn:
+            res = conn.execute(
+                update(jobs_table)
+                .where(jobs_table.c.id == job_id, jobs_table.c.status == "queued")
+                .values(
+                    status="running",
+                    updated_at=_now(),
+                    attempts=func.coalesce(jobs_table.c.attempts, 0) + 1,
+                )
+            )
+        return bool(res.rowcount)
+
+    def requeue(self, job_id: str) -> bool:
+        """Put a job a dead worker left running back in line (its stage list starts again)."""
+        with self.engine.begin() as conn:
+            res = conn.execute(
+                update(jobs_table)
+                .where(jobs_table.c.id == job_id, jobs_table.c.status == "running")
+                .values(status="queued", stages=[], updated_at=_now())
+            )
+        return bool(res.rowcount)
+
+    def untouched_since(self, status: str, cutoff: datetime) -> list[Job]:
+        """Jobs in `status` with no update since `cutoff` (stuck or forgotten)."""
+        with self.engine.connect() as conn:
+            ids = list(
+                conn.execute(
+                    select(jobs_table.c.id).where(
+                        jobs_table.c.status == status, jobs_table.c.updated_at < cutoff
+                    )
+                ).scalars()
+            )
+        return [j for j in (self.get(i) for i in ids) if j is not None]
+
+    def all_keys(self) -> set[str]:
+        """Every storage key a job, batch or upload slot still points at."""
+        keys: set[str] = set()
+        with self.engine.connect() as conn:
+            for row in conn.execute(
+                select(jobs_table.c.upload_key, jobs_table.c.output_key, jobs_table.c.report_key)
+            ):
+                keys.update(k for k in row if k)
+            keys.update(conn.execute(select(upload_slots_table.c.key)).scalars())
+        return keys
+
+    def has_slot(self, key: str) -> bool:
+        with self.engine.connect() as conn:
+            row = conn.execute(
+                select(upload_slots_table.c.key).where(upload_slots_table.c.key == key)
+            ).first()
+        return row is not None
 
     def with_status(self, status: str, limit: int = 100) -> list[Job]:
         with self.engine.connect() as conn:

@@ -1,6 +1,7 @@
 import { buildChecks, score } from "./checks";
 import { contentFromPdfjs } from "./content";
-import { structureFromPdfLib } from "./structure";
+import { safetyProblem, tooComplexMessage } from "./safety";
+import { loadWithPdfLib, structureFromPdfLib } from "./structure";
 import { mergeEncrypted, structureFromPdfjs } from "./structure-pdfjs";
 import type { Progress, Report, ReportError, Status, StructureFacts } from "./types";
 
@@ -28,6 +29,26 @@ export async function analyzePdf(bytes: Uint8Array, libs: Libraries): Promise<Re
       error: "too_large",
       message: "This file is larger than 100 MB, which is more than the checker can open on this device.",
     };
+  // pdf-lib parses the file without inflating any page, so it goes first: the safety checks
+  // run on it before pdf.js reads (and inflates) the pages, and the structure reader reuses it.
+  let doc: import("pdf-lib").PDFDocument | null = null;
+  let structError = "";
+  if (libs.structureReader !== "pdf.js") {
+    try {
+      doc = await loadWithPdfLib(bytes.slice(), libs.PDFLib);
+    } catch (e) {
+      structError = String((e as Error)?.message ?? e).slice(0, 200);
+    }
+  }
+  if (doc) {
+    let problem = "";
+    try {
+      problem = await safetyProblem(doc, libs.PDFLib);
+    } catch {
+      problem = ""; // a page tree pdf-lib can't walk: pdf.js decides below
+    }
+    if (problem) return { error: "too_complex", message: tooComplexMessage(problem) };
+  }
   let content;
   try {
     content = await contentFromPdfjs(bytes.slice(), libs.pdfjs, libs.onProgress, {
@@ -59,11 +80,10 @@ export async function analyzePdf(bytes: Uint8Array, libs: Libraries): Promise<Re
     useWorkerFetch: libs.useWorkerFetch,
   };
   let struct: StructureFacts | null = null;
-  let structError = "";
   await libs.onProgress?.(0, 1, "structure");
-  if (libs.structureReader !== "pdf.js") {
+  if (doc) {
     try {
-      struct = await structureFromPdfLib(bytes.slice(), libs.PDFLib);
+      struct = await structureFromPdfLib(bytes, libs.PDFLib, doc);
     } catch (e) {
       structError = String((e as Error)?.message ?? e).slice(0, 200);
     }

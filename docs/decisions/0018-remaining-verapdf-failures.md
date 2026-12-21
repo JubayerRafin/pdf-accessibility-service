@@ -1,4 +1,4 @@
-# 15. The veraPDF failures left after the engine: fix each cause that is safe, explain the rest
+# 18. The veraPDF failures left after the engine: fix each cause that is safe, explain the rest
 
 Date: 2026-12-20 · Status: accepted
 

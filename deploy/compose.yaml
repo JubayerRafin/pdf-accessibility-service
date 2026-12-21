@@ -69,7 +69,9 @@ services:
       - --proxy-headers
       - --forwarded-allow-ips=*
     ports: ["127.0.0.1:8000:8000"]  # for the smoke test and the pilot command on the server
-    mem_limit: 768m
+    # A reviewer's edit writes the file again in a limited child (1.2 GB with veraPDF's Java);
+    # the API itself uses about 150 MB.
+    mem_limit: 1536m
     pids_limit: 128
     networks: [internal, edge]
     healthcheck:
@@ -80,7 +82,9 @@ services:
   worker:
     <<: *engine
     # One job at a time. The table models peak at 2 to 2.5 GB and veraPDF at about 1 GB; three
-    # cores go to the models and one stays for the API, the database and the website.
+    # cores go to the models and one stays for the API, the database and the website. Each file
+    # runs in a child with its own limits (A11Y_JOB_TIMEOUT_S, 900 s; A11Y_JOB_MEMORY_MB, 3200),
+    # below the container's, so a hostile file fails alone and the worker takes the next one.
     command: ["/app/.venv/bin/rq", "worker", "pdf", "--url", "redis://redis:6379/0"]
     environment:
       <<: *engine-env
@@ -96,7 +100,9 @@ services:
 
   janitor:
     <<: *engine
-    # Deletes every file past its date, hourly, and appends to /data/deletion-log.jsonl.
+    # Deletes every file past its date, hourly, and appends to /data/deletion-log.jsonl. Every
+    # minute it also puts back in line files a dead worker left running (twice, then fails them)
+    # and files Redis lost.
     command: ["/app/.venv/bin/a11y-engine", "purge", "--every", "3600"]
     mem_limit: 256m
     pids_limit: 64

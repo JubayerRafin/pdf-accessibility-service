@@ -82,6 +82,12 @@ _FAILED_WORDS = {
     "not_pdf": "The file is not a PDF.",
     "password": "The PDF needs a password to open. Please send it without a password.",
     "damaged": "The PDF is damaged and could not be opened.",
+    "no_pages": "The PDF has no pages we could read.",
+    "page_too_large": "A page in the PDF is larger than 200 inches, more than we can fix.",
+    "too_complex": "The PDF is too complex to fix automatically within our limits. "
+    "We will look at it and contact you.",
+    "too_slow": "The PDF took too long to fix automatically. We will look at it and contact you.",
+    "unreadable": "The PDF could not be read safely. We will look at it and contact you.",
 }
 
 
@@ -258,11 +264,14 @@ def client_router(
         client: Client = Depends(current_client),  # noqa: B008
     ) -> RegisterResponse:
         open_batch(batch)
-        if not store.take_slot(body.upload_key, batch.id):
-            raise HTTPException(404, "Upload not found")
         key = body.upload_key
+        if not store.has_slot(key):
+            raise HTTPException(404, "Upload not found")
         if not storage.exists(key):
+            # checked before the slot is taken, so the client can register again once done
             raise HTTPException(409, "The file has not finished uploading.")
+        if not store.take_slot(key, batch.id):
+            raise HTTPException(404, "Upload not found")
         path = storage.path(key)
         kind = sniff(path)
         name = display_name(body.file_name)

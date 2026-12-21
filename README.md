@@ -15,10 +15,13 @@ with a person reviewing every fixed file.
 - **Online flow for pilots:** a client opens an access link, sends PDFs or a ZIP of PDFs, follows each file
   through the queue and the review, and downloads the fixed files with a plain-language report. Files are
   deleted by date (7 days by default). The whole service runs on one CPU server with Docker Compose.
+- **Safe with clients' files:** every file runs in a child process with a time and a memory limit, intake
+  refuses files built to inflate to gigabytes before any heavy reader opens them, and a file whose worker died
+  goes back in line by itself ([security](docs/security.md), [ADR 17](docs/decisions/0017-limits-and-isolation.md)).
 - **Measured:** **148 of 148** scanned test files (typed documents, real forms, turned pages) are read, tagged
   and pass every machine-checkable veraPDF rule; **82 of 96 (85.4%)** simple born-digital files pass every machine-checkable veraPDF PDF/UA-1
   rule after the engine, and **347 of 370 (93.8%)** already-tagged files (none did before; 294 before the engine
-  fixed the causes of the failures that were left, ADR 15), with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
+  fixed the causes of the failures that were left, ADR 18), with **0 pages** that look or draw differently; the checker agrees with veraPDF on **97.3%** of 3,929 file-rule pairs from 352 public PDFs, and
   reads the structure of every one of 1,518 files in a wider test set that a PDF reader can open, or gives a
   clear message (password, too large, damaged).
 
@@ -138,7 +141,7 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
   to the original, and PDFium renders are pixel-identical, on every page of every tagged file. Text is identical,
   or better where the engine added font text maps.
 - **Median failing veraPDF rules per file: 12 before, 0 after.** Of the 123 untagged files the engine tags, 109
-  pass every machine-checkable rule (107 before ADR 15; the last font that wasn't embedded, a Helvetica-Oblique,
+  pass every machine-checkable rule (107 before ADR 18; the last font that wasn't embedded, a Helvetica-Oblique,
   now gets URW's Nimbus Sans Italic, and the font of an empty form field's appearance is embedded too). What still fails, each with its reason in the review console: math fonts
   whose glyph names have no standard Unicode meaning on 13 files, and the language of one file with no readable
   text; the PDF/UA identifier waits on those 14. No table rule fails on any file the engine tagged.
@@ -262,7 +265,7 @@ only, as the engine did until now, 1 of the 370 files was clean.
 | **All** | **370** | **1** | **347 (93.8%)** | **157 / 157 (100%)** | | **0** | **0** |
 
 "Fonts embedded" means the original carried all its fonts; the other 213 files now get same-width free fonts
-where that is safe (next section), and 190 of them are clean. Before ADR 15 the engine made 294 of the 370 clean.
+where that is safe (next section), and 190 of them are clean. Before ADR 18 the engine made 294 of the 370 clean.
 
 - **Nothing of the author's lost:** tables (73 files), headings, lists, figures, notes and links are all still
   there after the repair, and all 248 picture descriptions the authors wrote are kept. 362 files were repaired
@@ -287,7 +290,7 @@ where that is safe (next section), and 190 of them are clean. Before ADR 15 the 
   whose cells have no position on the page. veraPDF only checks fonts and description languages for content in
   the tree, so repairing exposed a font problem in 1 file and an unknown language in 3 that were always there;
   these are recorded as exposed, not as regressions.
-- **Frozen test split:** 64 of 69 test files clean (92.8%; 57 before ADR 15).
+- **Frozen test split:** 64 of 69 test files clean (92.8%; 57 before ADR 18).
 - **For the reviewer:** a median of 1 item per file (every new paragraph, guessed tag meaning, changed heading
   level and picture without a description). InDesign heading styles that the author mapped to paragraphs stay
   paragraphs: the engine flags its own guesses but doesn't turn them into headings yet.
@@ -300,7 +303,7 @@ the same engine without this step. A font the file uses but doesn't carry fails 
 engine now embeds a free font drawn to the same letter widths (Liberation Sans, Serif and Mono for Arial and
 Helvetica, Times New Roman and Times, Courier New and Courier; Carlito for Calibri; Caladea for Cambria; SIL Open
 Font License; then, as second choices, URW's Nimbus Sans, Roman and Mono, which have Adobe's own Helvetica,
-Times and Courier widths, and Gelasio for Georgia, [ADR 15](docs/decisions/0015-remaining-verapdf-failures.md)),
+Times and Courier widths, and Gelasio for Georgia, [ADR 18](docs/decisions/0018-remaining-verapdf-failures.md)),
 only when every letter the file draws exists in it with exactly the width the file states, so no
 letter moves. Then it renders every changed page before and after and compares each letter at its own size; a
 font whose letters look different is put back ([ADR 11](docs/decisions/0011-embed-free-fonts.md)).
@@ -421,20 +424,45 @@ held to 3 cores, Postgres, Redis, RQ and the real veraPDF, where tables used SLA
 be installed there. Without Docling, most of each file's time goes to veraPDF (before and after) and the
 page-by-page comparison that proves nothing looks different. CI runs the stack check on every pull request.
 
+### Safety, crashes and load (one machine)
+
+Measured 2026-12-20 on a 4-core, 15 GB CPU-only machine running the services of `deploy/compose.yaml` directly:
+Postgres 16, Redis 7, one API process, one RQ worker held to 3 cores, the janitor, the real veraPDF and Docling
+(PyTorch from PyPI, as its CPU-only index was out of reach there; the image uses the CPU build). Load and crash
+tests use `deploy/load_test.py` through the HTTP API, as clients would.
+
+| Measure | Result |
+|---|---|
+| 16 hostile files (inflating bombs, giant pages and pictures, deep nesting, loops, scripts, damage) | each ends with a plain status; the 3 bombs are refused at intake in under 1 s (before: a 2 MB file ran past 400 s and 4 GB, enough to kill the worker) |
+| 4 clients sending 43 files at once (30 benchmark papers, the 4 public documents, four 50-page reports, 5 hostile files) | 43 of 43 finished, 0 errors: 39 waiting for review, 4 refused in plain words (3 bombs, 1 password) |
+| Throughput on that mix | 172 files and 988 pages an hour; engine time per file median 6.3 s, 95th percentile 121 s, slowest 158 s (a 50-page report) |
+| API while the worker was busy | 1,862 client calls: median 7 ms, 95th percentile 20 ms, slowest 198 ms; `/healthz` 95th percentile 3 ms, 0 failures |
+| Peak memory during the load test | worker (with the file's child and veraPDF) 2,606 MB of its 4 GB, API 138 MB, Redis 13 MB |
+| One long file at a time (benchmark pages joined), time and peak memory | 50 pages: 138 s, 2.1 GB (before: 4.0 GB, past the worker's limit); 200 pages, tagged: 324 s, 2.4 GB (before: stopped at the limit); 400 pages, 170 MB: 480 s, 3.1 GB, close to the 3.2 GB limit |
+| Worker killed (SIGKILL) in the middle of a file | the janitor put the file back in line; all 3 files of the batch were waiting for review 150 s later |
+| Redis emptied with 2 files waiting | both put back in line and fixed (65 s with the wait set to 30 s; 10 minutes by default) |
+| Hostile files in the browser checker | the 3 bombs stop in about 1 s (before: over 6 GB); agreement with veraPDF unchanged at 97.3%, same speed |
+
+What each limit is and the test behind it: [docs/security.md](docs/security.md).
+
 ### Tests
 
-- Engine: 274 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
+- Engine: 327 pytest tests, ruff, mypy strict. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after). 23 tests are for scans: what counts as a scan, the text layer changing no pixel
   and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
   tags and review notes on scanned pages, another tool's text layer kept, a reviewed plan put back without
   reading again, and real OCR on a scanned sample, a sideways page and a noisy fax.
-- Checker: 26 Vitest tests on the prototype samples, the built-in samples, the honest score and regression files
+- Checker and website: 131 Vitest tests, among them the prototype samples, the built-in samples, the honest score and regression files
   for the backup reader (the encrypted House report, Korean AES-256, veraPDF's security tests, a cut-off file).
 - Wide test set: CI runs the checker on all 1,518 files and fails on any crash, hang or wrong result.
 - Browser: Playwright tests on desktop and a Pixel 7 viewport: axe on every page, upload, password-protected
   file, keyboard-only use, the reduce-motion switch, system reduced motion, content without JavaScript, no
   sideways scrolling, 44 px tap targets, and a full walk through the review console with axe on every step.
+- Safety and recovery: 53 engine tests on files built by `engine/tests/hostile.py` (bombs, nesting, loops,
+  scripts, damage), the child-process limits, crash recovery, a lost queue, upload links, cleanup and unsafe
+  settings, and 6 checker tests on the same kinds of file. CI also audits every locked package for known
+  vulnerabilities.
 - Online flow: 21 engine tests (access links, other clients' files, ZIP bombs and fake PDFs, limits, the pause
   switch, deletion by date) and browser tests of the upload page with axe on every state. CI also runs the
   whole Docker stack: 18 files through upload, queue, fix, review, download and deletion.
@@ -493,13 +521,13 @@ where the layout and the file disagree. The review console is at `/review` and n
 apps/web     Next.js site: landing page, checker (Web Worker), ten guides, upload page, review console
 engine       FastAPI API, RQ worker, pipeline stages, structure engine, veraPDF and Claude wrappers
 eval         dataset scripts, results, thresholds checked in CI
-deploy       one-server stack (Docker Compose, Caddy), smoke test
+deploy       one-server stack (Docker Compose, Caddy), smoke test, load test
 docs         architecture, decisions, learning guide, runbook, server runbook, disclaimer
 reference    the first prototype, read-only
 ```
 
 - [Architecture](docs/architecture.md) and [decisions](docs/decisions/)
-- [Deploy on one Hetzner server](docs/deploy-hetzner.md)
+- [Deploy on one Hetzner server](docs/deploy-hetzner.md) and [security and reliability](docs/security.md)
 - [Learning guide](docs/LEARNING_GUIDE.md)
 
 ## Versions checked on 2026-12-20
@@ -532,7 +560,8 @@ of its own for a picture inside a scanned page, bold text on scans (OCR gives no
 that already have tags but none for their tables, Form tags on files that can't be tagged (pages with no text)
 and comment annotations, same-width fonts for symbol fonts (and Arial's bullet), letters for math fonts with
 private glyph names (a person names them for now), alt text quality measured by a person, accounts and Supabase (the online flow
-uses access links and local storage behind interfaces Supabase can fill), a live server and domain, and payments.
+uses access links and local storage behind interfaces Supabase can fill), fair turns between clients in the
+queue (one worker takes files in the order they came), a live server and domain, and payments.
 
 ## License
 

@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pypdfium2 as pdfium
 
+from a11y_engine.sandbox import memory_room_mb
 from a11y_engine.structure.content import Char, PageContent
 from a11y_engine.tables.base import (
     Box,
@@ -75,9 +76,13 @@ def get_reader(threads: int = 4) -> DocumentTableReader:
 
 
 def free_memory_mb() -> float | None:
-    """Memory this process can still take: the container's limit if one is set, else the
-    machine's available memory. None when neither can be read."""
+    """Memory this process can still take: the sandbox's limit when it runs in one, the
+    container's limit if one is set, and the machine's available memory, whichever is least.
+    None when none can be read."""
     room: list[float] = []
+    budget = memory_room_mb()
+    if budget is not None:
+        room.append(budget)
     try:
         limit = Path("/sys/fs/cgroup/memory.max").read_text().strip()
         used = Path("/sys/fs/cgroup/memory.current").read_text().strip()
@@ -388,8 +393,12 @@ def find_tables(
                             took_here = took
                         found.pages[index] = PageTables(tables, took_here)
                     used.append(reader.name)
+                    if memory_room_mb() is not None and hasattr(reader, "release"):
+                        reader.release()  # one file per sandbox child: the models are done
                     if left:
-                        found.fallback = f"{len(left)} pages past Docling's time budget or failed"
+                        found.fallback = (
+                            f"{len(left)} pages past Docling's time or memory budget, or failed"
+                        )
         if left:
             try:
                 det = detector or get_detector("slanet-plus", threads)

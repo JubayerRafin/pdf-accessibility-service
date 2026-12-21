@@ -35,6 +35,9 @@ flowchart LR
   as not checked. For encrypted files pdf-lib can open, text strings come from pdf.js, which decrypts them.
 - `src/lib/checker/content.ts` reads the page content with pdf.js: text, pictures, and which drawing operations
   sit outside tagged or artifact marked content.
+- `src/lib/checker/safety.ts` runs first, on the pdf-lib parse: page and picture sizes and how far each page's
+  drawing instructions inflate, so a file built to freeze the tab is refused in a second. The page stops a
+  worker that makes no progress for a minute ([ADR 17](decisions/0017-limits-and-isolation.md)).
 - `src/lib/checker/checks.ts` turns those facts into 25 checks with a status (pass, warn, fail, not applicable,
   could not check), a plain-language detail, and why/how copy from `copy.ts`.
 - The same module runs in a Web Worker in the browser and in Node for tests and evaluation.
@@ -54,13 +57,13 @@ flowchart LR
   [ADR 9](decisions/0009-structure-plan-and-proof.md)), **settings** (title, language, DisplayDocTitle,
   MarkInfo, tab order, layer names, font Unicode maps, empty glyphs for letters a subset font lacks, same-width
   free fonts for fonts the file doesn't carry; [ADR 11](decisions/0011-embed-free-fonts.md),
-  [ADR 15](decisions/0015-remaining-verapdf-failures.md)), **validate** (drawing operators unchanged, pixels unchanged
+  [ADR 18](decisions/0018-remaining-verapdf-failures.md)), **validate** (drawing operators unchanged, pixels unchanged
   except letter outlines of embedded fonts, checked letter by letter, text unchanged or improved by font maps,
   veraPDF again, no newly failing rules, PDF/UA identifier only when nothing else
   fails), **review** and **deliver**.
 - Files that already have tags are **repaired**: the author's tree is kept and what is missing is added
   (content outside the tree, links, standard meanings for custom types, description placeholders, heading
-  levels, note IDs, table rows that don't line up, cells and list bodies PDF/UA asks for; ADR 15), or **rebuilt** from scratch when the tree holds under half of the text and has no tables
+  levels, note IDs, table rows that don't line up, cells and list bodies PDF/UA asks for; ADR 18), or **rebuilt** from scratch when the tree holds under half of the text and has no tables
   or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). If a repair would make a check fail, the
   file goes out with settings fixes only and says why.
 - Fillable form fields are named and tagged in the settings stage, after the font maps

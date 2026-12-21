@@ -3,7 +3,7 @@
 Run by structure/retag.py after its other repairs, on files that keep the author's tags.
 Each fix keeps every element and every piece of content the author tagged; it only adds the
 element that the PDF/UA rule asks for around it, or a table attribute, and records an item
-for the reviewer. See docs/decisions/0015-remaining-verapdf-failures.md.
+for the reviewer. See docs/decisions/0018-remaining-verapdf-failures.md.
 
 - A table row (TR) holds only header and data cells (veraPDF 7.2-10): any other child, such
   as a Figure or a P exported straight into the row, gets a TD around it.

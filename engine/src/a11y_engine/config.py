@@ -34,10 +34,28 @@ class Settings(BaseSettings):
     # is recorded.
     output_retention_days: int = Field(default=7, ge=1, le=90)
 
-    # Limits (the worker also enforces memory and time limits at the container level)
+    # Limits. Every step that reads a client's file runs in a child process with a time and a
+    # memory limit (sandbox.py); the containers have their own limits underneath.
     max_upload_bytes: int = 50 * 1024 * 1024
     max_pages: int = 500
-    job_timeout_s: int = 600
+    job_timeout_s: int = 900  # wall time for one file, all stages
+    job_memory_mb: int = 3200  # the worker container has 4 GB; the rest is the worker itself
+    job_attempts: int = 2  # a file whose worker died (restart, power) is tried this many times
+    # a running file untouched this long, whose worker is gone, is put back in line by the janitor
+    stuck_after_s: int = 120
+    # a file queued in the database this long but unknown to Redis is put back in line
+    lost_after_s: int = 600
+    sandbox: bool = True  # False runs jobs in the worker process (tests that patch stages only)
+    review_timeout_s: int = 300  # a reviewer's edit, which writes the file again
+    review_memory_mb: int = 1200
+    render_timeout_s: int = 30  # one page picture for the review console
+    render_memory_mb: int = 600
+    # What intake refuses before any heavy reader opens the file (pdf/safety.py)
+    max_page_side_pt: float = 14400.0  # 200 inches, the largest page the PDF format defines
+    max_content_mb_per_page: int = 64  # decoded drawing instructions on one page, forms included
+    max_content_mb_total: int = 512  # the same over the whole file
+    max_image_mb: int = 1024  # one picture, decoded
+    max_objects: int = 2_000_000
 
     # Online flow for pilot clients (see docs/decisions/0012-online-flow.md)
     accepting_orders: bool = True  # the pause switch: False refuses new batches politely
@@ -127,6 +145,27 @@ class Settings(BaseSettings):
     review_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     # where the website (upload page) is served from, for CORS; same origin needs nothing
     site_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+
+    def production_problems(self) -> list[str]:
+        """Settings that are fine on a laptop but unsafe on a server anyone can reach."""
+        local = ("http://localhost", "http://127.0.0.1", "http://testserver")
+        if self.public_base_url.startswith(local):
+            return []
+        problems = []
+        if self.signing_secret == "dev-only-change-me" or len(self.signing_secret) < 32:  # noqa: S105
+            problems.append("A11Y_SIGNING_SECRET must be a random value of 32 characters or more")
+        if self.reviewer_token and len(self.reviewer_token) < 24:
+            problems.append("A11Y_REVIEWER_TOKEN must be 24 characters or more")
+        if not self.public_base_url.startswith("https://"):
+            problems.append("A11Y_PUBLIC_BASE_URL must start with https:// on a server")
+        if self.anonymous_jobs:
+            problems.append("A11Y_ANONYMOUS_JOBS must be off on a server")
+        return problems
+
+    def check_production(self) -> None:
+        problems = self.production_problems()
+        if problems:
+            raise RuntimeError("Unsafe settings: " + "; ".join(problems))
 
     @property
     def claude_on(self) -> bool:
