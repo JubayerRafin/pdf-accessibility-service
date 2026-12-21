@@ -73,13 +73,11 @@ test("live: a reviewer checks and releases a file in the console", async ({ page
   const h = { "X-Reviewer-Token": REVIEWER };
   await page.goto(`/upload#access=${CODE}`);
   await page.getByLabel(/I agree to upload these files/).check();
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "Agenda for review.pdf",
-      mimeType: "application/pdf",
-      buffer: readFileSync(SAMPLE),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "Agenda for review.pdf",
+    mimeType: "application/pdf",
+    buffer: readFileSync(SAMPLE),
+  });
   const row = page.getByRole("listitem").filter({ hasText: "Agenda for review.pdf" }).last();
   await expect(row.getByText("A person is checking the fixed file")).toBeVisible({ timeout: 180_000 });
 
