@@ -7,6 +7,7 @@ import type {
   ReviewPayload,
   SamePictureCopied,
   SamePictureTarget,
+  ReadAloud,
 } from "./types";
 
 export const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000";
@@ -81,6 +82,7 @@ export const reviewApi = {
     if (!res.ok) throw new ReviewError("Picture not available.", res.status);
     return URL.createObjectURL(await res.blob());
   },
+  readAloud: (token: string, id: string) => call<ReadAloud>(token, `/v1/review/jobs/${id}/read-aloud`),
   async pageImage(token: string, id: string, page: number, version: "fixed" | "original") {
     const res = await fetch(`${ENGINE_URL}/v1/review/jobs/${id}/pages/${page}?version=${version}`, {
       headers: { "X-Reviewer-Token": token },

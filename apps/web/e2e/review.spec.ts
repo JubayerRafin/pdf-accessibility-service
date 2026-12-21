@@ -94,6 +94,33 @@ async function engine(
           expires_at: "2026-12-27T10:05:00Z",
         },
       ]);
+    if (url.pathname.endsWith("/read-aloud"))
+      return json({
+        tagged: true,
+        truncated: false,
+        lines: [
+          { kind: "H1", page: 0, text: "Annual report", header: false, empty: false, depth: 0, odd: false },
+          {
+            kind: "P",
+            page: 0,
+            text: "Visits grew every year.",
+            header: false,
+            empty: false,
+            depth: 0,
+            odd: false,
+          },
+          { kind: "Figure", page: 0, text: "", header: false, empty: true, depth: 0, odd: false },
+          {
+            kind: "LI",
+            page: 0,
+            text: "Legisla\ufffdve updates",
+            header: false,
+            empty: false,
+            depth: 1,
+            odd: true,
+          },
+        ],
+      });
     if (url.pathname.includes("/pages/") || url.pathname.includes("/pictures/"))
       return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
     if (url.pathname.endsWith("/same-pictures")) {
@@ -147,6 +174,14 @@ test("a reviewer walks a file through the guided steps", async ({ page }) => {
 
   await page.getByRole("button", { name: "6. Check and approve" }).click();
   await expect(page.getByText("5 → 0")).toBeVisible();
+  await page.getByText("Read it as a screen reader will").click();
+  const list = page.getByRole("list", { name: "What stands out" });
+  await expect(list).toContainText("1 picture without a description");
+  await expect(page.getByText("Visits grew every year.")).toBeVisible();
+  await expect(
+    page.getByText("no description: a screen reader says only that there is a picture"),
+  ).toBeVisible();
+  await expect(page.getByText("(unreadable characters)")).toBeVisible();
   await expect(page.getByText("not certified as compliant")).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.getByRole("button", { name: "Approve and release" }).click();

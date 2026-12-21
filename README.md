@@ -212,6 +212,14 @@ clients' files are never compared ([ADR 18](docs/decisions/0018-same-picture.md)
 On 159 government PDFs (2,378 pictures, 37 s on one core), about 96% of suggested copies were the same picture
 by a person's check of a random sample; the rest looked alike from afar (two letterheads naming other people).
 
+### Read it as a screen reader will
+
+The review console's last step lists the fixed file's tags in the order a screen reader reads them: headings with
+their levels, paragraphs, list items by nesting, table rows (header rows marked), and each picture's description.
+It counts what a screen reader user would trip over: no headings, pictures without a description, empty items,
+and characters a reader can't say as letters, such as Word's Calibri "ti" ligature mapped to "Ɵ". It reads the
+fixed file itself, so it shows what the client gets whether the tags came from the engine, the author or OCR.
+
 ### Scanned pages (OCR)
 
 A page with almost no real text and a picture over half of it is a scan. The engine reads it on CPU with
@@ -451,9 +459,9 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 
 ### Tests
 
-- Engine: 341 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
-  another client's file, decoration and the reviewer's picks; 5 for fair turns between clients in the queue. Tests
-  that run the real veraPDF include the whole pipeline on an
+- Engine: 344 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
+  another client's file, decoration and the reviewer's picks; 5 for fair turns between clients in the queue; 3 for
+  the read-aloud view. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
   (no form rule failing after). 23 tests are for scans: what counts as a scan, the text layer changing no pixel
   and no drawing operator, words landing where they were read on pages turned 0, 90, 180 and 270 degrees, the
