@@ -127,6 +127,22 @@ python3 deploy/smoke_test.py --api http://127.0.0.1:8000 --access-link "<link>" 
   --reviewer-token "$A11Y_REVIEWER_TOKEN" docs/showcase/before/*.pdf --zip reference/pdf-a11y-prototype/samples/[1-5]*.pdf
 ```
 
+### Messages when a batch is done
+
+The janitor (`a11y-engine purge`) checks every minute for batches whose every file is approved, not released or
+failed, and sends the client one plain-text message: how many files are ready, how many a person held back or
+the engine couldn't fix ("we will contact you"), the upload page's address and the deletion date. It holds no
+access code and no download link. Nothing is sent until the server has an SMTP server (`A11Y_SMTP_HOST`,
+`A11Y_SMTP_FROM`, and usually `A11Y_SMTP_USER` and `A11Y_SMTP_PASSWORD`; in Docker, `SMTP_*` in `deploy/.env`)
+and the client has an address. A batch that finished more than a day before is marked without a message, so
+turning this on sends no old news. A message that fails is tried again next minute.
+
+```bash
+uv run a11y-engine pilot add "Riverside Library" --email clerk@riverside.example
+uv run a11y-engine pilot email <id> clerk@riverside.example   # or: none
+uv run a11y-engine notice-test you@example.org                 # checks the SMTP settings
+```
+
 ## Limits, crashes and load
 
 Every file runs in a child process with its own limits ([ADR 17](decisions/0017-limits-and-isolation.md),

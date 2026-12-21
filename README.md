@@ -438,6 +438,11 @@ Clients take turns in the queue: one file per client in turn, the client served 
 sends 200 files can't hold back another town's single file; the place in line a client sees counts the same way
 ([runbook](docs/runbook.md#limits-crashes-and-load)).
 
+A client with an email address gets one plain message when every file of a batch is done: how many are ready,
+how many a person held back, and the upload page's address, with no access code or download link in it. It is
+sent through any mail service's SMTP server set on the server (the owner's choice; off until then), and tested
+with a fake mail server ([runbook](docs/runbook.md#messages-when-a-batch-is-done)).
+
 ### Safety, crashes and load (one machine)
 
 Measured 2026-12-20 on a 4-core, 15 GB CPU-only machine running the services of `deploy/compose.yaml` directly:

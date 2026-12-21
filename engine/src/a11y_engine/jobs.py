@@ -76,6 +76,7 @@ clients_table = Table(
     Column("expires_at", DateTime(timezone=True)),
     Column("revoked", Boolean, nullable=False, default=False),
     Column("files_per_day", Integer),  # None: the setting's default
+    Column("email", String(254)),  # where "your files are ready" goes; None: no message
 )
 
 batches_table = Table(
@@ -86,6 +87,7 @@ batches_table = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("expires_at", DateTime(timezone=True), nullable=False),
     Column("deleted_at", DateTime(timezone=True)),
+    Column("notified_at", DateTime(timezone=True)),  # the client was told the batch is done
 )
 
 # An upload link handed to a client, until the file is registered. Lets the API check that a
@@ -171,6 +173,7 @@ class Client:
     expires_at: datetime | None
     revoked: bool
     files_per_day: int | None
+    email: str | None = None
 
 
 @dataclass
@@ -180,6 +183,7 @@ class Batch:
     created_at: datetime
     expires_at: datetime
     deleted_at: datetime | None
+    notified_at: datetime | None = None
 
 
 def _aware(value: datetime | None) -> datetime | None:
@@ -210,13 +214,16 @@ class JobStore:
                 time.sleep(0.5 + attempt)
 
     def _add_missing_columns(self) -> None:
-        """Databases made before the online flow get its columns (all nullable)."""
-        have = {c["name"] for c in inspect(self.engine).get_columns("jobs")}
-        with self.engine.begin() as conn:
-            for col in jobs_table.columns:
-                if col.name not in have:
-                    kind = col.type.compile(dialect=self.engine.dialect)
-                    conn.execute(text(f'ALTER TABLE jobs ADD COLUMN "{col.name}" {kind}'))
+        """Databases made by an older version get the newer columns (all nullable)."""
+        for table in (jobs_table, clients_table, batches_table):
+            have = {c["name"] for c in inspect(self.engine).get_columns(table.name)}
+            with self.engine.begin() as conn:
+                for col in table.columns:
+                    if col.name not in have:
+                        kind = col.type.compile(dialect=self.engine.dialect)
+                        conn.execute(
+                            text(f'ALTER TABLE {table.name} ADD COLUMN "{col.name}" {kind}')
+                        )
 
     def create(
         self,
@@ -443,7 +450,12 @@ class JobStore:
     # Clients -----------------------------------------------------------------------------
 
     def create_client(
-        self, name: str, token_hash: str, expires_at: datetime | None, files_per_day: int | None
+        self,
+        name: str,
+        token_hash: str,
+        expires_at: datetime | None,
+        files_per_day: int | None,
+        email: str | None = None,
     ) -> Client:
         row = {
             "id": str(uuid.uuid4()),
@@ -453,6 +465,7 @@ class JobStore:
             "expires_at": expires_at,
             "revoked": False,
             "files_per_day": files_per_day,
+            "email": email,
         }
         with self.engine.begin() as conn:
             conn.execute(clients_table.insert().values(**row))
@@ -503,9 +516,18 @@ class JobStore:
         assert batch is not None
         return batch
 
+    def client(self, client_id: str) -> Client | None:
+        with self.engine.connect() as conn:
+            r = (
+                conn.execute(select(clients_table).where(clients_table.c.id == client_id))
+                .mappings()
+                .first()
+            )
+        return self._client(dict(r)) if r else None
+
     @staticmethod
     def _batch(r: dict[str, Any]) -> Batch:
-        for k in ("created_at", "expires_at", "deleted_at"):
+        for k in ("created_at", "expires_at", "deleted_at", "notified_at"):
             r[k] = _aware(r[k])
         return Batch(**r)
 
@@ -552,6 +574,40 @@ class JobStore:
                 update(batches_table)
                 .where(batches_table.c.id == batch_id)
                 .values(deleted_at=_now())
+            )
+
+    def batches_to_notify(self, limit: int = 200) -> list[Batch]:
+        """Batches not yet notified or deleted, of clients with an email address."""
+        with self.engine.connect() as conn:
+            rows = conn.execute(
+                select(batches_table)
+                .join(clients_table, clients_table.c.id == batches_table.c.client_id)
+                .where(
+                    batches_table.c.notified_at.is_(None),
+                    batches_table.c.deleted_at.is_(None),
+                    clients_table.c.email.is_not(None),
+                    clients_table.c.email != "",
+                )
+                .order_by(batches_table.c.created_at)
+                .limit(limit)
+            ).mappings()
+            return [self._batch(dict(r)) for r in rows]
+
+    def claim_notice(self, batch_id: str) -> bool:
+        """Mark a batch notified; False when another process got there first."""
+        with self.engine.begin() as conn:
+            res = conn.execute(
+                update(batches_table)
+                .where(batches_table.c.id == batch_id, batches_table.c.notified_at.is_(None))
+                .values(notified_at=_now())
+            )
+        return bool(res.rowcount)
+
+    def release_notice(self, batch_id: str) -> None:
+        """The message could not be sent: try again on the next pass."""
+        with self.engine.begin() as conn:
+            conn.execute(
+                update(batches_table).where(batches_table.c.id == batch_id).values(notified_at=None)
             )
 
     # Upload slots ------------------------------------------------------------------------

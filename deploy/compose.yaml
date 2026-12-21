@@ -102,11 +102,21 @@ services:
     <<: *engine
     # Deletes every file past its date, hourly, and appends to /data/deletion-log.jsonl. Every
     # minute it also puts back in line files a dead worker left running (twice, then fails them)
-    # and files Redis lost.
+    # and files Redis lost, and tells clients with an email address that a batch is done (only
+    # when SMTP_HOST is set). It reads no client file, so it alone may reach the mail server.
     command: ["/app/.venv/bin/a11y-engine", "purge", "--every", "3600"]
+    environment:
+      <<: *engine-env
+      A11Y_SMTP_HOST: ${SMTP_HOST:-}
+      A11Y_SMTP_PORT: ${SMTP_PORT:-587}
+      A11Y_SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      A11Y_SMTP_USER: ${SMTP_USER:-}
+      A11Y_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      A11Y_SMTP_FROM: ${SMTP_FROM:-}
+      A11Y_SMTP_REPLY_TO: ${SMTP_REPLY_TO:-}
     mem_limit: 256m
     pids_limit: 64
-    networks: [internal]
+    networks: [internal, mail]
 
   web:
     build:
@@ -149,3 +159,4 @@ networks:
   internal:
     internal: true
   edge: {}
+  mail: {}  # the janitor's way out, to the SMTP server

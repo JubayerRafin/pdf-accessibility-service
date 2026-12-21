@@ -122,7 +122,8 @@ any file.
    is described once and the reviewer picks the copies that take the same words.
 6. **Nobody tells the client when files are ready.** The upload page updates while it is open, but a clerk
    who closes it has to come back and check. An email when a batch is ready or a file is held back needs a
-   mail service, which is the owner's choice and cost.
+   mail service, which is the owner's choice and cost. **Code done**: one message per finished batch through
+   any SMTP server, off until the owner sets one ([runbook](runbook.md#messages-when-a-batch-is-done)).
 7. **The review console has no read-aloud view.** **Done** (PR #32): the last step has "Read it as a screen
    reader will", the fixed file's own tags in reading order with heading levels, list nesting, table rows and
    picture descriptions, and counts of what a screen reader user would trip over (no headings, pictures with no

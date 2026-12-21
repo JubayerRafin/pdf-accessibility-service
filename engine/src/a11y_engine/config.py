@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -145,6 +146,20 @@ class Settings(BaseSettings):
     # where the website (upload page) is served from, for CORS; same origin needs nothing
     site_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
+    # "Your files are ready" messages to clients, by any mail service's SMTP server. Off while
+    # smtp_host or smtp_from is empty. The password goes in the server's environment only.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: Literal["starttls", "ssl", "none"] = "starttls"
+    smtp_user: str = ""
+    smtp_password: str = Field(default="", repr=False)
+    smtp_from: str = ""  # for example: PDF fixes <files@example.org>
+    smtp_reply_to: str = ""
+
+    @property
+    def notices_on(self) -> bool:
+        return bool(self.smtp_host and self.smtp_from)
+
     def production_problems(self) -> list[str]:
         """Settings that are fine on a laptop but unsafe on a server anyone can reach."""
         local = ("http://localhost", "http://127.0.0.1", "http://testserver")
@@ -159,6 +174,8 @@ class Settings(BaseSettings):
             problems.append("A11Y_PUBLIC_BASE_URL must start with https:// on a server")
         if self.anonymous_jobs:
             problems.append("A11Y_ANONYMOUS_JOBS must be off on a server")
+        if self.notices_on and self.smtp_security == "none":
+            problems.append("A11Y_SMTP_SECURITY must be starttls or ssl on a server")
         return problems
 
     def check_production(self) -> None:
