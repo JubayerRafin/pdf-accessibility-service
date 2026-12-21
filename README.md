@@ -29,6 +29,9 @@ with a person reviewing every fixed file.
 > Automated checks find common problems. They can't tell whether a file is accessible to every reader:
 > reading order, the quality of picture descriptions, colour contrast and meaning still need a person to check.
 
+**To launch:** the steps that need the owner's accounts, money or decisions (domain, server, keys, mail service,
+privacy and terms, payments, first clients) are in [docs/launch-checklist.md](docs/launch-checklist.md).
+
 ## Demo
 
 ![Checking a 25-page form, opening a problem, then the tag scene](docs/media/demo.gif)
@@ -551,7 +554,7 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 
 ### Tests
 
-- Engine: 344 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
+- Engine: 439 pytest tests, ruff, mypy strict. 10 are for repeated pictures: sizes, colours, shapes, words inside,
   another client's file, decoration and the reviewer's picks; 5 for fair turns between clients in the queue; 3 for
   the read-aloud view. Tests that run the real veraPDF include the whole pipeline on an
   untagged sample (clean output, identifier added), on both tagged showcase reports, and on two federal forms
