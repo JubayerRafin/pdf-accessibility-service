@@ -586,8 +586,16 @@ wrote by itself are replaced. The ranked backlog and what to build next are at t
 
 [docs/competitors.md](docs/competitors.md) compares the service with Acrobat, Adobe's auto-tag API, the AWS and
 Code for America open-source tools, Allyant (CommonLook), Equidox, PREP, TabNav, SecureScan, EqualWeb,
-accessiBe and manual vendors: how each works, public prices, speed and claims, and the gaps they show (a site
-inventory of a town's PDFs is next on the backlog).
+accessiBe and manual vendors: how each works, public prices, speed and claims, and the gaps they show (the site
+inventory below came from it).
+
+### Inventory of a town's PDFs
+
+`a11y-engine inventory` lists the PDFs on a town's website (from a sitemap, pages or a list of links), sorts them
+by kind, and says for each whether it has tags, a title and a language, how many pages are scans, its date
+against the ADA Title II date (for the archive exception), and a plain verdict. It writes an accessible HTML page,
+a CSV and JSON, reads politely (robots.txt, one request a second, public addresses only) and checks each file
+in a limited child process ([runbook](docs/runbook.md#inventory-of-a-towns-pdfs)).
 
 ## Not done yet
 
