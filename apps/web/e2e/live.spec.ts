@@ -107,9 +107,12 @@ test("live: a reviewer checks and releases a file in the console", async ({ page
   await review.getByRole("button", { name: "Show waiting files" }).click();
   await review.getByRole("button", { name: `Review file ${item.id.slice(0, 8)}` }).click();
   await expect(review.getByText(/Agenda for review\.pdf/).first()).toBeVisible();
+  // the file opens after its payload loads: wait for the last step's button (or the step itself)
   const steps = review.getByRole("button", { name: /Check and approve/ });
+  const readAloud = review.getByText("Read it as a screen reader will");
+  await expect(steps.or(readAloud).first()).toBeVisible({ timeout: 120_000 });
   if (await steps.count()) await steps.first().click();
-  await review.getByText("Read it as a screen reader will").click();
+  await readAloud.click();
   await expect(review.getByRole("list", { name: "What stands out" })).toBeVisible({ timeout: 60_000 });
   await expect(review.getByText(/Congressional Data Task Force/i).first()).toBeVisible();
   const axe = await new AxeBuilder({ page: review })
