@@ -175,6 +175,25 @@ finished, files nothing points at any more and work folders a killed process lef
 expired, and appends one line per job to `deletion-log.jsonl` in the data folder (job,
 batch and client numbers; never file names). Originals are deleted sooner, when the review is recorded.
 
+## Inventory of a town's PDFs
+
+Before a town sends anything, list what is on its website and how far each file is from being usable with a
+screen reader. Run it on your own machine or the server; it reads only public pages, one request a second, and
+respects robots.txt:
+
+```bash
+uv run a11y-engine inventory --sitemap https://www.example-town.gov/sitemap.xml \
+  --page https://www.example-town.gov/agendas --out inventory/example-town --site "Example Town"
+```
+
+It writes `inventory.html` (an accessible page to send with an offer), `inventory.csv` and `inventory.json`:
+for each PDF its kind (agenda, minutes, ordinance, form, ...), pages, whether it has tags, a title and a
+language, how many pages are scans, its date, and a plain verdict. Files dated before `--compliance-date`
+(default 2027-04-26; check the date for the town's size) are marked: kept only for reference, unchanged and in an
+area marked as archived, they may fall under the ADA Title II archive exception, which is the town's decision.
+It never calls a file "compliant". Limits: `--max-files` (500), `--max-mb` (50), `--delay` (1 s). Each file is
+read in a limited child process; addresses on private networks are refused.
+
 ## Evaluation
 
 ```bash

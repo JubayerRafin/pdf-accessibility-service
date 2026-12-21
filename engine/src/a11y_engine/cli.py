@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import urlparse
 
 from a11y_engine.client_api import bundle_key, client_report_key
 from a11y_engine.clients import hash_token, new_token
@@ -294,6 +295,34 @@ def cmd_fetch_ocr_models(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_inventory(args: argparse.Namespace) -> int:
+    """List a site's PDFs and how far each is from being usable with a screen reader."""
+    from datetime import date
+
+    from a11y_engine import inventory as inv
+
+    limits = inv.Limits(max_files=args.max_files, delay_s=args.delay, max_mb=args.max_mb)
+    fetcher = inv.Fetcher(limits, allow_private=args.allow_private)
+    urls: list[str] = []
+    if args.urls_file:
+        urls = [u.strip() for u in Path(args.urls_file).read_text().splitlines() if u.strip()]
+    try:
+        found = inv.find_pdfs(fetcher, args.sitemap, args.page, urls)
+        print(f"{len(found)} PDF files found")
+        cdate = date.fromisoformat(args.compliance_date)
+        files = inv.inventory(found, fetcher, cdate, sandboxed=not args.no_sandbox)
+    finally:
+        fetcher.close()
+    site = args.site or next((urlparse(u).netloc for u in [*args.sitemap, *args.page, *urls]), "")
+    paths = inv.write_reports(files, Path(args.out), site, cdate)
+    s = inv.summary(files)
+    print(
+        f"{s['checked']} files looked at, {s['untagged']} with no tags, {s['scans']} with scans; "
+        f"report: {paths['html']}"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="a11y-engine")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -339,6 +368,29 @@ def main(argv: list[str] | None = None) -> int:
     )
     fo.add_argument("dir")
     fo.set_defaults(fn=cmd_fetch_ocr_models)
+    iv = sub.add_parser(
+        "inventory",
+        help="list a website's PDFs and how far each is from being usable with a screen reader",
+    )
+    iv.add_argument("--sitemap", action="append", default=[], help="a sitemap.xml address")
+    iv.add_argument("--page", action="append", default=[], help="a page that links to PDFs")
+    iv.add_argument("--urls-file", help="a text file with one PDF address per line")
+    iv.add_argument("--out", required=True, help="folder for inventory.html, .csv and .json")
+    iv.add_argument(
+        "--site", help="the name shown in the report (default: the first address's host)"
+    )
+    iv.add_argument(
+        "--compliance-date",
+        default="2027-04-26",
+        help="the town's ADA Title II date; files dated earlier are marked as possible archive "
+        "exceptions (check the current date for the town's size)",
+    )
+    iv.add_argument("--max-files", type=int, default=500)
+    iv.add_argument("--max-mb", type=int, default=50, help="largest file to download")
+    iv.add_argument("--delay", type=float, default=1.0, help="seconds between requests")
+    iv.add_argument("--allow-private", action="store_true", help=argparse.SUPPRESS)  # tests only
+    iv.add_argument("--no-sandbox", action="store_true", help=argparse.SUPPRESS)  # tests only
+    iv.set_defaults(fn=cmd_inventory)
     args = p.parse_args(argv)
     return int(args.fn(args))
 
