@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "MD Jubayer Hossain" }]
 dependencies = [
+  "httpx>=0.29",  # the site crawler and inventory (crawl, inventory, batch-from-list)
   "fastapi>=0.168",
   "uvicorn[standard]>=0.58",
   "pydantic>=2.14",
@@ -50,7 +51,6 @@ postgres = ["psycopg[binary]>=3.2"]
 dev = [
   "pytest>=9.2",
   "pytest-cov>=6",
-  "httpx>=0.29",
   "fakeredis>=2.41",
   "ruff>=0.17",
   "mypy>=2.5",

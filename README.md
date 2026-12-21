@@ -576,6 +576,10 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 - Online flow: 21 engine tests (access links, other clients' files, ZIP bombs and fake PDFs, limits, the pause
   switch, deletion by date) and browser tests of the upload page with axe on every state. CI also runs the
   whole Docker stack: 18 files through upload, queue, fix, review, download and deletion.
+- Site crawler: 10 engine tests on a local test town (extensionless CivicPlus and agenda links, a gzipped sitemap
+  named in robots.txt, Crawl-delay, a 429 with Retry-After, an endless calendar, a deep chain, a sign-in link,
+  a form that must never be sent, robots.txt that closes the site or fails, private addresses, other sites' PDFs,
+  copies of one file, ZIPs per batch and a pilot client's batches within its daily limit).
 - Guides: Vitest checks every guide (metadata, table of contents against its headings, sources over https,
   links between guides, structured data, sitemap, no "compliant" or "guarantee"); Playwright checks each page's
   section links, structured data and canonical link, and that the sitemap and robots.txt list the guides.
@@ -704,6 +708,19 @@ against the ADA Title II date (for the archive exception), and a plain verdict. 
 a CSV and JSON, reads politely (robots.txt, one request a second, public addresses only) and checks each file
 in a limited child process ([runbook](docs/runbook.md#inventory-of-a-towns-pdfs)).
 
+### Every PDF on a client's website
+
+`a11y-engine crawl www.example-town.gov` finds every PDF a website links to from its address alone and turns the
+list into batches for the upload, check and fix flow: ZIPs the upload page takes, or a pilot client's batches on
+the server ([ADR 21](docs/decisions/0021-site-crawler.md), [runbook](docs/runbook.md#every-pdf-on-a-clients-website)).
+It reads robots.txt and its sitemaps, then the site's pages nearest first, one request a second or slower if the
+site asks, only GET, never a sign-in page; links without `.pdf` (CivicPlus Document Center, agenda systems) are
+asked once what they are and don't use the page budget. Other sites' PDFs are listed but left out unless named.
+On synthetic towns with a known answer (real sites were out of reach from the build machine) it found every
+reachable PDF, against 8 to 26% for the earlier sitemap-and-home-page finder and about half for a crawler that
+knows PDFs only by `.pdf`; a 1,717-page town took 2,267 requests, 38 minutes at one a second
+(`eval/scripts/crawl_eval.py`).
+
 ## Not done yet
 
 Body paragraphs that an author tagged as headings (left as they are), handwriting on scans, a description
@@ -712,7 +729,8 @@ that already have tags but none for their tables, Form tags on files that can't 
 and comment annotations, same-width fonts for symbol fonts (and Arial's bullet), letters for math fonts with
 private glyph names (a person names them for now), alt text quality measured by a person, accounts and Supabase (the online flow
 uses access links and local storage behind interfaces Supabase can fill), fair turns between clients in the
-queue (one worker takes files in the order they came), a live server and domain, prices (the pricing page waits for them), and payments.
+queue (one worker takes files in the order they came), a live server and domain, prices (the pricing page waits for them), payments,
+a "paste your website" box for clients (the crawl is an owner's command for now) and a first crawl of a real town site.
 
 ## License
 

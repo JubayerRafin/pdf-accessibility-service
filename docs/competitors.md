@@ -58,7 +58,7 @@ one vendor's benchmark puts simple pages at $1.50 to $5, moderate at $5 to $15 a
 
 | Gap | Who has it | Ours to build? |
 |---|---|---|
-| Finding every PDF on a town's website and sorting them (agendas, forms, archives) before any fixing | Code for America ASAP PDF, Siteimprove | **Yes**: a site inventory from a list of links or a sitemap, with the free checker's score and the archive exception date for each file. Added to the backlog. |
+| Finding every PDF on a town's website and sorting them (agendas, forms, archives) before any fixing | Code for America ASAP PDF, Siteimprove | **Yes**: a site inventory from a list of links or a sitemap, with the free checker's score and the archive exception date for each file. **Done**: `a11y-engine crawl` finds every PDF from the site's address alone, including CivicPlus links without `.pdf`, and turns the list into batches (ADR 21). |
 | Word, Excel and PowerPoint files | TabNav, accessiBe | Later: clerks mostly publish PDFs; Word files can be saved as PDF first. |
 | An accessible web page (HTML) version of each PDF | EqualWeb, Code for America summaries | Later; the PDF itself is what the rule covers. |
 | A conformance report in VPAT style per file | WebAbility, Allyant | Partly: the client report lists what was fixed and what still fails. A one-page summary that a town can file is a small addition (backlog). |

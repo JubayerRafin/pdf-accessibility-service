@@ -14,6 +14,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from a11y_engine.client_api import bundle_key, client_report_key
@@ -25,6 +26,9 @@ from a11y_engine.notices import notify_once, smtp_send, test_message, valid_addr
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.storage import LocalStorage, Storage
 from a11y_engine.worker import forms_key, ocr_key, pictures_key, plan_key, repair_key
+
+if TYPE_CHECKING:  # the crawler needs httpx, which only the inventory and crawl commands use
+    from a11y_engine.crawler import CrawlLimits, CrawlResult
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -349,13 +353,20 @@ def cmd_inventory(args: argparse.Namespace) -> int:
     if args.urls_file:
         urls = [u.strip() for u in Path(args.urls_file).read_text().splitlines() if u.strip()]
     try:
+        if args.crawl:
+            from a11y_engine import crawler
+
+            res = crawler.SiteCrawler(fetcher, _crawl_limits(args), log=_quiet).crawl(args.crawl)
+            print(_crawl_words(res))
+            urls += [p.url for p in res.pdfs if p.on_site]
         found = inv.find_pdfs(fetcher, args.sitemap, args.page, urls)
         print(f"{len(found)} PDF files found")
         cdate = date.fromisoformat(args.compliance_date)
         files = inv.inventory(found, fetcher, cdate, sandboxed=not args.no_sandbox)
     finally:
         fetcher.close()
-    site = args.site or next((urlparse(u).netloc for u in [*args.sitemap, *args.page, *urls]), "")
+    starts = [*([args.crawl] if args.crawl else []), *args.sitemap, *args.page, *urls]
+    site = args.site or next((urlparse(u).netloc or u for u in starts), "")
     paths = inv.write_reports(files, Path(args.out), site, cdate)
     s = inv.summary(files)
     print(
@@ -363,6 +374,160 @@ def cmd_inventory(args: argparse.Namespace) -> int:
         f"report: {paths['html']}"
     )
     return 0
+
+
+def _quiet(message: str) -> None:
+    pass
+
+
+def _crawl_limits(args: argparse.Namespace) -> CrawlLimits:
+    from a11y_engine.crawler import CrawlLimits
+
+    return CrawlLimits(
+        max_pages=getattr(args, "max_pages", 2000),
+        max_documents=getattr(args, "max_pdfs", None) or getattr(args, "max_files", 2000),
+        max_depth=getattr(args, "max_depth", 20),
+        max_minutes=getattr(args, "max_minutes", 60.0),
+    )
+
+
+def _user_agent(contact: str | None) -> str:
+    from a11y_engine.inventory import USER_AGENT
+
+    return f"{USER_AGENT} (+{contact.strip()})" if contact and contact.strip() else USER_AGENT
+
+
+def _crawl_words(res: CrawlResult) -> str:
+    s = res.summary()
+    words = (
+        f"{s['pdfs_on_site']} PDF files on the site, from {s['pages_read']} pages "
+        f"({s['requests']} requests, {s['minutes']} min, stopped: {s['stopped']})"
+    )
+    if s["pdfs_elsewhere"]:
+        hosts = ", ".join(f"{h} ({n})" for h, n in list(s["elsewhere_by_host"].items())[:5])
+        words += f"; {s['pdfs_elsewhere']} linked on other sites, left out: {hosts}"
+    return words
+
+
+def cmd_crawl(args: argparse.Namespace) -> int:
+    """Find every PDF a website links to; optionally fetch them as ZIPs or a client's batches."""
+    from a11y_engine import crawler
+    from a11y_engine import inventory as inv
+
+    limits = inv.Limits(delay_s=args.delay, max_mb=args.max_mb)
+    fetcher = inv.Fetcher(
+        limits, allow_private=args.allow_private, user_agent=_user_agent(args.contact)
+    )
+    try:
+        c = crawler.SiteCrawler(
+            fetcher,
+            _crawl_limits(args),
+            extra_hosts=args.also_host,
+            subdomains=args.subdomains,
+            pdf_hosts=args.pdfs_from,
+            log=print if args.verbose else _quiet,
+        )
+        res = c.crawl(args.site)
+        out = Path(args.out)
+        paths = crawler.write_list(res, out)
+        print(_crawl_words(res))
+        print(f"List: {paths['txt']} (details in {paths['csv'].name} and {paths['json'].name})")
+        if res.other_documents:
+            print(f"{len(res.other_documents)} Word, Excel or PowerPoint files listed apart")
+        urls = [p.url for p in res.pdfs if p.on_site]
+        if args.zip or args.client:
+            return _to_batches(args, urls, fetcher, out)
+        print(
+            f"Next: a11y-engine batch-from-list {paths['txt']} --out {out} --zip (or --client ID)"
+        )
+        return 0
+    finally:
+        fetcher.close()
+
+
+def cmd_batch_from_list(args: argparse.Namespace) -> int:
+    """Fetch the PDFs in a list (one address a line) as ZIPs or a client's batches."""
+    from a11y_engine import inventory as inv
+
+    urls = [u.strip() for u in Path(args.list).read_text().splitlines() if u.strip()]
+    urls = [u for u in urls if not u.startswith("#")]
+    if not args.zip and not args.client:
+        print("Say where the files go: --zip, --client ID, or both.", file=sys.stderr)
+        return 2
+    fetcher = inv.Fetcher(
+        inv.Limits(delay_s=args.delay, max_mb=args.max_mb),
+        allow_private=args.allow_private,
+        user_agent=_user_agent(args.contact),
+    )
+    try:
+        return _to_batches(args, urls, fetcher, Path(args.out))
+    finally:
+        fetcher.close()
+
+
+def _to_batches(args: argparse.Namespace, urls: list[str], fetcher: object, out: Path) -> int:
+    from a11y_engine import site_batch
+    from a11y_engine.inventory import Fetcher
+
+    assert isinstance(fetcher, Fetcher)
+    s = get_settings()
+    work = Path(tempfile.mkdtemp(prefix="site-batch-"))
+    try:
+        files = site_batch.download(urls, fetcher, work, log=print if args.verbose else _quiet)
+        kept = [f for f in files if f.status == "ok"]
+        counts: dict[str, int] = {}
+        for f in files:
+            counts[f.status] = counts.get(f.status, 0) + 1
+        out.mkdir(parents=True, exist_ok=True)
+        with (out / "fetched.csv").open("w", newline="") as fh:
+            import csv
+
+            w = csv.writer(fh)
+            w.writerow(["name", "status", "bytes", "note", "url"])
+            for f in files:
+                w.writerow([f.name, f.status, f.size, f.note, f.url])
+        print(
+            f"{len(kept)} PDF files fetched of {len(files)} listed"
+            + "".join(f"; {n} {k}" for k, n in counts.items() if k != "ok")
+            + f" (each file: {out / 'fetched.csv'})"
+        )
+        if args.zip:
+            zips = site_batch.write_zips(files, out / "zips", s)
+            print(
+                f"{len(zips)} ZIP file(s) in {out / 'zips'}, each one batch on the upload page "
+                f"(at most {s.max_files_per_batch} files)"
+            )
+        if args.client:
+            store = JobStore(s.database_url)
+            storage = LocalStorage(s.data_dir, s.signing_secret, s.public_base_url)
+            try:
+                added = site_batch.add_to_batches(
+                    files, args.client, s, store, storage, rq_enqueue(s)
+                )
+            except ValueError as exc:
+                print(str(exc), file=sys.stderr)
+                return 1
+            print(f"{added.files} files added to {len(added.batches)} new batch(es) for the client")
+            if added.left_over:
+                left = out / "left-over.txt"
+                left.write_text("".join(f"{f.url}\n" for f in added.left_over))
+                print(
+                    f"{len(added.left_over)} files did not fit the client's limits for today; "
+                    f"their addresses are in {left} for another day"
+                )
+        return 0
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _fetch_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--delay", type=float, default=1.0, help="seconds between requests (at least)")
+    p.add_argument("--max-mb", type=int, default=50, help="largest file to download")
+    p.add_argument("--zip", action="store_true", help="fetch the PDFs into ZIPs, one per batch")
+    p.add_argument("--client", help="fetch the PDFs into new batches for this pilot client id")
+    p.add_argument("--contact", help="a web address or email for site owners, sent with requests")
+    p.add_argument("--verbose", action="store_true", help="say each step")
+    p.add_argument("--allow-private", action="store_true", help=argparse.SUPPRESS)  # tests only
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -421,6 +586,9 @@ def main(argv: list[str] | None = None) -> int:
         "inventory",
         help="list a website's PDFs and how far each is from being usable with a screen reader",
     )
+    iv.add_argument(
+        "--crawl", help="a website's address: find its PDFs by walking the site (ADR 20)"
+    )
     iv.add_argument("--sitemap", action="append", default=[], help="a sitemap.xml address")
     iv.add_argument("--page", action="append", default=[], help="a page that links to PDFs")
     iv.add_argument("--urls-file", help="a text file with one PDF address per line")
@@ -440,6 +608,36 @@ def main(argv: list[str] | None = None) -> int:
     iv.add_argument("--allow-private", action="store_true", help=argparse.SUPPRESS)  # tests only
     iv.add_argument("--no-sandbox", action="store_true", help=argparse.SUPPRESS)  # tests only
     iv.set_defaults(fn=cmd_inventory)
+    cr = sub.add_parser(
+        "crawl",
+        help="find every PDF a website links to, as a list, ZIPs or a client's batches",
+    )
+    cr.add_argument("site", help="the website's address, e.g. www.example-town.gov")
+    cr.add_argument("--out", required=True, help="folder for pdfs.txt, pdfs.csv, crawl.json")
+    cr.add_argument("--max-pages", type=int, default=2000, help="pages read at most")
+    cr.add_argument("--max-pdfs", type=int, default=2000, help="PDF files listed at most")
+    cr.add_argument("--max-depth", type=int, default=20, help="clicks from the home page")
+    cr.add_argument("--max-minutes", type=float, default=60.0)
+    cr.add_argument(
+        "--also-host", action="append", default=[], help="another host that is the same site"
+    )
+    cr.add_argument("--subdomains", action="store_true", help="walk the site's subdomains too")
+    cr.add_argument(
+        "--pdfs-from",
+        action="append",
+        default=[],
+        help="another host whose PDFs the client answers for (an agenda system); "
+        "its pages are not walked",
+    )
+    _fetch_args(cr)
+    cr.set_defaults(fn=cmd_crawl)
+    bl = sub.add_parser(
+        "batch-from-list", help="fetch the PDFs in a list as ZIPs or a pilot client's batches"
+    )
+    bl.add_argument("list", help="a text file with one PDF address a line (crawl's pdfs.txt)")
+    bl.add_argument("--out", required=True, help="folder for fetched.csv and zips/")
+    _fetch_args(bl)
+    bl.set_defaults(fn=cmd_batch_from_list)
     args = p.parse_args(argv)
     return int(args.fn(args))
 

@@ -1,0 +1,229 @@
+{
+ "made": "2026-12-21",
+ "towns": {
+  "small town": {
+   "pages": 580,
+   "pdfs_in_key": 249,
+   "elsewhere_links": 20,
+   "methods": {
+    "sitemap and home page": {
+     "found_on_site": 65,
+     "right": 64,
+     "missed": 185,
+     "recall": 0.257,
+     "web_pages_with_pdf_names": 1,
+     "other_wrong": 0,
+     "requests": 64,
+     "seconds": 0.09
+    },
+    ".pdf links only": {
+     "found_on_site": 121,
+     "right": 120,
+     "missed": 129,
+     "recall": 0.482,
+     "web_pages_with_pdf_names": 1,
+     "other_wrong": 0,
+     "pages_read": 218,
+     "probes": 0,
+     "requests": 349,
+     "minutes_at_1_request_a_second": 5.8,
+     "seconds": 0.56,
+     "stopped": "finished",
+     "not_read": {
+      "sign-in, account or shopping page": 1,
+      "robots.txt asks tools not to": 1,
+      "deeper than the click limit": 2
+     }
+    },
+    "crawler": {
+     "found_on_site": 250,
+     "right": 249,
+     "missed": 0,
+     "recall": 1.0,
+     "web_pages_with_pdf_names": 1,
+     "other_wrong": 0,
+     "pages_read": 218,
+     "probes": 129,
+     "requests": 349,
+     "minutes_at_1_request_a_second": 5.8,
+     "seconds": 0.57,
+     "stopped": "finished",
+     "not_read": {
+      "sign-in, account or shopping page": 1,
+      "robots.txt asks tools not to": 1,
+      "deeper than the click limit": 2
+     },
+     "left_out_elsewhere": 20
+    }
+   }
+  },
+  "medium town": {
+   "pages": 915,
+   "pdfs_in_key": 716,
+   "elsewhere_links": 46,
+   "methods": {
+    "sitemap and home page": {
+     "found_on_site": 114,
+     "right": 111,
+     "missed": 605,
+     "recall": 0.155,
+     "web_pages_with_pdf_names": 3,
+     "other_wrong": 0,
+     "requests": 101,
+     "seconds": 0.19
+    },
+    ".pdf links only": {
+     "found_on_site": 370,
+     "right": 359,
+     "missed": 357,
+     "recall": 0.501,
+     "web_pages_with_pdf_names": 11,
+     "other_wrong": 0,
+     "pages_read": 543,
+     "probes": 0,
+     "requests": 902,
+     "minutes_at_1_request_a_second": 15.0,
+     "seconds": 1.57,
+     "stopped": "finished",
+     "not_read": {
+      "sign-in, account or shopping page": 1,
+      "robots.txt asks tools not to": 1,
+      "deeper than the click limit": 2
+     }
+    },
+    "crawler": {
+     "found_on_site": 727,
+     "right": 716,
+     "missed": 0,
+     "recall": 1.0,
+     "web_pages_with_pdf_names": 11,
+     "other_wrong": 0,
+     "pages_read": 543,
+     "probes": 357,
+     "requests": 902,
+     "minutes_at_1_request_a_second": 15.0,
+     "seconds": 1.53,
+     "stopped": "finished",
+     "not_read": {
+      "sign-in, account or shopping page": 1,
+      "robots.txt asks tools not to": 1,
+      "deeper than the click limit": 2
+     },
+     "left_out_elsewhere": 46
+    }
+   }
+  },
+  "large town": {
+   "pages": 1717,
+   "pdfs_in_key": 1907,
+   "elsewhere_links": 129,
+   "methods": {
+    "sitemap and home page": {
+     "found_on_site": 152,
+     "right": 150,
+     "missed": 1757,
+     "recall": 0.079,
+     "web_pages_with_pdf_names": 2,
+     "other_wrong": 0,
+     "requests": 101,
+     "seconds": 0.17
+    },
+    ".pdf links only": {
+     "found_on_site": 998,
+     "right": 979,
+     "missed": 928,
+     "recall": 0.513,
+     "web_pages_with_pdf_names": 19,
+     "other_wrong": 0,
+     "pages_read": 1337,
+     "probes": 0,
+     "requests": 2267,
+     "minutes_at_1_request_a_second": 37.8,
+     "seconds": 3.41,
+     "stopped": "finished",
+     "not_read": {
+      "sign-in, account or shopping page": 1,
+      "robots.txt asks tools not to": 1,
+      "deeper than the click limit": 2
+     }
+    },
+    "crawler": {
+     "found_on_site": 1926,
+     "right": 1907,
+     "missed": 0,
+     "recall": 1.0,
+     "web_pages_with_pdf_names": 19,
+     "other_wrong": 0,
+     "pages_read": 1337,
+     "probes": 928,
+     "requests": 2267,
+     "minutes_at_1_request_a_second": 37.8,
+     "seconds": 3.21,
+     "stopped": "finished",
+     "not_read": {
+      "sign-in, account or shopping page": 1,
+      "robots.txt asks tools not to": 1,
+      "deeper than the click limit": 2
+     },
+     "left_out_elsewhere": 129
+    }
+   }
+  },
+  "medium town, 300-page budget": {
+   "pages": 915,
+   "pdfs_in_key": 716,
+   "elsewhere_links": 46,
+   "methods": {
+    "sitemap and home page": {
+     "found_on_site": 114,
+     "right": 111,
+     "missed": 605,
+     "recall": 0.155,
+     "web_pages_with_pdf_names": 3,
+     "other_wrong": 0,
+     "requests": 101,
+     "seconds": 0.18
+    },
+    ".pdf links only": {
+     "found_on_site": 253,
+     "right": 242,
+     "missed": 474,
+     "recall": 0.338,
+     "web_pages_with_pdf_names": 11,
+     "other_wrong": 0,
+     "pages_read": 300,
+     "probes": 0,
+     "requests": 452,
+     "minutes_at_1_request_a_second": 7.5,
+     "seconds": 0.7,
+     "stopped": "page limit",
+     "not_read": {
+      "sign-in, account or shopping page": 1,
+      "robots.txt asks tools not to": 1,
+      "over the page limit": 155
+     }
+    },
+    "crawler": {
+     "found_on_site": 460,
+     "right": 449,
+     "missed": 267,
+     "recall": 0.627,
+     "web_pages_with_pdf_names": 11,
+     "other_wrong": 0,
+     "pages_read": 300,
+     "probes": 207,
+     "requests": 509,
+     "minutes_at_1_request_a_second": 8.5,
+     "seconds": 0.77,
+     "stopped": "page limit",
+     "not_read": {
+      "sign-in, account or shopping page": 1,
+      "robots.txt asks tools not to": 1,
+      "over the page limit": 98
+     },
+     "left_out_elsewhere": 46
+    }
+   }
+  }
+ }
+}
