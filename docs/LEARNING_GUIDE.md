@@ -108,7 +108,7 @@ The page says the file never leaves the device. That is backed by the Content Se
 - **Headings inside author tags** (`tag_headings.py`): Acrobat-tagged agendas come with every line a `P`. The
   engine reads how each of the author's paragraphs looks (size, bold by font or by Word's fill-and-stroke trick,
   underline, italics, numbering, capitals), decides which are headings and at what level, and retypes them in
-  place (`P` to `H3`, or an `H3` inside a list item body). Unsure ones go to the reviewer. See ADR 17. Form fields are named and tagged
+  place (`P` to `H3`, or an `H3` inside a list item body). Unsure ones go to the reviewer. See ADR 19. Form fields are named and tagged
   afterwards in their own step (ADR 15).
 - **Fonts** (`pdf/fonts.py`): ToUnicode maps from the encoding the file states, plus a table of TeX math glyph
   names. One checked guess: glyphs named only by number ("G36") are read through the TrueType standard glyph

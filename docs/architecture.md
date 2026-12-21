@@ -66,7 +66,7 @@ flowchart LR
   or notes ([ADR 10](decisions/0010-repair-existing-tags.md)). Paragraphs the author left plain that look like
   headings on the page (bigger type, bold or underlined numbered or capital lines) become headings inside the
   author's tags, the unsure ones for the reviewer to keep or turn back
-  ([ADR 17](decisions/0017-headings-inside-author-tags.md)). If a repair would make a check fail, the
+  ([ADR 19](decisions/0019-headings-inside-author-tags.md)). If a repair would make a check fail, the
   file goes out with settings fixes only and says why.
 - Fillable form fields are named and tagged in the settings stage, after the font maps
   ([ADR 15](decisions/0015-forms.md)): each field gets a name from its visible label (or keeps a meaningful one

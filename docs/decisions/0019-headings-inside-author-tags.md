@@ -1,4 +1,4 @@
-# 17. Headings inside the author's tags
+# 19. Headings inside the author's tags
 
 Date: 2026-12-21 · Status: accepted
 

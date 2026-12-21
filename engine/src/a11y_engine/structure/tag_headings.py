@@ -5,7 +5,7 @@ paragraph: the agenda items, the meeting parts and the section titles look like 
 the page (bigger type, bold, capitals, a number, an underline) but a screen reader user
 can't jump between them. The repair keeps the author's tags, so this step only decides which
 of the author's own paragraphs are headings and at what level (see
-docs/decisions/0017-headings-inside-author-tags.md); retag.py then retypes them in place.
+docs/decisions/0019-headings-inside-author-tags.md); retag.py then retypes them in place.
 
 The rules, in order of how sure they are:
 
