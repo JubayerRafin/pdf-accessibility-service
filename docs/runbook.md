@@ -151,6 +151,14 @@ python3 deploy/load_test.py --api http://127.0.0.1:8000 --access-link "<link 1>"
   --reviewer-token "$A11Y_REVIEWER_TOKEN" --watch --out load.json files/*.pdf
 ```
 
+## Logs
+
+Signed upload and download links work for anyone who has them until they expire (an hour for a download), so
+no log holds one. The engine drops the signature from every line it writes, uvicorn's access log included
+([`logs.py`](../engine/src/a11y_engine/logs.py)), and Caddy replaces `sig` and `expires` in its own access log
+and leaves out the Referer header ([Caddyfile](../deploy/Caddyfile)). Request bodies and file names are never
+logged. CI runs the whole stack and fails if a signature turns up in the API's or Caddy's log.
+
 ## Retention
 
 Every file gets a deletion date when it is uploaded: `A11Y_OUTPUT_RETENTION_DAYS` (7) later. The janitor

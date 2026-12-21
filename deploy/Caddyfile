@@ -19,8 +19,16 @@
 		-Server
 	}
 	log {
-		# addresses and paths only; no request bodies
+		# addresses and paths only; no request bodies. A signed upload or download link works
+		# for anyone until it expires, so its signature is removed before the line is written.
 		output stdout
-		format json
+		format filter {
+			wrap json
+			request>uri query {
+				replace sig REDACTED
+				replace expires REDACTED
+			}
+			request>headers>Referer delete
+		}
 	}
 }
