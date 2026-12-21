@@ -240,3 +240,30 @@ def test_metadata_without_the_rdf_prefix_gets_its_title(tmp_path: Path) -> None:
 )
 def test_web_pages_saved_as_pdf_are_named(head: bytes, web: bool) -> None:
     assert looks_like_web_page(head) is web
+
+
+def test_an_unclear_reading_order_is_one_item_for_the_page() -> None:
+    from a11y_engine.structure.plan import Block, PagePlan, StructurePlan
+
+    blocks = [
+        Block(
+            id=f"p1-b{i}",
+            role="paragraph",
+            bbox=(72, 700 - 20 * i, 500, 712 - 20 * i),
+            text=f"Line {i}",
+            needs_review=True,
+            flags=["order_unclear"],
+        )
+        for i in range(5)
+    ]
+    blocks.append(
+        Block(id="p1-b9", role="paragraph", bbox=(72, 100, 500, 112), text="x", needs_review=True)
+    )
+    plan = StructurePlan(pages=[PagePlan(index=0, width=612, height=792, blocks=blocks)])
+    assert plan.open_items() == [
+        "page 1: p1-b9 (paragraph) needs a check",
+        "page 1: the reading order is not certain; check the order of its 5 block(s)",
+    ]
+    for b in blocks:
+        b.confirmed = True
+    assert plan.open_items() == []

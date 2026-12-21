@@ -210,7 +210,10 @@ Acrobat (3), and one "agenda" that is a web page saved with a `.pdf` name.
    the title is written, and that file is now clean.
 5. **The web page refused with a generic message.** It began with a tracking `<script>`, which the check for
    HTML didn't know. Any page that starts with an HTML tag is now named as a web page.
-6. **Bullets as private-use characters.** Word's Symbol bullets, printed with Microsoft Print to PDF, read as
+6. **One item per block when a page's reading order was unclear.** The audit letter's three-column
+   letterhead made the order of page 1 uncertain, and each of its 22 blocks became its own review item. It is
+   now one item for the page; checking it still confirms every block.
+7. **Bullets as private-use characters.** Word's Symbol bullets, printed with Microsoft Print to PDF, read as
    U+F0B7 (item 12 above, and README, "Bullets from Symbol and Wingdings").
 
 ## Still open

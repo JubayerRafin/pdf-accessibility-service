@@ -156,6 +156,7 @@ class StructurePlan(BaseModel):
                     f"page {p.index + 1}: its text comes from the scanner's own OCR "
                     "and was not checked"
                 )
+            order_only = 0  # blocks flagged only because the page's reading order is unclear
             for b in p.blocks:
                 where = f"page {p.index + 1}: picture {b.id}"
                 if b.role == "figure" and not b.confirmed:
@@ -211,5 +212,13 @@ class StructurePlan(BaseModel):
                         b.role == "figure" and {"large_figure", "figure_has_text"} & set(b.flags)
                     )
                 ):
-                    items.append(f"page {p.index + 1}: {b.id} ({b.role}) needs a check")
+                    if "order_unclear" in b.flags:
+                        order_only += 1
+                    else:
+                        items.append(f"page {p.index + 1}: {b.id} ({b.role}) needs a check")
+            if order_only:
+                items.append(
+                    f"page {p.index + 1}: the reading order is not certain; check the order of "
+                    f"its {order_only} block(s)"
+                )
         return items
