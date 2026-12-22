@@ -9,6 +9,8 @@ const LINKS: [string, string][] = [
   ...(PRICING_LIVE ? ([["/pricing", "Pricing"]] as [string, string][]) : []),
   ["/guides", "Guides"],
   ["/how-we-check", "How we check"],
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
 ];
 
 export function Footer() {

@@ -87,7 +87,7 @@ export default function PricingPage() {
           </h1>
           <p className="mt-5 max-w-[58ch] text-lg leading-relaxed text-muted">
             Software does the repetitive tagging in seconds. A reviewer then reads each fixed file the way a
-            screen reader will and approves it before you can download it. Files are ready {p.turnaround}.
+            screen reader will and approves it before you get it back. Files are ready {p.turnaround}.
           </p>
         </div>
       </section>
@@ -184,8 +184,19 @@ export default function PricingPage() {
             you know. Nothing is hidden behind a score.
           </Faq>
           <Faq q="Do I need to sign up?">
-            No. Email us with roughly how many pages you have, and we&apos;ll reply with a quote and a private
-            link to send your files.
+            No. Email us your PDFs, or the address of the web page they are on. We&apos;ll reply with a price
+            before any work starts.
+          </Faq>
+          <Faq q="When and how do I pay?">
+            After you have your fixed files. We send an invoice in {p.currency}, due within 14 days, and agree
+            the payment method with you in the quote.
+          </Faq>
+          <Faq q="What if I find a problem afterwards?">
+            Tell us within 30 days. We fix it again at no charge, or you don&apos;t pay for that file.
+          </Faq>
+          <Faq q="What happens to my files?">
+            They are used only to do your job, then deleted. The <a href="/privacy">privacy policy</a> says
+            when.
           </Faq>
           <Faq q="Can I check my files first?">
             Yes. The <a href="/#check">free checker</a> runs in your browser and never uploads the file.

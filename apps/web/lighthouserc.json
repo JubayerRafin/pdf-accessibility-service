@@ -6,6 +6,9 @@
       "url": [
         "http://localhost:3000/",
         "http://localhost:3000/how-we-check",
+        "http://localhost:3000/pricing",
+        "http://localhost:3000/privacy",
+        "http://localhost:3000/terms",
         "http://localhost:3000/guides",
         "http://localhost:3000/guides/accessible-pdf-basics",
         "http://localhost:3000/guides/ada-title-ii-pdf-rules",
@@ -36,7 +39,10 @@
         {
           "matchingUrlPattern": "^http://localhost:3000/$",
           "assertions": {
-            "resource-summary:script:size": ["error", { "maxNumericValue": 153600, "aggregationMethod": "median" }]
+            "resource-summary:script:size": [
+              "error",
+              { "maxNumericValue": 153600, "aggregationMethod": "median" }
+            ]
           }
         }
       ]

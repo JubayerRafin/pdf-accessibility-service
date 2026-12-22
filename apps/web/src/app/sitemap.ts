@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absolute("/"), changeFrequency: "monthly", priority: 1 },
     { url: absolute("/how-we-check"), changeFrequency: "monthly", priority: 0.5 },
+    { url: absolute("/privacy"), changeFrequency: "yearly", priority: 0.2 },
+    { url: absolute("/terms"), changeFrequency: "yearly", priority: 0.2 },
     { url: absolute("/guides"), changeFrequency: "monthly", priority: 0.8 },
     // listed only once the owner has set prices and published them (src/content/pricing.ts)
     ...(PRICING_LIVE

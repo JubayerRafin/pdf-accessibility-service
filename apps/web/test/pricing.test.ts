@@ -236,3 +236,17 @@ const PRICING_EMPTY: PricingSettings = {
   turnaround: null,
   contactEmail: null,
 };
+
+describe("the legal pages match how the service works", () => {
+  it("the terms name the same free first file as the prices", () => {
+    expect(read("app/terms/page.tsx").replace(/\s+/g, " ")).toContain(
+      `one file of up to ${PRICING.freeFirstFilePages} pages fixed free`,
+    );
+  });
+
+  it("the start script can read the switch that the privacy policy is written from", () => {
+    expect(read("content/service.ts")).toMatch(/^export const AI_DRAFTS: boolean = (true|false);$/m);
+    expect(readFileSync(join(SRC, "../../../deploy/pc.ps1"), "utf8")).toContain("AI_DRAFTS: boolean = true");
+    expect(read("app/privacy/page.tsx")).toContain("AI_DRAFTS");
+  });
+});

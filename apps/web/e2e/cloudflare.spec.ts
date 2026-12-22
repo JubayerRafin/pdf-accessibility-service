@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 test.skip(process.env.CLOUDFLARE !== "1", "needs the Cloudflare build: set CLOUDFLARE=1 and BASE_URL");
 
 test("every page carries the security headers", async ({ request }) => {
-  for (const path of ["/", "/how-we-check", "/guides", "/guides/pdf-alt-text"]) {
+  for (const path of ["/", "/how-we-check", "/pricing", "/privacy", "/terms", "/guides", "/guides/pdf-alt-text"]) {
     const res = await request.get(path);
     expect(res.status(), path).toBe(200);
     const h = res.headers();

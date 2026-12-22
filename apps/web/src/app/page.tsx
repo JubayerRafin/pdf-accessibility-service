@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { Checker } from "@/components/checker/Checker";
+import { formatMoney } from "@/lib/pricing";
+import { PRICING_LIVE, pricingForPage } from "@/lib/pricing-page";
 import { AUTHOR, CONTACT_EMAIL, mailTo, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const TITLE = `Free PDF accessibility checker and PDF fixing · ${SITE_NAME}`;
@@ -26,6 +28,7 @@ const STEPS: [string, string][] = [
 ];
 
 export default function Home() {
+  const price = PRICING_LIVE ? pricingForPage()?.pricing : undefined;
   return (
     <>
       <section aria-labelledby="check-title">
@@ -54,9 +57,22 @@ export default function Home() {
               Agendas, forms, reports, newsletters: send us what you publish. You don&apos;t need new software
               or training, and a person checks every file before you get it back.
             </p>
-            <a href={mailTo("Quote for fixing PDFs")} className="btn btn-primary mt-7">
-              Get a quote
-            </a>
+            {price && (
+              <p className="mt-5 max-w-[50ch] text-lg">
+                <strong>{formatMoney(price.steps[0].pricePerPage, price.currency)} a page.</strong>{" "}
+                {price.freeFirstFilePages > 0 &&
+                  `Your first file is free, up to ${price.freeFirstFilePages} pages. `}
+                <a className="link" href="/pricing">
+                  See all prices
+                </a>
+              </p>
+            )}
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <a href={mailTo("Quote for fixing PDFs")} className="btn btn-primary">
+                Get a quote
+              </a>
+              <span className="text-muted">or write to {CONTACT_EMAIL}</span>
+            </div>
           </div>
           <figure className="self-start border-2 border-text">
             <figcaption className="border-b-2 border-text px-5 py-3 font-bold">

@@ -15,7 +15,14 @@ const GUIDE_SLUGS = [
   "scanned-pdf-accessibility",
   "accessible-pdf-forms",
 ];
-const PAGES = ["/", "/how-we-check", "/guides", ...GUIDE_SLUGS.map((s) => `/guides/${s}`)];
+const PAGES = [
+  "/",
+  "/how-we-check",
+  "/privacy",
+  "/terms",
+  "/guides",
+  ...GUIDE_SLUGS.map((s) => `/guides/${s}`),
+];
 
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page })
@@ -85,6 +92,21 @@ test("the site presents a business, not a code project", async ({ page }) => {
   // the header's links land on real sections
   await page.goto("/");
   for (const id of ["check", "fix", "contact"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
+});
+
+test("privacy and terms are finished pages, linked from every page", async ({ page }) => {
+  await page.goto("/");
+  for (const name of ["Privacy", "Terms"])
+    await expect(page.getByRole("contentinfo").getByRole("link", { name })).toBeVisible();
+  for (const path of ["/privacy", "/terms"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toContainText("hello@readablepdfs.com");
+    await expect(page.locator("main")).not.toContainText(/to fill|draft|not built yet|compliant/i);
+    const toc = page.getByRole("navigation", { name: "On this page" }).getByRole("link");
+    const hrefs = await toc.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(hrefs.length).toBeGreaterThanOrEqual(10);
+    for (const h of hrefs) await expect(page.locator(`h2${h}`)).toHaveCount(1);
+  }
 });
 
 test("checker explains a password-protected file", async ({ page }) => {

@@ -216,3 +216,14 @@ person decide whether a file is done."
   tables and descriptions, which the engine can't recreate. Repair keeps them and fixes the edges.
 - *What would you do next?* Turning InDesign styles that look like headings into headings, form fields,
   describing pictures inside scans, and measuring alt text quality with a person rating Claude's drafts.
+
+## The pilot: prices, legal pages and the engine on a PC
+
+- **What it does.** The site publishes prices, a privacy policy and terms. Clients email files, and one script
+  (`deploy/pc.ps1`) runs the server's Docker stack on the owner's PC, open to that computer only.
+- **Why.** It costs nothing to run while there are few clients, and there is no public upload endpoint to defend.
+- **The interesting part.** A privacy policy can drift from what the code does. Here one constant, `AI_DRAFTS`,
+  writes the policy's AI paragraph, and the start script refuses an API key while it is false. CI tests the refusal.
+- **Trade-offs.** The PC must be on, email limits file size, and one person's review time is the bottleneck.
+- **In an interview.** "I reused the production stack with a small override file instead of building a second,
+  weaker local mode, because untrusted PDFs need the same sandbox wherever they are opened." See ADR 25.

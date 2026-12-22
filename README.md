@@ -666,18 +666,18 @@ title, description, canonical link and schema.org data, and is listed in `/sitem
 
 ## Pricing page
 
-`/pricing` is built and tested but **hidden until you set your prices**: until then it answers "not found", and
-no menu, footer link or sitemap entry points to it. Every price and plan detail is a setting in
-[`apps/web/src/content/pricing.ts`](apps/web/src/content/pricing.ts); nothing in the code holds a real price.
+`/pricing` shows the pilot prices since 2026-12-23 ([decision 25](docs/decisions/0025-pilot-from-the-owners-pc.md)).
+Every price and plan detail is a setting in [`apps/web/src/content/pricing.ts`](apps/web/src/content/pricing.ts). With
+`publish: false` the page answers "not found", and no menu, footer link or sitemap entry points to it.
+
+![The pricing page: two prices per page, a free first file, and an estimate for 120 pages](docs/media/pricing.png)
 
 - **What it shows:** a price per page in one to four steps (priced like tax brackets, so a bigger order never
   costs more per page), the minimum order, extras for scanned pages and pages with form fields, a free first
   file if you offer one, when files are ready, an estimator that works out an order's price as you type, what
   every file gets, short answers to common questions, and an email link to ask for a quote. There are no payment
   buttons and no payment provider.
-- **Set it up:** fill in every `null`, run `pnpm --filter web pricing:check` to see what is missing, preview it
-  with `PRICING_PREVIEW=1 pnpm --filter web dev`, then set `publish: true` ([launch checklist](docs/launch-checklist.md),
-  step 6).
+- **Change a price:** edit the settings, run `pnpm --filter web pricing:check`, then publish the site.
 - **Tested on every change:** a check rejects missing values, unknown currencies, fractions of a cent, steps out
   of order or getting dearer, bad email addresses and the words the site never uses; the estimate is tested to the
   cent. CI also rebuilds the site with example values (`PRICING_PREVIEW=1`, marked "Example prices, not real
@@ -707,7 +707,7 @@ where the layout and the file disagree. The review console is at `/review` and n
 ## Layout
 
 ```
-apps/web     Next.js site: landing page, checker (Web Worker), ten guides, pricing page (hidden until
+apps/web     Next.js site: landing page, checker (Web Worker), ten guides, privacy policy, terms, pricing page (hidden until
              prices are set), upload page, review console
 engine       FastAPI API, RQ worker, pipeline stages, structure engine, veraPDF and Claude wrappers
 eval         dataset scripts, results, thresholds checked in CI
@@ -781,7 +781,7 @@ and comment annotations, same-width fonts for symbol fonts (and Arial's bullet),
 private glyph names (a person names them for now), alt text quality measured by a person, accounts and Supabase (the online flow
 uses access links and local storage behind interfaces Supabase can fill), fair turns between clients in the
 queue (one worker takes files in the order they came), .doc, Excel and PowerPoint files, descriptions for EMF
-and WMF pictures in Word files, a live server for the engine, prices (the pricing page waits for them), payments,
+and WMF pictures in Word files, a public server for the engine (it runs on the owner's PC for the pilot, [guide](docs/run-on-your-pc.md)), online payments,
 a "paste your website" box for clients (the crawl is an owner's command for now) and a first crawl of a real town site.
 
 ## License
