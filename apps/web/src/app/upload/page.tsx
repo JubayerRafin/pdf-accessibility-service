@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { UploadPortal } from "@/components/upload/UploadPortal";
+import { HAS_ENGINE } from "@/lib/engine";
 
 export const metadata: Metadata = {
   title: "Send PDFs and Word files to be fixed",
@@ -10,5 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default function UploadPage() {
+  if (!HAS_ENGINE) notFound();
   return <UploadPortal />;
 }

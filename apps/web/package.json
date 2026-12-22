@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cloudflare": "tsx scripts/build-cloudflare.ts",
+    "preview:cloudflare": "wrangler dev --port 8787",
     "start": "next start -p 3000",
     "lint": "eslint . && prettier --check \"src/**/*.{ts,tsx,css,mdx}\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,mdx}\"",
@@ -15,6 +17,7 @@
     "eval:checker": "tsx scripts/eval-checker.ts",
     "postinstall": "node scripts/copy-pdfjs-assets.mjs",
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
+    "prebuild:cloudflare": "node scripts/copy-pdfjs-assets.mjs",
     "check:corpus": "tsx scripts/check-corpus.ts",
     "pricing:check": "tsx scripts/pricing-check.ts"
   },
@@ -49,6 +52,7 @@
     "tailwindcss": "4.3.5",
     "tsx": "4.23.16",
     "typescript": "~5.9.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
   }
 }

@@ -110,7 +110,7 @@ the Claude Console, as a second guard. Every drafted description waits for your 
 
 ## The website on Cloudflare instead
 
-If the site is served by Cloudflare Pages and only the engine runs here: drop the `site` profile, put the API on
+If the site is served by Cloudflare ([deploy-cloudflare.md](deploy-cloudflare.md)) and only the engine runs here: drop the `site` profile, put the API on
 `api.example.org` in the Caddyfile, set `PUBLIC_URL=https://api.example.org`, add the site's address to
 `A11Y_SITE_ORIGINS` and `A11Y_REVIEW_ORIGINS`, and build the site with
 `NEXT_PUBLIC_ENGINE_URL=https://api.example.org`.

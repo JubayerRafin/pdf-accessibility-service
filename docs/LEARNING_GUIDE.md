@@ -68,6 +68,20 @@ The page says the file never leaves the device. That is backed by the Content Se
 
 **Say it:** "An accessibility product has to be accessible itself, so the CI fails on a single axe violation."
 
+### Hosting it (ADR 23)
+
+- **What:** the site is exported as plain files and served by Cloudflare; no server code runs.
+- **Why:** every page is the same for everyone and the checker runs in the browser, so a server would only add
+  cost, limits and things to patch. Cloudflare's own Next.js route (vinext) is in beta.
+- **Trade-off:** no server features, and two things Next.js did for me became my job. Security headers: they
+  come from one TypeScript file that feeds both Next.js and Cloudflare's `_headers`. 404s: an exported "not
+  found" page is a normal file that would be served as 200, so the build deletes those files.
+- **The subtle bug I avoided:** Cloudflare joins headers when two rules match a page, and a browser obeys both of
+  two joined security policies, so the upload page would have been cut off from the engine.
+
+**Say it:** "I looked at what the site needs at request time, which is nothing, so I removed the server. Then I ran
+the same browser tests on the files in Cloudflare's runtime, because the privacy promise depends on a header."
+
 ## 6. The engine (`engine/`)
 
 - **Pipeline as fixed stages** (`pipeline/`): code decides the order; each stage returns a `StageResult`. A

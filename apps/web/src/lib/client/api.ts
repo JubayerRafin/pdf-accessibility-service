@@ -1,6 +1,6 @@
-import type { BatchDetail, BatchSummary, Me, RegisterResult } from "./types";
+import { ENGINE_URL } from "@/lib/engine";
 
-export const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000";
+import type { BatchDetail, BatchSummary, Me, RegisterResult } from "./types";
 
 export class ClientError extends Error {
   constructor(

@@ -9,7 +9,17 @@ const config = [
     // about 3 KB of router code and the background page prefetches off the landing page.
     rules: { "@next/next/no-html-link-for-pages": "off" },
   },
-  { ignores: [".next/**", "public/**", "node_modules/**", "next-env.d.ts", "test-results/**"] },
+  {
+    ignores: [
+      ".next/**",
+      "out/**",
+      ".wrangler/**",
+      "public/**",
+      "node_modules/**",
+      "next-env.d.ts",
+      "test-results/**",
+    ],
+  },
 ];
 
 export default config;
