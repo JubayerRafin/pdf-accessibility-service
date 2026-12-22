@@ -71,7 +71,6 @@ export function GuideArticle({
           </li>
         </ol>
       </nav>
-      <p className="eyebrow mt-4">Guide</p>
       <h1 className="mt-3 max-w-[24ch] text-4xl font-semibold sm:text-5xl">{g.title}</h1>
       <p className="mt-4 max-w-[60ch] text-lg text-muted">{g.description}</p>
       <p className="mt-4 text-sm text-muted">

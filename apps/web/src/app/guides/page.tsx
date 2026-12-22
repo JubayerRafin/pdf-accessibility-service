@@ -35,7 +35,6 @@ export default function Guides() {
   return (
     <div className="container-x pt-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
-      <p className="eyebrow">Guides</p>
       <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">PDF accessibility guides</h1>
       <p className="mt-4 max-w-[62ch] text-lg text-muted">
         Plain answers for people who publish PDFs: councils, school districts, libraries, nonprofits and small

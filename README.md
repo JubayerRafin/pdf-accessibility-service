@@ -49,6 +49,12 @@ sample files to try.
 
 Captured from the live site on 2026-12-25.
 
+The home page with reduced motion on. With the system setting or the "Reduce motion" switch in the footer,
+there is no smooth scrolling and results appear at once
+([design decision](docs/decisions/0024-yellow-checker-first-design.md)).
+
+![The home page: a yellow heading, "Can everyone read your PDF? Find out now.", above a box to drop a PDF](docs/media/home.png)
+
 ## Real public PDFs, before and after
 
 Four public-domain documents from the U.S. Congress, run through the engine with no Claude API key, before the
@@ -531,8 +537,8 @@ pinned by commit in `eval/word/manifest.json`.
 | Largest contentful paint, applied slow 4G and 4x slower CPU, landing page | 1.46-1.48 s (was 1.49 s) | < 2.5 s |
 | Cumulative layout shift | 0 | < 0.1 |
 | Total blocking time | 50-110 ms | INP < 200 ms |
-| Landing JavaScript sent before any interaction, gzipped | 145 KiB (was 163 KiB) | ≤ 150 KiB |
-| Landing fonts | 51 KiB (was 139 KiB) | |
+| Landing JavaScript sent before any interaction, gzipped | 138.8 KiB on 2026-12-23 (was 145 KiB) | ≤ 150 KiB |
+| Landing fonts | 40 KiB, one file (was 51 KiB, two files) | |
 | Checker time per file in Node (median / 90th percentile) | 52 ms / 139 ms | |
 
 Speed is measured in CI on every pull request: Lighthouse 13.9 runs three times per page and the table shows
@@ -717,7 +723,7 @@ reference    the first prototype, read-only
 
 ## Versions checked on 2026-12-20
 
-Next.js 16.5, React 19.3, Tailwind 4.3, Radix (switch 1.4, accordion 1.3), Lenis 1.3, GSAP 3.15, Motion 15,
+Next.js 16.5, React 19.3, Tailwind 4.3, Radix (switch 1.4, accordion 1.3), Lenis 1.3, Motion 15,
 wrangler 4.177 (added 2026-12-23), pdf.js 6.5 (the prototype used 3.11), pdf-lib 1.17, FastAPI 0.168, RQ 3.1, pikepdf 10.18, pypdf 7.4,
 anthropic 2.23, pdfminer.six 20260107, pypdfium2 5.15, Pillow 13, veraPDF 1.30.4, Docling 2.159 with
 docling-ibm-models 4.0, PyTorch 2.16 (CPU build), ONNX Runtime 1.32, Tesseract 5.5 through tesserocr 2.13 with

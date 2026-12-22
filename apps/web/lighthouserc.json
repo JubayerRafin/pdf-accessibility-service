@@ -5,6 +5,7 @@
       "startServerReadyPattern": "Ready",
       "url": [
         "http://localhost:3000/",
+        "http://localhost:3000/how-we-check",
         "http://localhost:3000/guides",
         "http://localhost:3000/guides/accessible-pdf-basics",
         "http://localhost:3000/guides/ada-title-ii-pdf-rules",

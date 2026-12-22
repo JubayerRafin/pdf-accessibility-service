@@ -9,7 +9,7 @@ export function ReduceMotionToggle() {
   const state = reduce ? "checked" : "unchecked";
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor="reduce-motion" className="cursor-pointer text-sm text-muted select-none">
+      <label htmlFor="reduce-motion" className="cursor-pointer select-none">
         Reduce motion
       </label>
       <button
@@ -19,12 +19,12 @@ export function ReduceMotionToggle() {
         aria-checked={reduce}
         data-state={state}
         onClick={() => setReduce(!reduce)}
-        className="relative h-7 w-12 shrink-0 cursor-pointer rounded-full border border-line bg-surface-2 data-[state=checked]:bg-button"
+        className="relative h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-white bg-transparent data-[state=checked]:bg-signal"
       >
         <span
           aria-hidden="true"
           data-state={state}
-          className="block h-5 w-5 translate-x-1 rounded-full bg-text transition-transform duration-150 data-[state=checked]:translate-x-6"
+          className="block h-4 w-4 translate-x-1 rounded-full bg-white data-[state=checked]:bg-text transition-transform duration-150 data-[state=checked]:translate-x-6"
         />
       </button>
     </div>

@@ -46,7 +46,7 @@ function stepRange(s: Pricing["steps"][number]): string {
 function Banner({ mode }: { mode: "preview" | "example" }) {
   return (
     <div className="container-x pt-6">
-      <p className="rounded-[12px] border border-warn/60 bg-warn/10 px-4 py-3 text-sm text-text">
+      <p className="rounded-[6px] border border-warn/60 bg-warn/10 px-4 py-3 text-sm text-text">
         <strong className="font-semibold">
           {mode === "example" ? "Example prices, not real ones." : "Preview."}
         </strong>{" "}
@@ -78,12 +78,7 @@ export default function PricingPage() {
     <>
       {mode !== "live" && <Banner mode={mode} />}
       <section className="relative overflow-hidden" aria-labelledby="pricing-title">
-        <div
-          aria-hidden="true"
-          className="glow pointer-events-none absolute -top-48 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 opacity-60"
-        />
         <div className="container-x relative pt-14 pb-4 sm:pt-20">
-          <p className="eyebrow">Pricing</p>
           <h1
             id="pricing-title"
             className="mt-4 max-w-[18ch] text-[clamp(2.2rem,6vw,4rem)] leading-[1.04] font-semibold"
@@ -108,8 +103,8 @@ export default function PricingPage() {
               className="price-card rise card relative overflow-hidden p-6 sm:p-7"
               style={{ animationDelay: `${80 + i * 90}ms` }}
             >
-              <h3 className="font-mono text-sm text-accent">{s.name}</h3>
-              <p className="mt-4 font-mono text-5xl font-semibold tabular-nums">
+              <h3 className="text-sm text-accent">{s.name}</h3>
+              <p className="mt-4 text-5xl font-semibold">
                 {fmt(s.pricePerPage)}
                 <span className="ml-2 font-sans text-base font-normal text-muted">a page</span>
               </p>
@@ -125,10 +120,10 @@ export default function PricingPage() {
             pages after that at the next step&apos;s price.
           </p>
         )}
-        <dl className="rise mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line text-sm lg:grid-cols-4">
+        <dl className="rise mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line text-sm lg:grid-cols-4">
           {facts.map(([k, v]) => (
             <div key={k} className="bg-surface p-4">
-              <dt className="font-mono text-xs text-muted uppercase">{k}</dt>
+              <dt className="text-xs text-muted uppercase">{k}</dt>
               <dd className="mt-1 text-base">{v}</dd>
             </div>
           ))}
@@ -148,7 +143,6 @@ export default function PricingPage() {
       </section>
 
       <section aria-labelledby="estimate-title" className="container-x mt-24">
-        <p className="eyebrow">Estimate</p>
         <h2 id="estimate-title" className="mt-3 text-3xl font-semibold sm:text-4xl">
           What would my order cost?
         </h2>
@@ -158,7 +152,6 @@ export default function PricingPage() {
       </section>
 
       <section aria-labelledby="included-title" className="container-x mt-24">
-        <p className="eyebrow">In every price</p>
         <h2 id="included-title" className="mt-3 max-w-[24ch] text-3xl font-semibold sm:text-4xl">
           What each file gets
         </h2>
@@ -173,7 +166,6 @@ export default function PricingPage() {
       </section>
 
       <section aria-labelledby="faq-title" className="container-x mt-24">
-        <p className="eyebrow">Questions</p>
         <h2 id="faq-title" className="mt-3 text-3xl font-semibold sm:text-4xl">
           Before you ask
         </h2>
@@ -232,7 +224,7 @@ function Faq({ q, children }: { q: string; children: ReactNode }) {
     <details className="faq group py-1">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-medium">
         {q}
-        <span aria-hidden="true" className="font-mono text-accent transition-transform group-open:rotate-45">
+        <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">
           +
         </span>
       </summary>

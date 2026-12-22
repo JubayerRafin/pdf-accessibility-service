@@ -58,7 +58,9 @@ settings as below. For a new Worker:
 4. Turn Web Analytics off for the domain. Cloudflare adds its script to new domains by itself; the security
    policy blocked it, but every visitor's browser logged an error. (`PATCH /zones/{id}/settings/rum` with
    `off`, even if it already reads `off`.)
-5. **Email Routing** forwards `hello@readablepdfs.com` to the owner's inbox. It only receives; sending from that
+5. Check that **Email Address Obfuscation** (under Security or Scrape Shield) is off. It rewrites the email links
+   in the pages and adds a script of its own.
+6. **Email Routing** forwards `hello@readablepdfs.com` to the owner's inbox. It only receives; sending from that
    address needs a mail service.
 
 ## Check the live site

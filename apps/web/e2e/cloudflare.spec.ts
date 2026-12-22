@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 test.skip(process.env.CLOUDFLARE !== "1", "needs the Cloudflare build: set CLOUDFLARE=1 and BASE_URL");
 
 test("every page carries the security headers", async ({ request }) => {
-  for (const path of ["/", "/guides", "/guides/pdf-alt-text"]) {
+  for (const path of ["/", "/how-we-check", "/guides", "/guides/pdf-alt-text"]) {
     const res = await request.get(path);
     expect(res.status(), path).toBe(200);
     const h = res.headers();
@@ -22,7 +22,7 @@ test("pages that aren't open yet are a real 404, with the site's own page", asyn
   for (const path of ["/upload", "/review", "/no-such-page"]) {
     const res = await page.goto(path);
     expect(res!.status(), path).toBe(404);
-    await expect(page.getByRole("link", { name: "PDF accessibility checker" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Readable PDFs" }).first()).toBeVisible();
   }
 });
 

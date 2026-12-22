@@ -88,7 +88,6 @@ export function UploadPortal() {
 
   return (
     <div className="container-x py-10">
-      <p className="eyebrow">Pilot</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
         Send PDFs and Word files to be fixed
       </h1>
@@ -423,7 +422,7 @@ function Uploader(props: {
           setDragging(false);
           if (!busy) void send(e.dataTransfer.files);
         }}
-        className={`mt-5 block cursor-pointer rounded-[12px] border border-dashed bg-surface/80 px-5 py-10 text-center transition-colors duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+        className={`mt-5 block cursor-pointer rounded-[6px] border border-dashed bg-surface/80 px-5 py-10 text-center transition-colors duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
           dragging ? "border-accent" : "border-line hover:border-subtle"
         } ${busy ? "pointer-events-none opacity-70" : ""}`}
       >
@@ -529,7 +528,7 @@ function BatchView(props: {
       </div>
       <ul className="mt-5 grid gap-3" aria-label="Files in this batch">
         {batch.files.map((f) => (
-          <li key={f.id} className="rounded-[10px] border border-line bg-surface-2/60 p-4">
+          <li key={f.id} className="rounded-[6px] border border-line bg-surface-2/60 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold break-all">{f.name}</p>

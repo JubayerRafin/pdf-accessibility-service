@@ -44,8 +44,9 @@ describe("the owner's settings", () => {
   it("link to /pricing from the menu and footer only behind the live switch", () => {
     for (const file of ["components/ui/Header.tsx", "components/ui/Footer.tsx"]) {
       const src = read(file);
-      expect(src).toContain('href="/pricing"');
-      expect(src).toMatch(/PRICING_LIVE && \(/);
+      expect(src).toMatch(/"\/pricing"/);
+      expect(src).toMatch(/PRICING_LIVE \? \(\[\["\/pricing"/);
+      expect(src.match(/"\/pricing"/g)).toHaveLength(1);
     }
   });
 });

@@ -7,20 +7,21 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Footer } from "@/components/ui/Footer";
 import { Header } from "@/components/ui/Header";
 import { NO_FLASH_SCRIPT } from "@/lib/motion/preference";
+import { SITE_NAME } from "@/lib/site";
 
-import { geistMono, geistSans } from "./fonts";
+import { siteFont } from "./fonts";
 
 export const metadata: Metadata = {
-  title: { default: "Free PDF accessibility checker", template: "%s · PDF accessibility checker" },
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description:
     "Check a PDF for common screen reader problems in your browser. 25 automated checks, plain-language fixes, and the file never leaves your device.",
 };
 
-export const viewport: Viewport = { themeColor: "#070B18", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#FFD23F", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={siteFont.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
       </head>
