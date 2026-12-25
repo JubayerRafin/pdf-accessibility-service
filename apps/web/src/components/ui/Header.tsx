@@ -3,6 +3,7 @@ import { SITE_NAME } from "@/lib/site";
 
 const LINKS: [string, string][] = [
   ["/#fix", "Fix my PDFs"],
+  ["/see-it-work", "See it work"],
   ["/guides", "Guides"],
   ...(PRICING_LIVE ? ([["/pricing", "Pricing"]] as [string, string][]) : []),
   ["/#contact", "Contact"],
