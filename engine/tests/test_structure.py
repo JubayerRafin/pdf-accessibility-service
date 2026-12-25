@@ -131,6 +131,51 @@ def test_xy_cut_reads_columns_after_a_wide_title() -> None:
     assert xy_cut(boxes, 612) == ["title", "l1", "l2", "r1", "r2", "foot"]
 
 
+def _sidebar(pitch: float) -> tuple[dict[str, tuple[float, float, float, float]], list[str]]:
+    """A CV: a narrow column of short facts beside a main column over 60% of the text width."""
+    side = {f"s{n}": (33, 760 - n * pitch, 160, 772 - n * pitch) for n in range(10)}
+    main = {f"m{n}": (202, 740 - n * 40, 561, 770 - n * 40) for n in range(15)}
+    return {**side, **main}, [*side, *main]
+
+
+def test_a_wide_main_column_is_not_taken_for_full_width_titles() -> None:
+    """Regression: a two-column CV was read across both columns, a line from each in turn."""
+    boxes, columns = _sidebar(31)
+    stream = {i: n for n, i in enumerate(columns)}
+    assert xy_cut(boxes, 595, stream) == columns
+    # a sidebar that ends well above the main column is still a column
+    boxes, columns = _sidebar(20)
+    assert xy_cut(boxes, 595, stream) == columns
+    # a title across both columns still comes first, a footnote across both last
+    boxes = {"title": (33, 790, 561, 815), **boxes, "foot": (33, 60, 561, 80)}
+    stream = {i: n for n, i in enumerate(boxes)}
+    assert xy_cut(boxes, 595, stream) == ["title", *columns, "foot"]
+
+
+def test_labels_beside_wide_text_stay_in_rows() -> None:
+    """A schedule: each time is read with the item beside it, whichever way the file draws it."""
+    rows = [
+        (
+            f"t{n}",
+            (72, 700 - n * 40, 130, 712 - n * 40),
+            f"x{n}",
+            (180, 685 - n * 40, 540, 712 - n * 40),
+        )
+        for n in range(8)
+    ]
+    boxes = {k: v for t, tb, x, xb in rows for k, v in ((t, tb), (x, xb))}
+    by_row = [i for t, _, x, _ in rows for i in (t, x)]
+    by_column = [t for t, *_ in rows] + [x for _, _, x, _ in rows]
+    for drawn in (by_row, by_column):
+        assert xy_cut(boxes, 612, {i: n for n, i in enumerate(drawn)}) == by_row
+    # not lined up, but drawn row by row: the file's own order says these are rows
+    loose = {
+        k: (a, b - 6, c, d - 6) if k[0] == "t" else (a, b, c, d)
+        for k, (a, b, c, d) in boxes.items()
+    }
+    assert xy_cut(loose, 612, {i: n for n, i in enumerate(by_row)}) == by_row
+
+
 def test_xy_cut_keeps_small_tables_in_rows() -> None:
     boxes = {
         "h": (90, 359, 169, 372),

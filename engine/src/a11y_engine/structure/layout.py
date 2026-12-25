@@ -854,9 +854,9 @@ def _page_flags(page: PageContent, pp: PagePlan, lines: list[Line]) -> None:
 def _order(page: PageContent, pp: PagePlan) -> None:
     tagged = [b for b in pp.blocks if b.role != "artifact"]
     boxes = {b.id: b.bbox for b in tagged}
-    order = xy_cut(boxes, page.width)
-    pp.order = order
     first_op = {b.id: min(b.ops) if b.ops else 10**9 for b in tagged}
+    order = xy_cut(boxes, page.width, first_op)
+    pp.order = order
     stream = sorted(order, key=lambda i: first_op[i])
     if len(order) >= 3:
         pp.order_agreement = round(kendall_tau(order, stream), 3)

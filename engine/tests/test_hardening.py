@@ -4,6 +4,8 @@ unsafe server settings. Each case in docs/security.md has a test here."""
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -701,3 +703,10 @@ def test_layout_in_its_own_process_gets_the_ocr_report(
     assert (tmp_path / "ocr-report.pickle").is_file()
     assert nested.model_dump() == direct.model_dump()
     assert nested.pages[0].reason == "scanned page not read (test reason)"
+
+
+def test_pillow_imagemath_cannot_be_loaded() -> None:
+    """CVE-2026-137940: a crafted picture can crash ImageMath, and no fixed Pillow exists yet."""
+    code = "import a11y_engine, PIL.Image\nimport PIL.ImageMath"
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert done.returncode == 1 and "PIL.ImageMath" in done.stderr

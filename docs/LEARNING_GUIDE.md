@@ -117,7 +117,11 @@ the same browser tests on the files in Cloudflare's runtime, because the privacy
   the page margins. Heading levels follow the size ranking, then the PDF/UA rule: first heading H1, no skipping.
 - **Reading order** (`order.py`): XY-cut that cuts beside wide blocks first, then column gaps (both sides need
   at least two blocks and half the height), then rows. The file's own drawing order is a second signal; their
-  Kendall tau flags pages for careful review.
+  Kendall tau flags pages for careful review. A main column beside a narrow sidebar (a CV, a newsletter) is
+  itself wider than 60% of the text, so its paragraphs used to be taken for full-width titles and the page was
+  read across both columns. Now the page is cut into columns when nothing crosses the gap, the file draws one
+  side and then the other, and the two sides don't line up in rows. A schedule with times on the left does line
+  up, so it is still read row by row.
 - **Plan** (`plan.py`): one JSON document that Claude, the reviewer and the writer all work on. A reviewer can
   change roles, levels, order and alt text, and split a block between two of its lines or join it again. Every
   operator stays in exactly one block, so no edit can lose content.
