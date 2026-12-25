@@ -40,13 +40,12 @@ from pikepdf import Array, Dictionary, Name
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from showcase import checker, page_diff, verapdf
-
 from a11y_engine.config import get_settings
 from a11y_engine.pipeline import JobContext, run_pipeline
 from a11y_engine.review import rewrite
 from a11y_engine.structure.plan import Block, StructurePlan
 from a11y_engine.structure.retag import _boxes_by_mcid, _page_infos, _page_text_by_mcid
+from showcase import checker, page_diff, verapdf
 
 ROOT = Path(__file__).resolve().parents[2]
 BEFORE = ROOT / "docs" / "showcase" / "before"
