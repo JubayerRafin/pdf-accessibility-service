@@ -1,5 +1,5 @@
 # Runs the fix engine on this computer. See docs/run-on-your-pc.md.
-#   deploy\pc start | stop | status | client "Name" | review | clean | logs
+#   deploy\pc.cmd start | stop | status | client "Name" | review | clean | logs
 # Plain ASCII on purpose: Windows PowerShell 5.1 misreads anything else without a BOM.
 param(
     [Parameter(Position = 0)][string]$Command = "help",
@@ -87,14 +87,14 @@ switch ($Command) {
     "status" { Assert-Docker; Invoke-Stack @("ps") }
     "logs" { Assert-Docker; Invoke-Stack @("logs", "--tail", "100") }
     "client" {
-        if (-not $Name) { throw 'Give the client a name: deploy\pc client "Riverside Library"' }
+        if (-not $Name) { throw 'Give the client a name: deploy\pc.cmd client "Riverside Library"' }
         Assert-Docker
         Invoke-Stack @("exec", "-T", "api", "/app/.venv/bin/a11y-engine", "pilot", "add", $Name)
         Write-Host ""
         Write-Host "Keep this link for yourself. It opens only on this computer."
     }
     "review" {
-        if (-not (Test-Path $envFile)) { throw "Run deploy\pc start first." }
+        if (-not (Test-Path $envFile)) { throw "Run deploy\pc.cmd start first." }
         Set-Clipboard -Value (Get-Setting "A11Y_REVIEWER_TOKEN")
         Start-Process "http://localhost:3000/review"
         Write-Host "The review password is copied. Paste it into the page that just opened."
@@ -104,12 +104,12 @@ switch ($Command) {
         Invoke-Stack @("exec", "-T", "janitor", "/app/.venv/bin/a11y-engine", "purge")
     }
     default {
-        Write-Host 'deploy\pc start            turn the engine on (the first time takes long)'
-        Write-Host 'deploy\pc client "Name"    make a private link for one client'
-        Write-Host 'deploy\pc review           open the review page'
-        Write-Host 'deploy\pc clean            delete files past their date now'
-        Write-Host 'deploy\pc stop             turn it off'
-        Write-Host 'deploy\pc status | logs    see what is running'
+        Write-Host 'deploy\pc.cmd start            turn the engine on (the first time takes long)'
+        Write-Host 'deploy\pc.cmd client "Name"    make a private link for one client'
+        Write-Host 'deploy\pc.cmd review           open the review page'
+        Write-Host 'deploy\pc.cmd clean            delete files past their date now'
+        Write-Host 'deploy\pc.cmd stop             turn it off'
+        Write-Host 'deploy\pc.cmd status | logs    see what is running'
         if ($Command -ne "help") { throw "Unknown command: $Command" }
     }
 }
