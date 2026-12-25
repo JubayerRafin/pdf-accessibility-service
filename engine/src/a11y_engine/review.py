@@ -3,8 +3,9 @@
 The review console walks a file through the steps of PAVE 2.0 (regions, reading order,
 headings, document settings, lists and figures). Each step sends edits here. Edits are
 checked against the plan: a block id must exist, the order of a page must list exactly
-the page's non-artifact blocks, a heading level must be 1 to 6. Which operators a block
-owns never changes, so an edit cannot move or drop page content.
+the page's non-artifact blocks, a heading level must be 1 to 6. A block can be split
+between two of its lines and joined again; every operator stays in exactly one block, so
+an edit cannot move or drop page content.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import re
 import shutil
 import tempfile
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -32,6 +34,8 @@ from a11y_engine.pipeline.stages import (
     TextLayerStage,
     ValidateStage,
 )
+from a11y_engine.structure.content import read_pages
+from a11y_engine.structure.layout import build_lines
 from a11y_engine.structure.plan import PLACEHOLDER_ALT, Block, PagePlan, Role, StructurePlan
 from a11y_engine.structure.retag import RepairPlan
 
@@ -57,6 +61,7 @@ class BlockEdit(BaseModel):
 class PlanEdits(BaseModel):
     blocks: list[BlockEdit] = Field(default_factory=list, max_length=5000)
     order: dict[int, list[str]] = Field(default_factory=dict)  # page index -> block ids
+    join: list[str] = Field(default_factory=list, max_length=100)  # split-off blocks to put back
     title: str | None = Field(default=None, max_length=300)
     lang: str | None = Field(default=None, max_length=35)
     confirm_all: bool = False  # the reviewer checked every remaining item on screen
@@ -64,6 +69,8 @@ class PlanEdits(BaseModel):
 
 def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
     plan = plan.model_copy(deep=True)
+    for bid in edits.join:
+        _join(plan, bid)
     index = {b.id: (p, b) for p in plan.pages for b in p.blocks}
     for e in edits.blocks:
         if e.id not in index:
@@ -152,6 +159,159 @@ def apply_edits(plan: StructurePlan, edits: PlanEdits) -> StructurePlan:
             page.confirmed = True
     _relevel(plan)
     return plan
+
+
+class TextLine(BaseModel):
+    """One line of a block as the page draws it."""
+
+    text: str
+    ops: list[int]
+    bbox: tuple[float, float, float, float]
+
+
+def block_lines(
+    original: Path,
+    settings: Settings,
+    page: int,
+    ops: list[int],
+    ocr_text: list[dict[str, object]] | None = None,
+) -> list[TextLine]:
+    """The lines of one block, top to bottom, read again from the file `rewrite` starts from
+    (repaired and with a scan's text layer put back), so the operator numbers fit the plan."""
+    work = Path(tempfile.mkdtemp(prefix="lines-", dir=settings.data_dir))
+    try:
+        src = work / "input.pdf"
+        shutil.copyfile(original, src)
+        ctx = JobContext("lines", "document.pdf", src, work, settings)
+        ctx.facts["ocr_text"] = list(ocr_text or [])
+        for stage in (IntakeStage(), TextLayerStage()):
+            result = stage.run(ctx)
+            if result.status.value == "failed":
+                raise EditError(result.summary)
+        mine = set(ops)
+        pages = read_pages(ctx.current_path, keep_raw=False, only=page)
+        lines = build_lines([c for p in pages for c in p.chars if c.op in mine])
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    out: list[TextLine] = []
+    for ln in lines:
+        box = (round(ln.x0, 2), round(ln.y0, 2), round(ln.x1, 2), round(ln.y1, 2))
+        last = out[-1] if out else None
+        if last is not None and min(last.bbox[3], ln.y1) - max(last.bbox[1], ln.y0) > 0.5 * (
+            min(last.bbox[3] - last.bbox[1], ln.y1 - ln.y0)
+        ):  # a wide gap within one line, such as a tab
+            last.text = f"{last.text} {ln.text}"
+            last.ops = sorted({*last.ops, *ln.ops})
+            last.bbox = _around(last.bbox, box)
+        else:
+            out.append(TextLine(text=ln.text, ops=sorted(ln.ops), bbox=box))
+    return out
+
+
+def block_lines_in_child(
+    original: str,
+    settings_json: str,
+    page: int,
+    ops: list[int],
+    ocr_text: list[dict[str, object]] | None = None,
+) -> list[dict[str, object]]:
+    """`block_lines` inside the sandbox; a file that can't be read gives no lines."""
+    settings = Settings.model_validate_json(settings_json)
+    try:
+        return [x.model_dump() for x in block_lines(Path(original), settings, page, ops, ocr_text)]
+    except EditError:
+        return []
+
+
+def can_split_after(lines: list[TextLine], after: int) -> bool:
+    """Whether a split below line `after` (counted from 1) leaves words on both sides and cuts
+    no operator in two."""
+    if not 0 < after < len(lines):
+        return False
+    top = {op for ln in lines[:after] for op in ln.ops}
+    return not any(op in top for ln in lines[after:] for op in ln.ops)
+
+
+def split_block(
+    plan: StructurePlan,
+    block_id: str,
+    lines: list[TextLine],
+    after: int,
+    role: Literal["heading", "paragraph"],
+) -> StructurePlan:
+    """The first `after` lines of a block become a block of their own, read just before the rest."""
+    plan = plan.model_copy(deep=True)
+    page, b = next(((p, x) for p in plan.pages for x in p.blocks if x.id == block_id), (None, None))
+    if page is None or b is None:
+        raise EditError(f"unknown block {block_id}")
+    if b.role in ("figure", "table", "artifact") or b.table is not None:
+        raise EditError(f"{block_id}: only text can be split")
+    if not 0 < after < len(lines):
+        raise EditError(f"{block_id}: choose a line with text below it")
+    if not can_split_after(lines, after):
+        raise EditError(
+            f"{block_id}: the PDF draws these lines as one piece, so they can't be split here"
+        )
+    above, below = lines[:after], lines[after:]
+    first = {op for ln in above for op in ln.ops}
+    second = {op for ln in below for op in ln.ops}
+    start = min(second)
+    # what belongs to no line of words (a space, a rule) goes with the words drawn around it
+    first |= {op for op in b.ops if op not in second and op < start}
+    head = b.model_copy(deep=True)
+    n = 1
+    ids = {x.id for x in plan.blocks()}
+    while f"p{page.index + 1}-s{n}" in ids:
+        n += 1
+    head.id, head.split_from = f"p{page.index + 1}-s{n}", b.id
+    head.ops = [op for op in b.ops if op in first]
+    b.ops = [op for op in b.ops if op not in first]
+    if not head.ops or not b.ops:
+        raise EditError(f"{block_id}: both parts need text")
+    for part, own in ((head, above), (b, below)):
+        part.text = " ".join(ln.text for ln in own)[:300]
+        part.label_ops = [op for op in part.label_ops if op in part.ops]
+        box = own[0].bbox
+        for ln in own[1:]:
+            box = _around(box, ln.bbox)
+        part.bbox = box
+        part.confirmed = True  # the reviewer decided what each part is
+    head.role, head.level = role, None
+    at = page.order.index(b.id)
+    if role == "heading":
+        by_id = {x.id: x for x in page.blocks}
+        before = [by_id[i].level or 1 for i in page.order[:at] if by_id[i].role == "heading"]
+        head.level = max(2, before[-1]) if before else 2
+    page.blocks.insert(page.blocks.index(b), head)
+    page.order.insert(at, head.id)
+    _relevel(plan)
+    return plan
+
+
+def _join(plan: StructurePlan, block_id: str) -> None:
+    """Undo a split: the split-off part goes back to the start of the block it came from."""
+    for page in plan.pages:
+        head = page.block(block_id)
+        rest = page.block(head.split_from) if head is not None and head.split_from else None
+        if head is None or rest is None:
+            continue
+        rest.ops = sorted({*head.ops, *rest.ops})
+        rest.label_ops = sorted({*head.label_ops, *rest.label_ops})
+        rest.text = f"{head.text} {rest.text}".strip()[:300]
+        rest.bbox = _around(head.bbox, rest.bbox)
+        for other in page.blocks:
+            if other.split_from == head.id:
+                other.split_from = rest.id
+        page.blocks.remove(head)
+        page.order = [i for i in page.order if i != head.id]
+        return
+    raise EditError(f"{block_id}: this part was not split off another one")
+
+
+def _around(
+    a: tuple[float, float, float, float], b: tuple[float, float, float, float]
+) -> tuple[float, float, float, float]:
+    return min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])
 
 
 def _set_headers(b: Block, rows: int | None, first_col: bool | None) -> None:

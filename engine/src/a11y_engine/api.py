@@ -28,6 +28,8 @@ from a11y_engine.jobqueue import rq_enqueue
 from a11y_engine.jobs import Job, JobStore
 from a11y_engine.models import (
     AttentionItem,
+    BlockLine,
+    BlockLines,
     DownloadResponse,
     JobCreate,
     JobResponse,
@@ -42,6 +44,7 @@ from a11y_engine.models import (
     SamePictureCopy,
     SamePictureMatch,
     SamePictureTarget,
+    SplitRequest,
     StageSummary,
     UploadRequest,
     UploadResponse,
@@ -55,13 +58,17 @@ from a11y_engine.review import (
     FormEdits,
     PlanEdits,
     RepairEdits,
+    TextLine,
     apply_edits,
     apply_form_edits,
     apply_repair_edits,
+    block_lines,
+    can_split_after,
     results_in,
     rewrite,
     rewrite_forms,
     rewrite_repair,
+    split_block,
 )
 from a11y_engine.storage import LocalStorage, Storage
 from a11y_engine.structure.plan import StructurePlan
@@ -759,17 +766,81 @@ def create_app(
         )
         return ReadAloud.model_validate(value)
 
+    def lines_of(job: Job, plan: StructurePlan, block_id: str) -> list[TextLine]:
+        """The lines of one block, read from the client's file (in a limited child)."""
+        for page in plan.pages:
+            b = page.block(block_id)
+            if b is None:
+                continue
+            if not settings.sandbox:
+                return block_lines(source(job), settings, page.index, b.ops, load_ocr_text(job))
+            rows = in_sandbox(
+                "a11y_engine.review:block_lines_in_child",
+                {
+                    "original": str(source(job)),
+                    "settings_json": child_settings(),
+                    "page": page.index,
+                    "ops": b.ops,
+                    "ocr_text": load_ocr_text(job),
+                },
+                settings.review_timeout_s,
+                settings.review_memory_mb,
+            )
+            return [TextLine.model_validate(r) for r in rows]
+        raise HTTPException(404, "No such part of the page")
+
+    def plan_in_review(job: Job) -> StructurePlan:
+        if job.status != "awaiting_review":
+            raise HTTPException(409, f"Job is {job.status}, not awaiting review")
+        plan = load_plan(job)
+        if plan is None:
+            raise HTTPException(409, "This file has no structure plan to edit")
+        return plan
+
+    @app.get(
+        "/v1/review/jobs/{job_id}/blocks/{block_id}/lines",
+        response_model=BlockLines,
+        dependencies=[Depends(reviewer)],
+    )
+    def review_block_lines(block_id: str, job: Job = Depends(get_job)) -> BlockLines:  # noqa: B008
+        """Where one part of a page can be split: its lines, top to bottom."""
+        plan = plan_in_review(job)
+        try:
+            lines = lines_of(job, plan, block_id)
+        except EditError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return BlockLines(
+            lines=[
+                BlockLine(text=ln.text[:300], can_split_after=can_split_after(lines, n))
+                for n, ln in enumerate(lines, 1)
+            ]
+        )
+
+    @app.post(
+        "/v1/review/jobs/{job_id}/split",
+        response_model=ReviewPayload,
+        dependencies=[Depends(reviewer)],
+    )
+    def split_part(body: SplitRequest, job: Job = Depends(get_job)) -> ReviewPayload:  # noqa: B008
+        """Split one part of a page in two, such as a heading joined to the text below it."""
+        plan = plan_in_review(job)
+        try:
+            lines = lines_of(job, plan, body.block)
+            new_plan = split_block(plan, body.block, lines, body.after, body.role)
+        except EditError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        save_plan(job, new_plan)
+        fresh = store.get(job.id)
+        assert fresh is not None
+        return payload(fresh)
+
     @app.put(
         "/v1/review/jobs/{job_id}/plan",
         response_model=ReviewPayload,
         dependencies=[Depends(reviewer)],
     )
     def edit_plan(edits: PlanEdits, job: Job = Depends(get_job)) -> ReviewPayload:  # noqa: B008
-        if job.status != "awaiting_review":
-            raise HTTPException(409, f"Job is {job.status}, not awaiting review")
-        plan = load_plan(job)
-        if plan is None:
-            raise HTTPException(409, "This file has no structure plan to edit")
+        plan = plan_in_review(job)
         try:
             new_plan = apply_edits(plan, edits)
         except EditError as exc:

@@ -26,7 +26,7 @@ files; nobody outside can open the engine. It needs 16 GB of memory and about 25
 | 1. Start | Open Docker Desktop, then `deploy\pc.cmd start` |
 | 2. Add the client, once | `deploy\pc.cmd client "Riverside Library"` prints a link. Open it on this computer and save it as a bookmark |
 | 3. Add the files | On the page that opens, upload the PDFs or Word files (up to 50 at a time) |
-| 4. Review | `deploy\pc.cmd review` opens the review page and copies the password. Check each file, write the picture descriptions, approve |
+| 4. Review | `deploy\pc.cmd review` opens the review page and copies the password. Check each file, write the picture descriptions, approve. If a heading is joined to the paragraph below it, choose **Split** beside it in step 1 |
 | 5. Deliver | Back on the client's page, download the ZIP and email it to the client with the reports |
 | 6. Tidy up | Delete the email attachments and other copies within 30 days after delivery |
 

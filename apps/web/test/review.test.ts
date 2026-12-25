@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { kindLabel, readAloudSummary } from "../src/components/review/ReadAloud";
-import { allowedRoles, figureWarnings, headingProblems, move, overlayBox } from "../src/lib/review/geometry";
+import {
+  allowedRoles,
+  figureWarnings,
+  headingProblems,
+  mayHoldTwoParts,
+  move,
+  overlayBox,
+} from "../src/lib/review/geometry";
 import type { Block } from "../src/lib/review/types";
 
 const block = (over: Partial<Block> = {}): Block => ({
@@ -39,6 +46,13 @@ describe("review helpers", () => {
     expect(allowedRoles(block({ role: "figure" }))).toEqual(["figure", "artifact"]);
     expect(allowedRoles(block())).toContain("heading");
     expect(allowedRoles(block({ role: "artifact", flags: ["picture"] }))).not.toContain("paragraph");
+  });
+
+  it("offers Split only for text of more than one line", () => {
+    expect(mayHoldTwoParts(block({ font_size: 11 }))).toBe(true); // 28 points tall
+    expect(mayHoldTwoParts(block({ font_size: 11, bbox: [72, 692, 300, 704] }))).toBe(false);
+    expect(mayHoldTwoParts(block({ role: "figure" }))).toBe(false);
+    expect(mayHoldTwoParts(block({ role: "artifact" }))).toBe(false);
   });
 
   it("lets a drawn figure go back to text", () => {

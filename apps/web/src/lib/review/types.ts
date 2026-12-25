@@ -18,10 +18,25 @@ export interface Block {
   /** What the AI draft says a person should check. */
   alt_note?: string;
   caption: string;
+  font_size?: number;
   flags: string[];
   needs_review: boolean;
   confirmed: boolean;
   table?: TableSpec | null;
+  /** The reviewer split this off the start of that block. */
+  split_from?: string;
+}
+
+/** One line of a block, and whether the block can be split below it. */
+export interface BlockLine {
+  text: string;
+  can_split_after: boolean;
+}
+
+export interface SplitRequest {
+  block: string;
+  after: number; // the first part ends with this line, counted from 1
+  role: "heading" | "paragraph";
 }
 
 export interface TableCell {
@@ -263,6 +278,7 @@ export interface BlockEdit {
 export interface PlanEdits {
   blocks?: BlockEdit[];
   order?: Record<number, string[]>;
+  join?: string[]; // split-off blocks to put back
   title?: string;
   lang?: string;
   confirm_all?: boolean;

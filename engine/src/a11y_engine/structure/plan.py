@@ -3,7 +3,8 @@
 The plan is the one source of truth between analysis, the Claude judgment steps, the
 reviewer and the tag writer. The writer applies a plan to the untouched original, so a
 reviewer's edit is just a changed plan followed by a fresh write. Which operators belong
-to which block is fixed by analysis and cannot be edited, so an edit can never move or
+to which block is fixed by analysis. The reviewer can split a block between two lines, or
+join it again, but every operator stays in exactly one block, so an edit can never move or
 drop page content.
 
 A plan holds short text snippets from the document. It is stored with the job report and
@@ -97,6 +98,7 @@ class Block(BaseModel):
     needs_review: bool = False
     confirmed: bool = False  # a person looked at it in the review console
     table: TableSpec | None = None  # for role "table"
+    split_from: str = ""  # the reviewer split this off the start of that block
 
 
 class PagePlan(BaseModel):

@@ -377,17 +377,19 @@ def _collect_chars(layout: LTPage) -> list[Char]:
     return out
 
 
-def read_pages(path: Path, keep_raw: bool = True) -> list[PageContent]:
+def read_pages(path: Path, keep_raw: bool = True, only: int | None = None) -> list[PageContent]:
     """Read every page with both parsers. Never raises on a bad page; marks it unsupported.
 
     `keep_raw=False` drops pikepdf's operator list once the page is read: only the repair of
     already-tagged files rewrites operators, and holding them costs several MB a page (most of a
-    200-page file's memory)."""
+    200-page file's memory). `only` reads just the page with that index."""
     pages: list[PageContent] = []
     rsrc = PDFResourceManager(caching=True)
     with pikepdf.open(path) as pdf, path.open("rb") as fh:
         miner_pages = PDFPage.get_pages(fh)
         for i, (pk_page, mp) in enumerate(zip(pdf.pages, miner_pages, strict=False)):
+            if only is not None and i != only:
+                continue
             box = [float(v) for v in pk_page.mediabox]
             rotate = int(pk_page.obj.get("/Rotate", 0) or 0) % 360
             w, h = box[2] - box[0], box[3] - box[1]

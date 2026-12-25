@@ -2,6 +2,7 @@ import { ENGINE_URL } from "@/lib/engine";
 
 import type {
   AttentionItem,
+  BlockLine,
   FormEdits,
   PlanEdits,
   QueueItem,
@@ -10,6 +11,7 @@ import type {
   SamePictureCopied,
   SamePictureTarget,
   ReadAloud,
+  SplitRequest,
   WordEdits,
 } from "./types";
 
@@ -55,6 +57,13 @@ export const reviewApi = {
     call<ReviewPayload>(token, `/v1/review/jobs/${id}/plan`, {
       method: "PUT",
       body: JSON.stringify(edits),
+    }),
+  blockLines: (token: string, id: string, block: string) =>
+    call<{ lines: BlockLine[] }>(token, `/v1/review/jobs/${id}/blocks/${encodeURIComponent(block)}/lines`),
+  split: (token: string, id: string, request: SplitRequest) =>
+    call<ReviewPayload>(token, `/v1/review/jobs/${id}/split`, {
+      method: "POST",
+      body: JSON.stringify(request),
     }),
   editRepair: (token: string, id: string, edits: RepairEdits) =>
     call<ReviewPayload>(token, `/v1/review/jobs/${id}/repair`, {
