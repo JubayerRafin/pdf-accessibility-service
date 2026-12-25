@@ -38,16 +38,16 @@ privacy and terms, payments, first clients) are in [docs/launch-checklist.md](do
 
 ## Demo
 
-![Checking a 25-page form, opening a problem, then the tag scene](docs/media/demo.gif)
+**Live site:** [readablepdfs.com](https://readablepdfs.com). The checker is free and needs no sign-up; there are two
+sample files to try.
 
-Full-quality recordings: [desktop (MP4)](docs/media/demo-desktop.mp4) · [phone (MP4)](docs/media/demo-phone.mp4)
+![Walk through Readable PDFs: the start page, a sample file being checked, its score of 30 out of 100, one problem opened with why it matters and how to fix it, then the prices](docs/media/demo.gif)
 
-| Desktop report | Phone report | Reduced motion |
+| Desktop report | Phone-width report | Pricing |
 |---|---|---|
-| ![Report for an untagged PDF on desktop](docs/media/desktop-report.png) | ![Report on a 390 px wide phone](docs/media/phone-report.png) | ![The tag scene shown in its final state with reduced motion on](docs/media/reduced-motion-scene.png) |
+| ![Report for the untagged sample on desktop: score 30 out of 100, 9 problems, and the missing tags problem opened to show why it matters and how to fix it](docs/media/desktop-report.png) | ![The same report on a narrow screen: the score, counts of problems and passed checks, and the list of problems in one column](docs/media/phone-report.png) | ![Pricing page: 2.50 dollars a page for the first 500 pages, 1.75 dollars after that, and the first file free up to 10 pages](docs/media/desktop-pricing.png) |
 
-The reduced-motion capture shows the scroll scene as a still picture: with the system setting or the
-"Reduce motion" switch on, there is no smooth scrolling, no scroll animation and nothing waits for a scroll.
+Captured from the live site on 2026-12-25.
 
 ## Real public PDFs, before and after
 
