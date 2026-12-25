@@ -11,30 +11,33 @@ const GROUPS: [Group, string][] = [
 
 export function WhatWeCheck() {
   return (
-    <section aria-labelledby="what" className="container-x mt-28">
-      <p className="eyebrow">What the checker looks at</p>
-      <h2 id="what" className="mt-3 text-3xl font-semibold sm:text-4xl">
-        25 checks, in five groups
-      </h2>
-      <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-        {GROUPS.map(([g, title]) => (
-          <div key={g}>
-            <h3 className="border-b border-line pb-2 font-mono text-sm text-accent">{title}</h3>
-            <ul className="mt-3 space-y-2 text-muted">
-              {CHECK_IDS.filter((id) => COPY[id].group === g).map((id) => (
-                <li key={id}>{COPY[id].label}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <div className="rounded-[12px] border border-dashed border-line p-5 text-sm text-muted">
-          <h3 className="font-semibold text-text">Not checked by any machine</h3>
-          <p className="mt-2">
-            Whether the reading order makes sense, whether picture descriptions are good, colour contrast and
-            plain language. A person still needs to look at those.
-          </p>
+    <>
+      <section aria-labelledby="what" className="mt-16">
+        <h2 id="what" className="text-3xl font-bold">
+          What the checker looks at
+        </h2>
+        <div className="mt-8 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {GROUPS.map(([g, title]) => (
+            <div key={g}>
+              <h3 className="border-b-2 border-text pb-2 text-lg font-bold">{title}</h3>
+              <ul className="mt-3 space-y-2 text-muted">
+                {CHECK_IDS.filter((id) => COPY[id].group === g).map((id) => (
+                  <li key={id}>{COPY[id].label}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-      </div>
-    </section>
+      </section>
+      <section aria-labelledby="person" className="mt-16 bg-signal p-6 sm:p-10">
+        <h2 id="person" className="text-3xl font-bold">
+          What only a person can judge
+        </h2>
+        <p className="mt-4 max-w-[60ch] text-lg leading-relaxed">
+          Whether the reading order makes sense, whether picture descriptions are good, colour contrast and
+          plain language. No automated check settles those.
+        </p>
+      </section>
+    </>
   );
 }

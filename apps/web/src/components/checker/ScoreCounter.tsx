@@ -27,7 +27,7 @@ export function ScoreCounter({ value }: { value: number }) {
     <span
       ref={ref}
       aria-hidden="true"
-      className="font-mono text-7xl leading-none font-semibold tabular-nums sm:text-8xl"
+      className="text-7xl leading-none font-semibold tabular-nums sm:text-8xl"
     >
       {value}
     </span>

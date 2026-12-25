@@ -36,7 +36,7 @@ finished now, with no number in it, and must not appear until the owner fills th
   words in the owner's text too, and a test checks the page source. The question "Can you promise my files meet
   the law?" is answered honestly: no one can from automated checks alone.
 
-**Design.** The site's own: dark background, navy cards, one cyan glow, a thin cyan line on each price card. The
+**Design.** The site's own: light, with a yellow band on each price card ([ADR 24](0024-yellow-checker-first-design.md)). The
 cards rise in once (translate and opacity only); the heading and intro are not animated, so the largest paint is
 not delayed, and the motion is off with reduced motion. Questions use native `<details>`, which work without
 JavaScript and with the keyboard.

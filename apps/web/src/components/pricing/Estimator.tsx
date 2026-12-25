@@ -42,7 +42,7 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-2 min-h-11 w-full rounded-[10px] border border-line bg-bg px-3 py-2 font-mono text-lg tabular-nums text-text"
+        className="mt-2 min-h-11 w-full rounded-[6px] border border-line bg-bg px-3 py-2 text-lg text-text"
       />
     </div>
   );
@@ -100,11 +100,7 @@ export function Estimator({ pricing }: { pricing: Pricing }) {
         )}
       </form>
       <div>
-        <p
-          role="status"
-          className="font-mono text-2xl font-semibold tabular-nums sm:text-3xl"
-          data-testid="estimate-summary"
-        >
+        <p role="status" className="text-2xl font-semibold sm:text-3xl" data-testid="estimate-summary">
           {summary}
         </p>
         {result.kind === "price" && (
@@ -123,15 +119,15 @@ export function Estimator({ pricing }: { pricing: Pricing }) {
                 </th>
               </tr>
             </thead>
-            <tbody className="tabular-nums">
+            <tbody>
               {result.lines.map((l) => (
                 <tr key={l.label} className="border-t border-line">
                   <th scope="row" className="py-2 pr-3 text-left font-normal">
                     {l.label}
                     <span className="block text-muted">{fmt(l.pricePerPage)} a page</span>
                   </th>
-                  <td className="py-2 text-right font-mono">{l.pages.toLocaleString("en-US")}</td>
-                  <td className="py-2 text-right font-mono">{fmt(l.amount)}</td>
+                  <td className="py-2 text-right">{l.pages.toLocaleString("en-US")}</td>
+                  <td className="py-2 text-right">{fmt(l.amount)}</td>
                 </tr>
               ))}
             </tbody>
@@ -141,14 +137,14 @@ export function Estimator({ pricing }: { pricing: Pricing }) {
                   <th scope="row" colSpan={2} className="py-2 text-left font-normal">
                     Minimum order (the parts add up to {fmt(result.subtotal)})
                   </th>
-                  <td className="py-2 text-right font-mono">{fmt(pricing.minimumOrder)}</td>
+                  <td className="py-2 text-right">{fmt(pricing.minimumOrder)}</td>
                 </tr>
               )}
               <tr className="border-t border-line">
                 <th scope="row" colSpan={2} className="py-2 text-left">
                   Estimate
                 </th>
-                <td className="py-2 text-right font-mono font-semibold">{fmt(result.total)}</td>
+                <td className="py-2 text-right font-semibold">{fmt(result.total)}</td>
               </tr>
             </tfoot>
           </table>

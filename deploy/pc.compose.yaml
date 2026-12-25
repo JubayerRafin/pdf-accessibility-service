@@ -1,0 +1,15 @@
+# The service on the owner's own computer: only this computer can open it (docs/run-on-your-pc.md).
+# Used by deploy/pc.ps1 on top of compose.yaml. The public website stays on Cloudflare.
+
+services:
+  api:
+    environment: &local
+      A11Y_SITE_URL: http://localhost:3000
+      A11Y_SITE_ORIGINS: '["http://localhost:3000"]'
+      A11Y_REVIEW_ORIGINS: '["http://localhost:3000"]'
+  worker:
+    environment: *local
+  janitor:
+    environment: *local
+  web:
+    ports: ["127.0.0.1:3000:3000"]
