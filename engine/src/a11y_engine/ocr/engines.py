@@ -18,6 +18,8 @@ import hashlib
 import logging
 import os
 import threading
+import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -88,6 +90,24 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+DOWNLOAD_TRIES = 5
+
+
+def _download(url: str, dest: Path) -> None:
+    """Fetch one file; ask again after 2, 4, 8 and 16 s while the server is busy or unreachable."""
+    for attempt in range(1, DOWNLOAD_TRIES + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as resp, dest.open("wb") as fh:  # noqa: S310
+                while chunk := resp.read(1 << 20):
+                    fh.write(chunk)
+            return
+        except OSError as e:  # URLError, HTTPError, timeouts and dropped connections
+            refused = isinstance(e, urllib.error.HTTPError) and e.code < 500 and e.code != 429
+            if refused or attempt == DOWNLOAD_TRIES:
+                raise
+            time.sleep(2**attempt)
+
+
 def fetch_models(out: Path) -> Path:
     """Download the OCR model files (about 60 MB) into `out`, checking each checksum."""
     for name, url, digest in MODEL_FILES:
@@ -96,9 +116,7 @@ def fetch_models(out: Path) -> Path:
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_suffix(dest.suffix + ".part")
-        with urllib.request.urlopen(url, timeout=120) as resp, tmp.open("wb") as fh:  # noqa: S310
-            while chunk := resp.read(1 << 20):
-                fh.write(chunk)
+        _download(url, tmp)
         if _sha256(tmp) != digest:
             tmp.unlink()
             raise RuntimeError(f"checksum mismatch for {name}")
