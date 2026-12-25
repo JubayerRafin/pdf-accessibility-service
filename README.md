@@ -167,6 +167,10 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
 - **Structure on the synthetic set**, whose source is known: heading detection F1 1.0, heading levels 100%
   right, reading order Kendall tau 1.0 (targets 0.85 and 0.90). These are simple one-column documents; the
   benchmark has no labels for headings or order, so those numbers are not measured on papers yet.
+- **Sidebar pages, 2026-12-26** (a narrow column beside a wide one, such as a CV): read column by column now, not
+  across both. Checked for side effects by comparing the old and new order on 261 pages of the benchmark at commit
+  `9f176e0` (its untagged files of up to 25 pages) and 73 pages of our own test files. One page changed, a journal's
+  first page, and it is better: its margin notes no longer interrupt the abstract.
 - **Not tagged here and said so:** 1 password-protected. Files with form fields are now tagged, and the scanned
   sample is read with OCR and tagged ([Scanned pages](#scanned-pages-ocr)); it stays out of the gate, which
   counts files with text on every page. Two files with tag marks

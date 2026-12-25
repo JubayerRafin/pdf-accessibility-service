@@ -76,6 +76,12 @@ the Claude API and refuses any other host, and that the worker has no direct way
 CI runs `pip-audit` on every locked engine package (the CPU builds of PyTorch are checked by their PyPI version)
 and `pnpm audit` on the website. Both were clean on 2026-12-20.
 
+Open since 2026-12-22: Pillow 13.0.0, the newest release, has CVE-2026-137940. A crafted picture can crash
+ImageMath, one of its modules. There is no fixed release yet, and older versions have more known problems. Nothing
+in the engine or its packages uses ImageMath, so the engine refuses to load it
+(`a11y_engine/__init__.py`, `test_pillow_imagemath_cannot_be_loaded`). When a fixed Pillow is out: lock it and
+remove the block.
+
 ## Not covered here
 
 - Fair turns between clients: one worker takes files in the order they came, so a client's 50-file batch makes
