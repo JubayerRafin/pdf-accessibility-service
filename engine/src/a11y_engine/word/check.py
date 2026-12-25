@@ -24,7 +24,7 @@ RULES: dict[str, tuple[str, str]] = {
     "empty_table_rows": ("warning", "Table with blank rows"),
     "floating_object": ("warning", "Object not in line with text (reading order may be wrong)"),
     "unclear_link": ("warning", "Link text that does not say where it goes"),
-    "low_contrast": ("warning", "Text colour with too little contrast"),
+    "low_contrast": ("warning", "Text color with too little contrast"),
     "tracked_changes": ("warning", "Tracked changes are still in the document"),
     "no_headings": ("tip", "No headings to move around the document"),
     "skipped_heading": ("tip", "Heading levels are skipped"),
@@ -255,7 +255,7 @@ def check(doc: WordDoc) -> CheckResult:
         add(
             Finding(
                 "low_contrast",
-                f"{len(low)} colour pair(s), such as {_quote(sample, 40)}",
+                f"{len(low)} color pair(s), such as {_quote(sample, 40)}",
                 f"#{fg} on #{bg} is {ratio:.1f}:1; text needs 4.5:1 (3:1 when large).",
             )
         )

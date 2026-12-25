@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { absolute, AUTHOR, SITE_NAME, SITE_URL } from "./site";
+import { absolute, AUTHOR, SITE_NAME, SITE_URL, SHARE_IMAGE } from "./site";
 
 export type Guide = {
   slug: string;
@@ -143,6 +143,7 @@ export function guideMetadata(slug: string): Metadata {
     alternates: { canonical: path },
     authors: [{ name: AUTHOR }],
     openGraph: {
+      images: [SHARE_IMAGE],
       type: "article",
       title: g.title,
       description: g.description,
@@ -153,7 +154,7 @@ export function guideMetadata(slug: string): Metadata {
       modifiedTime: g.checked,
       authors: [AUTHOR],
     },
-    twitter: { card: "summary", title: g.title, description: g.description },
+    twitter: { card: "summary_large_image", title: g.title, description: g.description },
   };
 }
 

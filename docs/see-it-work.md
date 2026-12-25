@@ -23,8 +23,8 @@ left out: its letterhead and signature are pictures that still need a person's d
 
 ## Before it goes live: the check by a person
 
-Each file has `personChecked: null` in `apps/web/src/lib/see-it-work.ts`, and the page then says "Not finished
-yet" beside it. Open the fixed PDF, read it from start to end (with a screen reader if you can), and compare it
+Each file has `personChecked: null` in `apps/web/src/lib/see-it-work.ts`, and the page then says "Waiting for a
+person's check" beside it. Open the fixed PDF, read it from start to end (with a screen reader if you can), and compare it
 with the page. When it is right, set the date, for example `personChecked: "January 3, 2027"`.
 
 ## Why saved sound files

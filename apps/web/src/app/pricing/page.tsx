@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Estimator } from "@/components/pricing/Estimator";
 import { formatMoney, formatPages, type Pricing } from "@/lib/pricing";
 import { pricingForPage } from "@/lib/pricing-page";
-import { SITE_URL } from "@/lib/site";
+import { freeFileMail, quoteMail, SITE_URL, SHARE_IMAGE } from "@/lib/site";
 
 // Decided at build time from src/content/pricing.ts: the page is a 404 until the owner sets
 // every price and `publish: true` (or PRICING_PREVIEW=1 for a preview). See ADR 20.
@@ -22,7 +22,13 @@ export function generateMetadata(): Metadata {
   return {
     ...base,
     alternates: { canonical: "/pricing" },
-    openGraph: { type: "website", title: "Pricing", description: DESCRIPTION, url: "/pricing" },
+    openGraph: {
+      images: [SHARE_IMAGE],
+      type: "website",
+      title: "Pricing",
+      description: DESCRIPTION,
+      url: "/pricing",
+    },
   };
 }
 
@@ -46,7 +52,7 @@ function stepRange(s: Pricing["steps"][number]): string {
 function Banner({ mode }: { mode: "preview" | "example" }) {
   return (
     <div className="container-x pt-6">
-      <p className="rounded-[12px] border border-warn/60 bg-warn/10 px-4 py-3 text-sm text-text">
+      <p className="rounded-[6px] border border-warn/60 bg-warn/10 px-4 py-3 text-sm text-text">
         <strong className="font-semibold">
           {mode === "example" ? "Example prices, not real ones." : "Preview."}
         </strong>{" "}
@@ -63,7 +69,6 @@ export default function PricingPage() {
   if (!page) notFound();
   const { mode, pricing: p } = page;
   const fmt = (n: number) => formatMoney(n, p.currency);
-  const mail = (subject: string) => `mailto:${p.contactEmail}?subject=${encodeURIComponent(subject)}`;
   const facts: [string, string][] = [
     ["Ready", p.turnaround],
     ["Minimum order", p.minimumOrder > 0 ? fmt(p.minimumOrder) : "none"],
@@ -78,12 +83,7 @@ export default function PricingPage() {
     <>
       {mode !== "live" && <Banner mode={mode} />}
       <section className="relative overflow-hidden" aria-labelledby="pricing-title">
-        <div
-          aria-hidden="true"
-          className="glow pointer-events-none absolute -top-48 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 opacity-60"
-        />
         <div className="container-x relative pt-14 pb-4 sm:pt-20">
-          <p className="eyebrow">Pricing</p>
           <h1
             id="pricing-title"
             className="mt-4 max-w-[18ch] text-[clamp(2.2rem,6vw,4rem)] leading-[1.04] font-semibold"
@@ -92,7 +92,7 @@ export default function PricingPage() {
           </h1>
           <p className="mt-5 max-w-[58ch] text-lg leading-relaxed text-muted">
             Software does the repetitive tagging in seconds. A reviewer then reads each fixed file the way a
-            screen reader will and approves it before you can download it. Files are ready {p.turnaround}.
+            screen reader will and approves it before you get it back. Files are ready {p.turnaround}.
           </p>
         </div>
       </section>
@@ -108,8 +108,8 @@ export default function PricingPage() {
               className="price-card rise card relative overflow-hidden p-6 sm:p-7"
               style={{ animationDelay: `${80 + i * 90}ms` }}
             >
-              <h3 className="font-mono text-sm text-accent">{s.name}</h3>
-              <p className="mt-4 font-mono text-5xl font-semibold tabular-nums">
+              <h3 className="text-sm text-accent">{s.name}</h3>
+              <p className="mt-4 text-5xl font-semibold">
                 {fmt(s.pricePerPage)}
                 <span className="ml-2 font-sans text-base font-normal text-muted">a page</span>
               </p>
@@ -125,10 +125,10 @@ export default function PricingPage() {
             pages after that at the next step&apos;s price.
           </p>
         )}
-        <dl className="rise mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-line bg-line text-sm lg:grid-cols-4">
+        <dl className="rise mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line text-sm lg:grid-cols-4">
           {facts.map(([k, v]) => (
             <div key={k} className="bg-surface p-4">
-              <dt className="font-mono text-xs text-muted uppercase">{k}</dt>
+              <dt className="text-sm text-muted">{k}</dt>
               <dd className="mt-1 text-base">{v}</dd>
             </div>
           ))}
@@ -140,7 +140,7 @@ export default function PricingPage() {
               <span className="text-muted">, up to {formatPages(p.freeFirstFilePages)}.</span> See the result
               before you pay for anything.
             </p>
-            <a className="btn btn-ghost shrink-0" href={mail("Free first file")}>
+            <a className="btn btn-ghost shrink-0" href={freeFileMail()}>
               Ask for your free file
             </a>
           </div>
@@ -148,7 +148,6 @@ export default function PricingPage() {
       </section>
 
       <section aria-labelledby="estimate-title" className="container-x mt-24">
-        <p className="eyebrow">Estimate</p>
         <h2 id="estimate-title" className="mt-3 text-3xl font-semibold sm:text-4xl">
           What would my order cost?
         </h2>
@@ -158,7 +157,6 @@ export default function PricingPage() {
       </section>
 
       <section aria-labelledby="included-title" className="container-x mt-24">
-        <p className="eyebrow">In every price</p>
         <h2 id="included-title" className="mt-3 max-w-[24ch] text-3xl font-semibold sm:text-4xl">
           What each file gets
         </h2>
@@ -173,7 +171,6 @@ export default function PricingPage() {
       </section>
 
       <section aria-labelledby="faq-title" className="container-x mt-24">
-        <p className="eyebrow">Questions</p>
         <h2 id="faq-title" className="mt-3 text-3xl font-semibold sm:text-4xl">
           Before you ask
         </h2>
@@ -192,8 +189,19 @@ export default function PricingPage() {
             you know. Nothing is hidden behind a score.
           </Faq>
           <Faq q="Do I need to sign up?">
-            No. Email us with roughly how many pages you have, and we&apos;ll reply with a quote and a private
-            link to send your files.
+            No. Email us your PDFs, or the address of the web page they are on. We&apos;ll reply with a price
+            before any work starts.
+          </Faq>
+          <Faq q="When and how do I pay?">
+            After you have your fixed files. We send an invoice in {p.currency}, due within 14 days, and agree
+            the payment method with you in the quote.
+          </Faq>
+          <Faq q="What if I find a problem afterwards?">
+            Tell us within 30 days. We fix it again at no charge, or you don&apos;t pay for that file.
+          </Faq>
+          <Faq q="What happens to my files?">
+            They are used only to do your job, then deleted. The <a href="/privacy">privacy policy</a> says
+            when.
           </Faq>
           <Faq q="Can I check my files first?">
             Yes. The <a href="/#check">free checker</a> runs in your browser and never uploads the file.
@@ -214,7 +222,7 @@ export default function PricingPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">
-            <a className="btn btn-primary" href={mail("Quote for fixing PDFs")}>
+            <a className="btn btn-primary" href={quoteMail()}>
               Ask for a quote
             </a>
             <a className="btn btn-ghost" href="/#check">
@@ -232,7 +240,7 @@ function Faq({ q, children }: { q: string; children: ReactNode }) {
     <details className="faq group py-1">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-medium">
         {q}
-        <span aria-hidden="true" className="font-mono text-accent transition-transform group-open:rotate-45">
+        <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">
           +
         </span>
       </summary>

@@ -52,12 +52,20 @@ The page says the file never leaves the device. That is backed by the Content Se
 ## 5. The website
 
 - Next.js 16 App Router, static pages, Tailwind 4 design tokens in the `@theme` block of `apps/web/src/app/globals.css`, Radix for the switch and accordion.
-- **Motion budget**: GSAP loads only when the tag scene nears the viewport, Lenis after the browser is idle,
+- **The redesign (ADR 24)**: the first design was dark, technical and led with test scores; its buyers are town
+  clerks. The new one is black on yellow, puts the free checker first and offers a quote where problems are
+  found. Because every page reads the same colour settings, one block of CSS restyled the whole site. Yellow is
+  only ever a background: black on it has 13:1 contrast, yellow text on white would be unreadable. In an
+  interview: a design is judged by who has to trust it, and test numbers belong where people look for proof.
+- **Focus after an async result**: focus used to move one animation frame after the result was set, which could
+  be before React had drawn it. It now moves in an effect, after the draw; a test with frames switched off
+  failed before the fix.
+- **Motion budget (before the redesign, which removed GSAP and the tag scene)**: GSAP loads only when the tag scene nears the viewport, Lenis after the browser is idle,
   Motion with the first result. Landing JS went from 262 KB to 163 KB gzipped.
 - **Speed pass**: Lenis now loads on the first scroll, wheel, tap or key press instead of when the browser is
   idle; the motion switch is a native `<button role="switch">` instead of Radix; header links are plain `<a>`
   (no router code or background prefetches); the results UI uses `React.lazy` instead of `next/dynamic`. Landing
-  JS went from 163 KiB to 145 KiB. The Geist fonts are Latin-only subsets with weights 400-700
+  JS went from 163 KiB to 145 KiB. The fonts (Geist then, Schibsted Grotesk now) are Latin-only subsets with weights 400-700
   (`scripts/subset-fonts.sh`), 139 KiB down to 51 KiB.
 - **Reduced motion**: system setting or a remembered switch; a tiny script in `<head>` applies it before first
   paint. Only transform and opacity animate. Text is never hidden waiting for a scroll; the scene's SVG is
@@ -67,6 +75,20 @@ The page says the file never leaves the device. That is backed by the Content Se
   Lighthouse accessibility must be 100 in CI.
 
 **Say it:** "An accessibility product has to be accessible itself, so the CI fails on a single axe violation."
+
+### Hosting it (ADR 23)
+
+- **What:** the site is exported as plain files and served by Cloudflare; no server code runs.
+- **Why:** every page is the same for everyone and the checker runs in the browser, so a server would only add
+  cost, limits and things to patch. Cloudflare's own Next.js route (vinext) is in beta.
+- **Trade-off:** no server features, and two things Next.js did for me became my job. Security headers: they
+  come from one TypeScript file that feeds both Next.js and Cloudflare's `_headers`. 404s: an exported "not
+  found" page is a normal file that would be served as 200, so the build deletes those files.
+- **The subtle bug I avoided:** Cloudflare joins headers when two rules match a page, and a browser obeys both of
+  two joined security policies, so the upload page would have been cut off from the engine.
+
+**Say it:** "I looked at what the site needs at request time, which is nothing, so I removed the server. Then I ran
+the same browser tests on the files in Cloudflare's runtime, because the privacy promise depends on a header."
 
 ## 6. The engine (`engine/`)
 
@@ -194,3 +216,33 @@ person decide whether a file is done."
   tables and descriptions, which the engine can't recreate. Repair keeps them and fixes the edges.
 - *What would you do next?* Turning InDesign styles that look like headings into headings, form fields,
   describing pictures inside scans, and measuring alt text quality with a person rating Claude's drafts.
+
+## The pilot: prices, legal pages and the engine on a PC
+
+- **What it does.** The site publishes prices, a privacy policy and terms. Clients email files, and one script
+  (`deploy/pc.ps1`) runs the server's Docker stack on the owner's PC, open to that computer only.
+- **Why.** It costs nothing to run while there are few clients, and there is no public upload endpoint to defend.
+- **The interesting part.** A privacy policy can drift from what the code does. Here one constant, `AI_DRAFTS`,
+  writes the policy's AI paragraph, and the start script refuses an API key while it is false. CI tests the refusal.
+- **Trade-offs.** The PC must be on, email limits file size, and one person's review time is the bottleneck.
+- **In an interview.** "I reused the production stack with a small override file instead of building a second,
+  weaker local mode, because untrusted PDFs need the same sandbox wherever they are opened." See ADR 25.
+
+## The "See it work" page
+
+- **What it does.** `/see-it-work` plays what a screen reader gets from three public PDFs, before and after the
+  fix, and marks each line in a transcript and on the page picture.
+- **Why.** A buyer can hear the difference in a minute, without the engine being online.
+- **Trade-offs.** It uses saved sound files, so it sounds the same on every device but must be made again when a
+  file changes. It is not a recording of a named screen reader, and the page says so.
+- **In an interview.** "The spoken lines come from the file's own tags by fixed rules, the same for both versions,
+  so the demo can't flatter the fix." See [see-it-work.md](see-it-work.md).
+
+## Making the site sell, not just work
+
+- **What it does.** Every guide ends with an offer to do the work, quote emails open with the questions already in
+  them, shared links show a picture, and a wrong address leads back to the checker.
+- **Why.** People from search engines land on a guide, not on the home page, and an empty email costs one more round
+  of questions before a price.
+- **Something learned.** Next.js doesn't pass a layout's share picture down to a page with its own `openGraph` block.
+  A test that fetches every page found it.

@@ -114,6 +114,22 @@ async function axe(page: Page) {
   return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
+test("focus moves to the sent batch even when the browser draws no frame in time", async ({ page }) => {
+  // a busy computer: animation frames asked for never come
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = () => 0;
+  });
+  await engine(page, []);
+  await page.goto(`/upload#access=${TOKEN}`);
+  await page.getByLabel(/I agree to upload these files/).check();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "Annual report.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.7\n"),
+  });
+  await expect(page.getByRole("heading", { name: /Batch sent/ })).toBeFocused();
+});
+
 test("a pilot client sends a PDF, follows it and downloads the fixed file", async ({ page }) => {
   const calls: string[] = [];
   await engine(page, calls);

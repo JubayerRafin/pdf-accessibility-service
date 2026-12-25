@@ -86,8 +86,6 @@ export const DEMO_FILES: DemoFile[] = (data.files as unknown as Generated[]).map
   return { ...f, ...written };
 });
 
-export const CONTACT_EMAIL = "hello@readablepdfs.com";
-
 /** The line being read at a moment of the audio, or -1 before the first one. */
 export function lineAt(lines: Pick<SpokenLine, "at">[], seconds: number): number {
   let found = -1;

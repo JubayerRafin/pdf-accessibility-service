@@ -240,8 +240,8 @@ function Details({ file, id }: { file: DemoFile; id: string }) {
             </>
           ) : (
             <>
-              <strong>Not finished yet.</strong> A person still has to check this file from start to end, as
-              we do for every client&apos;s file.
+              <strong>Waiting for a person&apos;s check.</strong> Nobody has read this fixed file from start
+              to end yet. We do that for every client&apos;s file before it goes back.
             </>
           )}
         </p>

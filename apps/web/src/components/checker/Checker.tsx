@@ -2,9 +2,9 @@
 
 import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 
-import { useMotionPref } from "@/components/motion/MotionProvider";
 import type { Report, ReportError } from "@/lib/checker/types";
 import type { WorkerIn, WorkerOut } from "@/lib/checker/worker";
+import { quoteMail } from "@/lib/site";
 
 import { StatusIcon } from "./StatusIcon";
 
@@ -26,7 +26,15 @@ const STALLED =
   "This file took more than a minute without progress, so the checker stopped to keep this tab responsive. " +
   "It may be very large or built in an unusual way.";
 
-export function Checker({ id = "check" }: { id?: string }) {
+export function Checker({
+  id = "check",
+  headingLevel = 3,
+}: {
+  id?: string;
+  /** Level of the result heading: one below the heading the checker sits under. */
+  headingLevel?: 2 | 3;
+}) {
+  const ResultHeading = `h${headingLevel}` as const;
   const inputId = useId();
   const [phase, setPhase] = useState<Phase>("idle");
   const [status, setStatus] = useState("");
@@ -36,11 +44,14 @@ export function Checker({ id = "check" }: { id?: string }) {
   const [dragging, setDragging] = useState(false);
   const workerRef = useRef<Worker | null>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
-  const zoneRef = useRef<HTMLLabelElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
-  const { reduce } = useMotionPref();
 
   useEffect(() => () => workerRef.current?.terminate(), []);
+
+  // Move focus once the result is on the page. Waiting one animation frame instead could run before
+  // React had drawn it on a busy computer, and focus stayed where it was.
+  useEffect(() => {
+    if (phase === "done") resultHeading.current?.focus();
+  }, [phase, report]);
 
   const run = useCallback(async (bytes: ArrayBuffer, name: string) => {
     workerRef.current?.terminate();
@@ -98,7 +109,6 @@ export function Checker({ id = "check" }: { id?: string }) {
       setStatus(
         `Done. ${r.score === null ? "No score" : `Score ${r.score} out of 100`}: ${r.grade}. ${r.counts.fail} problems, ${r.counts.warn} to check, ${r.counts.unknown} could not be checked, ${r.counts.pass} passed.`,
       );
-      requestAnimationFrame(() => resultHeading.current?.focus({ preventScroll: false }));
     };
     worker.onerror = () => {
       clearTimeout(stall);
@@ -134,12 +144,6 @@ export function Checker({ id = "check" }: { id?: string }) {
     },
     [run],
   );
-
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (reduce || e.pointerType !== "mouse" || !zoneRef.current || !glowRef.current) return;
-    const r = zoneRef.current.getBoundingClientRect();
-    glowRef.current.style.transform = `translate(${e.clientX - r.left - 160}px, ${e.clientY - r.top - 160}px)`;
-  };
 
   const download = async () => {
     if (!report) return;
@@ -180,9 +184,7 @@ export function Checker({ id = "check" }: { id?: string }) {
   return (
     <div id={id} className="scroll-mt-24">
       <label
-        ref={zoneRef}
         htmlFor={inputId}
-        onPointerMove={onPointerMove}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -193,15 +195,10 @@ export function Checker({ id = "check" }: { id?: string }) {
           setDragging(false);
           void onFiles(e.dataTransfer.files);
         }}
-        className={`group relative block cursor-pointer overflow-hidden rounded-[12px] border border-dashed bg-surface/80 px-5 py-10 text-center transition-colors duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent sm:px-8 sm:py-14 ${
-          dragging ? "border-accent" : "border-line hover:border-subtle"
+        className={`relative block cursor-pointer overflow-hidden rounded-[6px] border-2 border-text px-5 py-7 transition-colors duration-200 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent sm:px-9 sm:py-10 ${
+          dragging ? "bg-surface-2" : "bg-surface hover:bg-surface-2"
         } ${busy ? "pointer-events-none" : ""}`}
       >
-        <div
-          ref={glowRef}
-          aria-hidden="true"
-          className="glow pointer-events-none absolute top-0 left-0 h-80 w-80 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        />
         {busy && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="scan-line h-full w-full bg-gradient-to-b from-transparent via-accent/15 to-transparent" />
@@ -218,36 +215,19 @@ export function Checker({ id = "check" }: { id?: string }) {
             e.target.value = "";
           }}
         />
-        <svg
-          aria-hidden="true"
-          width="40"
-          height="40"
-          viewBox="0 0 24 24"
-          fill="none"
-          className="mx-auto mb-4 text-accent"
-        >
-          <path
-            d="M12 16V4m0 0l-4 4m4-4l4 4"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
-        <span className="block text-lg font-semibold">
-          {busy ? "Checking…" : "Choose a PDF or drop it here"}
+        <span className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+          <span>
+            <span className="block text-2xl font-bold sm:text-3xl">
+              {busy ? "Checking…" : "Drop a PDF here"}
+            </span>
+            <span className="mt-2 block text-muted">
+              Free. Your file stays on your computer. Up to 100 MB; the first 150 pages are read in full.
+            </span>
+          </span>
+          <span className="btn btn-primary pointer-events-none px-6 text-lg">
+            {busy ? "Working" : "Choose a PDF"}
+          </span>
         </span>
-        <span className="mt-2 block text-sm text-muted">
-          The file is read on this device and never uploaded. Up to 100 MB; the first 150 pages are read in
-          full.
-        </span>
-        <span className="btn btn-primary pointer-events-none mt-6">{busy ? "Working" : "Choose a PDF"}</span>
       </label>
 
       <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
@@ -265,7 +245,7 @@ export function Checker({ id = "check" }: { id?: string }) {
         </button>
       </div>
 
-      <p role="status" aria-live="polite" className="mt-4 min-h-6 font-mono text-sm text-muted">
+      <p role="status" aria-live="polite" className="mt-4 min-h-6 text-sm text-muted">
         {status}
       </p>
 
@@ -283,20 +263,17 @@ export function Checker({ id = "check" }: { id?: string }) {
         <section aria-labelledby={`${id}-result`} className="mt-8">
           <div className="card grid gap-6 p-5 sm:p-8 md:grid-cols-[auto_1fr] md:items-end">
             <div>
-              <h3
+              <ResultHeading
                 id={`${id}-result`}
                 ref={resultHeading}
                 tabIndex={-1}
                 className="text-sm font-medium text-muted outline-none"
               >
                 Result for <span className="break-all text-text">{fileName}</span>
-              </h3>
+              </ResultHeading>
               {report.score === null ? (
                 <p className="mt-3 flex items-baseline gap-3">
-                  <span
-                    className="font-mono text-7xl leading-none font-semibold sm:text-8xl"
-                    aria-hidden="true"
-                  >
+                  <span className="text-7xl leading-none font-semibold sm:text-8xl" aria-hidden="true">
                     –
                   </span>
                   <span className="sr-only">No score.</span>
@@ -307,7 +284,7 @@ export function Checker({ id = "check" }: { id?: string }) {
                     fallback={
                       <span
                         aria-hidden="true"
-                        className="font-mono text-7xl leading-none font-semibold tabular-nums sm:text-8xl"
+                        className="text-7xl leading-none font-semibold tabular-nums sm:text-8xl"
                       >
                         {report.score}
                       </span>
@@ -342,11 +319,11 @@ export function Checker({ id = "check" }: { id?: string }) {
                   ["na", "Not applicable", report.counts.na],
                 ] as const
               ).map(([s, word, n]) => (
-                <li key={s} className="rounded-[10px] border border-line p-3">
+                <li key={s} className="rounded-[6px] border border-line p-3">
                   <span className="flex items-center gap-2 text-muted">
                     <StatusIcon status={s} className="shrink-0" /> {word}
                   </span>
-                  <span className="mt-1 block font-mono text-2xl tabular-nums">{n}</span>
+                  <span className="mt-1 block text-2xl tabular-nums">{n}</span>
                 </li>
               ))}
             </ul>
@@ -368,16 +345,37 @@ export function Checker({ id = "check" }: { id?: string }) {
               Check another file
             </button>
           </div>
+          {report.counts.fail > 0 && (
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 bg-signal p-5 sm:p-6">
+              <p className="max-w-[46ch]">
+                <strong className="block text-xl font-bold">We can fix this file for you.</strong>A person
+                checks it before you get it back.
+              </p>
+              <a href={quoteMail()} className="btn btn-primary">
+                Get a quote
+              </a>
+            </div>
+          )}
           <Suspense fallback={null}>
-            <CheckList title="Problems" checks={fails} />
-            <CheckList title="Worth checking" checks={warns} startIndex={fails.length} />
-            <CheckList title="Passed" checks={passes} startIndex={fails.length + warns.length} />
+            <CheckList level={headingLevel === 2 ? 3 : 4} title="Problems" checks={fails} />
+            <CheckList
+              level={headingLevel === 2 ? 3 : 4}
+              title="Worth checking"
+              checks={warns}
+              startIndex={fails.length}
+            />
+            <CheckList
+              level={headingLevel === 2 ? 3 : 4}
+              title="Passed"
+              checks={passes}
+              startIndex={fails.length + warns.length}
+            />
             {nas.length > 0 && (
               <details className="mt-8">
                 <summary className="min-h-11 cursor-pointer py-2 text-sm text-muted">
                   Not applicable to this file ({nas.length})
                 </summary>
-                <CheckList title="Not applicable" checks={nas} />
+                <CheckList level={headingLevel === 2 ? 3 : 4} title="Not applicable" checks={nas} />
               </details>
             )}
           </Suspense>

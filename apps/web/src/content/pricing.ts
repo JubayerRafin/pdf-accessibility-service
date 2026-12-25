@@ -16,32 +16,35 @@ import type { PricingSettings } from "../lib/pricing";
  * A11Y_MIN_ORDER_USD in deploy/.env). The site does not use it, but if you do, keep them the same.
  */
 export const PRICING: PricingSettings = {
-  publish: false,
+  publish: true,
 
   // ISO 4217 code, for example "USD".
-  currency: null,
+  currency: "USD",
 
   // Price per page, in steps (like tax brackets, so there are no jumps). One to four steps.
   // Every step but the last says where it ends; the last covers every page after.
-  // Example shape: [{ name: "First pages", upToPages: 200, pricePerPage: X },
-  //                 { name: "Larger orders", upToPages: null, pricePerPage: Y }]
-  steps: [{ name: null, upToPages: null, pricePerPage: null }],
+  // Pilot prices, set 2026-12-23: below the published prices for work a person reviews (about $4 to
+  // $11.50 a page) and above automatic-only services (from $0.30). See docs/competitors.md.
+  steps: [
+    { name: "First 500 pages", upToPages: 500, pricePerPage: 2.5 },
+    { name: "Every page after that", upToPages: null, pricePerPage: 1.75 },
+  ],
 
   // Smallest amount for one order. 0 for none.
-  minimumOrder: null,
+  minimumOrder: 25,
 
   // Extra per page, added to the step price. 0 for no extra.
-  extraPerPage: { scanned: null, forms: null },
+  extraPerPage: { scanned: 1, forms: 1 },
 
   // Pages in a free first file for a new client. 0 if there is no free first file.
-  freeFirstFilePages: null,
+  freeFirstFilePages: 10,
 
   // Orders with more pages than this get "ask for a quote" instead of an estimate. 0 for no limit.
-  quoteAbovePages: null,
+  quoteAbovePages: 2000,
 
   // When fixed files are ready, as it should read after "Ready": for example "within 3 business days".
-  turnaround: null,
+  turnaround: "within 5 business days",
 
   // Where people ask for a quote or their free file (shown as an email link; no payment buttons).
-  contactEmail: null,
+  contactEmail: "hello@readablepdfs.com",
 };

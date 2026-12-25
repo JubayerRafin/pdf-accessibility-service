@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 import styles from "@/components/demo/demo.module.css";
 import { Player } from "@/components/demo/Player";
-import { CONTACT_EMAIL, DEMO_FILES } from "@/lib/see-it-work";
-import { SITE_URL } from "@/lib/site";
+import { DEMO_FILES } from "@/lib/see-it-work";
+import { CONTACT_EMAIL, freeFileMail, SITE_URL, SHARE_IMAGE } from "@/lib/site";
 
 const TITLE = "Hear a PDF before and after the fix";
 const DESCRIPTION =
@@ -14,11 +14,16 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/see-it-work" },
-  openGraph: { type: "website", title: TITLE, description: DESCRIPTION, url: "/see-it-work" },
+  openGraph: {
+    images: [SHARE_IMAGE],
+    type: "website",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/see-it-work",
+  },
 };
 
 export default function SeeItWork() {
-  const mail = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Free first file")}`;
   return (
     <div className={styles.root}>
       <div className={styles.hero}>
@@ -64,7 +69,7 @@ export default function SeeItWork() {
           Your first file is free, up to 10 pages.
         </p>
         <p className={styles.sendRow}>
-          <a className={styles.button} href={mail}>
+          <a className={styles.button} href={freeFileMail()}>
             Send us a PDF
           </a>
           <span>or write to {CONTACT_EMAIL}</span>

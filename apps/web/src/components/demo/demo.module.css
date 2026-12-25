@@ -1,11 +1,10 @@
-/* The "See it work" page. Colours are the live site's and are kept here, so the page looks the
-   same whatever theme the rest of the code has. The font is the site's own. */
+/* The "See it work" page. Colours come from the site's theme in globals.css. */
 .root {
-  --ink: #111;
-  --soft: #4a4a4a;
-  --yellow: #ffd33f;
-  --band: #f3f4ef;
-  --red: #b3261e;
+  --ink: var(--color-text);
+  --soft: var(--color-muted);
+  --yellow: var(--color-signal);
+  --band: var(--color-surface-2);
+  --red: var(--color-fail);
   background: #fff;
   color: var(--ink);
   position: relative;

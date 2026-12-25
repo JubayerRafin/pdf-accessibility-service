@@ -92,6 +92,14 @@ flowchart LR
   `structure/judgment.py` drafts picture descriptions for untagged and tagged files; every draft is an open
   review item ([ADR 14](decisions/0014-alt-text-drafts.md)).
 
+## Where the website runs
+
+- **Cloudflare, as plain files** (`pnpm build:cloudflare`, `apps/web/wrangler.jsonc`): the landing page, checker
+  and guides, with no server code. Without an engine address `/upload` and `/review` don't exist. See
+  [ADR 23](decisions/0023-website-as-files-on-cloudflare.md) and [deploy-cloudflare.md](deploy-cloudflare.md).
+- **The engine's server** (`next start` in Docker): the same pages next to the API, for one-machine setups.
+- Both send the security headers in `apps/web/src/lib/site-headers.ts`.
+
 ## Online flow for pilot clients
 
 - **Upload page** (`apps/web/src/app/upload`): signs in with an access link, sends PDFs, Word files (.docx) or a

@@ -1,3 +1,5 @@
+import { ENGINE_URL } from "@/lib/engine";
+
 import type {
   AttentionItem,
   FormEdits,
@@ -10,8 +12,6 @@ import type {
   ReadAloud,
   WordEdits,
 } from "./types";
-
-export const ENGINE_URL = process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8000";
 
 export class ReviewError extends Error {
   constructor(

@@ -12,21 +12,24 @@ export function CheckList({
   title,
   checks,
   startIndex = 0,
+  level = 4,
 }: {
   title: string;
   checks: CheckResult[];
   startIndex?: number;
+  level?: 3 | 4;
 }) {
   const { reduce } = useMotionPref();
+  const Title = `h${level}` as const;
   if (!checks.length) return null;
   return (
     <section aria-label={title} className="mt-8">
-      <h4 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">
-        {title} <span className="font-mono">({checks.length})</span>
-      </h4>
+      <Title className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">
+        {title} <span>({checks.length})</span>
+      </Title>
       <Accordion.Root
         type="multiple"
-        className="divide-y divide-line overflow-hidden rounded-[12px] border border-line"
+        className="divide-y divide-line overflow-hidden rounded-[6px] border border-line"
       >
         {checks.map((c, i) => (
           <motion.div
@@ -50,7 +53,7 @@ export function CheckList({
                     </span>
                     <span className="mt-0.5 block text-sm text-muted">{c.detail}</span>
                   </span>
-                  <span className="hidden shrink-0 font-mono text-xs text-muted sm:block" aria-hidden="true">
+                  <span className="hidden shrink-0 text-xs text-muted sm:block" aria-hidden="true">
                     {STATUS_WORD[c.status]}
                   </span>
                   <svg
@@ -79,7 +82,7 @@ export function CheckList({
                   <strong className="text-text">How to fix it. </strong>
                   {c.fix}
                 </p>
-                <p className="mt-2 font-mono text-xs text-muted">{c.refs}</p>
+                <p className="mt-2 text-xs text-muted">{c.refs}</p>
               </Accordion.Content>
             </Accordion.Item>
           </motion.div>

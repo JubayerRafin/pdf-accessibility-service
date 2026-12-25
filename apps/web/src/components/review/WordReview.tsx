@@ -35,7 +35,7 @@ export function WordReview(props: {
   const b = word.counts_before;
   const a = word.counts_after;
   return (
-    <section aria-labelledby="word-h" className="space-y-5 rounded-[10px] border border-line p-4">
+    <section aria-labelledby="word-h" className="space-y-5 rounded-[6px] border border-line p-4">
       <h3 id="word-h" className="text-lg font-semibold">
         Word file
       </h3>
