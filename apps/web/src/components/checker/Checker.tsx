@@ -4,7 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 
 
 import type { Report, ReportError } from "@/lib/checker/types";
 import type { WorkerIn, WorkerOut } from "@/lib/checker/worker";
-import { mailTo } from "@/lib/site";
+import { quoteMail } from "@/lib/site";
 
 import { StatusIcon } from "./StatusIcon";
 
@@ -351,7 +351,7 @@ export function Checker({
                 <strong className="block text-xl font-bold">We can fix this file for you.</strong>A person
                 checks it before you get it back.
               </p>
-              <a href={mailTo("Quote for fixing a PDF")} className="btn btn-primary">
+              <a href={quoteMail()} className="btn btn-primary">
                 Get a quote
               </a>
             </div>

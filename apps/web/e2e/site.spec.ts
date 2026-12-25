@@ -206,3 +206,44 @@ test("sitemap and robots list the guides", async ({ request }) => {
   expect(robots).toContain("Sitemap:");
   expect(robots).toContain("Disallow: /review");
 });
+
+test("a wrong address gets a page that says so and leads back", async ({ page }) => {
+  const res = await page.goto("/no-such-page");
+  expect(res!.status()).toBe(404);
+  await expect(page).toHaveTitle(/Page not found/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page doesn't exist.");
+  expect(await axe(page)).toEqual([]);
+  await page.locator("main").getByRole("link", { name: "Check a PDF for free" }).click();
+  await expect(page.getByRole("button", { name: "Try a broken sample" })).toBeVisible();
+});
+
+test("every page has a picture for shared links, and old browsers get an icon", async ({ page, request }) => {
+  for (const path of [...PAGES, "/see-it-work"]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).toMatch(/<meta property="og:image" content="[^"]*\/share\.png"/);
+    expect(html, path).toContain('<meta name="twitter:card" content="summary_large_image"');
+  }
+  await page.goto("/");
+  const image = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+  const { pathname, search } = new URL(image!);
+  expect((await request.get(pathname + search)).headers()["content-type"]).toBe("image/png");
+  expect((await request.get("/favicon.ico")).status()).toBe(200);
+});
+
+test("guides offer to do the work, with the questions already in the email", async ({ page }) => {
+  await page.goto("/guides/pdf-alt-text");
+  const offer = page.getByRole("region", { name: "Rather have it done for you?" });
+  await expect(offer).toContainText("$2.50 a page");
+  const href = await offer.getByRole("link", { name: "Get a quote" }).getAttribute("href");
+  const mail = new URL(href!);
+  expect(mail.pathname).toBe("hello@readablepdfs.com");
+  expect(mail.searchParams.get("body")).toContain("About how many PDFs or pages:");
+});
+
+test("the home page tells search engines what the business sells", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main section").first()).toContainText("we can fix the file for $2.50 a page");
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(data.map((d: { "@type": string }) => d["@type"])).toEqual(["WebSite", "Organization", "Service"]);
+  expect(data[2].offers.priceSpecification.price).toBe(2.5);
+});

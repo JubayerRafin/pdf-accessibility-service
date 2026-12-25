@@ -8,6 +8,7 @@ const LINKS: [string, string][] = [
   ["/#fix", "Fix my PDFs"],
   ...(PRICING_LIVE ? ([["/pricing", "Pricing"]] as [string, string][]) : []),
   ["/guides", "Guides"],
+  ["/see-it-work", "Hear a PDF before and after"],
   ["/how-we-check", "How we check"],
   ["/privacy", "Privacy"],
   ["/terms", "Terms"],

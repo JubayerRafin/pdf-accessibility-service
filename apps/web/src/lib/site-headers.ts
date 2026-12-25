@@ -35,6 +35,8 @@ export function headerRules(engineUrl: string): HeaderRule[] {
       source: "/:path*",
       headers: [
         { key: CSP, value: csp() },
+        // browsers ignore this over plain http, so it changes nothing on localhost
+        { key: "Strict-Transport-Security", value: "max-age=31536000" },
         { key: "Referrer-Policy", value: "no-referrer" },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },

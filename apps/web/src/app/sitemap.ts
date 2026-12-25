@@ -9,6 +9,7 @@ export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absolute("/"), changeFrequency: "monthly", priority: 1 },
+    { url: absolute("/see-it-work"), changeFrequency: "monthly", priority: 0.9 },
     { url: absolute("/how-we-check"), changeFrequency: "monthly", priority: 0.5 },
     { url: absolute("/privacy"), changeFrequency: "yearly", priority: 0.2 },
     { url: absolute("/terms"), changeFrequency: "yearly", priority: 0.2 },

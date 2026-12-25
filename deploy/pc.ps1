@@ -78,7 +78,12 @@ switch ($Command) {
         Write-Host ""
         Write-Host "Ready. Add files: http://localhost:3000/upload   Review: http://localhost:3000/review"
     }
-    "stop" { Assert-Docker; Invoke-Stack @("--profile", "*", "stop") }
+    "stop" {
+        Assert-Docker
+        # every service, the optional ones too; as an argument PowerShell on Linux turns * into file names
+        $env:COMPOSE_PROFILES = "*"
+        Invoke-Stack @("stop")
+    }
     "status" { Assert-Docker; Invoke-Stack @("ps") }
     "logs" { Assert-Docker; Invoke-Stack @("logs", "--tail", "100") }
     "client" {

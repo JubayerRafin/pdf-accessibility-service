@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
 import { Checker } from "@/components/checker/Checker";
+import { businessJsonLd } from "@/lib/business";
+import { ldJson } from "@/lib/guides";
 import { formatMoney } from "@/lib/pricing";
 import { PRICING_LIVE, pricingForPage } from "@/lib/pricing-page";
-import { AUTHOR, CONTACT_EMAIL, mailTo, SITE_NAME, SITE_URL } from "@/lib/site";
+import { AUTHOR, CONTACT_EMAIL, quoteMail, SITE_NAME, SITE_URL, SHARE_IMAGE } from "@/lib/site";
 
 const TITLE = `Free PDF accessibility checker and PDF fixing · ${SITE_NAME}`;
 const DESCRIPTION =
@@ -14,7 +16,14 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: SITE_NAME, title: TITLE, description: DESCRIPTION, url: "/" },
+  openGraph: {
+    images: [SHARE_IMAGE],
+    type: "website",
+    siteName: SITE_NAME,
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/",
+  },
 };
 
 const STEPS: [string, string][] = [
@@ -31,6 +40,7 @@ export default function Home() {
   const price = PRICING_LIVE ? pricingForPage()?.pricing : undefined;
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(businessJsonLd()) }} />
       <section aria-labelledby="check-title">
         <div className="bg-signal pt-10 pb-28 sm:pt-16 sm:pb-32">
           <div className="container-x">
@@ -40,6 +50,10 @@ export default function Home() {
             >
               Can everyone read your PDF? Find out now.
             </h1>
+            <p className="mt-6 max-w-[46ch] text-lg leading-relaxed sm:text-xl">
+              Check it here for free. If a screen reader would struggle with it, we can fix the file
+              {price && ` for ${formatMoney(price.steps[0].pricePerPage, price.currency)} a page`}.
+            </p>
           </div>
         </div>
         <div className="container-x -mt-20">
@@ -68,29 +82,36 @@ export default function Home() {
               </p>
             )}
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <a href={mailTo("Quote for fixing PDFs")} className="btn btn-primary">
+              <a href={quoteMail()} className="btn btn-primary">
                 Get a quote
               </a>
               <span className="text-muted">or write to {CONTACT_EMAIL}</span>
             </div>
           </div>
-          <figure className="self-start border-2 border-text">
-            <figcaption className="border-b-2 border-text px-5 py-3 font-bold">
-              What a screen reader might say
-            </figcaption>
-            <dl>
-              <div className="px-5 py-5">
-                <dt className="font-bold text-fail">Before</dt>
-                <dd className="mt-1 text-lg">&ldquo;Graphic. Graphic. Blank.&rdquo;</dd>
-              </div>
-              <div className="border-t-2 border-text bg-signal px-5 py-5">
-                <dt className="font-bold">After</dt>
-                <dd className="mt-1 text-lg">
-                  &ldquo;Heading 1, Town council agenda. Table, 3 columns, 8 rows.&rdquo;
-                </dd>
-              </div>
-            </dl>
-          </figure>
+          <div className="self-start">
+            <figure className="border-2 border-text">
+              <figcaption className="border-b-2 border-text px-5 py-3 font-bold">
+                What a screen reader might say
+              </figcaption>
+              <dl>
+                <div className="px-5 py-5">
+                  <dt className="font-bold text-fail">Before</dt>
+                  <dd className="mt-1 text-lg">&ldquo;Graphic. Graphic. Blank.&rdquo;</dd>
+                </div>
+                <div className="border-t-2 border-text bg-signal px-5 py-5">
+                  <dt className="font-bold">After</dt>
+                  <dd className="mt-1 text-lg">
+                    &ldquo;Heading 1, Town council agenda. Table, 3 columns, 8 rows.&rdquo;
+                  </dd>
+                </div>
+              </dl>
+            </figure>
+            <p className="mt-4">
+              <a className="link" href="/see-it-work">
+                Hear a real PDF before and after
+              </a>
+            </p>
+          </div>
         </div>
       </section>
 

@@ -57,6 +57,9 @@ there is no smooth scrolling and results appear at once
 
 ## Real public PDFs, before and after
 
+The `/see-it-work` page plays what a screen reader gets from three of these files, before and after the fix
+([how it was made](docs/see-it-work.md)). Until a person has read each fixed file from start to end, the page says so.
+
 Four public-domain documents from the U.S. Congress, run through the engine with no Claude API key, before the
 review by a person that every file gets. Every page looks exactly the same after the fix (0 pixels changed).
 

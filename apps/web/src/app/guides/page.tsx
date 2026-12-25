@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { GUIDES, guidePath, ldJson } from "@/lib/guides";
-import { absolute, SITE_URL } from "@/lib/site";
+import { absolute, SITE_URL, SHARE_IMAGE } from "@/lib/site";
 
 const DESCRIPTION =
   "Plain-language guides to accessible PDFs: what a PDF needs, how to check it, and what the ADA Title II rule, Section 508, WCAG, PDF/UA and the European Accessibility Act ask for.";
@@ -11,7 +11,13 @@ export const metadata: Metadata = {
   title: "PDF accessibility guides",
   description: DESCRIPTION,
   alternates: { canonical: "/guides" },
-  openGraph: { type: "website", title: "PDF accessibility guides", description: DESCRIPTION, url: "/guides" },
+  openGraph: {
+    images: [SHARE_IMAGE],
+    type: "website",
+    title: "PDF accessibility guides",
+    description: DESCRIPTION,
+    url: "/guides",
+  },
 };
 
 const jsonLd = {

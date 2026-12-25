@@ -20,6 +20,7 @@
         "http://localhost:3000/guides/accessible-pdf-tables",
         "http://localhost:3000/guides/scanned-pdf-accessibility",
         "http://localhost:3000/guides/accessible-pdf-forms",
+        "http://localhost:3000/see-it-work",
         "http://localhost:3000/upload"
       ],
       "numberOfRuns": 3,

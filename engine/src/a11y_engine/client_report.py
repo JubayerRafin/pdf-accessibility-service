@@ -215,7 +215,7 @@ def build(
 
     if figures:
         still.append("Read the picture descriptions and make sure they say what you mean.")
-    still.append("Check that text and background colours have enough contrast.")
+    still.append("Check that text and background colors have enough contrast.")
     if links:
         still.append("Check that each link's text makes sense on its own.")
     still.append(

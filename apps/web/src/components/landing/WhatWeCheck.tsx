@@ -34,7 +34,7 @@ export function WhatWeCheck() {
           What only a person can judge
         </h2>
         <p className="mt-4 max-w-[60ch] text-lg leading-relaxed">
-          Whether the reading order makes sense, whether picture descriptions are good, colour contrast and
+          Whether the reading order makes sense, whether picture descriptions are good, color contrast and
           plain language. No automated check settles those.
         </p>
       </section>

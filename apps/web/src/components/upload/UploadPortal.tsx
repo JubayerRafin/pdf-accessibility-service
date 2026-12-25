@@ -170,6 +170,15 @@ function SignedIn(props: {
   const [batches, setBatches] = useState<BatchSummary[] | null>(null);
   const [open, setOpen] = useState<BatchDetail | null>(null);
   const batchHeading = useRef<HTMLHeadingElement>(null);
+  const focusBatch = useRef(false);
+
+  // Move focus once the batch is on the page. Waiting one animation frame instead could run before
+  // React had drawn it on a busy computer, and focus stayed where it was.
+  useEffect(() => {
+    if (!open || !focusBatch.current) return;
+    focusBatch.current = false;
+    batchHeading.current?.focus();
+  }, [open]);
 
   const refreshList = useCallback(async () => {
     try {
@@ -183,8 +192,9 @@ function SignedIn(props: {
     async (id: string, focus = true) => {
       clearError();
       try {
-        setOpen(await clientApi.batch(token, id));
-        if (focus) requestAnimationFrame(() => batchHeading.current?.focus());
+        const next = await clientApi.batch(token, id);
+        focusBatch.current = focus;
+        setOpen(next);
       } catch (e) {
         onError(e);
       }

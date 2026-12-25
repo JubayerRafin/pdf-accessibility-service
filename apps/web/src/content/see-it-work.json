@@ -1,0 +1,2086 @@
+{
+ "files": [
+  {
+   "slug": "agenda-december-2026",
+   "source": "https://usgpo.github.io/innovation/resources/CDTF20261203/CDTF-agenda-December-3-2026.pdf",
+   "publisher": "Congressional Data Task Force",
+   "pages": 1,
+   "picture": {
+    "src": "/see-it-work/agenda-december-2026/page.webp",
+    "width": 901,
+    "height": 1165
+   },
+   "pixelsChanged": 0.0,
+   "corrections": [
+    "The date and time became plain text. The engine had made them a second main heading.",
+    "“Legislative Branch Organizations” and “Cross-Organizational Working Groups and Initiatives” became headings of their own. The engine had left each one inside the paragraph below it.",
+    "The document title now says what the file is and its date."
+   ],
+   "before": {
+    "pdf": "/see-it-work/agenda-december-2026/CDTF-agenda-December-3-2026.pdf",
+    "kb": 144,
+    "score": 43,
+    "failedRules": 9,
+    "tagged": false,
+    "language": "",
+    "headings": 0,
+    "lists": 0,
+    "lines": [
+     {
+      "parts": [
+       {
+        "say": "File name"
+       },
+       {
+        "text": "CDTF-agenda-December-3-2026.pdf"
+       }
+      ],
+      "box": [],
+      "at": 0.0
+     },
+     {
+      "parts": [
+       {
+        "text": "CONGRESSIONAL DATA TASK FORCE"
+       }
+      ],
+      "box": [
+       10.59,
+       9.39,
+       29.38,
+       1.52
+      ],
+      "at": 6.91
+     },
+     {
+      "parts": [
+       {
+        "text": "PUBLIC MEETING"
+       }
+      ],
+      "box": [
+       10.59,
+       11.24,
+       13.92,
+       1.52
+      ],
+      "at": 9.0
+     },
+     {
+      "parts": [
+       {
+        "text": "THURSDAY, DECEMBER 3, 2026"
+       }
+      ],
+      "box": [
+       10.59,
+       14.94,
+       25.34,
+       1.52
+      ],
+      "at": 10.28
+     },
+     {
+      "parts": [
+       {
+        "text": "2:00 P.M. – 4:00 P.M. ET"
+       }
+      ],
+      "box": [
+       10.59,
+       16.8,
+       19.78,
+       1.52
+      ],
+      "at": 13.4
+     },
+     {
+      "parts": [
+       {
+        "text": "Agenda"
+       }
+      ],
+      "box": [
+       10.59,
+       20.32,
+       5.67,
+       1.39
+      ],
+      "at": 15.83
+     },
+     {
+      "parts": [
+       {
+        "text": "1. Welcome and Opening Remarks"
+       }
+      ],
+      "box": [
+       13.53,
+       22.01,
+       26.34,
+       1.39
+      ],
+      "at": 16.96
+     },
+     {
+      "parts": [
+       {
+        "text": "2. LegislaƟve Branch OrganizaƟonal Updates and Working Group Reports"
+       }
+      ],
+      "box": [
+       13.53,
+       23.71,
+       54.43,
+       1.39
+      ],
+      "at": 19.26
+     },
+     {
+      "parts": [
+       {
+        "text": "3. Updates from Civil Society OrganizaƟons and Other ParƟcipants"
+       }
+      ],
+      "box": [
+       13.53,
+       25.41,
+       49.39,
+       1.39
+      ],
+      "at": 25.86
+     },
+     {
+      "parts": [
+       {
+        "text": "4. LegislaƟve Branch OrganizaƟonal Updates and Working Group Reports (ConƟnued)"
+       }
+      ],
+      "box": [
+       13.53,
+       27.1,
+       63.51,
+       1.39
+      ],
+      "at": 31.94
+     },
+     {
+      "parts": [
+       {
+        "text": "5. Closing Remarks"
+       }
+      ],
+      "box": [
+       13.53,
+       28.79,
+       14.88,
+       1.39
+      ],
+      "at": 39.85
+     },
+     {
+      "parts": [
+       {
+        "text": "LegislaƟve Branch OrganizaƟons"
+       }
+      ],
+      "box": [
+       10.59,
+       32.19,
+       24.14,
+       1.39
+      ],
+      "at": 41.6
+     },
+     {
+      "parts": [
+       {
+        "text": "Updates may be provided by representaƟves of LegislaƟve Branch organizaƟons, including:"
+       }
+      ],
+      "box": [
+       10.59,
+       33.88,
+       66.34,
+       1.39
+      ],
+      "at": 45.31
+     },
+     {
+      "parts": [
+       {
+        "text": "U.S. House of RepresentaƟves (Office of the Clerk, Office of the Chief AdministraƟve Officer, others)"
+       }
+      ],
+      "box": [
+       13.53,
+       35.34,
+       75.6,
+       1.62
+      ],
+      "at": 53.35
+     },
+     {
+      "parts": [
+       {
+        "text": "U.S. Senate (Office of the Secretary, others)"
+       }
+      ],
+      "box": [
+       13.53,
+       37.04,
+       34.67,
+       1.62
+      ],
+      "at": 60.86
+     },
+     {
+      "parts": [
+       {
+        "text": "Government Publishing Office"
+       }
+      ],
+      "box": [
+       13.53,
+       38.74,
+       24.77,
+       1.62
+      ],
+      "at": 63.85
+     },
+     {
+      "parts": [
+       {
+        "text": "Library of Congress"
+       }
+      ],
+      "box": [
+       13.53,
+       40.43,
+       16.91,
+       1.62
+      ],
+      "at": 65.66
+     },
+     {
+      "parts": [
+       {
+        "text": "Congressional Budget Office"
+       }
+      ],
+      "box": [
+       13.53,
+       42.13,
+       23.45,
+       1.62
+      ],
+      "at": 67.29
+     },
+     {
+      "parts": [
+       {
+        "text": "Government Accountability Office"
+       }
+      ],
+      "box": [
+       13.53,
+       43.82,
+       27.74,
+       1.62
+      ],
+      "at": 69.12
+     },
+     {
+      "parts": [
+       {
+        "text": "Cross-OrganizaƟonal Working Groups and IniƟaƟves"
+       }
+      ],
+      "box": [
+       10.59,
+       47.45,
+       38.98,
+       1.39
+      ],
+      "at": 71.3
+     },
+     {
+      "parts": [
+       {
+        "text": "OrganizaƟonal updates may include reports on formal, informal, and ad hoc collaboraƟve efforts, including:"
+       }
+      ],
+      "box": [
+       10.59,
+       49.14,
+       78.41,
+       1.39
+      ],
+      "at": 76.48
+     },
+     {
+      "parts": [
+       {
+        "text": "LegislaƟve Branch XML Technical Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       50.55,
+       38.53,
+       1.74
+      ],
+      "at": 85.14
+     },
+     {
+      "parts": [
+       {
+        "text": "LegislaƟve Branch-wide Online Staff Directory Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       52.37,
+       47.88,
+       1.62
+      ],
+      "at": 89.19
+     },
+     {
+      "parts": [
+       {
+        "text": "Congressional Video PreservaƟon and Access Technical Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       54.07,
+       54.68,
+       1.62
+      ],
+      "at": 93.67
+     },
+     {
+      "parts": [
+       {
+        "text": "LegislaƟve Branch Data Interchange Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       55.77,
+       40.64,
+       1.62
+      ],
+      "at": 98.62
+     },
+     {
+      "parts": [
+       {
+        "text": "Congressional Document DigiƟzaƟon Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       57.46,
+       41.41,
+       1.62
+      ],
+      "at": 102.51
+     },
+     {
+      "parts": [
+       {
+        "text": "If you have an item you would like to see on a future agenda, please email the Congressional Data Task"
+       }
+      ],
+      "box": [
+       10.59,
+       62.78,
+       74.87,
+       1.39
+      ],
+      "at": 106.84
+     },
+     {
+      "parts": [
+       {
+        "text": "Force at DataTaskForce@mail.house.gov."
+       }
+      ],
+      "box": [
+       10.59,
+       64.48,
+       30.27,
+       1.39
+      ],
+      "at": 112.47
+     }
+    ],
+    "audio": {
+     "src": "/see-it-work/agenda-december-2026/before.mp3",
+     "seconds": 115.7
+    }
+   },
+   "after": {
+    "pdf": "/see-it-work/agenda-december-2026/CDTF-agenda-December-3-2026-fixed.pdf",
+    "kb": 150,
+    "score": 100,
+    "failedRules": 0,
+    "tagged": true,
+    "language": "en",
+    "headings": 4,
+    "lists": 3,
+    "lines": [
+     {
+      "parts": [
+       {
+        "say": "Title"
+       },
+       {
+        "text": "Congressional Data Task Force public meeting agenda, December 3, 2026"
+       }
+      ],
+      "box": [],
+      "at": 0.0
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 1"
+       },
+       {
+        "text": "CONGRESSIONAL DATA TASK FORCE PUBLIC MEETING"
+       }
+      ],
+      "box": [
+       10.59,
+       9.39,
+       29.82,
+       3.36
+      ],
+      "at": 6.66
+     },
+     {
+      "parts": [
+       {
+        "text": "THURSDAY, DECEMBER 3, 2026 2:00 P.M. – 4:00 P.M. ET"
+       }
+      ],
+      "box": [
+       10.59,
+       14.94,
+       25.78,
+       3.37
+      ],
+      "at": 10.69
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 2"
+       },
+       {
+        "text": "Agenda"
+       }
+      ],
+      "box": [
+       10.59,
+       20.32,
+       6.07,
+       1.39
+      ],
+      "at": 15.85
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 5 items"
+       },
+       {
+        "text": "1. Welcome and Opening Remarks"
+       }
+      ],
+      "box": [
+       13.53,
+       21.96,
+       26.74,
+       1.44
+      ],
+      "at": 17.92
+     },
+     {
+      "parts": [
+       {
+        "text": "2. Legislative Branch Organizational Updates and Working Group Reports"
+       }
+      ],
+      "box": [
+       13.53,
+       23.66,
+       54.83,
+       1.44
+      ],
+      "at": 21.85
+     },
+     {
+      "parts": [
+       {
+        "text": "3. Updates from Civil Society Organizations and Other Participants"
+       }
+      ],
+      "box": [
+       13.53,
+       25.35,
+       49.81,
+       1.44
+      ],
+      "at": 26.56
+     },
+     {
+      "parts": [
+       {
+        "text": "4. Legislative Branch Organizational Updates and Working Group Reports (Continued)"
+       }
+      ],
+      "box": [
+       13.53,
+       27.04,
+       63.92,
+       1.44
+      ],
+      "at": 31.19
+     },
+     {
+      "parts": [
+       {
+        "text": "5. Closing Remarks"
+       }
+      ],
+      "box": [
+       13.53,
+       28.74,
+       15.29,
+       1.44
+      ],
+      "at": 36.78
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 2"
+       },
+       {
+        "text": "Legislative Branch Organizations"
+       }
+      ],
+      "box": [
+       10.59,
+       32.19,
+       24.55,
+       1.39
+      ],
+      "at": 38.53
+     },
+     {
+      "parts": [
+       {
+        "text": "Updates may be provided by representatives of Legislative Branch organizations, including:"
+       }
+      ],
+      "box": [
+       10.59,
+       33.88,
+       66.76,
+       1.39
+      ],
+      "at": 42.11
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 6 items"
+       },
+       {
+        "text": "• U.S. House of Representatives (Office of the Clerk, Office of the Chief Administrative Officer, others)"
+       }
+      ],
+      "box": [
+       13.53,
+       35.57,
+       76.0,
+       1.39
+      ],
+      "at": 47.68
+     },
+     {
+      "parts": [
+       {
+        "text": "• U.S. Senate (Office of the Secretary, others)"
+       }
+      ],
+      "box": [
+       13.53,
+       37.27,
+       35.07,
+       1.39
+      ],
+      "at": 56.0
+     },
+     {
+      "parts": [
+       {
+        "text": "• Government Publishing Office"
+       }
+      ],
+      "box": [
+       13.53,
+       38.97,
+       25.18,
+       1.39
+      ],
+      "at": 59.31
+     },
+     {
+      "parts": [
+       {
+        "text": "• Library of Congress"
+       }
+      ],
+      "box": [
+       13.53,
+       40.66,
+       17.31,
+       1.39
+      ],
+      "at": 61.55
+     },
+     {
+      "parts": [
+       {
+        "text": "• Congressional Budget Office"
+       }
+      ],
+      "box": [
+       13.53,
+       42.36,
+       23.86,
+       1.39
+      ],
+      "at": 63.53
+     },
+     {
+      "parts": [
+       {
+        "text": "• Government Accountability Office"
+       }
+      ],
+      "box": [
+       13.53,
+       44.05,
+       28.15,
+       1.39
+      ],
+      "at": 65.73
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 2"
+       },
+       {
+        "text": "Cross-Organizational Working Groups and Initiatives"
+       }
+      ],
+      "box": [
+       10.59,
+       47.45,
+       39.39,
+       1.39
+      ],
+      "at": 68.25
+     },
+     {
+      "parts": [
+       {
+        "text": "Organizational updates may include reports on formal, informal, and ad hoc collaborative efforts, including:"
+       }
+      ],
+      "box": [
+       10.59,
+       49.14,
+       78.82,
+       1.39
+      ],
+      "at": 72.62
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 5 items"
+       },
+       {
+        "text": "• Legislative Branch XML Technical Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       50.85,
+       38.95,
+       1.44
+      ],
+      "at": 79.51
+     },
+     {
+      "parts": [
+       {
+        "text": "• Legislative Branch-wide Online Staff Directory Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       52.6,
+       48.29,
+       1.39
+      ],
+      "at": 85.1
+     },
+     {
+      "parts": [
+       {
+        "text": "• Congressional Video Preservation and Access Technical Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       54.3,
+       55.08,
+       1.39
+      ],
+      "at": 89.24
+     },
+     {
+      "parts": [
+       {
+        "text": "• Legislative Branch Data Interchange Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       56.0,
+       41.06,
+       1.39
+      ],
+      "at": 93.87
+     },
+     {
+      "parts": [
+       {
+        "text": "• Congressional Document Digitization Working Group"
+       }
+      ],
+      "box": [
+       13.53,
+       57.7,
+       41.82,
+       1.39
+      ],
+      "at": 97.43
+     },
+     {
+      "parts": [
+       {
+        "text": "If you have an item you would like to see on a future agenda, please email the Congressional Data Task Force at DataTaskForce@mail.house.gov."
+       }
+      ],
+      "box": [
+       10.59,
+       62.78,
+       75.27,
+       3.08
+      ],
+      "at": 100.89
+     }
+    ],
+    "audio": {
+     "src": "/see-it-work/agenda-december-2026/after.mp3",
+     "seconds": 110.0
+    }
+   }
+  },
+  {
+   "slug": "agenda-march-2024",
+   "source": "https://usgpo.github.io/innovation/resources/CDTF20240319/Agenda-03-19-2024.pdf",
+   "publisher": "Congressional Data Task Force",
+   "pages": 1,
+   "picture": {
+    "src": "/see-it-work/agenda-march-2024/page.webp",
+    "width": 901,
+    "height": 1165
+   },
+   "pixelsChanged": 0.0,
+   "corrections": [
+    "“Congressional Data Task Force” and “Agenda” became headings. The engine found none.",
+    "Items a to e became lists inside items 4 and 5. The engine had made one flat list.",
+    "The document title now says what the file is and its date."
+   ],
+   "before": {
+    "pdf": "/see-it-work/agenda-march-2024/Agenda-03-19-2024.pdf",
+    "kb": 160,
+    "score": 41,
+    "failedRules": 6,
+    "tagged": false,
+    "language": "",
+    "headings": 0,
+    "lists": 0,
+    "lines": [
+     {
+      "parts": [
+       {
+        "say": "File name"
+       },
+       {
+        "text": "Agenda-03-19-2024.pdf"
+       }
+      ],
+      "box": [],
+      "at": 0.0
+     },
+     {
+      "parts": [
+       {
+        "text": "Congressional Data Task Force"
+       }
+      ],
+      "box": [
+       37.45,
+       9.09,
+       25.09,
+       1.7
+      ],
+      "at": 6.17
+     },
+     {
+      "parts": [
+       {
+        "text": "Tuesday, March 19, 2024"
+       }
+      ],
+      "box": [
+       40.16,
+       10.79,
+       19.69,
+       1.7
+      ],
+      "at": 8.26
+     },
+     {
+      "parts": [
+       {
+        "text": "2:00 pm to 3:45 pm"
+       }
+      ],
+      "box": [
+       42.35,
+       12.48,
+       15.28,
+       1.7
+      ],
+      "at": 11.41
+     },
+     {
+      "parts": [
+       {
+        "text": "Agenda"
+       }
+      ],
+      "box": [
+       46.94,
+       17.01,
+       6.13,
+       1.7
+      ],
+      "at": 14.14
+     },
+     {
+      "parts": [
+       {
+        "text": "1. Welcome/Background/Updates"
+       }
+      ],
+      "box": [
+       14.71,
+       19.86,
+       27.41,
+       1.7
+      ],
+      "at": 15.27
+     },
+     {
+      "parts": [
+       {
+        "text": "2. Report on Data Governance"
+       }
+      ],
+      "box": [
+       14.71,
+       21.68,
+       24.34,
+       1.7
+      ],
+      "at": 18.24
+     },
+     {
+      "parts": [
+       {
+        "text": "3. Reports/Updates from Civil Society organization(s)"
+       }
+      ],
+      "box": [
+       14.71,
+       23.51,
+       41.82,
+       1.7
+      ],
+      "at": 20.37
+     },
+     {
+      "parts": [
+       {
+        "text": "4. Reports from the Task Force’s Working Groups"
+       }
+      ],
+      "box": [
+       14.71,
+       25.35,
+       38.44,
+       1.7
+      ],
+      "at": 24.85
+     },
+     {
+      "parts": [
+       {
+        "text": "a. the Legislative Branch XML Technical Working Group"
+       }
+      ],
+      "box": [
+       20.59,
+       27.18,
+       43.18,
+       1.7
+      ],
+      "at": 27.86
+     },
+     {
+      "parts": [
+       {
+        "text": "b. the working group on a legislative branch-wide Online Staff Directory"
+       }
+      ],
+      "box": [
+       20.59,
+       29.0,
+       55.51,
+       1.7
+      ],
+      "at": 31.87
+     },
+     {
+      "parts": [
+       {
+        "text": "c. the Congressional Video Preservation and Access Technical Working Group"
+       }
+      ],
+      "box": [
+       20.59,
+       30.83,
+       60.86,
+       1.7
+      ],
+      "at": 36.59
+     },
+     {
+      "parts": [
+       {
+        "text": "d. the working group on Digitization of Congressional Documents"
+       }
+      ],
+      "box": [
+       20.59,
+       32.66,
+       50.98,
+       1.7
+      ],
+      "at": 41.32
+     },
+     {
+      "parts": [
+       {
+        "text": "e. the Legislative Branch Data Interchange Working Group"
+       }
+      ],
+      "box": [
+       20.59,
+       34.5,
+       45.42,
+       1.7
+      ],
+      "at": 45.67
+     },
+     {
+      "parts": [
+       {
+        "text": "5. Organizational Updates"
+       }
+      ],
+      "box": [
+       14.71,
+       38.15,
+       21.15,
+       1.7
+      ],
+      "at": 49.34
+     },
+     {
+      "parts": [
+       {
+        "text": "a. Senate (Secretary’s Office)"
+       }
+      ],
+      "box": [
+       20.59,
+       39.98,
+       23.5,
+       1.7
+      ],
+      "at": 51.56
+     },
+     {
+      "parts": [
+       {
+        "text": "b. House (Clerk’s Office/CAO’s Office)"
+       }
+      ],
+      "box": [
+       20.59,
+       41.82,
+       30.37,
+       1.7
+      ],
+      "at": 53.72
+     },
+     {
+      "parts": [
+       {
+        "text": "c. Congressional Budget Office"
+       }
+      ],
+      "box": [
+       20.59,
+       43.63,
+       25.06,
+       1.7
+      ],
+      "at": 56.9
+     },
+     {
+      "parts": [
+       {
+        "text": "d. Government Publishing Office"
+       }
+      ],
+      "box": [
+       20.59,
+       45.47,
+       26.05,
+       1.7
+      ],
+      "at": 59.09
+     },
+     {
+      "parts": [
+       {
+        "text": "e. Library of Congress"
+       }
+      ],
+      "box": [
+       20.59,
+       47.3,
+       17.84,
+       1.7
+      ],
+      "at": 61.29
+     },
+     {
+      "parts": [
+       {
+        "text": "6. Closing"
+       }
+      ],
+      "box": [
+       14.71,
+       49.13,
+       8.81,
+       1.7
+      ],
+      "at": 63.04
+     },
+     {
+      "parts": [
+       {
+        "text": "Time for questions and answers (Q&A) will be distributed throughout the meeting."
+       }
+      ],
+      "box": [
+       18.8,
+       51.97,
+       62.37,
+       1.7
+      ],
+      "at": 64.45
+     }
+    ],
+    "audio": {
+     "src": "/see-it-work/agenda-march-2024/before.mp3",
+     "seconds": 69.4
+    }
+   },
+   "after": {
+    "pdf": "/see-it-work/agenda-march-2024/Agenda-03-19-2024-fixed.pdf",
+    "kb": 165,
+    "score": 100,
+    "failedRules": 0,
+    "tagged": true,
+    "language": "en",
+    "headings": 2,
+    "lists": 3,
+    "lines": [
+     {
+      "parts": [
+       {
+        "say": "Title"
+       },
+       {
+        "text": "Congressional Data Task Force agenda, March 19, 2024"
+       }
+      ],
+      "box": [],
+      "at": 0.0
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 1"
+       },
+       {
+        "text": "Congressional Data Task Force"
+       }
+      ],
+      "box": [
+       37.45,
+       9.39,
+       25.43,
+       1.39
+      ],
+      "at": 5.65
+     },
+     {
+      "parts": [
+       {
+        "text": "Tuesday, March 19, 2024"
+       }
+      ],
+      "box": [
+       40.16,
+       11.09,
+       20.03,
+       1.39
+      ],
+      "at": 8.83
+     },
+     {
+      "parts": [
+       {
+        "text": "2:00 pm to 3:45 pm"
+       }
+      ],
+      "box": [
+       42.35,
+       12.79,
+       15.63,
+       1.39
+      ],
+      "at": 11.99
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 2"
+       },
+       {
+        "text": "Agenda"
+       }
+      ],
+      "box": [
+       46.94,
+       17.32,
+       6.48,
+       1.39
+      ],
+      "at": 14.72
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 6 items"
+       },
+       {
+        "text": "1. Welcome/Background/Updates"
+       }
+      ],
+      "box": [
+       14.71,
+       20.07,
+       27.77,
+       1.49
+      ],
+      "at": 16.79
+     },
+     {
+      "parts": [
+       {
+        "text": "2. Report on Data Governance"
+       }
+      ],
+      "box": [
+       14.71,
+       21.89,
+       24.69,
+       1.49
+      ],
+      "at": 21.44
+     },
+     {
+      "parts": [
+       {
+        "text": "3. Reports/Updates from Civil Society organization(s)"
+       }
+      ],
+      "box": [
+       14.71,
+       23.72,
+       42.55,
+       1.49
+      ],
+      "at": 23.57
+     },
+     {
+      "parts": [
+       {
+        "text": "4. Reports from the Task Force’s Working Groups"
+       }
+      ],
+      "box": [
+       14.71,
+       25.55,
+       39.17,
+       1.49
+      ],
+      "at": 28.05
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 5 items"
+       },
+       {
+        "text": "a. the Legislative Branch XML Technical Working Group"
+       }
+      ],
+      "box": [
+       20.59,
+       27.39,
+       43.54,
+       1.49
+      ],
+      "at": 31.06
+     },
+     {
+      "parts": [
+       {
+        "text": "b. the working group on a legislative branch-wide Online Staff Directory"
+       }
+      ],
+      "box": [
+       20.59,
+       29.21,
+       56.26,
+       1.49
+      ],
+      "at": 36.57
+     },
+     {
+      "parts": [
+       {
+        "text": "c. the Congressional Video Preservation and Access Technical Working Group"
+       }
+      ],
+      "box": [
+       20.59,
+       31.04,
+       61.59,
+       1.49
+      ],
+      "at": 41.28
+     },
+     {
+      "parts": [
+       {
+        "text": "d. the working group on Digitization of Congressional Documents"
+       }
+      ],
+      "box": [
+       20.59,
+       32.87,
+       51.7,
+       1.49
+      ],
+      "at": 46.02
+     },
+     {
+      "parts": [
+       {
+        "text": "e. the Legislative Branch Data Interchange Working Group"
+       }
+      ],
+      "box": [
+       20.59,
+       34.71,
+       45.79,
+       1.49
+      ],
+      "at": 50.37
+     },
+     {
+      "parts": [
+       {
+        "text": "5. Organizational Updates"
+       }
+      ],
+      "box": [
+       14.71,
+       38.36,
+       21.5,
+       1.49
+      ],
+      "at": 54.04
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 5 items"
+       },
+       {
+        "text": "a. Senate (Secretary’s Office)"
+       }
+      ],
+      "box": [
+       20.59,
+       40.19,
+       23.87,
+       1.49
+      ],
+      "at": 56.26
+     },
+     {
+      "parts": [
+       {
+        "text": "b. House (Clerk’s Office/CAO’s Office)"
+       }
+      ],
+      "box": [
+       20.59,
+       42.02,
+       30.74,
+       1.49
+      ],
+      "at": 59.93
+     },
+     {
+      "parts": [
+       {
+        "text": "c. Congressional Budget Office"
+       }
+      ],
+      "box": [
+       20.59,
+       43.84,
+       25.42,
+       1.49
+      ],
+      "at": 63.1
+     },
+     {
+      "parts": [
+       {
+        "text": "d. Government Publishing Office"
+       }
+      ],
+      "box": [
+       20.59,
+       45.67,
+       26.42,
+       1.49
+      ],
+      "at": 65.3
+     },
+     {
+      "parts": [
+       {
+        "text": "e. Library of Congress"
+       }
+      ],
+      "box": [
+       20.59,
+       47.51,
+       18.19,
+       1.49
+      ],
+      "at": 67.5
+     },
+     {
+      "parts": [
+       {
+        "text": "6. Closing"
+       }
+      ],
+      "box": [
+       14.71,
+       49.34,
+       9.17,
+       1.49
+      ],
+      "at": 69.25
+     },
+     {
+      "parts": [
+       {
+        "text": "Time for questions and answers (Q&A) will be distributed throughout the meeting."
+       }
+      ],
+      "box": [
+       18.8,
+       52.27,
+       62.7,
+       1.39
+      ],
+      "at": 70.66
+     }
+    ],
+    "audio": {
+     "src": "/see-it-work/agenda-march-2024/after.mp3",
+     "seconds": 75.6
+    }
+   }
+  },
+  {
+   "slug": "report-excerpt",
+   "source": "https://usgpo.github.io/innovation/resources/CDTF20231219/Excerpt-DataGovernance.pdf",
+   "publisher": "Congressional Data Task Force",
+   "pages": 2,
+   "picture": {
+    "src": "/see-it-work/report-excerpt/page.webp",
+    "width": 901,
+    "height": 1165
+   },
+   "pixelsChanged": 0.0,
+   "corrections": [
+    "The title at the top became the main heading, and the section heading moved one level below it. The engine had made the section the main heading.",
+    "A list item cut in two by the page break is one item again."
+   ],
+   "before": {
+    "pdf": "/see-it-work/report-excerpt/Excerpt-DataGovernance.pdf",
+    "kb": 197,
+    "score": 86,
+    "failedRules": 9,
+    "tagged": true,
+    "language": "",
+    "headings": 1,
+    "lists": 3,
+    "lines": [
+     {
+      "parts": [
+       {
+        "say": "Title"
+       },
+       {
+        "text": "CDTF Data Governance Recommendation Excerpt"
+       }
+      ],
+      "box": [],
+      "at": 0.0
+     },
+     {
+      "parts": [
+       {
+        "text": "Recommendation C from the Congressional Data Task Force Report about House Information Websites Submitted to the Committee on Appropriations on June 30, 2023"
+       }
+      ],
+      "box": [
+       11.76,
+       9.48,
+       73.35,
+       3.39
+      ],
+      "at": 4.01
+     },
+     {
+      "parts": [
+       {
+        "say": "Blank"
+       }
+      ],
+      "box": [
+       11.76,
+       14.23,
+       0.45,
+       1.39
+      ],
+      "at": 15.1
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 3"
+       },
+       {
+        "text": "C. Support improvements related to data modernization and data exchange"
+       }
+      ],
+      "box": [
+       11.76,
+       16.93,
+       56.72,
+       1.49
+      ],
+      "at": 16.09
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 3"
+       },
+       {
+        "say": "Blank"
+       }
+      ],
+      "box": [
+       14.71,
+       18.64,
+       0.45,
+       1.39
+      ],
+      "at": 22.42
+     },
+     {
+      "parts": [
+       {
+        "text": "The legislative process is complex and complicated; however, strategies around centralized data sources make it easier for website managers from the legislative branch to tell the story of Congress and make information available to Members, staff, and the public."
+       }
+      ],
+      "box": [
+       11.76,
+       20.34,
+       75.4,
+       4.85
+      ],
+      "at": 24.38
+     },
+     {
+      "parts": [
+       {
+        "text": "The legislative process is a paper-driven one, and our collective challenge is to continue to build a digital layer to centuries-old print-based lawmaking processes. Legislative branch organizations working together as the Congressional Data Task Force have made great progress, but collectively and individually we have more work to do in building and distributing congressional data. Several of our successes are documented in our reports, highlighted in our meetings, and included in the Congress.gov report prepared in response to the directives included in House Report 117-389 and the Joint Explanatory Statement accompanying the Consolidated Appropriations Act, 2023."
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "1"
+       }
+      ],
+      "box": [
+       11.76,
+       26.52,
+       76.18,
+       11.74
+      ],
+      "at": 40.87
+     },
+     {
+      "parts": [
+       {
+        "say": "Blank"
+       }
+      ],
+      "box": [
+       11.76,
+       81.9,
+       0.33,
+       1.14
+      ],
+      "at": 84.74
+     },
+     {
+      "parts": [
+       {
+        "text": "1 For presentation slides, videos, and notes from Congressional Data Task Force meetings, see"
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "https://usgpo.github.io/innovation/events/"
+       },
+       {
+        "text": "."
+       }
+      ],
+      "box": [
+       11.76,
+       83.24,
+       55.69,
+       2.55
+      ],
+      "at": 85.72
+     },
+     {
+      "parts": [
+       {
+        "text": "Again, more work is needed, and we suggest the House:"
+       }
+      ],
+      "box": [
+       11.76,
+       39.6,
+       40.82,
+       1.39
+      ],
+      "at": 99.01
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 3 items"
+       },
+       {
+        "text": "• Adopt a federated data governance framework. Like the agreements used by the Legislative Branch XML Technical Working Group to manage and approve changes to the XML schemas, the House needs a more formal framework related to data governance."
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "2"
+       },
+       {
+        "text": "A federated data governance framework would continue to support key principles of the Task Force, such as accountability, transparency, data standards, and best practices. It would also assist all staff managing data across the House by encouraging best practices and providing tools and resources;"
+       }
+      ],
+      "box": [
+       14.71,
+       42.29,
+       73.53,
+       10.04
+      ],
+      "at": 102.21
+     },
+     {
+      "parts": [
+       {
+        "text": "• Adopt strategies that continue to support the existing publishing streams and organizational responsibilities related to House data as it flows to Congress.gov and GovInfo. For instance, not all business units across the House should have to manage publicly available APIs (application programming interfaces) and API public key infrastructure. For publicly available APIs, the House should evaluate the feasibility of using existing API functionality provided by GPO given they fall within the scope of publishing. For internal data exchange across House and legislative branch organizations, data sources managed internally in the House should be exposed and well documented as that provides more flexibility and interoperability choices among the various systems; and"
+       }
+      ],
+      "box": [
+       14.71,
+       52.62,
+       72.94,
+       15.15
+      ],
+      "at": 137.6
+     },
+     {
+      "parts": [
+       {
+        "text": "• Continue to support current and future initiatives including:"
+       }
+      ],
+      "box": [
+       14.71,
+       68.04,
+       49.39,
+       1.54
+      ],
+      "at": 186.45
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 2 items"
+       },
+       {
+        "text": "− The United States Legislative Markup (USLM) road map included in reports from the Clerk of the House about adopting standardized formats for legislative documents."
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "3"
+       }
+      ],
+      "box": [
+       17.65,
+       69.85,
+       69.67,
+       3.23
+      ],
+      "at": 190.36
+     },
+     {
+      "parts": [
+       {
+        "text": "− Improvements in the data exchange between the Office of the Clerk’s Legislative Information Management System (LIMS) and Congress.gov. Modernizing LIMS includes modernizing"
+       }
+      ],
+      "box": [
+       17.65,
+       73.37,
+       70.9,
+       3.23
+      ],
+      "at": 203.65
+     },
+     {
+      "parts": [
+       {
+        "text": "2 The Legislative Branch XML Working Group updated their guidelines on how they manage the USLM schema, which is outlined in an April 17, 2023, report submitted to the Committee on House Administration and available at"
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "https://usgpo.github.io/innovation/resources/reports/Clerk-QR10-Standardized-Formats.pdf"
+       },
+       {
+        "text": "."
+       }
+      ],
+      "box": [
+       11.76,
+       85.84,
+       72.33,
+       3.87
+      ],
+      "at": 215.21
+     },
+     {
+      "parts": [
+       {
+        "text": "3 See"
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "https://usgpo.github.io/innovation/resources/reports/Clerk-QR10-Standardized-Formats.pdf"
+       },
+       {
+        "text": "."
+       }
+      ],
+      "box": [
+       11.76,
+       89.76,
+       58.01,
+       1.29
+      ],
+      "at": 241.02
+     }
+    ],
+    "audio": {
+     "src": "/see-it-work/report-excerpt/before.mp3",
+     "seconds": 254.6
+    }
+   },
+   "after": {
+    "pdf": "/see-it-work/report-excerpt/Excerpt-DataGovernance-fixed.pdf",
+    "kb": 189,
+    "score": 100,
+    "failedRules": 0,
+    "tagged": true,
+    "language": "en",
+    "headings": 2,
+    "lists": 2,
+    "lines": [
+     {
+      "parts": [
+       {
+        "say": "Title"
+       },
+       {
+        "text": "CDTF Data Governance Recommendation Excerpt"
+       }
+      ],
+      "box": [],
+      "at": 0.0
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 1"
+       },
+       {
+        "text": "Recommendation C from the Congressional Data Task Force Report about House Information Websites Submitted to the Committee on Appropriations on June 30, 2023"
+       }
+      ],
+      "box": [
+       11.76,
+       9.48,
+       73.35,
+       3.39
+      ],
+      "at": 4.01
+     },
+     {
+      "parts": [
+       {
+        "say": "Heading level 2"
+       },
+       {
+        "text": "C. Support improvements related to data modernization and data exchange"
+       }
+      ],
+      "box": [
+       11.76,
+       16.93,
+       56.72,
+       1.49
+      ],
+      "at": 16.41
+     },
+     {
+      "parts": [
+       {
+        "text": "The legislative process is complex and complicated; however, strategies around centralized data sources make it easier for website managers from the legislative branch to tell the story of Congress and make information available to Members, staff, and the public."
+       }
+      ],
+      "box": [
+       11.76,
+       20.34,
+       75.4,
+       4.85
+      ],
+      "at": 22.78
+     },
+     {
+      "parts": [
+       {
+        "text": "The legislative process is a paper-driven one, and our collective challenge is to continue to build a digital layer to centuries-old print-based lawmaking processes. Legislative branch organizations working together as the Congressional Data Task Force have made great progress, but collectively and individually we have more work to do in building and distributing congressional data. Several of our successes are documented in our reports, highlighted in our meetings, and included in the Congress.gov report prepared in response to the directives included in House Report 117-389 and the Joint Explanatory Statement accompanying the Consolidated Appropriations Act, 2023."
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "1"
+       }
+      ],
+      "box": [
+       11.76,
+       26.52,
+       76.18,
+       11.74
+      ],
+      "at": 39.27
+     },
+     {
+      "parts": [
+       {
+        "text": "1 For presentation slides, videos, and notes from Congressional Data Task Force meetings, see"
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "https://usgpo.github.io/innovation/events/"
+       },
+       {
+        "text": "."
+       }
+      ],
+      "box": [
+       11.76,
+       83.24,
+       55.69,
+       2.55
+      ],
+      "at": 83.14
+     },
+     {
+      "parts": [
+       {
+        "text": "Again, more work is needed, and we suggest the House:"
+       }
+      ],
+      "box": [
+       11.76,
+       39.6,
+       40.82,
+       1.39
+      ],
+      "at": 96.43
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 3 items"
+       },
+       {
+        "text": "• Adopt a federated data governance framework. Like the agreements used by the Legislative Branch XML Technical Working Group to manage and approve changes to the XML schemas, the House needs a more formal framework related to data governance."
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "2"
+       },
+       {
+        "text": "A federated data governance framework would continue to support key principles of the Task Force, such as accountability, transparency, data standards, and best practices. It would also assist all staff managing data across the House by encouraging best practices and providing tools and resources;"
+       }
+      ],
+      "box": [
+       14.71,
+       42.29,
+       73.53,
+       10.04
+      ],
+      "at": 99.63
+     },
+     {
+      "parts": [
+       {
+        "text": "• Adopt strategies that continue to support the existing publishing streams and organizational responsibilities related to House data as it flows to Congress.gov and GovInfo. For instance, not all business units across the House should have to manage publicly available APIs (application programming interfaces) and API public key infrastructure. For publicly available APIs, the House should evaluate the feasibility of using existing API functionality provided by GPO given they fall within the scope of publishing. For internal data exchange across House and legislative branch organizations, data sources managed internally in the House should be exposed and well documented as that provides more flexibility and interoperability choices among the various systems; and"
+       }
+      ],
+      "box": [
+       14.71,
+       52.62,
+       72.94,
+       15.15
+      ],
+      "at": 135.02
+     },
+     {
+      "parts": [
+       {
+        "text": "• Continue to support current and future initiatives including:"
+       }
+      ],
+      "box": [
+       14.71,
+       68.04,
+       49.39,
+       1.54
+      ],
+      "at": 183.87
+     },
+     {
+      "parts": [
+       {
+        "say": "List with 4 items"
+       },
+       {
+        "text": "− The United States Legislative Markup (USLM) road map included in reports from the Clerk of the House about adopting standardized formats for legislative documents."
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "3"
+       }
+      ],
+      "box": [
+       17.65,
+       69.85,
+       69.67,
+       3.23
+      ],
+      "at": 187.78
+     },
+     {
+      "parts": [
+       {
+        "text": "− Improvements in the data exchange between the Office of the Clerk’s Legislative Information Management System (LIMS) and Congress.gov. Modernizing LIMS includes modernizing"
+       }
+      ],
+      "box": [
+       17.65,
+       73.37,
+       70.9,
+       3.23
+      ],
+      "at": 201.28
+     },
+     {
+      "parts": [
+       {
+        "text": "2 The Legislative Branch XML Working Group updated their guidelines on how they manage the USLM schema, which is outlined in an April 17, 2023, report submitted to the Committee on House Administration and available at"
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "https://usgpo.github.io/innovation/resources/reports/Clerk-QR10-Standardized-Formats.pdf"
+       },
+       {
+        "text": "."
+       }
+      ],
+      "box": [
+       11.76,
+       85.84,
+       72.33,
+       3.87
+      ],
+      "at": 212.84
+     },
+     {
+      "parts": [
+       {
+        "text": "3 See"
+       },
+       {
+        "say": "Link"
+       },
+       {
+        "text": "https://usgpo.github.io/innovation/resources/reports/Clerk-QR10-Standardized-Formats.pdf"
+       },
+       {
+        "text": "."
+       }
+      ],
+      "box": [
+       11.76,
+       89.76,
+       58.01,
+       1.29
+      ],
+      "at": 238.66
+     }
+    ],
+    "audio": {
+     "src": "/see-it-work/report-excerpt/after.mp3",
+     "seconds": 252.2
+    }
+   }
+  }
+ ]
+}

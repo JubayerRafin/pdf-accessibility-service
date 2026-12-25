@@ -13,6 +13,7 @@ test("every page carries the security headers", async ({ request }) => {
     expect(h["content-security-policy"], path).toContain("connect-src 'self';");
     expect(h["x-content-type-options"], path).toBe("nosniff");
     expect(h["referrer-policy"], path).toBe("no-referrer");
+    expect(h["strict-transport-security"], path).toBe("max-age=31536000");
     expect(h["permissions-policy"], path).toContain("camera=()");
     expect(h["x-robots-tag"], path).toBeUndefined();
   }

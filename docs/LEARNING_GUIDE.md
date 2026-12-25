@@ -227,3 +227,22 @@ person decide whether a file is done."
 - **Trade-offs.** The PC must be on, email limits file size, and one person's review time is the bottleneck.
 - **In an interview.** "I reused the production stack with a small override file instead of building a second,
   weaker local mode, because untrusted PDFs need the same sandbox wherever they are opened." See ADR 25.
+
+## The "See it work" page
+
+- **What it does.** `/see-it-work` plays what a screen reader gets from three public PDFs, before and after the
+  fix, and marks each line in a transcript and on the page picture.
+- **Why.** A buyer can hear the difference in a minute, without the engine being online.
+- **Trade-offs.** It uses saved sound files, so it sounds the same on every device but must be made again when a
+  file changes. It is not a recording of a named screen reader, and the page says so.
+- **In an interview.** "The spoken lines come from the file's own tags by fixed rules, the same for both versions,
+  so the demo can't flatter the fix." See [see-it-work.md](see-it-work.md).
+
+## Making the site sell, not just work
+
+- **What it does.** Every guide ends with an offer to do the work, quote emails open with the questions already in
+  them, shared links show a picture, and a wrong address leads back to the checker.
+- **Why.** People from search engines land on a guide, not on the home page, and an empty email costs one more round
+  of questions before a price.
+- **Something learned.** Next.js doesn't pass a layout's share picture down to a page with its own `openGraph` block.
+  A test that fetches every page found it.

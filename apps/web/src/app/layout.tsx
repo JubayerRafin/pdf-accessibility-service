@@ -7,11 +7,14 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Footer } from "@/components/ui/Footer";
 import { Header } from "@/components/ui/Header";
 import { NO_FLASH_SCRIPT } from "@/lib/motion/preference";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL, SHARE_IMAGE } from "@/lib/site";
 
 import { siteFont } from "./fonts";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  openGraph: { type: "website", siteName: SITE_NAME, images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image" },
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description:
     "Check a PDF for common screen reader problems in your browser. 25 automated checks, plain-language fixes, and the file never leaves your device.",

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Estimator } from "@/components/pricing/Estimator";
 import { formatMoney, formatPages, type Pricing } from "@/lib/pricing";
 import { pricingForPage } from "@/lib/pricing-page";
-import { SITE_URL } from "@/lib/site";
+import { freeFileMail, quoteMail, SITE_URL, SHARE_IMAGE } from "@/lib/site";
 
 // Decided at build time from src/content/pricing.ts: the page is a 404 until the owner sets
 // every price and `publish: true` (or PRICING_PREVIEW=1 for a preview). See ADR 20.
@@ -22,7 +22,13 @@ export function generateMetadata(): Metadata {
   return {
     ...base,
     alternates: { canonical: "/pricing" },
-    openGraph: { type: "website", title: "Pricing", description: DESCRIPTION, url: "/pricing" },
+    openGraph: {
+      images: [SHARE_IMAGE],
+      type: "website",
+      title: "Pricing",
+      description: DESCRIPTION,
+      url: "/pricing",
+    },
   };
 }
 
@@ -63,7 +69,6 @@ export default function PricingPage() {
   if (!page) notFound();
   const { mode, pricing: p } = page;
   const fmt = (n: number) => formatMoney(n, p.currency);
-  const mail = (subject: string) => `mailto:${p.contactEmail}?subject=${encodeURIComponent(subject)}`;
   const facts: [string, string][] = [
     ["Ready", p.turnaround],
     ["Minimum order", p.minimumOrder > 0 ? fmt(p.minimumOrder) : "none"],
@@ -123,7 +128,7 @@ export default function PricingPage() {
         <dl className="rise mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line text-sm lg:grid-cols-4">
           {facts.map(([k, v]) => (
             <div key={k} className="bg-surface p-4">
-              <dt className="text-xs text-muted uppercase">{k}</dt>
+              <dt className="text-sm text-muted">{k}</dt>
               <dd className="mt-1 text-base">{v}</dd>
             </div>
           ))}
@@ -135,7 +140,7 @@ export default function PricingPage() {
               <span className="text-muted">, up to {formatPages(p.freeFirstFilePages)}.</span> See the result
               before you pay for anything.
             </p>
-            <a className="btn btn-ghost shrink-0" href={mail("Free first file")}>
+            <a className="btn btn-ghost shrink-0" href={freeFileMail()}>
               Ask for your free file
             </a>
           </div>
@@ -217,7 +222,7 @@ export default function PricingPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3 md:justify-end">
-            <a className="btn btn-primary" href={mail("Quote for fixing PDFs")}>
+            <a className="btn btn-primary" href={quoteMail()}>
               Ask for a quote
             </a>
             <a className="btn btn-ghost" href="/#check">

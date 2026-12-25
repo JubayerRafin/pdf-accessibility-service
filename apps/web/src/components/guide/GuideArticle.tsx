@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Checker } from "@/components/checker/Checker";
+import { ServiceOffer } from "@/components/ui/ServiceOffer";
 import { getGuide, guideJsonLd, guidePath, ldJson, relatedGuides } from "@/lib/guides";
 
 import { Toc } from "./Toc";
@@ -22,10 +23,10 @@ const MONTHS = [
   "December",
 ];
 
-/** "2026-12-20" → "20 December 2026", the same on the server and in every browser. */
+/** "2026-12-20" → "December 20, 2026", the same on the server and in every browser. */
 export function longDate(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
+  return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
 
 export function GuideArticle({
@@ -97,6 +98,7 @@ export function GuideArticle({
           <div className="mt-6">
             <Checker id="guide-check" />
           </div>
+          <ServiceOffer className="mt-12" />
           <div className="guide-body mt-5 space-y-5 leading-relaxed text-muted">
             <h2 id="sources">Sources</h2>
             <ol>

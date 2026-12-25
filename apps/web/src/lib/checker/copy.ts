@@ -20,7 +20,7 @@ export const COPY: Record<CheckId, CheckCopy> = {
     group: "content",
     label: "The text reads as real letters",
     why: "Some PDFs draw letters with fonts that have no map back to real characters. It looks fine on screen, but a screen reader reads out nonsense or nothing.",
-    fix: "Rebuild the character map for the affected fonts, or replace that text with recognised text.",
+    fix: "Rebuild the character map for the affected fonts, or replace that text with recognized text.",
     refs: "PDF/UA 7.21.7",
   },
   title: {
