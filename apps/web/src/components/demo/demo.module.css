@@ -1,0 +1,418 @@
+/* The "See it work" page. Colours are the live site's and are kept here, so the page looks the
+   same whatever theme the rest of the code has. The font is the site's own. */
+.root {
+  --ink: #111;
+  --soft: #4a4a4a;
+  --yellow: #ffd33f;
+  --band: #f3f4ef;
+  --red: #b3261e;
+  background: #fff;
+  color: var(--ink);
+  position: relative;
+  z-index: 0;
+}
+.root :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.wrap {
+  width: 100%;
+  max-width: 74.1rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+.root h1 {
+  font-size: clamp(2.6rem, 7vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  max-width: 13ch;
+}
+.root h2 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.root a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  font-weight: 600;
+}
+
+.hero {
+  background: var(--yellow);
+}
+.heroText {
+  padding-block: clamp(3.5rem, 8vw, 6rem) 7.5rem;
+}
+.heroText p {
+  margin-top: 1.5rem;
+  max-width: 46ch;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+.main {
+  margin-top: -5rem;
+}
+
+/* Pick a file: the card that sits over the yellow edge, as on the home page */
+.files {
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 1.5rem;
+  min-width: 0;
+}
+.files legend {
+  float: left;
+  width: 100%;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+}
+.fileGrid {
+  clear: both;
+  display: grid;
+  gap: 0.75rem;
+}
+.file {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.file input,
+.sides input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file > span {
+  display: block;
+  height: 100%;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+.file strong {
+  display: block;
+  font-size: 1.05rem;
+}
+.file strong + span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+  color: var(--soft);
+}
+.file input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+.file input:checked + span span {
+  color: #e6e6e6;
+}
+.file input:focus-visible + span,
+.sides input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.player {
+  display: grid;
+  gap: 2rem;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+.page {
+  min-width: 0;
+}
+.sheet {
+  position: relative;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+.sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.marker {
+  position: absolute;
+  box-sizing: content-box;
+  margin: -3px;
+  padding: 1px;
+  background: var(--yellow);
+  mix-blend-mode: multiply;
+  outline: 2px solid var(--ink);
+}
+.page figcaption {
+  margin-top: 0.75rem;
+  color: var(--soft);
+}
+.reading {
+  min-width: 0;
+}
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+.sides label {
+  position: relative;
+}
+.sides span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  font-weight: 700;
+  border-radius: 3px;
+}
+.sides input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+.listen {
+  margin-top: 1.25rem;
+  line-height: 1.5;
+  max-width: 60ch;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.play,
+.stop,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.6rem 1.4rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.play,
+.root a.button {
+  background: var(--ink);
+  color: #fff;
+}
+.root a.button {
+  text-decoration: none;
+}
+.play {
+  min-width: 13.5rem;
+}
+.stop {
+  background: #fff;
+}
+.stop[aria-disabled="true"] {
+  color: #666;
+  border-color: #999;
+  cursor: default;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+}
+.failed {
+  margin-top: 1rem;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* The home page's "What a screen reader might say" box, with the real words in it */
+.transcript {
+  margin-top: 1.5rem;
+  border: 2px solid var(--ink);
+}
+.transcript h3 {
+  padding: 0.8rem 1.1rem;
+  border-bottom: 2px solid var(--ink);
+  font-weight: 700;
+}
+.transcript[data-side="before"] h3 {
+  color: var(--red);
+}
+.transcript[data-side="after"] {
+  background: var(--yellow);
+}
+.lines {
+  position: relative;
+  max-height: 26rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.6rem;
+}
+.root .lines:focus-visible {
+  outline-offset: -5px;
+}
+.lines li {
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lines li[data-current] {
+  background: var(--ink);
+  color: #fff;
+}
+.say {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.key {
+  margin-top: 0.75rem;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.details {
+  display: grid;
+  gap: 3rem;
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+  border-top: 2px solid var(--ink);
+}
+.details table {
+  width: 100%;
+  margin-top: 1.25rem;
+  border-collapse: collapse;
+}
+.details th,
+.details td {
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  border-bottom: 2px solid var(--ink);
+  text-align: left;
+  vertical-align: top;
+}
+.details tbody th {
+  font-weight: 400;
+}
+.details td {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.downloads {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+}
+.downloads a {
+  display: inline-block;
+  padding-block: 0.6rem;
+}
+.downloads span {
+  color: var(--soft);
+}
+.details p,
+.corrections {
+  margin-top: 1rem;
+  line-height: 1.55;
+  max-width: 60ch;
+}
+.corrections {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.corrections li + li {
+  margin-top: 0.6rem;
+}
+.status {
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--ink);
+}
+
+.band {
+  background: var(--band);
+}
+.how {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(3rem, 7vw, 5rem);
+}
+.how p {
+  line-height: 1.6;
+  max-width: 62ch;
+}
+.how p + p {
+  margin-top: 1rem;
+}
+.send {
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+}
+.send p {
+  margin-top: 1rem;
+  line-height: 1.55;
+  max-width: 56ch;
+}
+.sendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .files {
+    padding: 2rem 2.25rem;
+  }
+  .fileGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (min-width: 62rem) {
+  .player {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 3.5rem;
+    align-items: start;
+  }
+  /* on a phone the controls come first; here the page sits on the left */
+  .page {
+    order: -1;
+    position: sticky;
+    top: 5.5rem;
+  }
+  .details,
+  .how {
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
+  }
+}
+@media (forced-colors: active) {
+  .file input:checked + span,
+  .sides input:checked + span,
+  .lines li[data-current] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

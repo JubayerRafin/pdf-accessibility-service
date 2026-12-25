@@ -7,6 +7,7 @@ import { absolute } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absolute("/"), changeFrequency: "monthly", priority: 1 },
+    { url: absolute("/see-it-work"), changeFrequency: "monthly", priority: 0.9 },
     { url: absolute("/guides"), changeFrequency: "monthly", priority: 0.8 },
     // listed only once the owner has set prices and published them (src/content/pricing.ts)
     ...(PRICING_LIVE
