@@ -119,7 +119,8 @@ the same browser tests on the files in Cloudflare's runtime, because the privacy
   at least two blocks and half the height), then rows. The file's own drawing order is a second signal; their
   Kendall tau flags pages for careful review.
 - **Plan** (`plan.py`): one JSON document that Claude, the reviewer and the writer all work on. A reviewer can
-  change roles, levels, order and alt text, never which operators a block owns.
+  change roles, levels, order and alt text, and split a block between two of its lines or join it again. Every
+  operator stays in exactly one block, so no edit can lose content.
 - **Writer** (`writer.py`): only adds BDC/BMC/EMC around existing operators, the tag tree, parent tree, link
   tags (OBJR) and bookmarks. Sequences never straddle a text object, a path or the file's own marked content.
 - **Existing tags** (`tree.py`, `retag.py`): read the author's tree (role map, which element owns which marked
@@ -167,6 +168,14 @@ the same browser tests on the files in Cloudflare's runtime, because the privacy
 - **Review** (`review.py`, `apps/web/src/components/review`): six steps in the PAVE 2.0 order; each edit writes
   the file again from the original and validates it. Approval waits for every picture description. Failed
   runs and files not released are listed too, because their clients were told someone would contact them.
+- **Split** (`split_block` in `review.py`, `SplitBlock.tsx`): a bold line directly above a paragraph of the same
+  size is often read as one block, so the heading is lost, and veraPDF can't see that. The reviewer picks the
+  line where the first part ends. The engine reads the lines again from the original and shares out the
+  operators. If one operator draws both sides of the cut, it refuses instead of guessing. "Undo split" joins the
+  parts again. Trade-off: reading the file again takes a few seconds, but it works for files already waiting,
+  and the stored plan stays small.
+  **Say it:** "Automatic rules can't tell that a heading is missing. A person sees it, and one click fixes it
+  without touching how the page looks."
 
 **Say it:** "The engine never redraws anything. It only adds labels around what is already drawn, and it proves
 that with an operator diff and a pixel diff on every page."

@@ -41,6 +41,13 @@ export function allowedRoles(block: Block): Role[] {
   return picture ? ["figure", "artifact"] : ["heading", "paragraph", "list_item", "caption", "artifact"];
 }
 
+/** Whether a part may hold a heading and the text below it: text, and taller than one line. */
+export function mayHoldTwoParts(block: Block): boolean {
+  if (block.table || ["figure", "table", "artifact"].includes(block.role)) return false;
+  const height = block.bbox[3] - block.bbox[1];
+  return !block.font_size || height > 1.6 * block.font_size;
+}
+
 /** Same limits the engine uses: a figure over 40% of the page, or with more than 40 letters in it. */
 export const LARGE_FIGURE_SHARE = 0.4;
 export const FIGURE_TEXT_LIMIT = 40;

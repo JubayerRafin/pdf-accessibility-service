@@ -6,12 +6,14 @@ import { ReviewError, reviewApi } from "@/lib/review/api";
 import { Attention } from "./Attention";
 import { SamePictures, type CopyDescription } from "./SamePictures";
 import { ReadAloud } from "./ReadAloud";
+import { JoinBlock, SplitBlock, roleMenuId, type SplitActions } from "./SplitBlock";
 import { WordReview } from "./WordReview";
 import {
   ROLE_LABEL,
   allowedRoles,
   figureWarnings,
   headingProblems,
+  mayHoldTwoParts,
   move,
   overlayBox,
 } from "@/lib/review/geometry";
@@ -223,6 +225,41 @@ function FileReview(props: {
     }
   };
 
+  const splitActions: SplitActions = {
+    token,
+    jobId: data.job.id,
+    busy,
+    onError: props.onError,
+    split: async (request) => {
+      setBusy(true);
+      try {
+        const fresh = await reviewApi.split(token, data.job.id, request);
+        props.onChange(fresh, `Split in two. The first part is now a ${request.role}.`);
+        return fresh;
+      } catch (e) {
+        props.onError(e);
+        return null;
+      } finally {
+        setBusy(false);
+      }
+    },
+    join: async (block) => {
+      setBusy(true);
+      try {
+        props.onChange(
+          await reviewApi.edit(token, data.job.id, { join: [block] }),
+          "The two parts are one again.",
+        );
+        return true;
+      } catch (e) {
+        props.onError(e);
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+  };
+
   const saveForms = async (edits: FormEdits, message: string) => {
     setBusy(true);
     try {
@@ -368,7 +405,9 @@ function FileReview(props: {
         Step {steps.indexOf(step) + 1}: {step}
       </h3>
       <div className="mt-3" aria-busy={busy}>
-        {step === "Regions" && page && <Regions token={token} id={data.job.id} page={page} save={save} />}
+        {step === "Regions" && page && (
+          <Regions token={token} id={data.job.id} page={page} save={save} split={splitActions} />
+        )}
         {step === "Reading order" && page && (
           <Order key={page.order.join()} token={token} id={data.job.id} page={page} save={save} />
         )}
@@ -415,7 +454,8 @@ function PageImage(props: { token: string; id: string; page: PagePlan; children?
     };
   }, [props.token, props.id, props.page.index]);
   return (
-    <div className="relative w-full max-w-xl overflow-hidden rounded-card border border-line bg-white">
+    // self-start: beside a longer list a grid stretches this frame, and the boxes would leave the picture
+    <div className="relative w-full self-start max-w-xl overflow-hidden rounded-card border border-line bg-white">
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- a blob URL from the engine
         <img src={src} alt={`Page ${props.page.index + 1} of the fixed file`} className="block w-full" />
@@ -427,7 +467,7 @@ function PageImage(props: { token: string; id: string; page: PagePlan; children?
   );
 }
 
-function Regions(props: { token: string; id: string; page: PagePlan; save: Save }) {
+function Regions(props: { token: string; id: string; page: PagePlan; save: Save; split: SplitActions }) {
   const { page } = props;
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -443,7 +483,8 @@ function Regions(props: { token: string; id: string; page: PagePlan; save: Save 
       </PageImage>
       <div>
         <p className="text-sm text-muted">
-          What is each part of the page? Running headers, footers and page numbers should be decoration.
+          What is each part of the page? Running headers, footers and page numbers should be decoration. If a
+          heading is joined to the text below it, choose Split.
         </p>
         <ul className="mt-3 space-y-2">
           {page.blocks.map((b) => (
@@ -455,6 +496,7 @@ function Regions(props: { token: string; id: string; page: PagePlan; save: Save 
                 </span>
                 <select
                   value={b.role}
+                  id={roleMenuId(b.id)}
                   aria-label={`Role of “${(b.text || b.id).slice(0, 40)}”`}
                   onChange={(e) =>
                     void props.save(
@@ -473,6 +515,8 @@ function Regions(props: { token: string; id: string; page: PagePlan; save: Save 
               </label>
               <FigureWarnings block={b} page={page} />
               {b.role === "table" && b.table && <TableHeaders block={b} save={props.save} />}
+              <JoinBlock block={b} actions={props.split} />
+              {mayHoldTwoParts(b) && <SplitBlock block={b} actions={props.split} />}
             </li>
           ))}
         </ul>

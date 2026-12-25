@@ -140,6 +140,23 @@ class ReadAloud(BaseModel):
     tagged: bool
 
 
+class BlockLine(BaseModel):
+    text: str
+    can_split_after: bool
+
+
+class BlockLines(BaseModel):
+    """The lines of one block, for the reviewer to choose where to split it."""
+
+    lines: list[BlockLine]
+
+
+class SplitRequest(BaseModel):
+    block: str = Field(max_length=40)
+    after: int = Field(ge=1, le=10_000)  # the first part ends with this line, counted from 1
+    role: Literal["heading", "paragraph"] = "heading"  # what the first part is
+
+
 class ReviewPayload(BaseModel):
     """Everything the review console shows for one file. Holds text snippets: reviewer only."""
 

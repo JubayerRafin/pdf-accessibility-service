@@ -305,6 +305,84 @@ test("a described picture's words go to the copies the reviewer keeps ticked", a
   });
 });
 
+test("a heading joined to the paragraph below it can be split off, and joined again", async ({ page }) => {
+  const puts: unknown[] = [];
+  const splits: unknown[] = [];
+  const joined = payload();
+  const [plan] = joined.plan.pages;
+  if (!plan) throw new Error("the sample has no page");
+  const whole = block("p1-b2", "paragraph", "Working Groups Updates may include reports.", 640, {
+    bbox: [72, 640, 400, 666],
+    font_size: 11,
+  });
+  plan.blocks[1] = whole;
+  await engine(page, puts, {}, { plan: joined.plan });
+  await page.route(`${ENGINE}/v1/review/jobs/*/blocks/p1-b2/lines`, (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        lines: [
+          { text: "Working Groups", can_split_after: true },
+          { text: "Updates may include reports.", can_split_after: false },
+        ],
+      }),
+    }),
+  );
+  await page.route(`${ENGINE}/v1/review/jobs/*/split`, async (route) => {
+    splits.push(route.request().postDataJSON());
+    const after = structuredClone(joined);
+    const [p] = after.plan.pages;
+    if (!p) throw new Error("the sample has no page");
+    p.blocks.splice(
+      1,
+      1,
+      block("p1-s1", "heading", "Working Groups", 654, { level: 2, split_from: "p1-b2" }),
+      block("p1-b2", "paragraph", "Updates may include reports.", 640),
+    );
+    p.order.splice(1, 0, "p1-s1");
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(after) });
+  });
+  await page.goto("/review");
+  await page.getByLabel("Reviewer token").fill("secret-token");
+  await page.getByRole("button", { name: "Show waiting files" }).click();
+  await page.getByRole("button", { name: /Review file 0f1e2d3c/ }).click();
+
+  await page.getByRole("button", { name: /^Split “Working Groups/ }).click();
+  await expect(page.getByRole("radio", { name: "Working Groups" })).toBeChecked();
+  await expect(page.getByLabel("The first part is a")).toHaveValue("heading");
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole("button", { name: "Split here" }).click();
+  await expect(page.getByLabel("Role of “Working Groups”")).toHaveValue("heading");
+  expect(splits).toEqual([{ block: "p1-b2", after: 1, role: "heading" }]);
+  // the keyboard stays where the reviewer was working
+  await expect(page.getByLabel("Role of “Updates may include reports.”")).toBeFocused();
+
+  await page.getByRole("button", { name: "Undo the split of “Working Groups”" }).click();
+  await expect.poll(() => puts).toEqual([{ join: ["p1-s1"] }]);
+});
+
+test("the boxes stay on the page picture when the list beside it is longer", async ({ page }) => {
+  const data = payload();
+  const [plan] = data.plan.pages;
+  if (!plan) throw new Error("the sample has no page");
+  for (let i = 0; i < 40; i++) {
+    plan.blocks.push(block(`p1-x${i}`, "paragraph", `Line ${i}`, 600 - i * 10));
+    plan.order.push(`p1-x${i}`);
+  }
+  await engine(page, [], {}, { plan: data.plan });
+  await page.goto("/review");
+  await page.getByLabel("Reviewer token").fill("secret-token");
+  await page.getByRole("button", { name: "Show waiting files" }).click();
+  await page.getByRole("button", { name: /Review file 0f1e2d3c/ }).click();
+  const picture = page.getByRole("img", { name: "Page 1 of the fixed file" });
+  await expect(picture).toBeVisible();
+  // the boxes are placed in percentages of the frame, so the frame has to end where the picture ends
+  const gap = await picture.evaluate(
+    (img) => (img.parentElement as HTMLElement).clientHeight - img.getBoundingClientRect().height,
+  );
+  expect(Math.abs(gap)).toBeLessThan(2);
+});
+
 test("a wrong token is explained", async ({ page }) => {
   await engine(page, []);
   await page.goto("/review");
