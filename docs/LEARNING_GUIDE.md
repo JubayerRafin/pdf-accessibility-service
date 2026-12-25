@@ -122,6 +122,13 @@ the same browser tests on the files in Cloudflare's runtime, because the privacy
   read across both columns. Now the page is cut into columns when nothing crosses the gap, the file draws one
   side and then the other, and the two sides don't line up in rows. A schedule with times on the left does line
   up, so it is still read row by row.
+- **Wrapped bullets** (`layout.py`, `_item_goes_on`): some lists have no hanging indent, so an item's second line
+  starts right under its bullet, where a new paragraph would. The line belongs to the item when the sentence is
+  still open and it starts in lower case, or when its first word had no room on the line before.
+- **Spaces that aren't in the file** (`readaloud.py`, `_spaced`): many PDFs hold no space at the end of a line; they
+  only move to the next one. PDF readers work the space out from the letters' positions, so the read-aloud view does
+  the same. It leaves out the space after a hyphen, between Chinese or Japanese lines, and before small raised or
+  lowered letters (H2O). The file itself isn't changed.
 - **Plan** (`plan.py`): one JSON document that Claude, the reviewer and the writer all work on. A reviewer can
   change roles, levels, order and alt text, and split a block between two of its lines or join it again. Every
   operator stays in exactly one block, so no edit can lose content.

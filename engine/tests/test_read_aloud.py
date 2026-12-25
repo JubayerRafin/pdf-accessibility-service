@@ -57,3 +57,30 @@ def test_untagged_file_reads_nothing(tmp_path: Path) -> None:
 
     out = read_aloud(make_pdf(tmp_path / "blank.pdf"))
     assert out == {"lines": [], "truncated": False, "tagged": False}
+
+
+def test_words_at_line_ends_are_not_joined(tmp_path: Path) -> None:
+    """Regression: "Machine Learning" / "Retrieval" on two lines read "LearningRetrieval"."""
+    from a11y_engine.structure.content import read_pages
+    from a11y_engine.structure.layout import analyse
+    from a11y_engine.structure.writer import write_tagged
+    from tests.conftest import make_text_pdf
+
+    src = make_text_pdf(
+        tmp_path / "in.pdf",
+        [
+            [
+                (72, 700, 11, "Data pipelines and machine learning"),
+                (72, 687, 11, "retrieval systems with a long-"),
+                (72, 674, 11, "term plan for H"),
+                (72 + 72.7, 671, 7, "2"),
+                (72 + 76.6, 674, 11, "O"),
+            ]
+        ],
+    )
+    out = tmp_path / "out.pdf"
+    write_tagged(src, out, analyse(read_pages(src)))
+    text = " ".join(x["text"] for x in read_aloud(out)["lines"])
+    assert "learning retrieval systems" in text
+    assert "long-term" in text  # a word cut by a hyphen stays one word
+    assert "H2O" in text  # small lowered letters are not a new word

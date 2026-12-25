@@ -199,6 +199,7 @@ def build_blocks(lines: list[Line]) -> list[RawBlock]:
     """Join lines into paragraphs: overlapping columns, small gap, same style."""
     ordered = sorted(lines, key=lambda ln: (-ln.y1, ln.x0))
     blocks: list[RawBlock] = []
+    rights = _column_rights(ordered)
     for ln in ordered:
         target: RawBlock | None = None
         for blk in reversed(blocks[-12:]):
@@ -216,7 +217,7 @@ def build_blocks(lines: list[Line]) -> list[RawBlock]:
                 and not starts_item(ln.text)
                 and not ln.rotated
                 and not last.rotated
-                and not _new_paragraph(blk, ln)
+                and not _new_paragraph(blk, ln, rights)
             ):
                 target = blk
                 break
@@ -227,16 +228,49 @@ def build_blocks(lines: list[Line]) -> list[RawBlock]:
     return blocks
 
 
-def _new_paragraph(blk: RawBlock, ln: Line) -> bool:
+def _column_rights(lines: list[Line]) -> dict[int, float]:
+    """How far right the text goes, for lines that start at the same place."""
+    out: dict[int, float] = {}
+    for ln in lines:
+        key = round(ln.x0)
+        for k in (key - 1, key, key + 1):
+            out[k] = max(out.get(k, ln.x1), ln.x1)
+    return out
+
+
+def _item_goes_on(last: Line, ln: Line, rights: dict[int, float]) -> bool:
+    """Whether a line that starts under an item's bullet is the item's own next line.
+
+    Lists without a hanging indent wrap back to the bullet. The sentence is still open, and
+    either the next line starts in lower case, or its first word had no room on the line before.
+    """
+    if last.text.endswith((".", "!", "?", ":")):
+        return False
+    if ln.text[:1].islower():
+        return True
+    em = max(ln.size, 1)
+    right = rights.get(round(ln.x0), last.x1)
+    if right - ln.x0 < 30 * em:  # too narrow to tell a full line from a short one
+        return False
+    word = ln.chars[0].x1
+    for c in ln.chars:
+        if not c.text.strip() or c.x0 - word > 0.15 * em:
+            break
+        word = c.x1
+    return last.x1 + 0.25 * em + (word - ln.x0) > right
+
+
+def _new_paragraph(blk: RawBlock, ln: Line, rights: dict[int, float]) -> bool:
     """Paragraphs with no gap between them: a first-line indent, or a short line before.
 
-    A list item keeps only lines indented past its label (the hanging indent).
+    A list item keeps lines indented past its label (the hanging indent), and lines under its
+    label when its sentence runs on.
     """
     last = blk.lines[-1]
     em = max(ln.size, 1)
     if starts_item(blk.lines[0].text):
         if ln.x0 <= blk.lines[0].x0 + 0.5 * em:
-            return True
+            return not (abs(ln.x0 - blk.lines[0].x0) <= 1.5 and _item_goes_on(last, ln, rights))
         # the hanging indent: lines under the item's text, past its label
         if ln.x0 - blk.lines[0].x0 <= TAB_LABEL_GAP_EM * em:
             return False

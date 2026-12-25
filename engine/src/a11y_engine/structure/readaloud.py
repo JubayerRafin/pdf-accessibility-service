@@ -17,7 +17,8 @@ from typing import Any
 
 import pikepdf
 
-from a11y_engine.structure.retag import _page_infos, _page_text_by_mcid
+from a11y_engine.structure.content import Char
+from a11y_engine.structure.retag import _page_infos, _PageInfo
 from a11y_engine.structure.tree import Element, read_from
 
 # Elements read as one line each, when no element of these kinds sits inside them.
@@ -50,26 +51,57 @@ def _clean(text: str) -> str:
     return " ".join(_CID.sub("\ufffd", text).split())
 
 
+def _chars_by_mcid(info: _PageInfo) -> dict[int, list[Char]]:
+    by_op: dict[int, list[Char]] = {}
+    for ch in info.content.chars:
+        by_op.setdefault(ch.op, []).append(ch)
+    out: dict[int, list[Char]] = {}
+    for op, mark in info.marks.items():
+        if mark.mcid is not None and op in by_op:
+            out.setdefault(mark.mcid, []).extend(by_op[op])
+    return out
+
+
+def _spaced(chars: list[Char]) -> str:
+    """The text with the spaces a PDF often leaves out: many files only move to the next line or
+    the next word, and PDF readers work out the space from where the letters are."""
+    out: list[str] = []
+    prev: Char | None = None
+    for c in chars:
+        if prev is not None and prev.text.strip() and c.text.strip():
+            size = max(prev.size, c.size, 1)
+            down = abs(c.y0 - prev.y0)
+            next_line = down > 0.9 * size or (down > 0.5 * size and c.x0 < prev.x0)
+            next_word = c.x0 - prev.x1 > 0.15 * size
+            # Chinese and Japanese lines run on without a space, and so does a word cut by a hyphen
+            runs_on = prev.text in "-\u2010\u00ad" or (prev.text >= "\u2e80" and c.text >= "\u2e80")
+            if prev.upright and c.upright and (next_word or (next_line and not runs_on)):
+                out.append(" ")
+        out.append(c.text)
+        prev = c
+    return "".join(out)
+
+
 def read_aloud(path: Path, max_lines: int = MAX_LINES) -> dict[str, Any]:
     """The tagged text of a file in reading order, as lines, and whether it was cut short."""
     infos = _page_infos(path)
     with pikepdf.open(path) as pdf:
         tree = read_from(pdf)
         index = {p.obj.objgen: i for i, p in enumerate(pdf.pages)}
-        texts: dict[int, dict[int, str]] = {}
+        chars: dict[int, dict[int, list[Char]]] = {}
 
         def mc_text(el: Element) -> tuple[str, int | None]:
-            parts: list[str] = []
+            found: list[Char] = []
             first: int | None = None
             for ref in el.mcrs:
                 page = index.get(ref.page)
                 if page is None or page >= len(infos) or ref.stream is not None:
                     continue
-                if page not in texts:
-                    texts[page] = _page_text_by_mcid(infos[page])
+                if page not in chars:
+                    chars[page] = _chars_by_mcid(infos[page])
                 first = page if first is None else first
-                parts.append(texts[page].get(ref.mcid, ""))
-            return "".join(parts), first
+                found.extend(chars[page].get(ref.mcid, []))
+            return _spaced(found), first
 
         def subtree_text(el: Element) -> tuple[str, int | None]:
             if el.actual_text:

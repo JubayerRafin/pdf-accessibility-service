@@ -171,6 +171,10 @@ standard fonts, see [Fonts that are not embedded](#fonts-that-are-not-embedded))
   across both. Checked for side effects by comparing the old and new order on 261 pages of the benchmark at commit
   `9f176e0` (its untagged files of up to 25 pages) and 73 pages of our own test files. One page changed, a journal's
   first page, and it is better: its margin notes no longer interrupt the abstract.
+- **Wrapped list items, 2026-12-26:** an item whose second line starts right under its bullet stays one item. Old and
+  new compared on 126 pages (54 files of up to 12 pages, from the same benchmark commit and our own samples): 17 pages
+  changed, some of them copies of one paper. We read each change: items and references that were cut off now keep the
+  rest of their sentence.
 - **Not tagged here and said so:** 1 password-protected. Files with form fields are now tagged, and the scanned
   sample is read with OCR and tagged ([Scanned pages](#scanned-pages-ocr)); it stays out of the gate, which
   counts files with text on every page. Two files with tag marks

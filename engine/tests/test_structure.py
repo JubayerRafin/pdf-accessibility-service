@@ -447,3 +447,54 @@ def test_a_document_with_no_heading_asks_the_reviewer(tmp_path: Path) -> None:
     plan = analyse(read_pages(make_text_pdf(tmp_path / "flat.pdf", [lines])))
     assert "heading" not in {r for r, _, _ in roles(plan)}
     assert any("no headings were found" in i for i in plan.open_items())
+
+
+def test_items_without_a_hanging_indent_keep_their_lines(tmp_path: Path) -> None:
+    """Regression: in a CV whose bullets wrap back under the bullet, every second line became a
+    paragraph, and a line of bold tools after it made the last one a heading."""
+    from tests.conftest import make_text_pdf
+
+    pdf = make_text_pdf(
+        tmp_path / "cv.pdf",
+        [
+            [
+                (72, 700, 18, "Projects", True),
+                (
+                    72,
+                    676,
+                    11,
+                    "This paragraph fills the full width of the column and shows where text ends.",
+                ),
+                (
+                    72,
+                    650,
+                    11,
+                    "\x95 Led a team project with a four-stage offline pipeline for extraction and",
+                ),
+                (72, 637, 11, "redacts personal data while keeping the layout."),
+                (
+                    72,
+                    624,
+                    11,
+                    "\x95 Measured the quality on many held-out paragraphs, with good results;",
+                ),
+                (72, 611, 11, "1,900 pages into Korean at good speed."),
+                (
+                    72,
+                    598,
+                    10,
+                    "Tools: Python, FastAPI, Next.js, Docker, PostgreSQL, Redis and others",
+                    True,
+                ),
+                (72, 570, 11, "\x95 Short item"),
+                (72, 557, 11, "Another paragraph follows the list."),
+            ]
+        ],
+    )
+    got = [(r[0], r[2]) for r in roles(analyse(read_pages(pdf)))]
+    items = [t for role, t in got if role == "list_item"]
+    assert len(items) == 3
+    assert items[0].endswith("keeping the layout.") and items[1].endswith("at good speed.")
+    assert items[2].endswith("Short item")
+    assert ("paragraph", "Another paragraph follows the list.") in got
+    assert any(t.startswith("Tools:") for _, t in got)
