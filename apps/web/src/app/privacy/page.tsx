@@ -19,7 +19,7 @@ export default function Page() {
     <LegalArticle
       title="Privacy policy"
       summary="What happens to your files and your details, in plain words."
-      updated="2026-12-23"
+      updated="2026-12-26"
       sections={[
         {
           id: "short-version",
@@ -136,11 +136,10 @@ export default function Page() {
             <>
               <ul>
                 <li>
-                  <strong>Cloudflare, Inc.</strong> (United States) hosts this site and forwards email sent to
-                  our address.
+                  <strong>Cloudflare, Inc.</strong> (United States) hosts this site.
                 </li>
                 <li>
-                  <strong>Google LLC</strong> (United States) provides the mailbox where your emails and
+                  <strong>Zoho Corporation</strong> (United States) provides the mailbox where your emails and
                   attachments arrive.
                 </li>
                 {AI_DRAFTS && (

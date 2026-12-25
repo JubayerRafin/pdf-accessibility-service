@@ -60,8 +60,10 @@ settings as below. For a new Worker:
    `off`, even if it already reads `off`.)
 5. Check that **Email Address Obfuscation** (under Security or Scrape Shield) is off. It rewrites the email links
    in the pages and adds a script of its own.
-6. **Email Routing** forwards `hello@readablepdfs.com` to the owner's inbox. It only receives; sending from that
-   address needs a mail service.
+6. **Email:** `hello@readablepdfs.com` is a Zoho Mail mailbox (free plan: webmail and phone app only). Keep
+   Cloudflare's Email Routing off, because it replaces the MX records. DNS holds Zoho's MX records, one SPF
+   record, Zoho's DKIM key and a DMARC record. Copy the exact values from Zoho's admin console. The privacy
+   policy names the mailbox provider, so change it before moving the mailbox.
 
 ## Check the live site
 
