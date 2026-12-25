@@ -94,6 +94,14 @@ test("the site presents a business, not a code project", async ({ page }) => {
   for (const id of ["check", "fix", "contact"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
 });
 
+test("the main menu leads to See it work", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.getByRole("navigation", { name: "Main" });
+  await menu.getByRole("link", { name: "See it work" }).click();
+  await expect(page).toHaveURL(/\/see-it-work$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
 test("privacy and terms are finished pages, linked from every page", async ({ page }) => {
   await page.goto("/");
   for (const name of ["Privacy", "Terms"])
