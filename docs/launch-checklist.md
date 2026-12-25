@@ -3,7 +3,9 @@
 Everything else is built, tested in CI and measured (see the README). These steps need the owner's accounts,
 money or decisions, so the code leaves them alone. Nothing here has to happen in this order except 1 before 2.
 
-1. **Domain.** Buy the name you choose and point its A (and AAAA) record at the server's address.
+1. **Domain and website.** The domain is readablepdfs.com (bought 2026-12-23). The website is live on
+   Cloudflare since 2026-12-23, without the engine: [deploy-cloudflare.md](deploy-cloudflare.md). If the server below serves
+   the site instead, point the domain's A (and AAAA) record at its address.
 2. **Server.** Rent one CPU server (Hetzner CX33 was the plan: 4 vCPU, 8 GB) and follow
    [deploy-hetzner.md](deploy-hetzner.md), "First setup": copy `deploy/.env.example` to `deploy/.env`, fill in the
    domain and three random values from `openssl rand -hex 32`, and start the stack. The secrets stay on the

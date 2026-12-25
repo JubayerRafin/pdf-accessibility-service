@@ -1,0 +1,11 @@
+{
+  // The website as plain files on Cloudflare: no server code runs (ADR 23, docs/deploy-cloudflare.md).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "readablepdfs",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

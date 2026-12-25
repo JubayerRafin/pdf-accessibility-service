@@ -4,6 +4,8 @@ import { GUIDES, guidePath } from "@/lib/guides";
 import { PRICING_LIVE } from "@/lib/pricing-page";
 import { absolute } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absolute("/"), changeFrequency: "monthly", priority: 1 },

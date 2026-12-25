@@ -131,6 +131,19 @@ jobs:
               --output=json --output-path=".lighthouse-devtools/run-$i.json" --quiet
           done
           node scripts/lighthouse-summary.mjs --dir .lighthouse-devtools
+      # The site as Cloudflare serves it (ADR 23): plain files in Cloudflare's local runtime, with the
+      # headers from out/_headers. Replaces the build above, so it runs after everything that uses it.
+      - name: Website as plain files on Cloudflare
+        working-directory: apps/web
+        env:
+          CLOUDFLARE: "1"
+          BASE_URL: http://localhost:8787
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          pnpm build:cloudflare
+          pnpm preview:cloudflare > /tmp/wrangler.log 2>&1 &
+          npx --yes wait-on@8.0.5 -t 60000 http://localhost:8787/ || { cat /tmp/wrangler.log; exit 1; }
+          pnpm test:e2e e2e/cloudflare.spec.ts e2e/site.spec.ts
       # The pricing page stays a 404 until the owner sets prices (apps/web/src/content/pricing.ts).
       # This rebuild shows it with example values (or the owner's draft) so axe, the browser tests
       # and Lighthouse still check it on every change. Runs last: it replaces the build above.

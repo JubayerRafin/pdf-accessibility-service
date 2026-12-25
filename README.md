@@ -622,6 +622,11 @@ What each limit is and the test behind it: [docs/security.md](docs/security.md).
 - Guides: Vitest checks every guide (metadata, table of contents against its headings, sources over https,
   links between guides, structured data, sitemap, no "compliant" or "guarantee"); Playwright checks each page's
   section links, structured data and canonical link, and that the sitemap and robots.txt list the guides.
+- Website on Cloudflare ([ADR 23](docs/decisions/0023-website-as-files-on-cloudflare.md)): the site's browser tests
+  and five more run on the exported files in Cloudflare's local runtime (security headers on every page, real
+  404s for pages that aren't open, caching, the real address in links, the checker under the security policy).
+  118 passed on 2026-12-23, desktop and phone, and the same 118 on https://readablepdfs.com. 7 Vitest tests
+  cover the header rules.
 - Pricing page: 35 Vitest tests (the settings check, the estimate to the cent, hidden until published, no
   payment wording, no "compliant" or "guarantee"); Playwright checks that it is a 404 and unlinked while hidden,
   and, in a second build with example values, axe, the estimator and the email link.
@@ -706,13 +711,14 @@ reference    the first prototype, read-only
 ```
 
 - [Architecture](docs/architecture.md) and [decisions](docs/decisions/)
-- [Deploy on one Hetzner server](docs/deploy-hetzner.md) and [security and reliability](docs/security.md)
+- [Deploy the website on Cloudflare](docs/deploy-cloudflare.md),
+  [deploy on one Hetzner server](docs/deploy-hetzner.md) and [security and reliability](docs/security.md)
 - [Learning guide](docs/LEARNING_GUIDE.md)
 
 ## Versions checked on 2026-12-20
 
 Next.js 16.5, React 19.3, Tailwind 4.3, Radix (switch 1.4, accordion 1.3), Lenis 1.3, GSAP 3.15, Motion 15,
-pdf.js 6.5 (the prototype used 3.11), pdf-lib 1.17, FastAPI 0.168, RQ 3.1, pikepdf 10.18, pypdf 7.4,
+wrangler 4.177 (added 2026-12-23), pdf.js 6.5 (the prototype used 3.11), pdf-lib 1.17, FastAPI 0.168, RQ 3.1, pikepdf 10.18, pypdf 7.4,
 anthropic 2.23, pdfminer.six 20260107, pypdfium2 5.15, Pillow 13, veraPDF 1.30.4, Docling 2.159 with
 docling-ibm-models 4.0, PyTorch 2.16 (CPU build), ONNX Runtime 1.32, Tesseract 5.5 through tesserocr 2.13 with
 the tessdata_fast 4.1.0 models, PaddleOCR PP-OCRv5 Latin recognition and PP-OCRv3 detection as ONNX run by
@@ -769,7 +775,7 @@ and comment annotations, same-width fonts for symbol fonts (and Arial's bullet),
 private glyph names (a person names them for now), alt text quality measured by a person, accounts and Supabase (the online flow
 uses access links and local storage behind interfaces Supabase can fill), fair turns between clients in the
 queue (one worker takes files in the order they came), .doc, Excel and PowerPoint files, descriptions for EMF
-and WMF pictures in Word files, a live server and domain, prices (the pricing page waits for them), payments,
+and WMF pictures in Word files, a live server for the engine, prices (the pricing page waits for them), payments,
 a "paste your website" box for clients (the crawl is an owner's command for now) and a first crawl of a real town site.
 
 ## License
