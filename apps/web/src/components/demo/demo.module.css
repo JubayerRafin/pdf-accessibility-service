@@ -145,8 +145,8 @@
 .marker {
   position: absolute;
   box-sizing: content-box;
-  margin: -3px;
-  padding: 1px;
+  margin: 1px -4px 0;
+  padding-inline: 4px;
   background: var(--yellow);
   mix-blend-mode: multiply;
   outline: 2px solid var(--ink);
